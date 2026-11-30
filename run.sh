@@ -79,8 +79,8 @@ ${BOLD}Options for --serve:${RESET}
                            supported by this port.
   --block-size N           KV cache block size (default: 128; must match the
                            kernel build).
-  --kv-connector NAME      KV transfer connector (default: virthub). Pass "none"
-                           to serve without a KV connector.
+  --kv-connector NAME      KV transfer connector (default: none). "virthub"
+                           requires ./install.sh --virthub.
   --kv-role ROLE           KV connector role (default: kv_both).
   --enforce-eager          Disable CUDA graphs.
   --dry-run                Print the server command instead of starting it.
@@ -178,6 +178,9 @@ run_unit_tests() {
     log_info "Running PSP-KV unit tests ..."
     "$PY" -m pytest \
         tests/kernels/attention/test_psp_kv_kernels.py \
+        tests/v1/worker/test_psp_kv_state.py \
+        tests/v1/attention/test_psp_kv_backend_cpu.py \
+        tests/v1/attention/test_psp_kv_reference.py \
         tests/v1/attention/test_psp_kv_virthub_reconcile.py \
         -q --noconftest || log_error "Unit tests failed."
     log_success "Unit tests passed."
@@ -229,7 +232,7 @@ serve_model() {
     local FORMAT=""
     local BLOCK_SIZE="128"
     local ENFORCE_EAGER=""
-    local KV_CONNECTOR="virthub"
+    local KV_CONNECTOR="none"
     local KV_ROLE="kv_both"
     local EXTRA=""
     local DRY_RUN=0
@@ -266,11 +269,12 @@ serve_model() {
 
     local TRANSFER_ARGS=()
     if [[ "$KV_CONNECTOR" != "none" ]]; then
-        TRANSFER_ARGS=(--kv-transfer-config "{\"kv_connector\": \"$KV_CONNECTOR\", \"kv_role\": \"$KV_ROLE\"}")
+        # Fail closed: a server started with a connector whose package is
+        # missing would crash at engine init with a confusing ImportError.
         if ! "$PY" -c "import virthub" >/dev/null 2>&1; then
-            log_warning "The '$KV_CONNECTOR' connector needs the virthub package."
-            log_warning "Install it with ./install.sh --virthub, or pass --kv-connector none."
+            log_error "The '$KV_CONNECTOR' connector needs the virthub package. Install it with ./install.sh --virthub, or pass --kv-connector none."
         fi
+        TRANSFER_ARGS=(--kv-transfer-config "{\"kv_connector\": \"$KV_CONNECTOR\", \"kv_role\": \"$KV_ROLE\"}")
     else
         log_info "Serving without a KV transfer connector."
     fi

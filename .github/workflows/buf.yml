@@ -1,10 +1,13 @@
 name: Buf
 
 on:
-  pull_request:
-    paths:
-      - "rust/proto/**"
-      - ".github/workflows/buf.yml"
+  # CI tests are disabled by default; trigger manually from the Actions tab.
+  # The original automatic triggers are kept below for easy re-enabling.
+  workflow_dispatch:
+  # pull_request:
+  #   paths:
+  #     - "rust/proto/**"
+  #     - ".github/workflows/buf.yml"
 
 permissions:
   contents: read

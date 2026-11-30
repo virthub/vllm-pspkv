@@ -1008,6 +1008,13 @@ class Worker(WorkerBase):
         """Commit the final size of an extensible KV cache."""
         extend_kv_cache(self.model_runner, self._kv_cache_config, num_blocks)
         self.cache_config.num_gpu_blocks = num_blocks
+        # PSP-KV: the connector is created inside extend_kv_cache (after the
+        # runner's initialize_kv_cache), so the block-transfer-info provider
+        # registration from there no-op'd. Re-register now that the transfer
+        # group exists.
+        psp_kv_state = getattr(self.model_runner, "psp_kv_state", None)
+        if psp_kv_state is not None:
+            psp_kv_state._register_virthub_transfer_info_provider()
         if getattr(self.model_runner, "adaptive_verification", None) is not None:
             # Capture profiled step costs with only a block or two committed,
             # so their KV reads hit L2; profile again against the final cache.

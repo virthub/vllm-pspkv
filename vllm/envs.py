@@ -365,6 +365,7 @@ if TYPE_CHECKING:
     PSPKV_AVG_BYTES: float | None = None
     PSPKV_ADAPTIVE_PRECISION: bool = False
     PSPKV_ADAPTIVE_E: float = 1e-3
+    PSPKV_PACK_FP4: bool = False
     PSPKV_PROFILE: bool = False
     PSPKV_DEBUG: int = 0
     PSPKV_TIME: bool = False
@@ -2461,6 +2462,8 @@ environment_variables: dict[str, Callable[[], Any]] = {
     in ("1", "true", "on"),
     # Target relative error for the adaptive precision derivation.
     "PSPKV_ADAPTIVE_E": lambda: float(os.getenv("PSPKV_ADAPTIVE_E", "1e-3")),
+    "PSPKV_PACK_FP4": lambda: os.getenv("PSPKV_PACK_FP4", "0").strip().lower()
+    in ("1", "true", "on"),
     # Emit per-step prefill timing.
     "PSPKV_PROFILE": lambda: os.getenv("PSPKV_PROFILE", "0").strip().lower()
     in ("1", "true", "on"),

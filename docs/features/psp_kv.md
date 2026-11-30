@@ -112,6 +112,16 @@ fp8-K/fp4-V table decodes on the per-K/V tensor-core kernel at ~1540 tok/s
 (ctx 2048, batch 32) versus ~2500 for uniform `int8`, so adaptive trades decode
 speed for a smaller cache.
 
+**On real data the K ladder rarely fires.** The fp4-K branch requires
+`max_abs <= 480 * E` for the block maximum; measured per-block K maxima sit far
+above it (≈178 on Qwen3-4B layer 0), and across six models and batch sizes
+1-32 the derivation produced uniform fp8-K/fp4-V for every written block, even
+at `E = 0.4` (above which the `E >= 0.5` cap switches every K block to fp4
+instead). In practice adaptive mode currently equals the fixed fp8-K/fp4-V
+default; real per-block mixed precision needs per-(block, head, group)
+derivation (the estimate kernel already computes per-group maxima) plus
+variable-stride storage (Virthub) for the memory payoff.
+
 ### Format generation (`PSPKV_FORMAT`)
 
 | value | format | decode path |
@@ -154,6 +164,10 @@ Boolean variables accept `1`, `true`, or `on`.
   blocks are fixed-size pages, so a 4-bit block occupies the same reservation
   as an 8-bit one. Set `PSPKV_AVG_BYTES` to budget for the mix you actually
   store.
+- Adaptive precision currently derives uniform fp8-K/fp4-V on real data: the
+  per-block K threshold is effectively unreachable for real KV magnitudes, so
+  the per-block mixed-precision ladder rarely fires (see the adaptive section
+  above).
 - The PSP-KV extension is built outside `_C_stable_libtorch`, because the
   wrapper uses the regular libtorch API rather than the stable ABI that vLLM
   0.34 moved its CUDA ops to. This is the one place PSP-KV diverges from the

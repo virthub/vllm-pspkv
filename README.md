@@ -3,7 +3,6 @@
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/downloads/)
 [![CUDA 13.0](https://img.shields.io/badge/CUDA-13.0-green.svg)](https://developer.nvidia.com/cuda-toolkit)
-[![GPU](https://img.shields.io/badge/tested-RTX%205090%20(SM120)-76b900.svg)](#status-and-limitations)
 
 A fork of **vLLM 0.34.0** that integrates the **PSP-KV (Precision-Scalable Paged
 KV-Cache)** backend from [Virthub](https://github.com/virthub/virthub). Each KV
@@ -13,13 +12,14 @@ precisions and the decode kernels read only the bytes a block actually needs.
 
 ---
 
-## Key features
+## ✨ Key features
 
 - **Per-block inner precision** — `int8` (default), `e4m3`, `e5m2`, `fp4`/`int4`,
   with a per-block `precision_table` and per-scale-group float scales.
 - **Adaptive precision** (`PSPKV_ADAPTIVE_PRECISION=1`) — derives each block's
   K/V format from that block's magnitude at prefill, instead of a single
-  process-wide choice.
+  process-wide choice. On real KV data this currently yields uniform
+  fp8-K/fp4-V (the per-block K ladder rarely fires; see Status).
 - **Enhanced format** — out-of-band sidecar metadata, token-major pages, split-K
   tensor-core decode (fp8, int8 and per-K/V mixed fp8+fp4 paths).
 - **Model Runner V2** — the fork tracks vLLM 0.34.0, whose only GPU runner is
@@ -37,7 +37,7 @@ precisions and the decode kernels read only the bytes a block actually needs.
 
 ---
 
-## Installation
+## 📦 Installation
 
 ```bash
 ./install.sh
@@ -71,7 +71,7 @@ second step; every build artifact it produces (the CMake tree, the wheel cache
 and the compiled extension) lives in `build/` or `vllm/_C.abi3.so`, both ignored
 by git.
 
-### Repository layout
+### 🗂️ Repository layout
 
 | path | contents |
 |---|---|
@@ -83,7 +83,7 @@ by git.
 
 ---
 
-## Quick start
+## 🚀 Quick start
 
 ```bash
 # Serve with the default settings (int8 inner precision, Enhanced format)
@@ -115,10 +115,10 @@ vllm serve Qwen/Qwen3-0.6B \
 
 ---
 
-## Testing
+## 🧪 Testing
 
 ```bash
-./run.sh --test-unit          # kernel correctness + Virthub adapter (CPU, fast)
+./run.sh --test-unit          # kernels (GPU) + state/backend/Virthub suites (CPU, fast)
 ./run.sh --test-integration   # decode output vs FlashAttention (GPU)
 ./run.sh --test-virthub       # Virthub connector registration/adapter tests
 ./run.sh --test              # unit + Virthub + integration
@@ -133,7 +133,7 @@ and no script under `scripts/` or `benchmarks/` is meant to be run by hand.
 | command | script |
 |---|---|
 | `--build` | `cmake/psp_kv` (CMake project) |
-| `--test-unit` | `tests/kernels/attention/test_psp_kv_kernels.py`, `tests/v1/attention/test_psp_kv_virthub_reconcile.py` |
+| `--test-unit` | `tests/kernels/attention/test_psp_kv_kernels.py`, `tests/v1/worker/test_psp_kv_state.py`, `tests/v1/attention/test_psp_kv_backend_cpu.py`, `tests/v1/attention/test_psp_kv_reference.py`, `tests/v1/attention/test_psp_kv_virthub_reconcile.py` |
 | `--test-integration` | `scripts/compare_backends.py` |
 | `--test-virthub` | `tests/v1/kv_connector/test_virthub_connector_registration.py` |
 | `--eval-quality` | `scripts/eval_quality.py` |
@@ -141,13 +141,17 @@ and no script under `scripts/` or `benchmarks/` is meant to be run by hand.
 | `--bench` | `benchmarks/psp_kv/decode_throughput.py` |
 
 The kernel tests drive invariants whose correct result is arithmetic rather than
-a reference implementation — softmax row normalisation, V element order and GQA
-head mapping — so a failure names the broken property (a transposed page layout,
-a mis-scaled group) instead of an opaque diff.
+a reference implementation — softmax row normalisation, V element order, GQA
+head mapping, multi-block contexts, the integer tensor-core paths, the decode
+scale write-back sentinel, and the adaptive precision ladder — so a failure
+names the broken property (a transposed page layout, a mis-scaled group)
+instead of an opaque diff. The CPU suites cover the config resolution and page
+geometry (`test_psp_kv_state.py`), and the backend helpers, cache specs,
+budget, and fail-closed checks (`test_psp_kv_backend_cpu.py`).
 
 ---
 
-## Configuration
+## ⚙️ Configuration
 
 `conf/pspkv.toml` selects the format generation and the default inner precision;
 `conf/virthub.toml` is still read as a backward-compatible fallback
@@ -164,23 +168,23 @@ inner_precision = "int8"  # lossless | e4m3 | e5m2 | fp4 | int8
 mode = "fixed"            # fixed-width pages; "variable" with Virthub
 ```
 
-### Inner precisions
+### 🎯 Inner precisions
 
 | value | bytes/elem | notes |
 |---|---|---|
 | `int8` (default) | 1 | block-scaled 8-bit integer, native int8 tensor cores |
 | `e4m3` | 1 | FP8, 4-bit exponent / 3-bit mantissa |
 | `e5m2` | 1 | FP8, 5-bit exponent / 2-bit mantissa |
-| `fp4` / `int4` | 0.5 | 4-bit, integer tensor-core path |
+| `fp4` / `int4` | 0.5 | 4-bit, integer tensor-core path; quality collapses on models below ~1B (see Status) |
 | `lossless` | 2 | rejected: it stores the full-precision values and decodes slower than FlashAttention |
 
-### Environment variables
+### 🔧 Environment variables
 
 | variable | default | description |
 |---|---|---|
 | `PSPKV_PRECISION` | from TOML (`int8`) | inner precision |
 | `PSPKV_FORMAT` | from TOML (`1`) | format generation; only 1 is supported |
-| `PSPKV_ADAPTIVE_PRECISION` | `0` | per-block precision derived from block magnitude |
+| `PSPKV_ADAPTIVE_PRECISION` | `0` | per-block precision derived from block magnitude (currently uniform fp8-K/fp4-V on real data; see Status) |
 | `PSPKV_ADAPTIVE_E` | `1e-3` | target relative error for the derivation (`>= 0.5` keeps K at fp4) |
 | `PSPKV_CONFIG` | `./conf/pspkv.toml` | launcher configuration file |
 | `VIRTHUB_CONFIG` | `./conf/virthub.toml` | legacy launcher configuration fallback |
@@ -193,7 +197,7 @@ paths and the measured costs — lives in
 
 ---
 
-## Virthub KV connector
+## 🔗 Virthub KV connector
 
 PSP-KV can hand KV blocks to [Virthub](https://github.com/virthub/virthub)'s
 storage layer. The connector name is registered lazily, so vLLM imports and runs
@@ -214,27 +218,58 @@ and the server has been exercised end to end with
 The per-block sidecar (base precision, E8M0 per-head scales, page pointer) is
 produced by `vllm/v1/attention/psp_kv_virthub.py`, which also reconciles
 Virthub's `PrecisionLevel` policy taxonomy with the kernel `precision_table`
-encoding. `./run.sh --serve --kv-connector none` serves without a connector.
+encoding. Serving without a connector is the default; pass
+`--kv-connector virthub` to opt in (run.sh refuses to start if the package is
+not importable).
 
 ---
 
-## Status and limitations
+## 📊 Status and limitations
 
-Measured on an RTX 5090 D with Qwen3-4B (decode-only, 2048-token context, batch
-32), relative to the FlashAttention backend:
+Measured on an SM120 GPU, relative to the FlashAttention backend. The
+per-precision rows below are from the long-context reproduction (Qwen3-4B,
+decode-only, 2048-token context, batch 32, eager mode); the adaptive row is
+updated to the current per-group-K + tensor-core decode (M1/M2, see
+`vllm-pspkv-docs/vllm-pspkv-per-group-k-design.md`):
 
 | configuration | throughput | quality |
 |---|---|---|
-| `int8` (default) | ~1.1× FlashAttention | ppl 1.0265 |
-| `e4m3` | ~0.93× | ppl 1.0273 |
-| adaptive (fp8 K + fp4 V) | ~0.8× | **ppl 1.0198** |
+| `int8` (default) | ~1.1× FlashAttention (measured 1.106×) | ppl 1.0265 |
+| `e4m3` | ~0.93× (measured 0.935×) | ppl 1.0273 |
+| adaptive (fp8 K + fp4 V) | ~0.95× at batch 32 (Qwen3-4B: 1446 vs 1504 tok/s, eager) | **ppl 1.077 vs FA 1.102** |
 
-These are single-model, single-configuration numbers; treat them as indicative.
+Performance is **model-size and batch-size dependent**. The mixed-decode
+tensor-core path (GQA ≥ 2) removed the old small-model collapse: Qwen3-0.6B
+adaptive now runs at 0.99× of FlashAttention at batch 32 eager (1881 vs 1903
+tok/s) and Qwen3-4B adaptive at 0.96× (1446 vs 1504). CUDA-graph mode
+(vLLM's default) lifts absolute throughput substantially — 0.6B 4570 tok/s,
+4B 2390 tok/s at batch 32 — while the relative gap widens because
+FlashAttention gains more from graphs (0.77× / 0.84×). At batch 1 the mixed
+decode is latency-bound (0.6B: adaptive 351 vs FA 620 tok/s in graph mode;
+uniform e4m3 570, int8 481) — a dedicated small-batch kernel is the known
+remaining gap.
+
+Quality is model-size dependent too. On Qwen3-4B, adaptive precision sits at
+ppl 1.0770 vs FlashAttention 1.1019 (463/1024 greedy agreement); on
+Qwen3-0.6B it measures 1.2029 vs 1.4654 (373/1024). `int4` collapses on the
+small model (ppl 1.33 with 1/64 greedy-token agreement against
+FlashAttention), so treat int4 as viable only on larger models.
+
+These are single-GPU, single-model numbers; treat them as indicative and
+re-measure per deployment.
 
 - Speculative decoding is rejected at startup: the decode kernels take one query
   token per request, so multi-token verify rows have no path.
+- ALiBi and logits soft-capping are not implemented by the PSP-KV kernels;
+  models that require either are rejected at backend selection instead of
+  silently decoding with wrong numerics.
 - Adaptive precision does not shrink the cache with `mode = "fixed"`: blocks are
   fixed-size pages, so a 4-bit block reserves the same space as an 8-bit one.
+- Adaptive precision currently derives uniform fp8-K/fp4-V on real data: the
+  fp4-K branch (`max_abs <= 480 * PSPKV_ADAPTIVE_E`) is effectively unreachable
+  for real K magnitudes (verified across six models, batches 1-32, up to
+  `E = 0.4`), so the per-block K ladder rarely fires. Real per-block mixed
+  precision needs per-group derivation plus variable-stride storage (Virthub).
 - The PSP-KV extension is built outside vLLM's `_C_stable_libtorch` because it
   uses the regular libtorch API rather than the stable ABI.
 - The fork has been exercised on a single GPU (SM120); other architectures build
@@ -242,7 +277,7 @@ These are single-model, single-configuration numbers; treat them as indicative.
 
 ---
 
-## Documentation and license
+## 📄 Documentation and license
 
 - PSP-KV internals: [docs/features/psp_kv.md](docs/features/psp_kv.md)
 - Upstream vLLM: [docs.vllm.ai](https://docs.vllm.ai)

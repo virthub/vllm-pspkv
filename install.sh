@@ -220,17 +220,29 @@ PYCODE
 
     # The fork runs from the source tree, so vLLM's compiled extensions must be
     # visible next to the sources. Copy them out of the installed wheel (never
-    # overwrite the PSP extension, which is built here).
-    SITE_PKG="$("$PY" -c 'import vllm, os; print(os.path.dirname(vllm.__file__))')"
-    if [[ "$(cd "$SITE_PKG" && pwd)" != "$(pwd)/vllm" ]]; then
+    # overwrite the PSP extension, which is built here). The probe runs from a
+    # neutral directory: from the repo root, `import vllm` resolves to the
+    # source tree itself, so the wheel would never be found. ($PY is relative
+    # to the repo root, hence the $SCRIPT_DIR prefix.)
+    SITE_PKG="$(
+      cd /tmp
+      "$SCRIPT_DIR/$PY" -c 'import vllm, os; print(os.path.dirname(vllm.__file__))'
+    )"
+    if [[ -d "$SITE_PKG" && "$(cd "$SITE_PKG" && pwd)" != "$SCRIPT_DIR/vllm" ]]; then
         log_info "Copying vLLM's compiled extensions from $SITE_PKG ..."
-        for so in "$SITE_PKG"/*.so; do
-            [[ -e "$so" ]] || continue
-            base="$(basename "$so")"
-            [[ "$base" == "_C.abi3.so" ]] && continue
-            cp -f "$so" "vllm/$base"
-        done
-        log_success "Compiled extensions copied (PSP-KV extension excluded)."
+        found=0
+        while IFS= read -r -d '' so; do
+            [[ "$(basename "$so")" == "_C.abi3.so" ]] && continue
+            rel="${so#"$SITE_PKG"/}"
+            mkdir -p "vllm/$(dirname "$rel")"
+            cp -f "$so" "vllm/$rel"
+            found=1
+        done < <(find "$SITE_PKG" -name '*.so' -print0)
+        if [[ "$found" == "1" ]]; then
+            log_success "Compiled extensions copied (PSP-KV extension excluded)."
+        else
+            log_warning "No compiled extensions found in $SITE_PKG; the wheel may be incomplete."
+        fi
     else
         log_info "vLLM is already imported from the source tree; nothing to copy."
     fi

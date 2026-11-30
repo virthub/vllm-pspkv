@@ -70,7 +70,8 @@ def build(backend: str, precision: str) -> LLM:
         model=MODEL,
         attention_backend=backend,
         block_size=BLOCK_SIZE,
-        enforce_eager=True,
+        enforce_eager=os.environ.get("PSPKV_GRAPH", "0") != "1",
+        # PSPKV_GRAPH=1 measures the production CUDA-graph path.
         max_model_len=512,
         gpu_memory_utilization=float(os.environ.get("PSPKV_EVAL_GPU_UTIL", "0.6")),
         dtype=DTYPE,

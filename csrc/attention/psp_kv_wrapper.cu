@@ -81,7 +81,8 @@ void launch_paged_attention_enhanced(
     const uint8_t* k_cache, const uint8_t* v_cache,
     const float* k_scales, const float* v_scales,
     const int* block_tables, const int* context_lens,
-    const uint8_t* precision_table, const uint32_t* block_offsets,
+    const uint8_t* precision_table, const uint8_t* k_fmt_table,
+    const uint32_t* block_offsets,
     float* partials,
     int max_blocks_per_seq, int num_tokens, int num_seqs,
     int num_heads, int num_kv_heads, int head_dim, float scale,
@@ -147,7 +148,8 @@ void launch_paged_attention_enhanced_fp8pv_tc(
     const uint8_t* k_cache, const uint8_t* v_cache,
     const int* block_tables, const int* context_lens,
     const uint32_t* block_offsets, const float* scale_table,
-    const uint8_t* precision_table,
+    const uint8_t* precision_table, const uint8_t* k_fmt_table,
+    const int32_t* k_row_offsets,
     float* partials,
     int max_blocks_per_seq, int num_seqs,
     int num_heads, int num_kv_heads, int head_dim, float scale, int fp8_fmt,
@@ -181,7 +183,9 @@ void launch_quantize_and_scatter(
     const scalar_t* prefill_scratch,
     uint8_t* key_cache, uint8_t* value_cache,
     const int64_t* slot_mapping,
-    const uint8_t* precision_table, const uint32_t* block_offsets,
+    const uint8_t* precision_table, const uint8_t* k_fmt_table,
+    const int32_t* k_row_offsets,
+    const uint32_t* block_offsets,
     float* scale_table, float* max_abs,
     int num_tokens, int num_blocks, int num_kv_heads, int block_size, int head_dim,
     int format_generation, cudaStream_t stream);
@@ -205,6 +209,20 @@ void launch_derive_precision(
     int num_tokens, int num_blocks, int num_kv_heads, int block_size, int head_dim,
     int k_default, int v_default, int k_cap_fmt, float E, cudaStream_t stream);
 
+void launch_compute_k_row_offsets(
+    const uint8_t* k_fmt_table, int32_t* k_row_offsets,
+    int num_blocks, int num_kv_heads, int head_dim, cudaStream_t stream);
+
+template <typename scalar_t>
+void launch_derive_precision_groups(
+    const scalar_t* prefill_scratch,
+    const int64_t* slot_mapping,
+    uint8_t* precision_table,
+    uint8_t* k_fmt_table,
+    float* max_abs,
+    int num_tokens, int num_blocks, int num_kv_heads, int block_size, int head_dim,
+    int k_default, int v_default, int k_cap_fmt, float E, cudaStream_t stream);
+
 template <typename scalar_t>
 void launch_derive_precision_decode(
     const scalar_t* key, const scalar_t* value,
@@ -218,7 +236,8 @@ void launch_quantize_single_token(
     const scalar_t* key, const scalar_t* value,
     uint8_t* key_cache, uint8_t* value_cache,
     const int64_t* slot_mapping,
-    const uint8_t* precision_table, const uint32_t* block_offsets,
+    const uint8_t* precision_table, const uint8_t* k_fmt_table,
+    const int32_t* k_row_offsets, const uint32_t* block_offsets,
     float* scale_table,
     int num_tokens, int num_kv_heads, int block_size, int head_dim, int num_blocks,
     cudaStream_t stream);
@@ -237,6 +256,7 @@ void launch_dequant_prefix(
     const uint8_t* k_cache, const uint8_t* v_cache,
     const int* block_table, const uint8_t* precision_table,
     const uint32_t* block_offsets, const float* scale_table,
+    const uint8_t* k_fmt_table, const int32_t* k_row_offsets,
     scalar_t* k_out, scalar_t* v_out,
     int n_blk, int num_blocks, int num_kv_heads, int block_size, int head_dim,
     cudaStream_t stream);
@@ -246,7 +266,8 @@ void launch_dequant_prefix_batch(
     const uint8_t* k_cache, const uint8_t* v_cache,
     const int* block_tables, const int* ctx_lens, const int* out_offsets,
     const uint8_t* precision_table, const uint32_t* block_offsets,
-    const float* scale_table,
+    const float* scale_table, const uint8_t* k_fmt_table,
+    const int32_t* k_row_offsets,
     scalar_t* k_out, scalar_t* v_out,
     int num_seqs, int max_blocks_per_seq, int num_blocks,
     int num_kv_heads, int block_size, int head_dim,
@@ -300,6 +321,21 @@ namespace psp_kv {
 // ----------------------------------------------------------------------------
 // Basic Format
 // ----------------------------------------------------------------------------
+
+// Split-K scratch for the tensor-core kernels. Every element is written by
+// the kernel before the merge reads it (the merge only walks the gqa <= 8
+// groups each CTA writes), so the buffer never needs zeroing; caching it
+// per thread avoids an alloc + memset on every decode layer. The per-thread
+// cache keeps concurrent model shards from racing on one buffer.
+at::Tensor psp_tc_partials_buffer(int64_t size, const at::Device& device) {
+    static thread_local at::Tensor buffer;
+    if (!buffer.defined() || buffer.numel() < size
+        || buffer.device() != device) {
+        buffer = at::empty({size},
+                           at::TensorOptions().dtype(at::kFloat).device(device));
+    }
+    return buffer.narrow(0, 0, size);
+}
 void psp_attention_basic(
     at::Tensor& query,           // [num_tokens, num_heads, head_dim]
     at::Tensor& key_cache,       // [num_blocks, num_kv_heads, block_size, head_dim]
@@ -552,8 +588,10 @@ void psp_attention_enhanced(
     // (packed precision_table k_fmt|(v_fmt<<2), the adaptive per-K/V default).
     // Both formats are read per block so the dynamic precision prediction can
     // emit a mixed fp8/fp4 table and still stay on the tensor-core path. The
-    // dequant only pays off when enough query heads share one KV head
-    // (GQA >= 4); below that the scalar path's per-head parallelism wins.
+    // staging is shared across the CTA and amortizes over the whole batch
+    // regardless of GQA, so GQA 2 is allowed (measured 2.95x faster than the
+    // scalar kernel at GQA 2 on Qwen3-0.6B via the mixed op, which shares
+    // this kernel).
     // The kernel walks a BLOCK_SIZE block as 16-token tiles (its staging buffers
     // hold one tile), which fixes the shared-memory overrun that used to fault
     // with an illegal memory access at GQA >= 4. Verified against a dequantized
@@ -572,10 +610,11 @@ void psp_attention_enhanced(
         // the per-block kernel and a torch reference on real and random data
         // (scripts/_matrix_data.py, every row within 2e-4).
         && v_fmt <= 3
-        && (num_heads / kv_heads) >= 4) {
-        auto tc_partials = at::zeros(
-            {(int64_t)num_seqs * kv_heads * tc_num_splits * (num_heads / kv_heads) * (2 + head_dim)},
-            at::TensorOptions().dtype(at::kFloat).device(key_cache.device()));
+        && (num_heads / kv_heads) >= 2) {
+        auto tc_partials = psp_tc_partials_buffer(
+            (int64_t)num_seqs * kv_heads * tc_num_splits
+                * (num_heads / kv_heads) * (2 + head_dim),
+            key_cache.device());
         PSP_KV_DISPATCH_HALF_BF16(query, {
             launch_paged_attention_enhanced_fp8pv_tc<scalar_t>(
                 reinterpret_cast<scalar_t*>(out.data_ptr()),
@@ -587,6 +626,8 @@ void psp_attention_enhanced(
                 reinterpret_cast<const uint32_t*>(block_offsets.data_ptr<int>()),
                 scale_table.data_ptr<float>(),
                 precision_table.data_ptr<uint8_t>(),
+                nullptr,
+                nullptr,
                 tc_partials.data_ptr<float>(),
                 max_blocks_per_seq, num_seqs, num_heads, kv_heads, head_dim,
                 static_cast<float>(softmax_scale), static_cast<int>(fp8_fmt),
@@ -630,6 +671,7 @@ void psp_attention_enhanced(
             block_tables.data_ptr<int>(),
             context_lens.data_ptr<int>(),
             precision_table.data_ptr<uint8_t>(),
+            nullptr,
             reinterpret_cast<const uint32_t*>(block_offsets.data_ptr<int>()),
             partials.data_ptr<float>(),
             max_blocks_per_seq, num_tokens, num_seqs, num_heads, kv_heads, head_dim,
@@ -870,6 +912,8 @@ void quantize_and_scatter_kv(
             value_cache.data_ptr<uint8_t>(),
             slot_mapping.data_ptr<int64_t>(),
             precision_table.data_ptr<uint8_t>(),
+            nullptr,
+            nullptr,
             reinterpret_cast<const uint32_t*>(block_offsets.data_ptr<int>()),
             scale_table.data_ptr<float>(),
             max_abs.data_ptr<float>(),
@@ -962,6 +1006,297 @@ void derive_precision_kv(
     });
 }
 
+// ----------------------------------------------------------------------------
+// Per-group K precision (M1): derive per-(block, head, group) K formats.
+// ----------------------------------------------------------------------------
+void derive_precision_kv_groups(
+    at::Tensor& prefill_scratch, // [num_tokens, 2, num_kv_heads, head_dim]
+    at::Tensor& slot_mapping,    // [num_tokens] int64
+    at::Tensor& precision_table, // [num_blocks] uint8 (in/out; uniform default kept)
+    at::Tensor& k_fmt_table,     // [num_blocks, num_kv_heads, num_groups] uint8 (in/out)
+    at::Tensor& scale_table,     // float32 (used for the max-abs workspace options)
+    int64_t num_tokens,
+    int64_t k_default,
+    int64_t v_default,
+    double E,
+    int64_t k_cap_fmt)
+{
+    TORCH_CHECK(num_tokens > 0, "num_tokens must be positive");
+    TORCH_CHECK(prefill_scratch.is_contiguous(), "prefill_scratch must be contiguous");
+    TORCH_CHECK(slot_mapping.is_contiguous(), "slot_mapping must be contiguous");
+    TORCH_CHECK(precision_table.is_contiguous(), "precision_table must be contiguous");
+    TORCH_CHECK(k_fmt_table.is_contiguous(), "k_fmt_table must be contiguous");
+    TORCH_CHECK(k_fmt_table.scalar_type() == at::kByte, "k_fmt_table must be uint8");
+
+    const int num_kv_heads = static_cast<int>(prefill_scratch.size(2));
+    const int block_size = BLOCK_SIZE;
+    const int head_dim = static_cast<int>(prefill_scratch.size(3));
+    const int num_blocks = static_cast<int>(precision_table.size(0));
+    TORCH_CHECK(k_fmt_table.size(0) == num_blocks
+                && k_fmt_table.size(1) == num_kv_heads
+                && k_fmt_table.size(2) == psp_kv_num_groups(head_dim),
+                "k_fmt_table shape mismatch");
+
+    auto max_abs = at::zeros(
+        {2 * (int64_t)num_blocks * num_kv_heads * psp_kv_num_groups(head_dim)},
+        scale_table.options());
+
+    cudaStream_t stream = at::cuda::getCurrentCUDAStream().stream();
+    PSP_KV_DISPATCH_SCALAR(prefill_scratch, {
+        launch_derive_precision_groups<scalar_t>(
+            reinterpret_cast<const scalar_t*>(prefill_scratch.data_ptr()),
+            slot_mapping.data_ptr<int64_t>(),
+            precision_table.data_ptr<uint8_t>(),
+            k_fmt_table.data_ptr<uint8_t>(),
+            max_abs.data_ptr<float>(),
+            static_cast<int>(num_tokens), num_blocks, num_kv_heads, block_size, head_dim,
+            static_cast<int>(k_default), static_cast<int>(v_default),
+            static_cast<int>(k_cap_fmt), static_cast<float>(E), stream);
+    });
+}
+
+// Compute the packed-fp4 K row offsets [blocks, kv + 1] from the per-group
+// table (see compute_k_row_offsets_kernel).
+void compute_k_row_offsets(
+    at::Tensor& k_fmt_table,
+    at::Tensor& k_row_offsets,
+    int64_t num_kv_heads,
+    int64_t head_dim)
+{
+    TORCH_CHECK(k_fmt_table.scalar_type() == at::kByte, "k_fmt_table must be uint8");
+    TORCH_CHECK(k_row_offsets.scalar_type() == at::kInt, "k_row_offsets must be int32");
+    const int num_blocks = static_cast<int>(k_fmt_table.size(0));
+    cudaStream_t stream = at::cuda::getCurrentCUDAStream().stream();
+    launch_compute_k_row_offsets(
+        k_fmt_table.data_ptr<uint8_t>(),
+        k_row_offsets.data_ptr<int32_t>(),
+        num_blocks, static_cast<int>(num_kv_heads), static_cast<int>(head_dim),
+        stream);
+}
+
+// Prefill quantize+scatter honoring the per-group K table (mixed tables keep
+// fp8-width slots; fp4 groups use the low nibble).
+void quantize_and_scatter_kv_groups(
+    at::Tensor& prefill_scratch,
+    at::Tensor& key_cache,
+    at::Tensor& value_cache,
+    at::Tensor& block_tables,
+    at::Tensor& slot_mapping,
+    at::Tensor& precision_table,
+    at::Tensor& k_fmt_table,
+    at::Tensor& k_row_offsets,
+    at::Tensor& block_offsets,
+    at::Tensor& scale_table,
+    int64_t num_tokens,
+    int64_t format_generation)
+{
+    TORCH_CHECK(num_tokens > 0, "num_tokens must be positive");
+    TORCH_CHECK(num_tokens <= prefill_scratch.size(0),
+                "num_tokens exceeds prefill scratch capacity");
+    TORCH_CHECK(prefill_scratch.is_contiguous(), "prefill_scratch must be contiguous");
+    TORCH_CHECK(key_cache.is_contiguous(), "key_cache must be contiguous");
+    TORCH_CHECK(value_cache.is_contiguous(), "value_cache must be contiguous");
+    TORCH_CHECK(block_tables.is_contiguous(), "block_tables must be contiguous");
+    TORCH_CHECK(slot_mapping.is_contiguous(), "slot_mapping must be contiguous");
+    TORCH_CHECK(precision_table.is_contiguous(), "precision_table must be contiguous");
+    TORCH_CHECK(k_fmt_table.is_contiguous(), "k_fmt_table must be contiguous");
+    TORCH_CHECK(block_offsets.is_contiguous(), "block_offsets must be contiguous");
+    TORCH_CHECK(scale_table.is_contiguous(), "scale_table must be contiguous");
+    TORCH_CHECK(k_fmt_table.scalar_type() == at::kByte, "k_fmt_table must be uint8");
+    TORCH_CHECK(key_cache.scalar_type() == at::kByte, "key_cache must be uint8 (byte buffer)");
+    TORCH_CHECK(value_cache.scalar_type() == at::kByte, "value_cache must be uint8 (byte buffer)");
+
+    const int num_kv_heads = static_cast<int>(prefill_scratch.size(2));
+    const int block_size = BLOCK_SIZE;
+    const int head_dim = static_cast<int>(prefill_scratch.size(3));
+    const int num_blocks = static_cast<int>(precision_table.size(0));
+
+    auto max_abs = at::zeros({2 * (int64_t)num_blocks * num_kv_heads * psp_kv_num_groups(head_dim)}, scale_table.options());
+
+    cudaStream_t stream = at::cuda::getCurrentCUDAStream().stream();
+    PSP_KV_DISPATCH_SCALAR(prefill_scratch, {
+        launch_quantize_and_scatter<scalar_t>(
+            reinterpret_cast<const scalar_t*>(prefill_scratch.data_ptr()),
+            key_cache.data_ptr<uint8_t>(),
+            value_cache.data_ptr<uint8_t>(),
+            slot_mapping.data_ptr<int64_t>(),
+            precision_table.data_ptr<uint8_t>(),
+            k_fmt_table.data_ptr<uint8_t>(),
+            k_row_offsets.numel() > 0 ? k_row_offsets.data_ptr<int32_t>() : nullptr,
+            reinterpret_cast<const uint32_t*>(block_offsets.data_ptr<int>()),
+            scale_table.data_ptr<float>(),
+            max_abs.data_ptr<float>(),
+            static_cast<int>(num_tokens), num_blocks, num_kv_heads, block_size, head_dim,
+            static_cast<int>(format_generation), stream);
+    });
+}
+
+// Decode write-back honoring the per-group K table.
+void quantize_single_token_groups(
+    at::Tensor& key,
+    at::Tensor& value,
+    at::Tensor& key_cache,
+    at::Tensor& value_cache,
+    at::Tensor& slot_mapping,
+    at::Tensor& precision_table,
+    at::Tensor& k_fmt_table,
+    at::Tensor& k_row_offsets,
+    at::Tensor& block_offsets,
+    at::Tensor& scale_table,
+    int64_t format_generation)
+{
+    TORCH_CHECK(key.is_contiguous(), "key must be contiguous");
+    TORCH_CHECK(value.is_contiguous(), "value must be contiguous");
+    TORCH_CHECK(key_cache.scalar_type() == at::kByte, "key_cache must be uint8");
+    TORCH_CHECK(value_cache.scalar_type() == at::kByte, "value_cache must be uint8");
+    TORCH_CHECK(slot_mapping.scalar_type() == at::kLong, "slot_mapping must be int64");
+    TORCH_CHECK(precision_table.scalar_type() == at::kByte, "precision_table must be uint8");
+    TORCH_CHECK(k_fmt_table.scalar_type() == at::kByte, "k_fmt_table must be uint8");
+    TORCH_CHECK(block_offsets.scalar_type() == at::kInt, "block_offsets must be int32");
+    TORCH_CHECK(scale_table.scalar_type() == at::kFloat, "scale_table must be float32");
+
+    const int num_tokens = static_cast<int>(key.size(0));
+    const int num_kv_heads = static_cast<int>(key.size(1));
+    const int block_size = BLOCK_SIZE;
+    const int head_dim = static_cast<int>(key.size(2));
+    const int num_blocks = static_cast<int>(precision_table.size(0));
+
+    cudaStream_t stream = at::cuda::getCurrentCUDAStream().stream();
+    PSP_KV_DISPATCH_SCALAR(key, {
+        launch_quantize_single_token<scalar_t>(
+            reinterpret_cast<const scalar_t*>(key.data_ptr()),
+            reinterpret_cast<const scalar_t*>(value.data_ptr()),
+            key_cache.data_ptr<uint8_t>(),
+            value_cache.data_ptr<uint8_t>(),
+            slot_mapping.data_ptr<int64_t>(),
+            precision_table.data_ptr<uint8_t>(),
+            k_fmt_table.data_ptr<uint8_t>(),
+            k_row_offsets.numel() > 0 ? k_row_offsets.data_ptr<int32_t>() : nullptr,
+            reinterpret_cast<const uint32_t*>(block_offsets.data_ptr<int>()),
+            scale_table.data_ptr<float>(),
+            num_tokens, num_kv_heads, block_size, head_dim, num_blocks, stream);
+    });
+}
+
+// Scalar split-K decode over a mixed per-group-K table (M1: correctness path;
+// M2 moves the mixed table onto the tensor cores).
+void psp_attention_enhanced_mixed(
+    at::Tensor& query,
+    at::Tensor& key_cache,
+    at::Tensor& value_cache,
+    at::Tensor& block_tables,
+    at::Tensor& context_lens,
+    at::Tensor& precision_table,
+    at::Tensor& k_fmt_table,
+    at::Tensor& k_row_offsets,
+    at::Tensor& block_offsets,
+    at::Tensor& scale_table,
+    double softmax_scale,
+    int64_t num_kv_heads,
+    int64_t head_size,
+    int64_t sliding_window,
+    at::Tensor& out)
+{
+    TORCH_CHECK(query.is_contiguous(), "query must be contiguous");
+    TORCH_CHECK(key_cache.is_contiguous(), "key_cache must be contiguous");
+    TORCH_CHECK(value_cache.is_contiguous(), "value_cache must be contiguous");
+    TORCH_CHECK(block_tables.is_contiguous(), "block_tables must be contiguous");
+    TORCH_CHECK(context_lens.is_contiguous(), "context_lens must be contiguous");
+    TORCH_CHECK(precision_table.is_contiguous(), "precision_table must be contiguous");
+    TORCH_CHECK(k_fmt_table.is_contiguous(), "k_fmt_table must be contiguous");
+    TORCH_CHECK(k_fmt_table.scalar_type() == at::kByte, "k_fmt_table must be uint8");
+    TORCH_CHECK(block_offsets.is_contiguous(), "block_offsets must be contiguous");
+    TORCH_CHECK(scale_table.is_contiguous(), "scale_table must be contiguous");
+    TORCH_CHECK(query.scalar_type() == at::kHalf || query.scalar_type() == at::kBFloat16,
+                "PSP-KV mixed decode supports float16/bfloat16 queries only");
+    TORCH_CHECK(query.scalar_type() == out.scalar_type(), "query and out dtype mismatch");
+    TORCH_CHECK(key_cache.scalar_type() == at::kByte, "key_cache must be uint8 (byte buffer)");
+    TORCH_CHECK(value_cache.scalar_type() == at::kByte, "value_cache must be uint8 (byte buffer)");
+
+    const int num_tokens = static_cast<int>(query.size(0));
+    const int num_heads = static_cast<int>(query.size(1));
+    const int num_blocks = static_cast<int>(precision_table.size(0));
+    const int kv_heads = static_cast<int>(num_kv_heads);
+    const int head_dim = static_cast<int>(head_size);
+    const int num_seqs = static_cast<int>(block_tables.size(0));
+
+    TORCH_CHECK(context_lens.size(0) == num_seqs, "context_lens count mismatch with num_seqs");
+    TORCH_CHECK(num_tokens == num_seqs, "Decode attention requires num_tokens == num_seqs");
+    TORCH_CHECK(k_fmt_table.size(0) == num_blocks
+                && k_fmt_table.size(1) == kv_heads
+                && k_fmt_table.size(2) == psp_kv_num_groups(head_dim),
+                "k_fmt_table shape mismatch");
+
+    // Mixed per-group-K tables run on the fp8pv tensor-core kernel when its
+    // guards hold (GQA >= 2, head_dim <= 256, no sliding window): the staging
+    // loop dequantizes each K group with its own format/scale into the fp16
+    // tile and the QK MMA is unchanged. Otherwise fall back to the scalar
+    // split-K kernel below. V is fp4 by construction on the mixed path.
+    // The staging is shared across the CTA, so it amortizes over the whole
+    // batch regardless of GQA: measured 2.95x faster than the scalar kernel
+    // at GQA 2 (Qwen3-0.6B). PSPKV_MIXED_MIN_GQA raises the guard for
+    // experiments.
+    const int gqa = num_heads / kv_heads;
+    int min_gqa = 2;
+    if (getenv("PSPKV_MIXED_MIN_GQA")) {
+        min_gqa = atoi(getenv("PSPKV_MIXED_MIN_GQA"));
+    }
+    const int tc_num_splits = getenv("PSPKV_TC_NUM_SPLITS")
+        ? atoi(getenv("PSPKV_TC_NUM_SPLITS")) : 16;
+    cudaStream_t stream = at::cuda::getCurrentCUDAStream().stream();
+    if (getenv("PSPKV_MIXED_SCALAR") == nullptr
+        && gqa >= min_gqa && head_dim <= 256 && sliding_window <= 0) {
+        auto tc_partials = psp_tc_partials_buffer(
+            (int64_t)num_seqs * kv_heads * tc_num_splits * gqa
+                * (2 + head_dim),
+            key_cache.device());
+        PSP_KV_DISPATCH_HALF_BF16(query, {
+            launch_paged_attention_enhanced_fp8pv_tc<scalar_t>(
+                reinterpret_cast<scalar_t*>(out.data_ptr()),
+                reinterpret_cast<const scalar_t*>(query.data_ptr()),
+                key_cache.data_ptr<uint8_t>(),
+                value_cache.data_ptr<uint8_t>(),
+                block_tables.data_ptr<int>(),
+                context_lens.data_ptr<int>(),
+                reinterpret_cast<const uint32_t*>(block_offsets.data_ptr<int>()),
+                scale_table.data_ptr<float>(),
+                precision_table.data_ptr<uint8_t>(),
+                k_fmt_table.data_ptr<uint8_t>(),
+                k_row_offsets.numel() > 0 ? k_row_offsets.data_ptr<int32_t>() : nullptr,
+                tc_partials.data_ptr<float>(),
+                static_cast<int>(block_tables.size(1)), num_seqs, num_heads,
+                kv_heads, head_dim,
+                static_cast<float>(softmax_scale), /*fp8_fmt=*/1, /*k_fmt=*/1,
+                num_blocks, tc_num_splits, stream);
+        });
+        return;
+    }
+
+    // Split-K x split-H scratch: [num_seqs*num_heads*2*2, 2+head_dim/2] partial.
+    auto partials = at::empty(
+        {(int64_t)num_seqs * num_heads * 2 * 2 * (2 + head_dim / 2)},
+        at::TensorOptions().dtype(at::kFloat).device(key_cache.device()));
+    PSP_KV_DISPATCH_SCALAR(query, {
+        launch_paged_attention_enhanced<scalar_t>(
+            reinterpret_cast<scalar_t*>(out.data_ptr()),
+            reinterpret_cast<const scalar_t*>(query.data_ptr()),
+            key_cache.data_ptr<uint8_t>(),
+            value_cache.data_ptr<uint8_t>(),
+            scale_table.data_ptr<float>(),
+            scale_table.data_ptr<float>() + (int64_t)num_blocks * kv_heads * psp_kv_num_groups(head_dim),
+            block_tables.data_ptr<int>(),
+            context_lens.data_ptr<int>(),
+            precision_table.data_ptr<uint8_t>(),
+            k_fmt_table.data_ptr<uint8_t>(),
+            reinterpret_cast<const uint32_t*>(block_offsets.data_ptr<int>()),
+            partials.data_ptr<float>(),
+            static_cast<int>(block_tables.size(1)), num_tokens, num_seqs, num_heads,
+            kv_heads, head_dim,
+            static_cast<float>(softmax_scale), static_cast<int>(sliding_window),
+            num_blocks, stream);
+    });
+}
+
 // Decode derive: adapt a new block's K/V precision from the first token's
 // magnitude (and refresh its scale), so decode-generated KV is predicted the
 // same way prefill KV is. Called only when adaptive precision is enabled.
@@ -1042,6 +1377,8 @@ void quantize_single_token(
             value_cache.data_ptr<uint8_t>(),
             slot_mapping.data_ptr<int64_t>(),
             precision_table.data_ptr<uint8_t>(),
+            nullptr,
+            nullptr,
             reinterpret_cast<const uint32_t*>(block_offsets.data_ptr<int>()),
             scale_table.data_ptr<float>(),
             num_tokens, num_kv_heads, block_size, head_dim, num_blocks, stream);
@@ -1093,6 +1430,8 @@ void psp_dequantize_prefix(
     at::Tensor& precision_table,  // [num_blocks] uint8
     at::Tensor& block_offsets,    // [num_blocks] int32 byte offsets
     at::Tensor& scale_table,      // [num_blocks, num_kv_heads] float32
+    at::Tensor& k_fmt_table,      // [blocks, kv, groups] uint8 or empty
+    at::Tensor& k_row_offsets,    // [blocks, kv + 1] int32 or empty
     int64_t num_kv_heads,
     int64_t block_size,
     int64_t head_size,
@@ -1109,6 +1448,7 @@ void psp_dequantize_prefix(
 
     const int n_blk = static_cast<int>(block_table.size(0));
     const int num_blocks = static_cast<int>(precision_table.size(0));
+    const uint8_t* kfmt = k_fmt_table.numel() > 0 ? k_fmt_table.data_ptr<uint8_t>() : nullptr;
     cudaStream_t stream = at::cuda::getCurrentCUDAStream().stream();
     PSP_KV_DISPATCH_SCALAR(k_out, {
         launch_dequant_prefix<scalar_t>(
@@ -1118,6 +1458,8 @@ void psp_dequantize_prefix(
             precision_table.data_ptr<uint8_t>(),
             reinterpret_cast<const uint32_t*>(block_offsets.data_ptr<int>()),
             scale_table.data_ptr<float>(),
+            kfmt,
+            k_row_offsets.numel() > 0 ? k_row_offsets.data_ptr<int32_t>() : nullptr,
             reinterpret_cast<scalar_t*>(k_out.data_ptr()),
             reinterpret_cast<scalar_t*>(v_out.data_ptr()),
             n_blk, num_blocks, static_cast<int>(num_kv_heads),
@@ -1134,6 +1476,8 @@ void psp_dequantize_prefix_batch(
     at::Tensor& precision_table,  // [num_blocks] uint8
     at::Tensor& block_offsets,    // [num_blocks] int32 byte offsets
     at::Tensor& scale_table,      // [num_blocks, num_kv_heads] float32
+    at::Tensor& k_fmt_table,      // [blocks, kv, groups] uint8 or empty
+    at::Tensor& k_row_offsets,    // [blocks, kv + 1] int32 or empty
     int64_t num_kv_heads,
     int64_t block_size,
     int64_t head_size,
@@ -1153,6 +1497,7 @@ void psp_dequantize_prefix_batch(
     const int num_seqs = static_cast<int>(block_tables.size(0));
     const int max_blocks_per_seq = static_cast<int>(block_tables.size(1));
     const int num_blocks = static_cast<int>(precision_table.size(0));
+    const uint8_t* kfmt = k_fmt_table.numel() > 0 ? k_fmt_table.data_ptr<uint8_t>() : nullptr;
     cudaStream_t stream = at::cuda::getCurrentCUDAStream().stream();
     PSP_KV_DISPATCH_SCALAR(k_out, {
         launch_dequant_prefix_batch<scalar_t>(
@@ -1164,6 +1509,8 @@ void psp_dequantize_prefix_batch(
             precision_table.data_ptr<uint8_t>(),
             reinterpret_cast<const uint32_t*>(block_offsets.data_ptr<int>()),
             scale_table.data_ptr<float>(),
+            kfmt,
+            k_row_offsets.numel() > 0 ? k_row_offsets.data_ptr<int32_t>() : nullptr,
             reinterpret_cast<scalar_t*>(k_out.data_ptr()),
             reinterpret_cast<scalar_t*>(v_out.data_ptr()),
             num_seqs, max_blocks_per_seq, num_blocks,
@@ -1438,6 +1785,8 @@ TORCH_LIBRARY(psp_kv, m) {
         "Tensor precision_table, "
         "Tensor block_offsets, "
         "Tensor scale_table, "
+        "Tensor k_fmt_table, "
+        "Tensor k_row_offsets, "
         "int num_kv_heads, "
         "int block_size, "
         "int head_size, "
@@ -1455,6 +1804,8 @@ TORCH_LIBRARY(psp_kv, m) {
         "Tensor precision_table, "
         "Tensor block_offsets, "
         "Tensor scale_table, "
+        "Tensor k_fmt_table, "
+        "Tensor k_row_offsets, "
         "int num_kv_heads, "
         "int block_size, "
         "int head_size, "
@@ -1494,6 +1845,78 @@ TORCH_LIBRARY(psp_kv, m) {
         "int num_query_tokens, "
         "Tensor! out"
         ") -> ()");
+
+    m.def(
+        "derive_precision_kv_groups("
+        "Tensor prefill_scratch, "
+        "Tensor slot_mapping, "
+        "Tensor! precision_table, "
+        "Tensor! k_fmt_table, "
+        "Tensor scale_table, "
+        "int num_tokens, "
+        "int k_default, "
+        "int v_default, "
+        "float E, "
+        "int k_cap_fmt"
+        ") -> ()");
+
+    m.def(
+        "compute_k_row_offsets("
+        "Tensor k_fmt_table, "
+        "Tensor! k_row_offsets, "
+        "int num_kv_heads, "
+        "int head_dim"
+        ") -> ()");
+
+    m.def(
+        "quantize_and_scatter_kv_groups("
+        "Tensor prefill_scratch, "
+        "Tensor! key_cache, "
+        "Tensor! value_cache, "
+        "Tensor block_tables, "
+        "Tensor slot_mapping, "
+        "Tensor precision_table, "
+        "Tensor k_fmt_table, "
+        "Tensor k_row_offsets, "
+        "Tensor block_offsets, "
+        "Tensor! scale_table, "
+        "int num_tokens, "
+        "int format_generation"
+        ") -> ()");
+
+    m.def(
+        "quantize_single_token_groups("
+        "Tensor key, "
+        "Tensor value, "
+        "Tensor! key_cache, "
+        "Tensor! value_cache, "
+        "Tensor slot_mapping, "
+        "Tensor precision_table, "
+        "Tensor k_fmt_table, "
+        "Tensor k_row_offsets, "
+        "Tensor block_offsets, "
+        "Tensor scale_table, "
+        "int format_generation"
+        ") -> ()");
+
+    m.def(
+        "psp_attention_enhanced_mixed("
+        "Tensor query, "
+        "Tensor key_cache, "
+        "Tensor value_cache, "
+        "Tensor block_tables, "
+        "Tensor context_lens, "
+        "Tensor precision_table, "
+        "Tensor k_fmt_table, "
+        "Tensor k_row_offsets, "
+        "Tensor block_offsets, "
+        "Tensor scale_table, "
+        "float softmax_scale, "
+        "int num_kv_heads, "
+        "int head_size, "
+        "int sliding_window, "
+        "Tensor! out"
+        ") -> ()");
 }
 
 TORCH_LIBRARY_IMPL(psp_kv, CUDA, m) {
@@ -1511,4 +1934,9 @@ TORCH_LIBRARY_IMPL(psp_kv, CUDA, m) {
     m.impl("psp_dequantize_prefix", &psp_kv::psp_dequantize_prefix);
     m.impl("psp_dequantize_prefix_batch", &psp_kv::psp_dequantize_prefix_batch);
     m.impl("psp_attention_uniform", &psp_kv::psp_attention_uniform);
+    m.impl("derive_precision_kv_groups", &psp_kv::derive_precision_kv_groups);
+    m.impl("compute_k_row_offsets", &psp_kv::compute_k_row_offsets);
+    m.impl("quantize_and_scatter_kv_groups", &psp_kv::quantize_and_scatter_kv_groups);
+    m.impl("quantize_single_token_groups", &psp_kv::quantize_single_token_groups);
+    m.impl("psp_attention_enhanced_mixed", &psp_kv::psp_attention_enhanced_mixed);
 }

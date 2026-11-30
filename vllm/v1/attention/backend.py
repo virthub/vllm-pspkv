@@ -483,6 +483,7 @@ class CommonAttentionMetadata:
     format_generation: int = 1
     """0=Basic, 1=Enhanced, 2=BT-KV; selects the PSP-KV kernel family."""
     block_offsets: torch.Tensor | None = None
+    k_row_offsets: torch.Tensor | None = None
     """(max_num_blocks,) int32 per-block byte offsets into the KV byte buffer."""
     precision_is_lossless: bool = False
     """True when every block's inner precision is lossless (FMT=0)."""
@@ -498,6 +499,11 @@ class CommonAttentionMetadata:
     """True when any K block is lossless (FMT=0)."""
     precision_v_lossless: bool = False
     """True when any V block is lossless (FMT=0)."""
+    k_fmt_table: torch.Tensor | None = None
+    """(max_num_blocks, num_kv_heads, num_groups) uint8 per-group K formats
+    for the mixed adaptive tables (1=fp8 e4m3, 3=fp4); None for uniform tables."""
+    precision_k_mixed: bool = False
+    """True when the per-group K table carries fp4 groups (mixed decode)."""
     k_cache_bytes: int = 0
     """Byte footprint of the K region in the flat [K_bytes | V_bytes] cache."""
     v_cache_bytes: int = 0
@@ -580,6 +586,7 @@ class CommonAttentionMetadata:
             tma_descriptors=self.tma_descriptors,
             format_generation=self.format_generation,
             block_offsets=self.block_offsets,
+            k_row_offsets=self.k_row_offsets,
             precision_is_lossless=self.precision_is_lossless,
             precision_fp8_fmt=self.precision_fp8_fmt,
             precision_v_fmt=self.precision_v_fmt,
@@ -587,6 +594,8 @@ class CommonAttentionMetadata:
             precision_int_fmt=self.precision_int_fmt,
             precision_k_lossless=self.precision_k_lossless,
             precision_v_lossless=self.precision_v_lossless,
+            k_fmt_table=self.k_fmt_table,
+            precision_k_mixed=self.precision_k_mixed,
             k_cache_bytes=self.k_cache_bytes,
             v_cache_bytes=self.v_cache_bytes,
         )

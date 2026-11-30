@@ -197,7 +197,8 @@ def _dequant_one_block(cache: torch.Tensor, off: int, fmt: int,
 
 def _dequant_prefix(k_cache, v_cache, block_tables, precision_table,
                     scale_table, block_offsets, seq_idx, context_len,
-                    num_kv_heads, head_size, block_size, dtype):
+                    num_kv_heads, head_size, block_size, dtype,
+                    k_fmt_table=None, k_row_offsets=None):
     """Dequantize one request's cached prefix into [num_kv_heads, ctx, head_size]."""
     if context_len <= 0:
         return None, None
@@ -209,8 +210,18 @@ def _dequant_prefix(k_cache, v_cache, block_tables, precision_table,
     k_out = torch.empty(n_blk, num_kv_heads, block_size, head_size,
                         dtype=dtype, device=k_cache.device)
     v_out = torch.empty_like(k_out)
+    k_fmt = (
+        k_fmt_table if k_fmt_table is not None
+        else torch.empty(0, dtype=torch.uint8, device=k_cache.device)
+    )
+    k_ro = (
+        k_row_offsets
+        if k_row_offsets is not None and k_row_offsets.numel() > 0
+        else torch.empty(0, dtype=torch.int32, device=k_cache.device)
+    )
     _get_psp_kv_ops().psp_dequantize_prefix(
         k_cache, v_cache, bids, precision_table, block_offsets, scale_table,
+        k_fmt, k_ro,
         num_kv_heads, block_size, head_size, k_out, v_out)
     k = k_out.permute(1, 0, 2, 3).reshape(
         num_kv_heads, n_blk * block_size, head_size)[:, :context_len].contiguous()
@@ -378,6 +389,21 @@ class PSPKVAttentionImpl(AttentionImpl[PSPKVAttentionMetadata]):
         self.num_queries_per_kv = self.num_heads // self.num_kv_heads
         self.kv_cache_dtype = kv_cache_dtype
         self.kv_sharing_target_layer_name = kv_sharing_target_layer_name
+        # The PSP-KV decode kernels apply no positional bias and no logits
+        # cap; accept them silently would mis-decode models that need either.
+        # Reject at construction (fail closed) like speculative decoding.
+        if alibi_slopes:
+            raise NotImplementedError(
+                "PSP_KV does not implement ALiBi: its kernels apply no "
+                "positional bias, so a model with alibi_slopes would decode "
+                "wrong numerics. Run it on a different attention backend."
+            )
+        if logits_soft_cap:
+            raise NotImplementedError(
+                "PSP_KV does not implement logits soft-capping; a model with "
+                "a logits_soft_cap would decode wrong numerics. Run it on a "
+                "different attention backend."
+            )
         if alibi_slopes is not None:
             alibi_slopes = torch.tensor(alibi_slopes, dtype=torch.float32)
         self.alibi_slopes = alibi_slopes
@@ -459,14 +485,20 @@ class PSPKVAttentionImpl(AttentionImpl[PSPKVAttentionMetadata]):
         # `scale` argument), not on the Attention layer.
         softmax_scale = self.scale
 
-        # Per-layer K/V scales: the runner stores the scale table with a
-        # leading layer dimension; slice out this layer's scales (the tests
-        # pass a 2D table, which is left as-is).
+        # Per-layer tables: the runner stores scale/precision tables with a
+        # leading layer dimension; slice out this layer's rows (the tests pass
+        # tables without the layer dimension, which are left as-is).
+        layer_name = getattr(layer, "layer_name", None)
+        layer_idx = extract_layer_index(layer_name) if layer_name is not None else 0
         scale_table = getattr(meta, "scale_table", None)
         if scale_table is not None and scale_table.dim() == 4:
-            layer_name = getattr(layer, "layer_name", None)
-            layer_idx = extract_layer_index(layer_name) if layer_name is not None else 0
             scale_table = scale_table[layer_idx]
+        precision_table = getattr(meta, "precision_table", None)
+        if precision_table is not None and precision_table.dim() == 2:
+            precision_table = precision_table[layer_idx]
+        k_fmt_table = getattr(meta, "k_fmt_table", None)
+        if k_fmt_table is not None and k_fmt_table.dim() == 4:
+            k_fmt_table = k_fmt_table[layer_idx]
 
         # ----- Locate the PSP-KV op namespace -----
         # The wrapper registers ops under `torch.ops.psp_kv.*`.
@@ -474,13 +506,13 @@ class PSPKVAttentionImpl(AttentionImpl[PSPKVAttentionMetadata]):
 
         # ----- Resolve per-block byte offsets -----
         block_size = PSP_KV_BLOCK_SIZE  # PSP-KV block size
-        num_blocks = meta.precision_table.numel()
+        num_blocks = precision_table.numel()
         block_offsets = getattr(meta, "block_offsets", None)
         if block_offsets is None:
             # Fallback for callers that don't pass block_offsets through the
             # metadata (e.g. unit tests): derive a uniform stride from the
             # leading block's precision.
-            prec = int(meta.precision_table[0].item()) if num_blocks > 0 else 1
+            prec = int(precision_table[0].item()) if num_blocks > 0 else 1
             if prec == 0:
                 elem_bytes = query.element_size()
             elif prec == 3:
@@ -554,15 +586,43 @@ class PSPKVAttentionImpl(AttentionImpl[PSPKVAttentionMetadata]):
             # inside the C++ quantize_single_token kernel (per-group for both
             # int8 and int4) when the block scale is still at its 0.0/1.0
             # sentinel. This removes the per-layer Python torch-op pass that
-            # used to dominate the int8 decode step.
-            ops.quantize_single_token(
-                key.contiguous(), value.contiguous(), k_cache, v_cache,
-                slot_mapping,
-                meta.precision_table,
-                block_offsets,
-                scale_table,
-                format_gen,
-            )
+            # used to dominate the int8 decode step. Mixed per-group-K tables
+            # write back through the groups variant.
+            if getattr(meta, "precision_k_mixed", False):
+                if k_fmt_table is None:
+                    raise RuntimeError(
+                        "PSP-KV mixed per-group decode requires the "
+                        "k_fmt_table in the attention metadata."
+                    )
+                k_ro = getattr(meta, "k_row_offsets", None)
+                if os.environ.get("PSPKV_FORCE_EMPTY_RO") == "1":
+                    k_ro = None
+                if k_ro is not None and k_ro.dim() == 3:
+                    k_ro = k_ro[layer_idx]
+                k_ro_arg = (
+                    k_ro
+                    if k_ro is not None and k_ro.numel() > 0
+                    else torch.empty(0, dtype=torch.int32, device=k_cache.device)
+                )
+                ops.quantize_single_token_groups(
+                    key.contiguous(), value.contiguous(), k_cache, v_cache,
+                    slot_mapping,
+                    precision_table,
+                    k_fmt_table,
+                    k_ro_arg,
+                    block_offsets,
+                    scale_table,
+                    format_gen,
+                )
+            else:
+                ops.quantize_single_token(
+                    key.contiguous(), value.contiguous(), k_cache, v_cache,
+                    slot_mapping,
+                    precision_table,
+                    block_offsets,
+                    scale_table,
+                    format_gen,
+                )
         if timing:
             torch.cuda.synchronize()
             _t1 = time.perf_counter()
@@ -572,6 +632,72 @@ class PSPKVAttentionImpl(AttentionImpl[PSPKVAttentionMetadata]):
                 query, k_cache, v_cache, block_tables, context_lens,
                 meta, num_kv_heads, head_size, output, scale_table,
                 softmax_scale)
+
+        # Mixed per-group-K tables (adaptive precision): decode on the scalar
+        # split-K kernel that reads one format per (block, head, group).
+        if getattr(meta, "precision_k_mixed", False):
+            if k_fmt_table is None or scale_table is None:
+                raise RuntimeError(
+                    "PSP-KV mixed per-group decode requires k_fmt_table and "
+                    "scale_table in the attention metadata."
+                )
+            k_ro = getattr(meta, "k_row_offsets", None)
+            if os.environ.get("PSPKV_FORCE_EMPTY_RO") == "1":
+                k_ro = None
+            if k_ro is not None and k_ro.dim() == 3:
+                k_ro = k_ro[layer_idx]
+            k_ro_arg = (
+                k_ro
+                if k_ro is not None and k_ro.numel() > 0
+                else torch.empty(0, dtype=torch.int32, device=k_cache.device)
+            )
+            ops.psp_attention_enhanced_mixed(
+                query, k_cache, v_cache, block_tables, context_lens,
+                precision_table, k_fmt_table, k_ro_arg, block_offsets,
+                scale_table, softmax_scale, num_kv_heads, head_size,
+                self.sliding_window[0] + self.sliding_window[1] + 1,
+                output,
+            )
+            # PSPKV_MIXED_CROSSCHECK=1: re-run the same decode through the
+            # scalar fallback and report the max deviation on real data.
+            if os.environ.get("PSPKV_MIXED_CROSSCHECK") == "1":
+                scalar_out = torch.empty_like(output)
+                os.environ["PSPKV_MIXED_SCALAR"] = "1"
+                ops.psp_attention_enhanced_mixed(
+                    query, k_cache, v_cache, block_tables, context_lens,
+                    precision_table, k_fmt_table, k_ro_arg, block_offsets,
+                    scale_table, softmax_scale, num_kv_heads, head_size,
+                    self.sliding_window[0] + self.sliding_window[1] + 1,
+                    scalar_out,
+                )
+                del os.environ["PSPKV_MIXED_SCALAR"]
+                tc = output.float()
+                sc = scalar_out.float()
+                print(
+                    f"[crosscheck] layer={layer_name} tc_nan={bool(tc.isnan().any().item())} "
+                    f"sc_nan={bool(sc.isnan().any().item())} "
+                    f"max_diff={(tc - sc).abs().max().item():.6e} "
+                    f"tc_absmax={tc.abs().max().item():.3e}",
+                    flush=True,
+                )
+            if timing:
+                torch.cuda.synchronize()
+                _t2 = time.perf_counter()
+                _time_acc["q"] += _t1 - _t0
+                _time_acc["a"] += _t2 - _t1
+                _time_acc["layers"] += 1
+                if _time_acc["layers"] >= 36:
+                    _time_acc["steps"] += 1
+                    _time_acc["layers"] = 0
+                    if _time_acc["steps"] % 4 == 0:
+                        q_ms = _time_acc["q"] / _time_acc["steps"] * 1e3
+                        a_ms = _time_acc["a"] / _time_acc["steps"] * 1e3
+                        print(
+                            f"PSPKV_TIME quantize={q_ms:.2f}ms attention={a_ms:.2f}ms"
+                            " per step",
+                            flush=True,
+                        )
+            return output
 
         # ----- Dispatch to the correct PSP-KV kernel -----
         # Lossless (fp16/bf16 cache) goes through the tensor-core lossless
@@ -591,7 +717,7 @@ class PSPKVAttentionImpl(AttentionImpl[PSPKVAttentionMetadata]):
                 scale_table = torch.ones(num_blocks, num_kv_heads,
                                          dtype=torch.float32, device=query.device)
             ops.psp_dequantize_kv(
-                k_cache, v_cache, block_offsets, meta.precision_table,
+                k_cache, v_cache, block_offsets, precision_table,
                 scale_table, num_blocks, num_kv_heads, block_size, head_size,
                 k_staging, v_staging,
             )
@@ -646,7 +772,7 @@ class PSPKVAttentionImpl(AttentionImpl[PSPKVAttentionMetadata]):
                     v_cache,
                     block_tables,
                     context_lens,
-                    meta.precision_table,
+                    precision_table,
                     block_offsets,
                     scale_table,
                     softmax_scale,
@@ -666,7 +792,7 @@ class PSPKVAttentionImpl(AttentionImpl[PSPKVAttentionMetadata]):
                     v_cache,
                     block_tables,
                     context_lens,
-                    meta.precision_table,
+                    precision_table,
                     block_offsets,
                     scale_table,
                     softmax_scale,
@@ -700,7 +826,7 @@ class PSPKVAttentionImpl(AttentionImpl[PSPKVAttentionMetadata]):
                 v_cache,
                 block_tables,
                 context_lens,
-                meta.precision_table,
+                precision_table,
                 block_offsets,
                 scale_table,
                 meta.tma_descriptors,
@@ -735,7 +861,7 @@ class PSPKVAttentionImpl(AttentionImpl[PSPKVAttentionMetadata]):
         if envs.PSPKV_VERIFY and slot_mapping is not None:
             _verify_fp32_closeness(
                 query, k_cache, v_cache, block_tables, context_lens,
-                meta.precision_table, scale_table, block_offsets,
+                precision_table, scale_table, block_offsets,
                 num_kv_heads, softmax_scale, output, format_gen,
                 self.sliding_window[0] + self.sliding_window[1] + 1)
 
@@ -764,7 +890,11 @@ class PSPKVAttentionImpl(AttentionImpl[PSPKVAttentionMetadata]):
         """
         from vllm.vllm_flash_attn import flash_attn_varlen_func
 
-        num_blocks = meta.precision_table.numel()
+        p_meta = getattr(meta, "precision_table", None)
+        num_blocks = (
+            int(p_meta.size(1)) if p_meta is not None and p_meta.dim() == 2
+            else int(p_meta.numel()) if p_meta is not None else 0
+        )
         page_size = PSP_KV_BLOCK_SIZE
 
         # Quantize Q to fp8 e4m3 with a uniform per-batch scale.
@@ -846,10 +976,23 @@ class PSPKVAttentionImpl(AttentionImpl[PSPKVAttentionMetadata]):
             ctx_t = context_lens.to(torch.int32)
             offs_t = torch.tensor(out_offsets[:num_reqs], dtype=torch.int32,
                                   device=query.device)
+            p_meta = getattr(meta, "precision_table", None)
+            p_slice = (
+                p_meta[0] if p_meta is not None and p_meta.dim() == 2 else p_meta
+            )
+            k_meta = getattr(meta, "k_fmt_table", None)
+            k_slice = (
+                k_meta[0] if k_meta is not None and k_meta.dim() == 4
+                else torch.empty(0, dtype=torch.uint8, device=query.device)
+            )
+            k_ro2 = (
+                torch.empty(0, dtype=torch.int32, device=query.device)
+            )
             _get_psp_kv_ops().psp_dequantize_prefix_batch(
                 k_cache, v_cache, block_tables[:, :max_blocks].contiguous(),
-                ctx_t, offs_t, meta.precision_table, block_offsets,
-                scale_table, num_kv_heads, block_size, head_size,
+                ctx_t, offs_t, p_slice, block_offsets,
+                scale_table, k_slice, k_ro2,
+                num_kv_heads, block_size, head_size,
                 k_pre, v_pre)
 
         # Gather the valid tokens (the pre-write already placed the current
@@ -916,11 +1059,18 @@ class PSPKVAttentionImpl(AttentionImpl[PSPKVAttentionMetadata]):
         # quantize them afterwards (the scratch is read by quantize_and_scatter_kv).
         scratch = _prefill_kv_scratch
         layer_idx = extract_layer_index(layer.layer_name) if scratch is not None else -1
+        # Per-layer tables: slice this layer's rows like forward() does.
         scale_table = getattr(meta, "scale_table", None)
         if scale_table is not None and scale_table.dim() == 4:
             layer_name = getattr(layer, "layer_name", None)
             layer_idx = extract_layer_index(layer_name) if layer_name is not None else 0
             scale_table = scale_table[layer_idx]
+        precision_table = getattr(meta, "precision_table", None)
+        if precision_table is not None and precision_table.dim() == 2:
+            precision_table = precision_table[layer_idx]
+        k_fmt_table = getattr(meta, "k_fmt_table", None)
+        if k_fmt_table is not None and k_fmt_table.dim() == 4:
+            k_fmt_table = k_fmt_table[layer_idx]
         if scratch is not None:
             scratch[layer_idx, :total_q, 0].copy_(key)
             scratch[layer_idx, :total_q, 1].copy_(value)
@@ -979,7 +1129,7 @@ class PSPKVAttentionImpl(AttentionImpl[PSPKVAttentionMetadata]):
             sub_out = torch.empty_like(sub_q)
             _get_psp_kv_ops().psp_attention_enhanced_mt(
                 sub_q, sub_k, sub_v, k_cache, v_cache, sub_bt, sub_ctx,
-                meta.precision_table, block_offsets, scale_table,
+                precision_table, block_offsets, scale_table,
                 scale, num_kv_heads, head_size,
                 getattr(meta, "precision_fp8_fmt", 1), N, sub_out)
             off = 0
@@ -1013,10 +1163,23 @@ class PSPKVAttentionImpl(AttentionImpl[PSPKVAttentionMetadata]):
                                       device=query.device)
             offs_t = torch.tensor(out_offsets[:len(rest_idx)], dtype=torch.int32,
                                   device=query.device)
+            k_fmt_arg = (
+                k_fmt_table if k_fmt_table is not None
+                else torch.empty(0, dtype=torch.uint8, device=query.device)
+            )
+            k_ro_meta = getattr(meta, "k_row_offsets", None)
+            if k_ro_meta is not None and k_ro_meta.dim() == 3:
+                k_ro_meta = k_ro_meta[layer_idx]
+            k_ro_arg2 = (
+                k_ro_meta
+                if k_ro_meta is not None and k_ro_meta.numel() > 0
+                else torch.empty(0, dtype=torch.int32, device=query.device)
+            )
             _get_psp_kv_ops().psp_dequantize_prefix_batch(
                 k_cache, v_cache, rest_bt[:, :max_blocks].contiguous(),
-                ctx_lens_t, offs_t, meta.precision_table, block_offsets,
-                scale_table, num_kv_heads, block_size, head_size,
+                ctx_lens_t, offs_t, precision_table, block_offsets,
+                scale_table, k_fmt_arg, k_ro_arg2,
+                num_kv_heads, block_size, head_size,
                 k_pre_big, v_pre_big)
 
         rest_q = torch.cat([query[qs_cpu[i]:qs_cpu[i + 1]] for i in rest_idx], dim=0)

@@ -133,6 +133,7 @@ __global__ void estimate_decode_block_scales_kernel(
 __global__ void finalize_block_scales_kernel(
     const float* __restrict__ max_abs,             // [2, num_blocks, num_kv_heads, num_groups] (K | V)
     const uint8_t* __restrict__ precision_table,   // [num_blocks] packed
+    const uint8_t* __restrict__ k_fmt_table,       // [num_blocks, kv_heads, groups] or nullptr
     float* __restrict__ scale_table,               // [2, num_blocks, num_kv_heads, num_groups] (K | V)
     int num_blocks, int num_kv_heads, int head_dim, int per_group_fp8)
 {
@@ -148,12 +149,14 @@ __global__ void finalize_block_scales_kernel(
         float scale;
         if (fmt == 0) {
             scale = 1.0f;  // lossless: no quantization
-        } else if (fmt == 3 || fmt == 4 || per_group_fp8) {
+        } else if (fmt == 3 || fmt == 4 || per_group_fp8 || k_fmt_table != nullptr) {
             // fp4/int8: per-scale-group (16-dim) scale. int8 must track the K
             // cache's per-channel dynamic range (a single head-level max is ~8x
             // coarser than fp8's per-group scale and loses accuracy).
             // PSPKV_SCALE_PER_GROUP_FP8 opts fp8 into the same layout; the
             // tensor-core kernels then have to apply the scale per group.
+            // Mixed per-group tables always use per-group scales (the mixed
+            // decode path reads one scale per group).
             scale = max_abs[m_base + idx] / psp_kv_fp_max(fmt);
         } else {
             // fp8: broadcast the head's max-abs across its groups so the
@@ -171,8 +174,10 @@ __global__ void finalize_block_scales_kernel(
     };
 
     const int vb = num_blocks * stride;
-    finalize(psp_kv_fmt_k(packed), 0, 0);        // K
-    finalize(psp_kv_fmt_v(packed), vb, vb);      // V
+    const int k_fmt = (k_fmt_table != nullptr) ? (int)k_fmt_table[idx]
+                                               : psp_kv_fmt_k(packed);
+    finalize(k_fmt, 0, 0);                         // K
+    finalize(psp_kv_fmt_v(packed), vb, vb);        // V
 }
 
 // Decode finalize: only refreshes a scale when that operand's max-abs was
@@ -180,6 +185,7 @@ __global__ void finalize_block_scales_kernel(
 __global__ void finalize_block_scales_decode_kernel(
     const float* __restrict__ max_abs,             // [2, num_blocks, num_kv_heads, num_groups] (K | V)
     const uint8_t* __restrict__ precision_table,   // [num_blocks] packed
+    const uint8_t* __restrict__ k_fmt_table,       // [num_blocks, kv_heads, groups] or nullptr
     float* __restrict__ scale_table,               // [2, num_blocks, num_kv_heads, num_groups] (K | V)
     int num_blocks, int num_kv_heads, int head_dim, int per_group_fp8)
 {
@@ -197,7 +203,7 @@ __global__ void finalize_block_scales_decode_kernel(
             float m = max_abs[m_base + idx];
             if (m == 0.0f) return;  // not estimated this step: keep existing scale
             scale = 1.0f;
-        } else if (fmt == 3 || fmt == 4 || per_group_fp8) {
+        } else if (fmt == 3 || fmt == 4 || per_group_fp8 || k_fmt_table != nullptr) {
             // fp4/int8: per-scale-group (16-dim) scale.
             float m = max_abs[m_base + idx];
             if (m == 0.0f) return;
@@ -216,7 +222,9 @@ __global__ void finalize_block_scales_decode_kernel(
     };
 
     const int vb = num_blocks * stride;
-    finalize_one(psp_kv_fmt_k(packed), 0, 0);
+    const int k_fmt = (k_fmt_table != nullptr) ? (int)k_fmt_table[idx]
+                                               : psp_kv_fmt_k(packed);
+    finalize_one(k_fmt, 0, 0);
     finalize_one(psp_kv_fmt_v(packed), vb, vb);
 }
 
@@ -324,6 +332,8 @@ __global__ void quantize_and_scatter_kernel(
     uint8_t* __restrict__ value_cache,         // byte buffer
     const int64_t* __restrict__ slot_mapping,  // [num_tokens]
     const uint8_t* __restrict__ precision_table,  // [num_blocks] (0=lossless, 1=e4m3, 2=e5m2, 3=fp4)
+    const uint8_t* __restrict__ k_fmt_table,      // [num_blocks, kv_heads, groups] or nullptr
+    const int32_t* __restrict__ k_row_offsets,    // [num_blocks, kv_heads + 1] or nullptr
     const uint32_t* __restrict__ block_offsets,   // [2 * num_blocks] byte offsets (K | V)
     const float* __restrict__ scale_table,     // [2 * num_blocks, num_kv_heads] (K | V)
     int num_tokens, int num_kv_heads, int block_size, int head_dim,
@@ -345,7 +355,9 @@ __global__ void quantize_and_scatter_kernel(
     const int block_id = static_cast<int>(slot / block_size);
     const int block_offset = static_cast<int>(slot % block_size);
     const int packed = static_cast<int>(precision_table[block_id]);
-    const int k_fmt = psp_kv_fmt_k(packed);
+    const int64_t gidx = ((int64_t)block_id * num_kv_heads + h) * num_groups + group;
+    const int k_fmt = (k_fmt_table != nullptr) ? (int)k_fmt_table[gidx]
+                                               : psp_kv_fmt_k(packed);
     const int v_fmt = psp_kv_fmt_v(packed);
 
     auto bytes_per_head = [&](int fmt) -> int {
@@ -361,7 +373,9 @@ __global__ void quantize_and_scatter_kernel(
 
     const int k_block_bytes = bytes_per_head(k_fmt);
     const int v_block_bytes = bytes_per_head(v_fmt);
-    const int k_row_bytes = bytes_per_row(k_fmt);
+    // Mixed per-group tables keep fp8-width slots in fixed mode (fp4 groups
+    // use the low nibble of each byte), so the row stride never changes.
+    const int k_row_bytes = (k_fmt_table != nullptr) ? head_dim : bytes_per_row(k_fmt);
 
     const int64_t hh = (int64_t)num_blocks * num_kv_heads * num_groups;
 
@@ -381,7 +395,6 @@ __global__ void quantize_and_scatter_kernel(
         float s = m / psp_kv_fp_max(fmt);
         return (s < 1e-8f) ? 1.0f : s;
     };
-    const int64_t gidx = ((int64_t)block_id * num_kv_heads + h) * num_groups + group;
     const float k_scale_stored = scale_table[gidx];
     const float v_scale_stored = scale_table[hh + gidx];
     const float k_scale = (k_scale_stored > 1e-8f) ? k_scale_stored : compute_scale(k_row, k_fmt);
@@ -389,24 +402,68 @@ __global__ void quantize_and_scatter_kernel(
 
 #if PSP_KV_TOKEN_MAJOR
     const int v_row_idx = block_offset * num_kv_heads + h;
-    uint8_t* k_out = key_cache + block_offsets[block_id]
-                   + (size_t)v_row_idx * k_row_bytes;
+    uint8_t* k_out;
+    if (k_row_offsets != nullptr) {
+        const int32_t* ro = k_row_offsets + (size_t)block_id * (num_kv_heads + 1);
+        k_out = key_cache + block_offsets[block_id]
+              + (size_t)block_offset * ro[num_kv_heads] + ro[h];
+    } else {
+        k_out = key_cache + block_offsets[block_id]
+              + (size_t)v_row_idx * k_row_bytes;
+    }
     uint8_t* v_out = value_cache + block_offsets[num_blocks + block_id];
 #else
     const int v_row_idx = block_offset;
-    uint8_t* k_out = key_cache + block_offsets[block_id]
-                   + (size_t)h * k_block_bytes
-                   + block_offset * k_row_bytes;
+    uint8_t* k_out;
+    if (k_row_offsets != nullptr) {
+        const int32_t* ro = k_row_offsets + (size_t)block_id * (num_kv_heads + 1);
+        k_out = key_cache + block_offsets[block_id]
+              + (size_t)block_offset * ro[num_kv_heads] + ro[h];
+    } else {
+        k_out = key_cache + block_offsets[block_id]
+              + (size_t)h * k_block_bytes
+              + block_offset * k_row_bytes;
+    }
     uint8_t* v_out = value_cache + block_offsets[num_blocks + block_id]
                    + (size_t)h * v_block_bytes;
 #endif
 
-    switch (k_fmt) {
-        case 0: psp_quantize_row_k<scalar_t, 0>(k_row, k_out, PSP_KV_SCALE_GROUP, elem_base, k_scale); break;
-        case 1: psp_quantize_row_k<scalar_t, 1>(k_row, k_out, PSP_KV_SCALE_GROUP, elem_base, k_scale); break;
-        case 2: psp_quantize_row_k<scalar_t, 2>(k_row, k_out, PSP_KV_SCALE_GROUP, elem_base, k_scale); break;
-        case 4: psp_quantize_row_k<scalar_t, 4>(k_row, k_out, PSP_KV_SCALE_GROUP, elem_base, k_scale); break;
-        default: psp_quantize_row_k<scalar_t, 3>(k_row, k_out, PSP_KV_SCALE_GROUP, elem_base, k_scale); break;
+    // Packed layout: the group's byte offset is the running sum of the
+    // preceding groups' packed widths (fp4 = 8 bytes, others = 16).
+    int group_off = elem_base;
+    if (k_row_offsets != nullptr) {
+        group_off = 0;
+        const uint8_t* row_fmts = k_fmt_table
+            + ((int64_t)block_id * num_kv_heads + h) * num_groups;
+        for (int g2 = 0; g2 < group; ++g2) {
+            group_off += (row_fmts[g2] == 3) ? (PSP_KV_SCALE_GROUP / 2)
+                                             : PSP_KV_SCALE_GROUP;
+        }
+    }
+    if (k_fmt == 3 && k_fmt_table != nullptr) {
+        if (k_row_offsets != nullptr) {
+            // Packed fp4: two elems per byte (low nibble = even elem).
+            for (int i = 0; i < PSP_KV_SCALE_GROUP / 2; ++i) {
+                const uint8_t c0 = quantize_fp4_e2m1(
+                    psp_to_float(k_row[2 * i]) / k_scale);
+                const uint8_t c1 = quantize_fp4_e2m1(
+                    psp_to_float(k_row[2 * i + 1]) / k_scale);
+                k_out[group_off + i] = (uint8_t)((c1 << 4) | c0);
+            }
+        } else {
+            // Fixed-mode 1-byte slot: store the low nibble.
+            for (int i = 0; i < PSP_KV_SCALE_GROUP; ++i)
+                k_out[elem_base + i] = quantize_fp4_e2m1(
+                    psp_to_float(k_row[i]) / k_scale);
+        }
+    } else {
+        switch (k_fmt) {
+            case 0: psp_quantize_row_k<scalar_t, 0>(k_row, k_out, PSP_KV_SCALE_GROUP, group_off, k_scale); break;
+            case 1: psp_quantize_row_k<scalar_t, 1>(k_row, k_out, PSP_KV_SCALE_GROUP, group_off, k_scale); break;
+            case 2: psp_quantize_row_k<scalar_t, 2>(k_row, k_out, PSP_KV_SCALE_GROUP, group_off, k_scale); break;
+            case 4: psp_quantize_row_k<scalar_t, 4>(k_row, k_out, PSP_KV_SCALE_GROUP, group_off, k_scale); break;
+            default: psp_quantize_row_k<scalar_t, 3>(k_row, k_out, PSP_KV_SCALE_GROUP, group_off, k_scale); break;
+        }
     }
     switch (v_fmt) {
         case 0: psp_quantize_row_v<scalar_t, 0>(v_row, v_out, head_dim, PSP_KV_SCALE_GROUP, elem_base, v_scale, v_row_idx); break;
@@ -427,6 +484,8 @@ void launch_quantize_and_scatter(
     uint8_t* value_cache,
     const int64_t* slot_mapping,
     const uint8_t* precision_table,
+    const uint8_t* k_fmt_table,   // [num_blocks, kv_heads, groups] or nullptr
+    const int32_t* k_row_offsets, // [num_blocks, kv_heads + 1] or nullptr
     const uint32_t* block_offsets,
     float* scale_table,
     float* max_abs,   // temp [num_blocks, num_kv_heads] workspace (zeroed)
@@ -463,8 +522,8 @@ void launch_quantize_and_scatter(
 
     const int per_group_fp8 = (getenv("PSPKV_SCALE_PER_GROUP_FP8") != nullptr) ? 1 : 0;
     finalize_block_scales_kernel<<<scale_blocks, threads, 0, stream>>>(
-        max_abs, precision_table, scale_table, num_blocks, num_kv_heads, head_dim,
-        per_group_fp8);
+        max_abs, precision_table, k_fmt_table, scale_table, num_blocks,
+        num_kv_heads, head_dim, per_group_fp8);
 
     if (do_time) {
         cudaEventRecord(e2, stream); cudaEventSynchronize(e2);
@@ -474,8 +533,8 @@ void launch_quantize_and_scatter(
 
     quantize_and_scatter_kernel<scalar_t><<<pair_blocks, threads, 0, stream>>>(
         prefill_scratch, key_cache, value_cache, slot_mapping, precision_table,
-        block_offsets, scale_table, num_tokens, num_kv_heads, block_size, head_dim,
-        num_blocks, format_generation);
+        k_fmt_table, k_row_offsets, block_offsets, scale_table, num_tokens,
+        num_kv_heads, block_size, head_dim, num_blocks, format_generation);
 
     if (do_time) {
         cudaEventRecord(e1, stream); cudaEventSynchronize(e1);
@@ -518,8 +577,8 @@ void launch_quantize_scatter_multi(
         ((int64_t)num_tokens * num_kv_heads * num_groups + threads - 1) / threads;
     quantize_and_scatter_kernel<scalar_t><<<pair_blocks, threads, 0, stream>>>(
         prefill_scratch, key_cache, value_cache, slot_mapping, precision_table,
-        block_offsets, scale_table, num_tokens, num_kv_heads, block_size, head_dim,
-        num_blocks, format_generation);
+        nullptr, nullptr, block_offsets, scale_table, num_tokens, num_kv_heads,
+        block_size, head_dim, num_blocks, format_generation);
 }
 
 template void launch_quantize_scatter_multi<half>(
@@ -539,20 +598,20 @@ template void launch_quantize_scatter_multi<__nv_fp8_e5m2>(
     const float*, int, int, int, int, int, int, cudaStream_t);
 
 template void launch_quantize_and_scatter<half>(
-    const half*, uint8_t*, uint8_t*, const int64_t*, const uint8_t*, const uint32_t*,
-    float*, float*, int, int, int, int, int, int, cudaStream_t);
+    const half*, uint8_t*, uint8_t*, const int64_t*, const uint8_t*, const uint8_t*,
+    const int32_t*, const uint32_t*, float*, float*, int, int, int, int, int, int, cudaStream_t);
 template void launch_quantize_and_scatter<__nv_bfloat16>(
-    const __nv_bfloat16*, uint8_t*, uint8_t*, const int64_t*, const uint8_t*, const uint32_t*,
-    float*, float*, int, int, int, int, int, int, cudaStream_t);
+    const __nv_bfloat16*, uint8_t*, uint8_t*, const int64_t*, const uint8_t*, const uint8_t*,
+    const int32_t*, const uint32_t*, float*, float*, int, int, int, int, int, int, cudaStream_t);
 template void launch_quantize_and_scatter<float>(
-    const float*, uint8_t*, uint8_t*, const int64_t*, const uint8_t*, const uint32_t*,
-    float*, float*, int, int, int, int, int, int, cudaStream_t);
+    const float*, uint8_t*, uint8_t*, const int64_t*, const uint8_t*, const uint8_t*,
+    const int32_t*, const uint32_t*, float*, float*, int, int, int, int, int, int, cudaStream_t);
 template void launch_quantize_and_scatter<__nv_fp8_e4m3>(
-    const __nv_fp8_e4m3*, uint8_t*, uint8_t*, const int64_t*, const uint8_t*, const uint32_t*,
-    float*, float*, int, int, int, int, int, int, cudaStream_t);
+    const __nv_fp8_e4m3*, uint8_t*, uint8_t*, const int64_t*, const uint8_t*, const uint8_t*,
+    const int32_t*, const uint32_t*, float*, float*, int, int, int, int, int, int, cudaStream_t);
 template void launch_quantize_and_scatter<__nv_fp8_e5m2>(
-    const __nv_fp8_e5m2*, uint8_t*, uint8_t*, const int64_t*, const uint8_t*, const uint32_t*,
-    float*, float*, int, int, int, int, int, int, cudaStream_t);
+    const __nv_fp8_e5m2*, uint8_t*, uint8_t*, const int64_t*, const uint8_t*, const uint8_t*,
+    const int32_t*, const uint32_t*, float*, float*, int, int, int, int, int, int, cudaStream_t);
 
 // Fused precision derivation: Pass-1 max-abs + the derive kernel. Writes the
 // per-block precision_table (no separate Torch pass in the model runner).
@@ -589,6 +648,118 @@ template void launch_derive_precision<__nv_fp8_e4m3>(
 template void launch_derive_precision<__nv_fp8_e5m2>(
     const __nv_fp8_e5m2*, const int64_t*, uint8_t*, float*, int, int, int, int, int, int, int, int, float, cudaStream_t);
 
+// Per-group precision derivation: one thread per (block, head, group) writes
+// k_fmt_table from the per-group K maxima the estimate kernel already computes
+// (Pass-1 unchanged). The block-level table keeps the uniform default; the
+// mixed flag comes from the k_fmt_table itself.
+__global__ void derive_precision_groups_kernel(
+    const float* __restrict__ max_abs,         // [2, blocks, kv, groups] (K | V)
+    uint8_t* __restrict__ precision_table,     // [num_blocks] (uniform default kept)
+    uint8_t* __restrict__ k_fmt_table,         // [blocks, kv, groups] (in/out)
+    int num_blocks, int num_kv_heads, int head_dim,
+    int k_default, int v_default, int k_cap_fmt, float E)
+{
+    const int num_groups = psp_kv_num_groups(head_dim);
+    const int stride = num_kv_heads * num_groups;
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    if (idx >= num_blocks * stride) return;
+    const int block_id = idx / stride;
+    const int h = (idx / num_groups) % num_kv_heads;
+    const int g = idx % num_groups;
+    const float m = max_abs[idx];  // K region is the first half
+    uint8_t k_derived;
+    if (m == 0.0f) {
+        k_derived = static_cast<uint8_t>(k_default);
+    } else {
+        const float required_bits = log2f(fmaxf(m, 1e-12f) / (E * 240.0f));
+        k_derived = (required_bits > 1.0f) ? 1 : 3;  // fp8 e4m3 : fp4 e2m1
+    }
+    k_fmt_table[idx] = (k_cap_fmt == 3) ? 3 : k_derived;
+    // Keep the block table on the uniform default (K=1, V=fp4); the mixed
+    // flag comes from the k_fmt_table itself.
+    if (h == 0 && g == 0) {
+        precision_table[block_id] =
+            static_cast<uint8_t>((k_default & 3) | ((v_default & 3) << 2));
+    }
+}
+
+template <typename scalar_t>
+void launch_derive_precision_groups(
+    const scalar_t* prefill_scratch,
+    const int64_t* slot_mapping,
+    uint8_t* precision_table,
+    uint8_t* k_fmt_table,
+    float* max_abs,
+    int num_tokens, int num_blocks, int num_kv_heads, int block_size, int head_dim,
+    int k_default, int v_default, int k_cap_fmt, float E, cudaStream_t stream)
+{
+    const int threads = 256;
+    const int num_groups = psp_kv_num_groups(head_dim);
+    const int pair_blocks = ((int64_t)num_tokens * num_kv_heads * num_groups + threads - 1) / threads;
+    const int group_blocks = (num_blocks * num_kv_heads * num_groups + threads - 1) / threads;
+
+    estimate_block_scales_kernel<scalar_t><<<pair_blocks, threads, 0, stream>>>(
+        prefill_scratch, slot_mapping, precision_table, max_abs,
+        num_tokens, num_kv_heads, block_size, head_dim, num_blocks);
+    derive_precision_groups_kernel<<<group_blocks, threads, 0, stream>>>(
+        max_abs, precision_table, k_fmt_table, num_blocks, num_kv_heads,
+        head_dim, k_default, v_default, k_cap_fmt, E);
+}
+
+template void launch_derive_precision_groups<half>(
+    const half*, const int64_t*, uint8_t*, uint8_t*, float*, int, int, int, int, int, int, int, int, float, cudaStream_t);
+template void launch_derive_precision_groups<__nv_bfloat16>(
+    const __nv_bfloat16*, const int64_t*, uint8_t*, uint8_t*, float*, int, int, int, int, int, int, int, int, float, cudaStream_t);
+template void launch_derive_precision_groups<float>(
+    const float*, const int64_t*, uint8_t*, uint8_t*, float*, int, int, int, int, int, int, int, int, float, cudaStream_t);
+template void launch_derive_precision_groups<__nv_fp8_e4m3>(
+    const __nv_fp8_e4m3*, const int64_t*, uint8_t*, uint8_t*, float*, int, int, int, int, int, int, int, int, float, cudaStream_t);
+template void launch_derive_precision_groups<__nv_fp8_e5m2>(
+    const __nv_fp8_e5m2*, const int64_t*, uint8_t*, uint8_t*, float*, int, int, int, int, int, int, int, int, float, cudaStream_t);
+
+// Packed-fp4 K layout: compute the per-(block, head) K row byte offsets from
+// the per-group formats. fp4 groups occupy PSP_KV_SCALE_GROUP/2 packed bytes
+// (2 elems/byte); every other format keeps PSP_KV_SCALE_GROUP bytes. Entry
+// (b, h) is the byte offset of head h's row inside the block's K section;
+// entry (b, num_kv_heads) is the per-token row stride.
+__global__ void compute_k_row_offsets_kernel(
+    const uint8_t* __restrict__ k_fmt_table,   // [blocks, kv, groups]
+    int32_t* __restrict__ k_row_offsets,       // [blocks, kv + 1]
+    int num_blocks, int num_kv_heads, int head_dim)
+{
+    const int num_groups = psp_kv_num_groups(head_dim);
+    const int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    if (idx >= num_blocks * num_kv_heads) return;
+    const int b = idx / num_kv_heads;
+    const int h = idx % num_kv_heads;
+    auto row_bytes = [&](int hh) -> int {
+        int total = 0;
+        for (int g = 0; g < num_groups; ++g) {
+            const int fmt = (int)k_fmt_table[(b * num_kv_heads + hh) * num_groups + g];
+            total += (fmt == 3) ? (PSP_KV_SCALE_GROUP / 2) : PSP_KV_SCALE_GROUP;
+        }
+        return total;
+    };
+    int offset = 0;
+    for (int hh = 0; hh < h; ++hh) offset += row_bytes(hh);
+    k_row_offsets[b * (num_kv_heads + 1) + h] = offset;
+    if (h == 0) {
+        int total = 0;
+        for (int hh = 0; hh < num_kv_heads; ++hh) total += row_bytes(hh);
+        k_row_offsets[b * (num_kv_heads + 1) + num_kv_heads] = total;
+    }
+}
+
+void launch_compute_k_row_offsets(
+    const uint8_t* k_fmt_table, int32_t* k_row_offsets,
+    int num_blocks, int num_kv_heads, int head_dim, cudaStream_t stream)
+{
+    const int threads = 256;
+    const int blocks = (num_blocks * num_kv_heads + threads - 1) / threads;
+    compute_k_row_offsets_kernel<<<blocks, threads, 0, stream>>>(
+        k_fmt_table, k_row_offsets, num_blocks, num_kv_heads, head_dim);
+}
+
 // Decode derive: estimate the first-token max-abs, derive the block precision,
 // and finalize the block's scale so the following quantize_single_token sees a
 // consistent (precision, scale) pair. Reuses the prefill derive + finalize.
@@ -614,8 +785,8 @@ void launch_derive_precision_decode(
         v_default, k_cap_fmt, E);
     const int per_group_fp8_d = (getenv("PSPKV_SCALE_PER_GROUP_FP8") != nullptr) ? 1 : 0;
     finalize_block_scales_decode_kernel<<<scale_blocks, threads, 0, stream>>>(
-        max_abs, precision_table, scale_table, num_blocks, num_kv_heads, head_dim,
-        per_group_fp8_d);
+        max_abs, precision_table, nullptr, scale_table, num_blocks, num_kv_heads,
+        head_dim, per_group_fp8_d);
 }
 
 template void launch_derive_precision_decode<half>(
@@ -640,6 +811,8 @@ __global__ void quantize_single_token_kernel(
     uint8_t* __restrict__ key_cache, uint8_t* __restrict__ value_cache,
     const int64_t* __restrict__ slot_mapping,   // [num_tokens]
     const uint8_t* __restrict__ precision_table,
+    const uint8_t* __restrict__ k_fmt_table,    // [num_blocks, kv_heads, groups] or nullptr
+    const int32_t* __restrict__ k_row_offsets,  // [num_blocks, kv_heads + 1] or nullptr
     const uint32_t* __restrict__ block_offsets,
     float* __restrict__ scale_table,
     int num_tokens, int num_kv_heads, int block_size, int head_dim, int num_blocks)
@@ -658,7 +831,9 @@ __global__ void quantize_single_token_kernel(
     const int block_id = static_cast<int>(slot / block_size);
     const int block_offset = static_cast<int>(slot % block_size);
     const int packed = static_cast<int>(precision_table[block_id]);
-    const int k_fmt = psp_kv_fmt_k(packed);
+    const int64_t gidx = ((int64_t)block_id * num_kv_heads + h) * num_groups + group;
+    const int k_fmt = (k_fmt_table != nullptr) ? (int)k_fmt_table[gidx]
+                                               : psp_kv_fmt_k(packed);
     const int v_fmt = psp_kv_fmt_v(packed);
 
     auto bytes_per_head = [&](int fmt) -> int {
@@ -674,7 +849,8 @@ __global__ void quantize_single_token_kernel(
 
     const int k_block_bytes = bytes_per_head(k_fmt);
     const int v_block_bytes = bytes_per_head(v_fmt);
-    const int k_row_bytes = bytes_per_row(k_fmt);
+    // Mixed per-group tables keep fp8-width slots in fixed mode.
+    const int k_row_bytes = (k_fmt_table != nullptr) ? head_dim : bytes_per_row(k_fmt);
 
     const int64_t hh = (int64_t)num_blocks * num_kv_heads * num_groups;
     const int elem_base = group * PSP_KV_SCALE_GROUP;
@@ -698,7 +874,6 @@ __global__ void quantize_single_token_kernel(
         float s = m / psp_kv_fp_max(fmt);
         return (s < 1e-8f) ? 1.0f : s;
     };
-    const int64_t gidx = ((int64_t)block_id * num_kv_heads + h) * num_groups + group;
     const float k_scale_stored = scale_table[gidx];
     const float v_scale_stored = scale_table[hh + gidx];
     const bool k_int = (k_fmt == 3 || k_fmt == 4);
@@ -720,24 +895,65 @@ __global__ void quantize_single_token_kernel(
     if (v_fresh && v_int) scale_table[hh + gidx] = v_scale;
 #if PSP_KV_TOKEN_MAJOR
     const int v_row_idx = block_offset * num_kv_heads + h;
-    uint8_t* k_out = key_cache + block_offsets[block_id]
-                   + (size_t)v_row_idx * k_row_bytes;
+    uint8_t* k_out;
+    if (k_row_offsets != nullptr) {
+        const int32_t* ro = k_row_offsets + (size_t)block_id * (num_kv_heads + 1);
+        k_out = key_cache + block_offsets[block_id]
+              + (size_t)block_offset * ro[num_kv_heads] + ro[h];
+    } else {
+        k_out = key_cache + block_offsets[block_id]
+              + (size_t)v_row_idx * k_row_bytes;
+    }
     uint8_t* v_out = value_cache + block_offsets[num_blocks + block_id];
 #else
     const int v_row_idx = block_offset;
-    uint8_t* k_out = key_cache + block_offsets[block_id]
-                   + (size_t)h * k_block_bytes
-                   + block_offset * k_row_bytes;
+    uint8_t* k_out;
+    if (k_row_offsets != nullptr) {
+        const int32_t* ro = k_row_offsets + (size_t)block_id * (num_kv_heads + 1);
+        k_out = key_cache + block_offsets[block_id]
+              + (size_t)block_offset * ro[num_kv_heads] + ro[h];
+    } else {
+        k_out = key_cache + block_offsets[block_id]
+              + (size_t)h * k_block_bytes
+              + block_offset * k_row_bytes;
+    }
     uint8_t* v_out = value_cache + block_offsets[num_blocks + block_id]
                    + (size_t)h * v_block_bytes;
 #endif
 
-    switch (k_fmt) {
-        case 0: psp_quantize_row_k<scalar_t, 0>(k_row, k_out, PSP_KV_SCALE_GROUP, elem_base, k_scale); break;
-        case 1: psp_quantize_row_k<scalar_t, 1>(k_row, k_out, PSP_KV_SCALE_GROUP, elem_base, k_scale); break;
-        case 2: psp_quantize_row_k<scalar_t, 2>(k_row, k_out, PSP_KV_SCALE_GROUP, elem_base, k_scale); break;
-        case 4: psp_quantize_row_k<scalar_t, 4>(k_row, k_out, PSP_KV_SCALE_GROUP, elem_base, k_scale); break;
-        default: psp_quantize_row_k<scalar_t, 3>(k_row, k_out, PSP_KV_SCALE_GROUP, elem_base, k_scale); break;
+    int group_off = elem_base;
+    if (k_row_offsets != nullptr) {
+        group_off = 0;
+        const uint8_t* row_fmts = k_fmt_table
+            + ((int64_t)block_id * num_kv_heads + h) * num_groups;
+        for (int g2 = 0; g2 < group; ++g2) {
+            group_off += (row_fmts[g2] == 3) ? (PSP_KV_SCALE_GROUP / 2)
+                                             : PSP_KV_SCALE_GROUP;
+        }
+    }
+    if (k_fmt == 3 && k_fmt_table != nullptr) {
+        if (k_row_offsets != nullptr) {
+            // Packed fp4: two elems per byte (low nibble = even elem).
+            for (int i = 0; i < PSP_KV_SCALE_GROUP / 2; ++i) {
+                const uint8_t c0 = quantize_fp4_e2m1(
+                    psp_to_float(k_row[2 * i]) / k_scale);
+                const uint8_t c1 = quantize_fp4_e2m1(
+                    psp_to_float(k_row[2 * i + 1]) / k_scale);
+                k_out[group_off + i] = (uint8_t)((c1 << 4) | c0);
+            }
+        } else {
+            for (int i = 0; i < PSP_KV_SCALE_GROUP; ++i)
+                k_out[elem_base + i] = quantize_fp4_e2m1(
+                    psp_to_float(k_row[i]) / k_scale);
+        }
+    } else {
+        switch (k_fmt) {
+            case 0: psp_quantize_row_k<scalar_t, 0>(k_row, k_out, PSP_KV_SCALE_GROUP, group_off, k_scale); break;
+            case 1: psp_quantize_row_k<scalar_t, 1>(k_row, k_out, PSP_KV_SCALE_GROUP, group_off, k_scale); break;
+            case 2: psp_quantize_row_k<scalar_t, 2>(k_row, k_out, PSP_KV_SCALE_GROUP, group_off, k_scale); break;
+            case 4: psp_quantize_row_k<scalar_t, 4>(k_row, k_out, PSP_KV_SCALE_GROUP, group_off, k_scale); break;
+            default: psp_quantize_row_k<scalar_t, 3>(k_row, k_out, PSP_KV_SCALE_GROUP, group_off, k_scale); break;
+        }
     }
     switch (v_fmt) {
         case 0: psp_quantize_row_v<scalar_t, 0>(v_row, v_out, head_dim, PSP_KV_SCALE_GROUP, elem_base, v_scale, v_row_idx); break;
@@ -753,7 +969,8 @@ void launch_quantize_single_token(
     const scalar_t* key, const scalar_t* value,
     uint8_t* key_cache, uint8_t* value_cache,
     const int64_t* slot_mapping,
-    const uint8_t* precision_table, const uint32_t* block_offsets,
+    const uint8_t* precision_table, const uint8_t* k_fmt_table,
+    const int32_t* k_row_offsets, const uint32_t* block_offsets,
     float* scale_table,
     int num_tokens, int num_kv_heads, int block_size, int head_dim, int num_blocks,
     cudaStream_t stream)
@@ -764,22 +981,22 @@ void launch_quantize_single_token(
     const int pair_blocks = (total + threads - 1) / threads;
     quantize_single_token_kernel<scalar_t><<<pair_blocks, threads, 0, stream>>>(
         key, value, key_cache, value_cache, slot_mapping, precision_table,
-        block_offsets, scale_table, num_tokens, num_kv_heads, block_size, head_dim,
-        num_blocks);
+        k_fmt_table, k_row_offsets, block_offsets, scale_table, num_tokens,
+        num_kv_heads, block_size, head_dim, num_blocks);
 }
 
 template void launch_quantize_single_token<half>(
     const half*, const half*, uint8_t*, uint8_t*, const int64_t*, const uint8_t*,
-    const uint32_t*, float*, int, int, int, int, int, cudaStream_t);
+    const uint8_t*, const int32_t*, const uint32_t*, float*, int, int, int, int, int, cudaStream_t);
 template void launch_quantize_single_token<__nv_bfloat16>(
     const __nv_bfloat16*, const __nv_bfloat16*, uint8_t*, uint8_t*, const int64_t*,
-    const uint8_t*, const uint32_t*, float*, int, int, int, int, int, cudaStream_t);
+    const uint8_t*, const uint8_t*, const int32_t*, const uint32_t*, float*, int, int, int, int, int, cudaStream_t);
 template void launch_quantize_single_token<float>(
     const float*, const float*, uint8_t*, uint8_t*, const int64_t*,
-    const uint8_t*, const uint32_t*, float*, int, int, int, int, int, cudaStream_t);
+    const uint8_t*, const uint8_t*, const int32_t*, const uint32_t*, float*, int, int, int, int, int, cudaStream_t);
 template void launch_quantize_single_token<__nv_fp8_e4m3>(
     const __nv_fp8_e4m3*, const __nv_fp8_e4m3*, uint8_t*, uint8_t*, const int64_t*,
-    const uint8_t*, const uint32_t*, float*, int, int, int, int, int, cudaStream_t);
+    const uint8_t*, const uint8_t*, const int32_t*, const uint32_t*, float*, int, int, int, int, int, cudaStream_t);
 template void launch_quantize_single_token<__nv_fp8_e5m2>(
     const __nv_fp8_e5m2*, const __nv_fp8_e5m2*, uint8_t*, uint8_t*, const int64_t*,
-    const uint8_t*, const uint32_t*, float*, int, int, int, int, int, cudaStream_t);
+    const uint8_t*, const uint8_t*, const int32_t*, const uint32_t*, float*, int, int, int, int, int, cudaStream_t);

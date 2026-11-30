@@ -51,6 +51,7 @@ __global__ void paged_attention_enhanced_split_kernel(
     const int* __restrict__ block_tables,
     const int* __restrict__ context_lens,
     const uint8_t* __restrict__ precision_table,
+    const uint8_t* __restrict__ k_fmt_table,   // [blocks, kv, groups] or nullptr
     const uint32_t* __restrict__ block_offsets,
     int max_blocks_per_seq,
     int num_heads,
@@ -128,7 +129,8 @@ __global__ void paged_attention_enhanced_split_kernel(
             for (int g = 0; g < NG; ++g) v_sc[g] = v_scales[gbase + g];
         }
         int k_block_bytes;
-        if (k_fmt == 0)      k_block_bytes = BLOCK_SIZE * HEAD_DIM * (int)sizeof(scalar_t);
+        if (k_fmt_table != nullptr) k_block_bytes = BLOCK_SIZE * HEAD_DIM;  // fp8-width slots
+        else if (k_fmt == 0)      k_block_bytes = BLOCK_SIZE * HEAD_DIM * (int)sizeof(scalar_t);
         else if (k_fmt == 3) k_block_bytes = BLOCK_SIZE * HEAD_DIM / 2;
         else                 k_block_bytes = BLOCK_SIZE * HEAD_DIM;
         int v_block_bytes;
@@ -155,23 +157,36 @@ __global__ void paged_attention_enhanced_split_kernel(
         const int token_offset = (b == start_block) ? (window_start - start_token) : 0;
         const int tokens_in_block = min(BLOCK_SIZE, context_len - start_token) - token_offset;
         const int combo = k_fmt * 4 + v_fmt;
-        switch (combo) {
-            case 0:  psp_decode_block<scalar_t, HEAD_DIM, 0, 0, HEAD_DIM/2>(s_query, local_max, local_sum, acc, k_base, v_base, tokens_in_block, k_sc, v_sc, dim_offset, token_offset, head_elem_offset, token_elem_stride); break;
-            case 1:  psp_decode_block<scalar_t, HEAD_DIM, 0, 1, HEAD_DIM/2>(s_query, local_max, local_sum, acc, k_base, v_base, tokens_in_block, k_sc, v_sc, dim_offset, token_offset, head_elem_offset, token_elem_stride); break;
-            case 2:  psp_decode_block<scalar_t, HEAD_DIM, 0, 2, HEAD_DIM/2>(s_query, local_max, local_sum, acc, k_base, v_base, tokens_in_block, k_sc, v_sc, dim_offset, token_offset, head_elem_offset, token_elem_stride); break;
-            case 3:  psp_decode_block<scalar_t, HEAD_DIM, 0, 3, HEAD_DIM/2>(s_query, local_max, local_sum, acc, k_base, v_base, tokens_in_block, k_sc, v_sc, dim_offset, token_offset, head_elem_offset, token_elem_stride); break;
-            case 4:  psp_decode_block<scalar_t, HEAD_DIM, 1, 0, HEAD_DIM/2>(s_query, local_max, local_sum, acc, k_base, v_base, tokens_in_block, k_sc, v_sc, dim_offset, token_offset, head_elem_offset, token_elem_stride); break;
-            case 5:  psp_decode_block<scalar_t, HEAD_DIM, 1, 1, HEAD_DIM/2>(s_query, local_max, local_sum, acc, k_base, v_base, tokens_in_block, k_sc, v_sc, dim_offset, token_offset, head_elem_offset, token_elem_stride); break;
-            case 6:  psp_decode_block<scalar_t, HEAD_DIM, 1, 2, HEAD_DIM/2>(s_query, local_max, local_sum, acc, k_base, v_base, tokens_in_block, k_sc, v_sc, dim_offset, token_offset, head_elem_offset, token_elem_stride); break;
-            case 7:  psp_decode_block<scalar_t, HEAD_DIM, 1, 3, HEAD_DIM/2>(s_query, local_max, local_sum, acc, k_base, v_base, tokens_in_block, k_sc, v_sc, dim_offset, token_offset, head_elem_offset, token_elem_stride); break;
-            case 8:  psp_decode_block<scalar_t, HEAD_DIM, 2, 0, HEAD_DIM/2>(s_query, local_max, local_sum, acc, k_base, v_base, tokens_in_block, k_sc, v_sc, dim_offset, token_offset, head_elem_offset, token_elem_stride); break;
-            case 9:  psp_decode_block<scalar_t, HEAD_DIM, 2, 1, HEAD_DIM/2>(s_query, local_max, local_sum, acc, k_base, v_base, tokens_in_block, k_sc, v_sc, dim_offset, token_offset, head_elem_offset, token_elem_stride); break;
-            case 10: psp_decode_block<scalar_t, HEAD_DIM, 2, 2, HEAD_DIM/2>(s_query, local_max, local_sum, acc, k_base, v_base, tokens_in_block, k_sc, v_sc, dim_offset, token_offset, head_elem_offset, token_elem_stride); break;
-            case 11: psp_decode_block<scalar_t, HEAD_DIM, 2, 3, HEAD_DIM/2>(s_query, local_max, local_sum, acc, k_base, v_base, tokens_in_block, k_sc, v_sc, dim_offset, token_offset, head_elem_offset, token_elem_stride); break;
-            case 12: psp_decode_block<scalar_t, HEAD_DIM, 3, 0, HEAD_DIM/2>(s_query, local_max, local_sum, acc, k_base, v_base, tokens_in_block, k_sc, v_sc, dim_offset, token_offset, head_elem_offset, token_elem_stride); break;
-            case 13: psp_decode_block<scalar_t, HEAD_DIM, 3, 1, HEAD_DIM/2>(s_query, local_max, local_sum, acc, k_base, v_base, tokens_in_block, k_sc, v_sc, dim_offset, token_offset, head_elem_offset, token_elem_stride); break;
-            case 14: psp_decode_block<scalar_t, HEAD_DIM, 3, 2, HEAD_DIM/2>(s_query, local_max, local_sum, acc, k_base, v_base, tokens_in_block, k_sc, v_sc, dim_offset, token_offset, head_elem_offset, token_elem_stride); break;
-            default: psp_decode_block<scalar_t, HEAD_DIM, 3, 3, HEAD_DIM/2>(s_query, local_max, local_sum, acc, k_base, v_base, tokens_in_block, k_sc, v_sc, dim_offset, token_offset, head_elem_offset, token_elem_stride); break;
+        if (k_fmt_table != nullptr) {
+            // Mixed per-group K table: each 16-dim K group decodes with its
+            // own format (fp8 slot or fp4 low nibble); V stays per-block.
+            const uint8_t* k_fmt_row =
+                k_fmt_table + (physical_block * num_kv_heads + kv_head) * NG;
+            switch (v_fmt) {
+                case 0: psp_decode_block_mixed_k<scalar_t, HEAD_DIM, 0, HEAD_DIM/2>(s_query, local_max, local_sum, acc, k_base, v_base, k_fmt_row, tokens_in_block, k_sc, v_sc, dim_offset, token_offset, head_elem_offset, token_elem_stride); break;
+                case 1: psp_decode_block_mixed_k<scalar_t, HEAD_DIM, 1, HEAD_DIM/2>(s_query, local_max, local_sum, acc, k_base, v_base, k_fmt_row, tokens_in_block, k_sc, v_sc, dim_offset, token_offset, head_elem_offset, token_elem_stride); break;
+                case 2: psp_decode_block_mixed_k<scalar_t, HEAD_DIM, 2, HEAD_DIM/2>(s_query, local_max, local_sum, acc, k_base, v_base, k_fmt_row, tokens_in_block, k_sc, v_sc, dim_offset, token_offset, head_elem_offset, token_elem_stride); break;
+                default: psp_decode_block_mixed_k<scalar_t, HEAD_DIM, 3, HEAD_DIM/2>(s_query, local_max, local_sum, acc, k_base, v_base, k_fmt_row, tokens_in_block, k_sc, v_sc, dim_offset, token_offset, head_elem_offset, token_elem_stride); break;
+            }
+        } else {
+            switch (combo) {
+                case 0:  psp_decode_block<scalar_t, HEAD_DIM, 0, 0, HEAD_DIM/2>(s_query, local_max, local_sum, acc, k_base, v_base, tokens_in_block, k_sc, v_sc, dim_offset, token_offset, head_elem_offset, token_elem_stride); break;
+                case 1:  psp_decode_block<scalar_t, HEAD_DIM, 0, 1, HEAD_DIM/2>(s_query, local_max, local_sum, acc, k_base, v_base, tokens_in_block, k_sc, v_sc, dim_offset, token_offset, head_elem_offset, token_elem_stride); break;
+                case 2:  psp_decode_block<scalar_t, HEAD_DIM, 0, 2, HEAD_DIM/2>(s_query, local_max, local_sum, acc, k_base, v_base, tokens_in_block, k_sc, v_sc, dim_offset, token_offset, head_elem_offset, token_elem_stride); break;
+                case 3:  psp_decode_block<scalar_t, HEAD_DIM, 0, 3, HEAD_DIM/2>(s_query, local_max, local_sum, acc, k_base, v_base, tokens_in_block, k_sc, v_sc, dim_offset, token_offset, head_elem_offset, token_elem_stride); break;
+                case 4:  psp_decode_block<scalar_t, HEAD_DIM, 1, 0, HEAD_DIM/2>(s_query, local_max, local_sum, acc, k_base, v_base, tokens_in_block, k_sc, v_sc, dim_offset, token_offset, head_elem_offset, token_elem_stride); break;
+                case 5:  psp_decode_block<scalar_t, HEAD_DIM, 1, 1, HEAD_DIM/2>(s_query, local_max, local_sum, acc, k_base, v_base, tokens_in_block, k_sc, v_sc, dim_offset, token_offset, head_elem_offset, token_elem_stride); break;
+                case 6:  psp_decode_block<scalar_t, HEAD_DIM, 1, 2, HEAD_DIM/2>(s_query, local_max, local_sum, acc, k_base, v_base, tokens_in_block, k_sc, v_sc, dim_offset, token_offset, head_elem_offset, token_elem_stride); break;
+                case 7:  psp_decode_block<scalar_t, HEAD_DIM, 1, 3, HEAD_DIM/2>(s_query, local_max, local_sum, acc, k_base, v_base, tokens_in_block, k_sc, v_sc, dim_offset, token_offset, head_elem_offset, token_elem_stride); break;
+                case 8:  psp_decode_block<scalar_t, HEAD_DIM, 2, 0, HEAD_DIM/2>(s_query, local_max, local_sum, acc, k_base, v_base, tokens_in_block, k_sc, v_sc, dim_offset, token_offset, head_elem_offset, token_elem_stride); break;
+                case 9:  psp_decode_block<scalar_t, HEAD_DIM, 2, 1, HEAD_DIM/2>(s_query, local_max, local_sum, acc, k_base, v_base, tokens_in_block, k_sc, v_sc, dim_offset, token_offset, head_elem_offset, token_elem_stride); break;
+                case 10: psp_decode_block<scalar_t, HEAD_DIM, 2, 2, HEAD_DIM/2>(s_query, local_max, local_sum, acc, k_base, v_base, tokens_in_block, k_sc, v_sc, dim_offset, token_offset, head_elem_offset, token_elem_stride); break;
+                case 11: psp_decode_block<scalar_t, HEAD_DIM, 2, 3, HEAD_DIM/2>(s_query, local_max, local_sum, acc, k_base, v_base, tokens_in_block, k_sc, v_sc, dim_offset, token_offset, head_elem_offset, token_elem_stride); break;
+                case 12: psp_decode_block<scalar_t, HEAD_DIM, 3, 0, HEAD_DIM/2>(s_query, local_max, local_sum, acc, k_base, v_base, tokens_in_block, k_sc, v_sc, dim_offset, token_offset, head_elem_offset, token_elem_stride); break;
+                case 13: psp_decode_block<scalar_t, HEAD_DIM, 3, 1, HEAD_DIM/2>(s_query, local_max, local_sum, acc, k_base, v_base, tokens_in_block, k_sc, v_sc, dim_offset, token_offset, head_elem_offset, token_elem_stride); break;
+                case 14: psp_decode_block<scalar_t, HEAD_DIM, 3, 2, HEAD_DIM/2>(s_query, local_max, local_sum, acc, k_base, v_base, tokens_in_block, k_sc, v_sc, dim_offset, token_offset, head_elem_offset, token_elem_stride); break;
+                default: psp_decode_block<scalar_t, HEAD_DIM, 3, 3, HEAD_DIM/2>(s_query, local_max, local_sum, acc, k_base, v_base, tokens_in_block, k_sc, v_sc, dim_offset, token_offset, head_elem_offset, token_elem_stride); break;
+            }
         }
     }
 
@@ -261,6 +276,23 @@ __device__ __forceinline__ void cp_async_rows(uint8_t* smem, const uint8_t* gmem
                 (unsigned)__cvta_generic_to_shared(smem + r * dst_stride + i * 16)),
                 "l"(gmem + (int64_t)r * row_stride + i * 16));
         }
+    }
+    asm volatile("cp.async.commit_group;");
+}
+
+// Contiguous-range copier for the packed-fp4 rows: the token-major rows are
+// contiguous inside the block's K section, and SM120's cp.async accepts only
+// 16-byte copies. The padded stride keeps every tile's byte total a multiple
+// of 16, so the range needs no rounding (which would over-read the last
+// block's tail past the allocation).
+__device__ __forceinline__ void cp_async_contig(uint8_t* smem,
+                                                const uint8_t* gmem,
+                                                int tid, int total_bytes) {
+    const int chunks = total_bytes / 16;
+    for (int i = tid; i < chunks; i += 32) {
+        asm volatile("cp.async.cg.shared.global [%0], [%1], 16;" ::"r"(
+            (unsigned)__cvta_generic_to_shared(smem + i * 16)),
+            "l"(gmem + i * 16));
     }
     asm volatile("cp.async.commit_group;");
 }
@@ -2139,6 +2171,8 @@ __global__ void paged_attention_enhanced_fp8pv_tc_kernel(
     const uint32_t* __restrict__ block_offsets,  // [K | V]
     const float* __restrict__ scale_table,       // [2, num_blocks, num_kv_heads]
     const uint8_t* __restrict__ precision_table, // per-block k_fmt | (v_fmt<<2)
+    const uint8_t* __restrict__ k_fmt_table,     // [blocks, kv, groups] or nullptr
+    const int32_t* __restrict__ k_row_offsets,   // [blocks, kv + 1] or nullptr
     int max_blocks_per_seq,
     int num_heads,
     int num_kv_heads,
@@ -2166,9 +2200,12 @@ __global__ void paged_attention_enhanced_fp8pv_tc_kernel(
     __shared__ __half s_q[16 * HEAD_DIM];
     // Single-buffered: this kernel stages one tile at a time, so the second
     // buffer only costs occupancy (8 KB per CTA, which is what limits how many
-    // warps fit per SM).
+    // warps fit per SM). The packed-fp4 mode stages the packed bytes into a
+    // separate buffer: the dequant expands them into the fixed-width half
+    // grid, and the two layouts must not alias in shared memory.
     __shared__ __half sk[16 * HEAD_DIM];
     __shared__ __half sv[16 * HEAD_DIM];
+    __shared__ uint8_t skp[16 * HEAD_DIM];
     __shared__ float s_score[16 * 16];
     __shared__ __half s_prob[16 * 16];
     // Byte-indexed LUT: one half2 per packed nibble pair, so the fp4 dequant is
@@ -2228,11 +2265,33 @@ __global__ void paged_attention_enhanced_fp8pv_tc_kernel(
         const int v_fmt = psp_kv_fmt_v(packed);
         const int start_token = b * BLOCK_SIZE;
         const int tokens_in_block = min(BLOCK_SIZE, context_len - start_token);
-        // K uses one scale for the whole head: the writer broadcasts the head's
-        // max-abs across the K scale groups for fp8 (see finalize_block_scales),
-        // so group 0 carries the value the QK dot product needs.
-        const float k_scale = scale_table[
-            ((int64_t)pb * num_kv_heads + kv_head) * psp_kv_num_groups(HEAD_DIM)];
+        // K uses one scale for the whole head on the uniform path: the writer
+        // broadcasts the head's max-abs across the K scale groups for fp8, so
+        // group 0 carries the value the QK dot product needs. Mixed per-group
+        // tables carry one scale per 16-dim group instead.
+        const int k_gbase =
+            ((int64_t)pb * num_kv_heads + kv_head) * psp_kv_num_groups(HEAD_DIM);
+        const float k_scale = scale_table[k_gbase];
+        const uint8_t* k_fmt_row = (k_fmt_table != nullptr)
+            ? k_fmt_table + (size_t)k_gbase : nullptr;
+        float k_sc_mixed[NT8];
+        #pragma unroll
+        for (int nt8 = 0; nt8 < NT8; ++nt8)
+            k_sc_mixed[nt8] = (k_fmt_row != nullptr) ? scale_table[k_gbase + nt8]
+                                                     : 1.0f;
+        // All-fp8 mixed rows carry the head-broadcast scale in every chunk,
+        // so their fold degenerates to the uniform multiply captured by
+        // qk_scale: skip the fold pass (one barrier + one smem pass per
+        // tile) for them.
+        bool k_row_all_fp8 = true;
+        if (k_fmt_row != nullptr) {
+            for (int nt8 = 0; nt8 < NT8; ++nt8) {
+                if (k_fmt_row[nt8] == 3) {
+                    k_row_all_fp8 = false;
+                    break;
+                }
+            }
+        }
         // V keeps per-group scales (fp4 cannot tolerate the coarser head-wide
         // scale), and the PV loop consumes one 16-dim chunk per MMA, so read
         // one scale per chunk.
@@ -2248,21 +2307,35 @@ __global__ void paged_attention_enhanced_fp8pv_tc_kernel(
         // Per-token and per-head byte strides of this block's K and V.
         const int k_row_bytes = (k_fmt == 3) ? HEAD_DIM / 2 : HEAD_DIM;
         const int v_row_bytes = (v_fmt == 3) ? HEAD_DIM / 2 : HEAD_DIM;
+        // Packed-fp4 layout: this head's row length and its start offset come
+        // from the per-block row-offset table; the token stride is the total
+        // over all heads.
+        const int32_t* k_ro = (k_row_offsets != nullptr)
+            ? k_row_offsets + (size_t)pb * (num_kv_heads + 1) : nullptr;
+        const int packed_row_bytes = (k_ro != nullptr)
+            ? (int)(k_ro[kv_head + 1] - k_ro[kv_head]) : k_row_bytes;
+        const int64_t packed_row_stride = (k_ro != nullptr)
+            ? (int64_t)k_ro[num_kv_heads] : 0;
         // Token-major pages store (token, head) rows at
         // (token * num_kv_heads + head), so this head's rows start at
         // head * row_bytes and are strided by num_kv_heads * row_bytes.
 #if PSP_KV_TOKEN_MAJOR
-        const int64_t k_row_stride = (int64_t)num_kv_heads * k_row_bytes;
+        const int64_t k_row_stride = (k_ro != nullptr)
+            ? packed_row_stride : (int64_t)num_kv_heads * k_row_bytes;
         const int64_t v_row_stride = (int64_t)num_kv_heads * v_row_bytes;
-        const uint8_t* k_blk = k_cache + block_offsets[pb]
-                             + (size_t)kv_head * k_row_bytes;
+        const uint8_t* k_blk = (k_ro != nullptr)
+            ? k_cache + block_offsets[pb] + (size_t)k_ro[kv_head]
+            : k_cache + block_offsets[pb] + (size_t)kv_head * k_row_bytes;
         const uint8_t* v_blk = v_cache + block_offsets[num_total_blocks + pb]
                              + (size_t)kv_head * v_row_bytes;
 #else
-        const int64_t k_row_stride = k_row_bytes;
+        const int64_t k_row_stride = (k_ro != nullptr)
+            ? packed_row_stride : k_row_bytes;
         const int64_t v_row_stride = v_row_bytes;
-        const uint8_t* k_blk = k_cache + block_offsets[pb]
-                             + (size_t)kv_head * BLOCK_SIZE * k_row_bytes;
+        const uint8_t* k_blk = (k_ro != nullptr)
+            ? k_cache + block_offsets[pb] + (size_t)k_ro[kv_head]
+            : k_cache + block_offsets[pb]
+              + (size_t)kv_head * BLOCK_SIZE * k_row_bytes;
         const uint8_t* v_blk = v_cache + block_offsets[num_total_blocks + pb]
                              + (size_t)kv_head * BLOCK_SIZE * v_row_bytes;
 #endif
@@ -2270,12 +2343,21 @@ __global__ void paged_attention_enhanced_fp8pv_tc_kernel(
         for (int sub = 0; sub * TILE < tokens_in_block; ++sub) {
             const int tok_off = sub * TILE;
             const int tokens_in_tile = min(TILE, tokens_in_block - tok_off);
-            const int k_bytes = tokens_in_tile * k_row_bytes;
-            const int v_bytes = tokens_in_tile * v_row_bytes;
 
-            cp_async_rows(reinterpret_cast<uint8_t*>(sk),
-                          k_blk + (size_t)tok_off * k_row_stride, tid,
-                          tokens_in_tile, k_row_bytes, k_row_stride, HEAD_DIM);
+            if (k_ro != nullptr) {
+                // Packed: stage this head's rows into the separate packed
+                // buffer, at the padded stride pitch (both the row length
+                // and the token stride are 16-byte multiples).
+                cp_async_rows(skp,
+                              k_blk + (size_t)tok_off * k_row_stride, tid,
+                              tokens_in_tile, packed_row_bytes,
+                              k_row_stride, packed_row_bytes);
+            } else {
+                cp_async_rows(reinterpret_cast<uint8_t*>(sk),
+                              k_blk + (size_t)tok_off * k_row_stride, tid,
+                              tokens_in_tile, k_row_bytes,
+                              k_row_stride, HEAD_DIM);
+            }
             cp_async_rows(reinterpret_cast<uint8_t*>(sv),
                           v_blk + (size_t)tok_off * v_row_stride, tid,
                           tokens_in_tile, v_row_bytes, v_row_stride,
@@ -2283,8 +2365,10 @@ __global__ void paged_attention_enhanced_fp8pv_tc_kernel(
             asm volatile("cp.async.wait_group 0;");
             __syncthreads();
 
-            // K/V -> fp16 in place for this tile.
-            uint8_t* skv = reinterpret_cast<uint8_t*>(sk);
+            // K/V -> fp16 in place for this tile. The packed bytes come from
+            // the separate skp buffer; the unpacked path converts sk in place.
+            uint8_t* skv = (k_ro != nullptr) ? skp
+                                             : reinterpret_cast<uint8_t*>(sk);
             uint8_t* svv = reinterpret_cast<uint8_t*>(sv);
             const int lane_id = (int)threadIdx.x & 31;
             // fp4 tiles are unpacked byte-wise (one half2 per packed pair),
@@ -2298,10 +2382,50 @@ __global__ void paged_attention_enhanced_fp8pv_tc_kernel(
                     reinterpret_cast<__half2*>(sv)[bb] = fp4_lut2[svv[bb]];
             }
             for (int q = (TILE * HEAD_DIM / 4) - 1 - tid; q >= 0; q -= 32) {
-                if (k_fmt == 3) {
-                    // already unpacked above
+                // Packed-fp4 rows: compute this quad's source byte offset from
+                // the per-group packed widths.
+                int pk_row_off = 0;
+                if (k_ro != nullptr) {
+                    const int dim0 = (q * 4) % HEAD_DIM;
+                    const int pk_group = dim0 / PSP_KV_SCALE_GROUP;
+                    int pk_goff = 0;
+                    for (int g2 = 0; g2 < pk_group; ++g2) {
+                        pk_goff += (k_fmt_row[g2] == 3) ? (PSP_KV_SCALE_GROUP / 2)
+                                                        : PSP_KV_SCALE_GROUP;
+                    }
+                    pk_goff += (dim0 % PSP_KV_SCALE_GROUP)
+                        / ((k_fmt_row[pk_group] == 3) ? 2 : 1);
+                    pk_row_off = (q * 4 / HEAD_DIM) * packed_row_bytes + pk_goff;
+                }
+                if (k_fmt == 3 && k_ro == nullptr) {
+                    // already unpacked above (whole-block fp4)
+                } else if (k_fmt_row != nullptr
+                           && k_fmt_row[((q * 4) % HEAD_DIM) / PSP_KV_SCALE_GROUP] == 3) {
+                    if (k_ro != nullptr) {
+                        // Packed per-group fp4: two elems per byte (low nibble
+                        // = the even elem). All four elems read before any
+                        // half is written.
+                        const uint8_t pb0 = skv[pk_row_off + 0];
+                        const uint8_t pb1 = skv[pk_row_off + 1];
+                        sk[q * 4 + 0] = __float2half(dequantize_fp4_e2m1(pb0 & 0x0Fu));
+                        sk[q * 4 + 1] = __float2half(dequantize_fp4_e2m1(pb0 >> 4));
+                        sk[q * 4 + 2] = __float2half(dequantize_fp4_e2m1(pb1 & 0x0Fu));
+                        sk[q * 4 + 3] = __float2half(dequantize_fp4_e2m1(pb1 >> 4));
+                    } else {
+                        // Fixed-mode per-group fp4: the low nibble of each
+                        // 1-byte slot.
+                        const uint8_t b0 = skv[q * 4 + 0] & 0x0Fu;
+                        const uint8_t b1 = skv[q * 4 + 1] & 0x0Fu;
+                        const uint8_t b2 = skv[q * 4 + 2] & 0x0Fu;
+                        const uint8_t b3 = skv[q * 4 + 3] & 0x0Fu;
+                        sk[q * 4 + 0] = __float2half(dequantize_fp4_e2m1(b0));
+                        sk[q * 4 + 1] = __float2half(dequantize_fp4_e2m1(b1));
+                        sk[q * 4 + 2] = __float2half(dequantize_fp4_e2m1(b2));
+                        sk[q * 4 + 3] = __float2half(dequantize_fp4_e2m1(b3));
+                    }
                 } else {
-                    float4 k4 = psp_packed_dequant4<scalar_t>(skv, q * 4, k_fmt);
+                    const int k_src = (k_ro != nullptr) ? pk_row_off : q * 4;
+                    float4 k4 = psp_packed_dequant4<scalar_t>(skv, k_src, k_fmt);
                     sk[q * 4 + 0] = __float2half(k4.x);
                     sk[q * 4 + 1] = __float2half(k4.y);
                     sk[q * 4 + 2] = __float2half(k4.z);
@@ -2317,20 +2441,38 @@ __global__ void paged_attention_enhanced_fp8pv_tc_kernel(
                     sv[q * 4 + 3] = __float2half(v4.w);
                 }
             }
+            // Mixed tables: fold each 16-dim chunk's K scale into the staged
+            // halfs, so the QK MMA below only applies the softmax scale. The
+            // barrier separates the fold from the dequant loop above: the
+            // pair-wise fold reads elements other threads converted. All-fp8
+            // rows skip the fold (their per-chunk scales are the uniform
+            // head scale, folded into qk_scale instead).
+            if (k_fmt_row != nullptr && !k_row_all_fp8) {
+                __syncthreads();
+                for (int q2 = (TILE * HEAD_DIM / 2) - 1 - tid; q2 >= 0; q2 -= 32) {
+                    __half2 ks2 = __float2half2_rn(
+                        k_sc_mixed[((2 * q2) % HEAD_DIM) / 16]);
+                    reinterpret_cast<__half2*>(sk)[q2] =
+                        __hmul2(reinterpret_cast<__half2*>(sk)[q2], ks2);
+                }
+            }
             __syncthreads();
 
             // QK -> scores [16, 16] for this tile, then fold the K scale in.
+            // Mixed tables applied their per-group K scales during staging;
+            // all-fp8 rows skipped the fold, so their uniform head scale is
+            // applied here together with the softmax scale.
             fill_fragment(c, 0.0f);
             #pragma unroll
             for (int kt = 0; kt < NT8; kt++) {
                 load_matrix_sync(b_frag, sk + kt * 16, HEAD_DIM);
                 mma_sync(c, a[kt], b_frag, c);
             }
-            const float qk_scale = scale * k_scale;
+            const float qk_scale =
+                (k_fmt_row != nullptr && !k_row_all_fp8) ? scale : scale * k_scale;
             for (int e = 0; e < c.num_elements; e++) c.x[e] *= qk_scale;
             store_matrix_sync(s_score, c, 16, mem_row_major);
             __syncthreads();
-
             for (int r = group; r < 16; r += 8) {
                 // Padding rows (r >= gqa) hold zero Q and never reach the output.
                 if (r >= gqa) continue;
@@ -3254,6 +3396,8 @@ void launch_paged_attention_enhanced_fp8pv_tc(
     const uint32_t* block_offsets,
     const float* scale_table,
     const uint8_t* precision_table,
+    const uint8_t* k_fmt_table,
+    const int32_t* k_row_offsets,
     float* partials,
     int max_blocks_per_seq,
     int num_seqs,
@@ -3274,7 +3418,7 @@ void launch_paged_attention_enhanced_fp8pv_tc(
             <<<grid, TC_THREADS, 0, stream>>>(
             out, partials, q, k_cache, v_cache,
             block_tables, context_lens, block_offsets, scale_table,
-            precision_table,
+            precision_table, k_fmt_table, k_row_offsets,
             max_blocks_per_seq, num_heads, num_kv_heads, scale, num_splits,
             fp8_fmt, num_total_blocks);
         paged_attention_enhanced_tc_merge_kernel<HEAD_DIM, scalar_t>
@@ -3350,6 +3494,7 @@ void launch_paged_attention_enhanced(
     const int* block_tables,
     const int* context_lens,
     const uint8_t* precision_table,
+    const uint8_t* k_fmt_table,
     const uint32_t* block_offsets,
     float* partials,
     int max_blocks_per_seq,
@@ -3369,7 +3514,7 @@ void launch_paged_attention_enhanced(
         paged_attention_enhanced_split_kernel<scalar_t, HEAD_DIM><<<grid, THREADS, 0, stream>>>(
             partials, q, k_cache, v_cache,
             k_scales, v_scales,
-            block_tables, context_lens, precision_table, block_offsets,
+            block_tables, context_lens, precision_table, k_fmt_table, block_offsets,
             max_blocks_per_seq, num_heads, num_kv_heads, head_dim, scale, NUM_SPLITS,
             sliding_window, num_blocks);
         paged_attention_enhanced_merge_kernel<scalar_t, HEAD_DIM>
@@ -3385,24 +3530,24 @@ void launch_paged_attention_enhanced(
 
 template void launch_paged_attention_enhanced<half>(
     half*, const half*, const uint8_t*, const uint8_t*,
-    const float*, const float*, const int*, const int*, const uint8_t*, const uint32_t*,
-    float*, int, int, int, int, int, int, float, int, int, cudaStream_t);
+    const float*, const float*, const int*, const int*, const uint8_t*, const uint8_t*,
+    const uint32_t*, float*, int, int, int, int, int, int, float, int, int, cudaStream_t);
 template void launch_paged_attention_enhanced<__nv_bfloat16>(
     __nv_bfloat16*, const __nv_bfloat16*, const uint8_t*, const uint8_t*,
-    const float*, const float*, const int*, const int*, const uint8_t*, const uint32_t*,
-    float*, int, int, int, int, int, int, float, int, int, cudaStream_t);
+    const float*, const float*, const int*, const int*, const uint8_t*, const uint8_t*,
+    const uint32_t*, float*, int, int, int, int, int, int, float, int, int, cudaStream_t);
 template void launch_paged_attention_enhanced<float>(
     float*, const float*, const uint8_t*, const uint8_t*,
-    const float*, const float*, const int*, const int*, const uint8_t*, const uint32_t*,
-    float*, int, int, int, int, int, int, float, int, int, cudaStream_t);
+    const float*, const float*, const int*, const int*, const uint8_t*, const uint8_t*,
+    const uint32_t*, float*, int, int, int, int, int, int, float, int, int, cudaStream_t);
 template void launch_paged_attention_enhanced<__nv_fp8_e4m3>(
     __nv_fp8_e4m3*, const __nv_fp8_e4m3*, const uint8_t*, const uint8_t*,
-    const float*, const float*, const int*, const int*, const uint8_t*, const uint32_t*,
-    float*, int, int, int, int, int, int, float, int, int, cudaStream_t);
+    const float*, const float*, const int*, const int*, const uint8_t*, const uint8_t*,
+    const uint32_t*, float*, int, int, int, int, int, int, float, int, int, cudaStream_t);
 template void launch_paged_attention_enhanced<__nv_fp8_e5m2>(
     __nv_fp8_e5m2*, const __nv_fp8_e5m2*, const uint8_t*, const uint8_t*,
-    const float*, const float*, const int*, const int*, const uint8_t*, const uint32_t*,
-    float*, int, int, int, int, int, int, float, int, int, cudaStream_t);
+    const float*, const float*, const int*, const int*, const uint8_t*, const uint8_t*,
+    const uint32_t*, float*, int, int, int, int, int, int, float, int, int, cudaStream_t);
 
 template void launch_paged_attention_enhanced_tc<half>(
     half*, const half*, const uint8_t*, const uint8_t*,
@@ -3442,9 +3587,11 @@ template void launch_paged_attention_enhanced_fp8q_tc<__nv_bfloat16>(
 
 template void launch_paged_attention_enhanced_fp8pv_tc<half>(
     half*, const half*, const uint8_t*, const uint8_t*,
-    const int*, const int*, const uint32_t*, const float*, const uint8_t*, float*,
+    const int*, const int*, const uint32_t*, const float*, const uint8_t*,
+    const uint8_t*, const int32_t*, float*,
     int, int, int, int, int, float, int, int, int, int, cudaStream_t);
 template void launch_paged_attention_enhanced_fp8pv_tc<__nv_bfloat16>(
     __nv_bfloat16*, const __nv_bfloat16*, const uint8_t*, const uint8_t*,
-    const int*, const int*, const uint32_t*, const float*, const uint8_t*, float*,
+    const int*, const int*, const uint32_t*, const float*, const uint8_t*,
+    const uint8_t*, const int32_t*, float*,
     int, int, int, int, int, float, int, int, int, int, cudaStream_t);

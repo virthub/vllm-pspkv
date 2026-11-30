@@ -415,6 +415,67 @@ __device__ inline void psp_decode_block(
     }
 }
 
+// Per-group-K decode for mixed tables: each 16-dim K group carries its own
+// format (1=fp8 e4m3, 3=fp4 in the low nibble of each 1-byte slot). V stays
+// per-block (VFMT compile-time). Same online-softmax structure as
+// psp_decode_block; only the K dequant reads the per-group table.
+template <typename scalar_t, int HEAD_DIM, int VFMT, int DIM_COUNT>
+__device__ inline void psp_decode_block_mixed_k(
+    const float* __restrict__ s_query,
+    float& local_max, float& local_sum, float* __restrict__ acc,
+    const uint8_t* __restrict__ k_base, const uint8_t* __restrict__ v_base,
+    const uint8_t* __restrict__ k_fmt_row,  // [num_groups] formats for this (block, head)
+    int tokens_in_block, const float* __restrict__ k_scales,
+    const float* __restrict__ v_scales, int dim_offset, int token_offset,
+    int head_elem_offset, int token_elem_stride)
+{
+    constexpr int NUM_GROUPS = HEAD_DIM / PSP_KV_SCALE_GROUP;
+    for (int t = 0; t < tokens_in_block; ++t) {
+        float s_raw = 0.0f;
+        const int elem_base =
+            (token_offset + t) * token_elem_stride + head_elem_offset;
+        #pragma unroll
+        for (int d = 0; d < HEAD_DIM; d += 4) {
+            const int g = d / PSP_KV_SCALE_GROUP;
+            const float ks = k_scales[g];
+            float4 k4;
+            if (k_fmt_row[g] == 3) {
+                // fp4 low nibble in a 1-byte-per-element slot (fixed mode).
+                float vals[4];
+                #pragma unroll
+                for (int i = 0; i < 4; ++i)
+                    vals[i] = dequantize_fp4_e2m1(
+                        (uint8_t)(k_base[elem_base + d + i] & 0x0Fu));
+                k4 = make_float4(vals[0], vals[1], vals[2], vals[3]);
+            } else {
+                k4 = psp_dequant4_ct<scalar_t, 1>(k_base, elem_base + d);
+            }
+            s_raw = fmaf(s_query[d], k4.x * ks, s_raw);
+            s_raw = fmaf(s_query[d + 1], k4.y * ks, s_raw);
+            s_raw = fmaf(s_query[d + 2], k4.z * ks, s_raw);
+            s_raw = fmaf(s_query[d + 3], k4.w * ks, s_raw);
+        }
+        const float s = s_raw;  // softmax scale already folded into k_scales
+        if (s > local_max) {
+            const float rescale = __expf(local_max - s);
+            local_sum *= rescale;
+            for (int d = 0; d < DIM_COUNT; ++d) acc[d] *= rescale;
+            local_max = s;
+        }
+        const float w = __expf(s - local_max);
+        local_sum += w;
+        #pragma unroll
+        for (int d = 0; d < DIM_COUNT; d += 4) {
+            const float vs = v_scales[(dim_offset + d) / PSP_KV_SCALE_GROUP];
+            float4 v4 = psp_dequant4_ct<scalar_t, VFMT>(v_base, elem_base + dim_offset + d);
+            acc[d]     = fmaf(w, v4.x * vs, acc[d]);
+            acc[d + 1] = fmaf(w, v4.y * vs, acc[d + 1]);
+            acc[d + 2] = fmaf(w, v4.z * vs, acc[d + 2]);
+            acc[d + 3] = fmaf(w, v4.w * vs, acc[d + 3]);
+        }
+    }
+}
+
 template <typename scalar_t>
 __device__ inline void psp_packed_quantize(
     uint8_t* base, int elem_idx, float x, int fmt, float scale)

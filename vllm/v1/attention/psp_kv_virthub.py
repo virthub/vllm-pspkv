@@ -129,7 +129,8 @@ def fp32_to_e8m0(scale: float) -> int:
 
 def serialize_sidecar(base_precision: int,
                       per_head_scales: list[float] | None = None,
-                      data_page_base_ptr: int = 0) -> bytes:
+                      data_page_base_ptr: int = 0,
+                      k_format_bitmap: int | None = None) -> bytes:
     """Serialize ``PspKvSidecarDescriptor`` to the virthub wire format.
 
     Matches ``bincode::serialize`` of the Rust struct (packed, little-endian):
@@ -143,6 +144,10 @@ def serialize_sidecar(base_precision: int,
         reserved_flags      u8
         per_head_scale_e8m0 [u8; 8]
         reserved_padding    [u8; 28]
+
+    Sidecar v2 (variable-stride storage): the first 8 bytes of the 28-byte
+    reserved padding carry the per-group K-format bitmap (one bit per
+    (head, group), set = fp4, clear = fp8); old readers see padding.
     """
     if per_head_scales is None:
         per_head_scales = []
@@ -160,6 +165,114 @@ def serialize_sidecar(base_precision: int,
         1,                      # head_group_size
         0,                      # reserved_flags
     )
-    out = header + bytes(scales) + bytes(28)
+    padding = bytes(28)
+    if k_format_bitmap is not None:
+        padding = struct.pack("<Q", k_format_bitmap & 0xFFFFFFFFFFFFFFFF) + bytes(20)
+    out = header + bytes(scales) + padding
     assert len(out) == _SIDECAR_PACKED_SIZE
     return out
+
+
+def deserialize_sidecar(blob: bytes) -> tuple[PspKvSidecarDescriptor, int]:
+    """Parse the 64-byte wire format -> (descriptor, k_format_bitmap).
+
+    The k-format bitmap is sidecar v2's use of the first 8 reserved-padding
+    bytes; a v1 sidecar (all-zero padding) yields bitmap 0 (all fp8).
+    """
+    assert len(blob) == _SIDECAR_PACKED_SIZE, "sidecar must be 64 bytes"
+    (data_page_base_ptr, residual_page_ptr, head_presence_mask,
+     base_precision, compression_level, head_group_size,
+     reserved_flags) = struct.unpack_from("<QQQBBBB", blob, 0)
+    scales = list(struct.unpack_from("<8B", blob, 28))
+    bitmap = struct.unpack_from("<Q", blob, 36)[0]
+    return (PspKvSidecarDescriptor(
+        data_page_base_ptr=data_page_base_ptr,
+        residual_page_ptr=residual_page_ptr,
+        head_presence_mask=head_presence_mask,
+        base_precision=base_precision,
+        compression_level=compression_level,
+        head_group_size=head_group_size,
+        reserved_flags=reserved_flags,
+        per_head_scale_e8m0=scales,
+    ), bitmap)
+
+
+def pack_k_format_bitmap(k_fmts_per_head: list[list[int]]) -> int:
+    """Pack per-(head, group) K formats into the sidecar v2 64-bit bitmap.
+
+    Each entry is the group's K format (1=fp8, 3=fp4); the bit is set for
+    fp4. At most 8 heads x 8 groups fit (the fixed-mode group count for
+    head_size 128 / 16-dim groups).
+    """
+    bitmap = 0
+    bit = 0
+    for head_fmts in k_fmts_per_head:
+        for fmt in head_fmts:
+            if bit >= 64:
+                raise ValueError(
+                    "K-format bitmap covers at most 8 heads x 8 groups")
+            if fmt == 3:
+                bitmap |= 1 << bit
+            bit += 1
+    return bitmap
+
+
+def unpack_k_format_bitmap(bitmap: int, num_heads: int,
+                           num_groups: int) -> list[list[int]]:
+    """Inverse of pack_k_format_bitmap: per-head list of per-group formats."""
+    rows = []
+    bit = 0
+    for _ in range(num_heads):
+        row = []
+        for _ in range(num_groups):
+            row.append(3 if (bitmap >> bit) & 1 else 1)
+            bit += 1
+        rows.append(row)
+    return rows
+
+
+def variable_k_bytes(k_format_bitmap: int, num_kv_heads: int, num_groups: int,
+                     block_size: int) -> int:
+    """K-region bytes of one block in the variable-stride layout.
+
+    Per (token, head): sum over groups of 8 bytes (fp4, 16 elems) or
+    16 bytes (fp8); the bitmap carries one bit per (head, group).
+    """
+    total = 0
+    for head in range(num_kv_heads):
+        head_bytes = 0
+        for group in range(num_groups):
+            bit = head * num_groups + group
+            head_bytes += 8 if (k_format_bitmap >> bit) & 1 else 16
+        total += head_bytes * block_size
+    return total
+
+
+def variable_block_bytes(k_format_bitmap: int, v_precision: int,
+                         num_kv_heads: int, block_size: int, head_size: int,
+                         num_groups: int, scalar_size: int = 2) -> int:
+    """Byte size of one block (all heads) in the variable-stride layout.
+
+    K is packed per group (fp4 groups halve); V keeps its base-precision
+    width.
+    """
+    k_bytes = variable_k_bytes(k_format_bitmap, num_kv_heads, num_groups,
+                               block_size)
+    v_bytes = block_bytes(v_precision, num_kv_heads, block_size, head_size,
+                          scalar_size)
+    return k_bytes + v_bytes
+
+
+def compute_variable_block_offsets(
+        precisions: list[int],
+        k_format_bitmaps: list[int],
+        num_kv_heads: int, block_size: int, head_size: int,
+        num_groups: int, scalar_size: int = 2) -> list[int]:
+    """Cumulative byte offsets for the variable-stride layout."""
+    offsets = []
+    total = 0
+    for p, bitmap in zip(precisions, k_format_bitmaps):
+        offsets.append(total)
+        total += variable_block_bytes(bitmap, p, num_kv_heads, block_size,
+                                      head_size, num_groups, scalar_size)
+    return offsets

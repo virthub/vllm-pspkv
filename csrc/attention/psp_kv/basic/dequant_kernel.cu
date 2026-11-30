@@ -95,6 +95,8 @@ __global__ void dequant_prefix_kernel(
     const uint8_t* __restrict__ precision_table,
     const uint32_t* __restrict__ block_offsets,  // [2*num_blocks] K offsets | V offsets
     const float* __restrict__ scale_table,
+    const uint8_t* __restrict__ k_fmt_table,  // [blocks, kv, groups] or nullptr
+    const int32_t* __restrict__ k_row_offsets,  // [blocks, kv + 1] or nullptr
     scalar_t* __restrict__ k_out,             // [n_blk, num_kv_heads, block_size, head_dim]
     scalar_t* __restrict__ v_out,
     int n_blk, int num_blocks, int num_kv_heads, int block_size, int head_dim)
@@ -139,10 +141,71 @@ __global__ void dequant_prefix_kernel(
     const int token_in_block = elem / head_dim;
     const int dim = elem % head_dim;
     const int flat = (token_in_block * num_kv_heads + head) * head_dim + dim;
-    k_out[idx] = psp_from_float<scalar_t>(psp_packed_dequant<scalar_t>(k_cache + block_offsets[block], flat, k_fmt, k_scale));
+    // Packed-fp4 rows: the source byte lives at the row start plus the
+    // running sum of the preceding groups' packed widths.
+    int pk_src = flat;
+    bool pk_fp4 = (k_fmt_table != nullptr
+                   && k_fmt_table[(block * num_kv_heads + head) * num_groups + group] == 3);
+    if (k_row_offsets != nullptr) {
+        const int32_t* ro = k_row_offsets + (size_t)block * (num_kv_heads + 1);
+        int goff = 0;
+        for (int g2 = 0; g2 < group; ++g2) {
+            goff += (k_fmt_table[(block * num_kv_heads + head) * num_groups + g2] == 3)
+                        ? (PSP_KV_SCALE_GROUP / 2) : PSP_KV_SCALE_GROUP;
+        }
+        goff += (pk_fp4 ? (dim % PSP_KV_SCALE_GROUP) / 2
+                        : dim % PSP_KV_SCALE_GROUP);
+        pk_src = (int)block_offsets[block]
+               + token_in_block * (int)ro[num_kv_heads] + (int)ro[head] + goff;
+    }
+    if (pk_fp4) {
+        if (k_row_offsets != nullptr) {
+            const uint8_t nib = (uint8_t)((k_cache[pk_src]
+                >> (4 * ((dim % PSP_KV_SCALE_GROUP) & 1))) & 0x0Fu);
+            k_out[idx] = psp_from_float<scalar_t>(
+                dequantize_fp4_e2m1(nib) * k_scale);
+        } else {
+            const uint8_t nib = (uint8_t)(k_cache[block_offsets[block] + flat] & 0x0Fu);
+            k_out[idx] = psp_from_float<scalar_t>(
+                dequantize_fp4_e2m1(nib) * k_scale);
+        }
+    } else {
+        k_out[idx] = psp_from_float<scalar_t>(psp_packed_dequant<scalar_t>(k_cache + block_offsets[block], pk_src, k_fmt, k_scale));
+    }
     v_out[idx] = psp_from_float<scalar_t>(psp_packed_dequant<scalar_t>(v_cache + block_offsets[num_blocks + block], flat, v_fmt, v_scale));
 #else
-    k_out[idx] = psp_from_float<scalar_t>(psp_packed_dequant<scalar_t>(k_base, elem, k_fmt, k_scale));
+    const int tok_in_blk = elem / head_dim;
+    const int pk_base_ptr = 0;
+    int pk_elem = elem;
+    const uint8_t* pk_base = k_base;
+    bool pk_fp4 = (k_fmt_table != nullptr
+                   && k_fmt_table[(block * num_kv_heads + head) * num_groups + group] == 3);
+    if (k_row_offsets != nullptr) {
+        const int32_t* ro = k_row_offsets + (size_t)block * (num_kv_heads + 1);
+        int goff = 0;
+        for (int g2 = 0; g2 < group; ++g2) {
+            goff += (k_fmt_table[(block * num_kv_heads + head) * num_groups + g2] == 3)
+                        ? (PSP_KV_SCALE_GROUP / 2) : PSP_KV_SCALE_GROUP;
+        }
+        goff += (pk_fp4 ? (elem % PSP_KV_SCALE_GROUP) / 2
+                        : elem % PSP_KV_SCALE_GROUP);
+        pk_base = k_cache + block_offsets[block] + (int)ro[head];
+        pk_elem = tok_in_blk * (int)ro[num_kv_heads] + goff;
+    }
+    if (pk_fp4) {
+        if (k_row_offsets != nullptr) {
+            const uint8_t nib = (uint8_t)((pk_base[pk_elem]
+                >> (4 * ((elem % PSP_KV_SCALE_GROUP) & 1))) & 0x0Fu);
+            k_out[idx] = psp_from_float<scalar_t>(
+                dequantize_fp4_e2m1(nib) * k_scale);
+        } else {
+            const uint8_t nib = (uint8_t)(k_base[elem] & 0x0Fu);
+            k_out[idx] = psp_from_float<scalar_t>(
+                dequantize_fp4_e2m1(nib) * k_scale);
+        }
+    } else {
+        k_out[idx] = psp_from_float<scalar_t>(psp_packed_dequant<scalar_t>(pk_base, pk_elem, k_fmt, k_scale));
+    }
     v_out[idx] = psp_from_float<scalar_t>(psp_packed_dequant<scalar_t>(v_base, elem, v_fmt, v_scale));
 #endif
 }
@@ -152,6 +215,7 @@ void launch_dequant_prefix(
     const uint8_t* k_cache, const uint8_t* v_cache,
     const int* block_table, const uint8_t* precision_table,
     const uint32_t* block_offsets, const float* scale_table,
+    const uint8_t* k_fmt_table, const int32_t* k_row_offsets,
     scalar_t* k_out, scalar_t* v_out,
     int n_blk, int num_blocks, int num_kv_heads, int block_size, int head_dim,
     cudaStream_t stream)
@@ -161,24 +225,25 @@ void launch_dequant_prefix(
     int blocks = (total + threads - 1) / threads;
     dequant_prefix_kernel<scalar_t><<<blocks, threads, 0, stream>>>(
         k_cache, v_cache, block_table, precision_table, block_offsets,
-        scale_table, k_out, v_out, n_blk, num_blocks, num_kv_heads, block_size, head_dim);
+        scale_table, k_fmt_table, k_row_offsets, k_out, v_out,
+        n_blk, num_blocks, num_kv_heads, block_size, head_dim);
 }
 
 template void launch_dequant_prefix<half>(
     const uint8_t*, const uint8_t*, const int*, const uint8_t*, const uint32_t*,
-    const float*, half*, half*, int, int, int, int, int, cudaStream_t);
+    const float*, const uint8_t*, const int32_t*, half*, half*, int, int, int, int, int, cudaStream_t);
 template void launch_dequant_prefix<__nv_bfloat16>(
     const uint8_t*, const uint8_t*, const int*, const uint8_t*, const uint32_t*,
-    const float*, __nv_bfloat16*, __nv_bfloat16*, int, int, int, int, int, cudaStream_t);
+    const float*, const uint8_t*, const int32_t*, __nv_bfloat16*, __nv_bfloat16*, int, int, int, int, int, cudaStream_t);
 template void launch_dequant_prefix<float>(
     const uint8_t*, const uint8_t*, const int*, const uint8_t*, const uint32_t*,
-    const float*, float*, float*, int, int, int, int, int, cudaStream_t);
+    const float*, const uint8_t*, const int32_t*, float*, float*, int, int, int, int, int, cudaStream_t);
 template void launch_dequant_prefix<__nv_fp8_e4m3>(
     const uint8_t*, const uint8_t*, const int*, const uint8_t*, const uint32_t*,
-    const float*, __nv_fp8_e4m3*, __nv_fp8_e4m3*, int, int, int, int, int, cudaStream_t);
+    const float*, const uint8_t*, const int32_t*, __nv_fp8_e4m3*, __nv_fp8_e4m3*, int, int, int, int, int, cudaStream_t);
 template void launch_dequant_prefix<__nv_fp8_e5m2>(
     const uint8_t*, const uint8_t*, const int*, const uint8_t*, const uint32_t*,
-    const float*, __nv_fp8_e5m2*, __nv_fp8_e5m2*, int, int, int, int, int, cudaStream_t);
+    const float*, const uint8_t*, const int32_t*, __nv_fp8_e5m2*, __nv_fp8_e5m2*, int, int, int, int, int, cudaStream_t);
 
 // ---------------------------------------------------------------------------
 // Batched prefix dequantization: one launch dequantizes every request's cached
@@ -196,6 +261,8 @@ __global__ void dequant_prefix_batch_kernel(
     const uint8_t* __restrict__ precision_table,
     const uint32_t* __restrict__ block_offsets,
     const float* __restrict__ scale_table,
+    const uint8_t* __restrict__ k_fmt_table,   // [blocks, kv, groups] or nullptr
+    const int32_t* __restrict__ k_row_offsets, // [blocks, kv + 1] or nullptr
     scalar_t* __restrict__ k_out,              // [total_padded, num_kv_heads, head_dim]
     scalar_t* __restrict__ v_out,
     int num_seqs, int max_blocks_per_seq, int num_blocks,
@@ -248,12 +315,71 @@ __global__ void dequant_prefix_batch_kernel(
     const int flat = (token_in_block * num_kv_heads + head) * head_dim + dim;
     const uint8_t* k_base = k_cache + block_offsets[block];
     const uint8_t* v_base = v_cache + block_offsets[num_blocks + block];
-    k_out[out_idx] = psp_from_float<scalar_t>(psp_packed_dequant<scalar_t>(k_base, flat, k_fmt, k_scale));
+    int pk_src = flat;
+    const uint8_t* pk_kbase = k_base;
+    bool pk_fp4 = (k_fmt_table != nullptr
+                   && k_fmt_table[(block * num_kv_heads + head) * num_groups + group] == 3);
+    if (k_row_offsets != nullptr) {
+        const int32_t* ro = k_row_offsets + (size_t)block * (num_kv_heads + 1);
+        int goff = 0;
+        for (int g2 = 0; g2 < group; ++g2) {
+            goff += (k_fmt_table[(block * num_kv_heads + head) * num_groups + g2] == 3)
+                        ? (PSP_KV_SCALE_GROUP / 2) : PSP_KV_SCALE_GROUP;
+        }
+        goff += (pk_fp4 ? (dim % PSP_KV_SCALE_GROUP) / 2
+                        : dim % PSP_KV_SCALE_GROUP);
+        pk_kbase = k_cache + block_offsets[block]
+                 + token_in_block * (int)ro[num_kv_heads] + (int)ro[head];
+        pk_src = goff;
+    }
+    if (pk_fp4) {
+        if (k_row_offsets != nullptr) {
+            const uint8_t nib = (uint8_t)((pk_kbase[pk_src]
+                >> (4 * ((dim % PSP_KV_SCALE_GROUP) & 1))) & 0x0Fu);
+            k_out[out_idx] = psp_from_float<scalar_t>(
+                dequantize_fp4_e2m1(nib) * k_scale);
+        } else {
+            const uint8_t nib = (uint8_t)(k_base[flat] & 0x0Fu);
+            k_out[out_idx] = psp_from_float<scalar_t>(
+                dequantize_fp4_e2m1(nib) * k_scale);
+        }
+    } else {
+        k_out[out_idx] = psp_from_float<scalar_t>(psp_packed_dequant<scalar_t>(pk_kbase, pk_src, k_fmt, k_scale));
+    }
     v_out[out_idx] = psp_from_float<scalar_t>(psp_packed_dequant<scalar_t>(v_base, flat, v_fmt, v_scale));
 #else
     const uint8_t* k_base = k_cache + block_offsets[block] + (size_t)head * k_bph;
     const uint8_t* v_base = v_cache + block_offsets[num_blocks + block] + (size_t)head * v_bph;
-    k_out[out_idx] = psp_from_float<scalar_t>(psp_packed_dequant<scalar_t>(k_base, elem, k_fmt, k_scale));
+    int pk_elem = elem;
+    const uint8_t* pk_kbase = k_base;
+    bool pk_fp4 = (k_fmt_table != nullptr
+                   && k_fmt_table[(block * num_kv_heads + head) * num_groups + group] == 3);
+    if (k_row_offsets != nullptr) {
+        const int32_t* ro = k_row_offsets + (size_t)block * (num_kv_heads + 1);
+        int goff = 0;
+        for (int g2 = 0; g2 < group; ++g2) {
+            goff += (k_fmt_table[(block * num_kv_heads + head) * num_groups + g2] == 3)
+                        ? (PSP_KV_SCALE_GROUP / 2) : PSP_KV_SCALE_GROUP;
+        }
+        goff += (pk_fp4 ? (elem % PSP_KV_SCALE_GROUP) / 2
+                        : elem % PSP_KV_SCALE_GROUP);
+        pk_kbase = k_cache + block_offsets[block] + (int)ro[head];
+        pk_elem = token_in_block * (int)ro[num_kv_heads] + goff;
+    }
+    if (pk_fp4) {
+        if (k_row_offsets != nullptr) {
+            const uint8_t nib = (uint8_t)((pk_kbase[pk_elem]
+                >> (4 * ((elem % PSP_KV_SCALE_GROUP) & 1))) & 0x0Fu);
+            k_out[out_idx] = psp_from_float<scalar_t>(
+                dequantize_fp4_e2m1(nib) * k_scale);
+        } else {
+            const uint8_t nib = (uint8_t)(k_base[elem] & 0x0Fu);
+            k_out[out_idx] = psp_from_float<scalar_t>(
+                dequantize_fp4_e2m1(nib) * k_scale);
+        }
+    } else {
+        k_out[out_idx] = psp_from_float<scalar_t>(psp_packed_dequant<scalar_t>(pk_kbase, pk_elem, k_fmt, k_scale));
+    }
     v_out[out_idx] = psp_from_float<scalar_t>(psp_packed_dequant<scalar_t>(v_base, elem, v_fmt, v_scale));
 #endif
 }
@@ -263,7 +389,8 @@ void launch_dequant_prefix_batch(
     const uint8_t* k_cache, const uint8_t* v_cache,
     const int* block_tables, const int* ctx_lens, const int* out_offsets,
     const uint8_t* precision_table, const uint32_t* block_offsets,
-    const float* scale_table,
+    const float* scale_table, const uint8_t* k_fmt_table,
+    const int32_t* k_row_offsets,
     scalar_t* k_out, scalar_t* v_out,
     int num_seqs, int max_blocks_per_seq, int num_blocks,
     int num_kv_heads, int block_size, int head_dim,
@@ -274,29 +401,30 @@ void launch_dequant_prefix_batch(
     int blocks = (total + threads - 1) / threads;
     dequant_prefix_batch_kernel<scalar_t><<<blocks, threads, 0, stream>>>(
         k_cache, v_cache, block_tables, ctx_lens, out_offsets,
-        precision_table, block_offsets, scale_table, k_out, v_out,
+        precision_table, block_offsets, scale_table, k_fmt_table,
+        k_row_offsets, k_out, v_out,
         num_seqs, max_blocks_per_seq, num_blocks, num_kv_heads, block_size, head_dim);
 }
 
 template void launch_dequant_prefix_batch<half>(
     const uint8_t*, const uint8_t*, const int*, const int*, const int*,
-    const uint8_t*, const uint32_t*, const float*, half*, half*,
+    const uint8_t*, const uint32_t*, const float*, const uint8_t*, const int32_t*, half*, half*,
     int, int, int, int, int, int, cudaStream_t);
 template void launch_dequant_prefix_batch<__nv_bfloat16>(
     const uint8_t*, const uint8_t*, const int*, const int*, const int*,
-    const uint8_t*, const uint32_t*, const float*, __nv_bfloat16*, __nv_bfloat16*,
+    const uint8_t*, const uint32_t*, const float*, const uint8_t*, const int32_t*, __nv_bfloat16*, __nv_bfloat16*,
     int, int, int, int, int, int, cudaStream_t);
 template void launch_dequant_prefix_batch<float>(
     const uint8_t*, const uint8_t*, const int*, const int*, const int*,
-    const uint8_t*, const uint32_t*, const float*, float*, float*,
+    const uint8_t*, const uint32_t*, const float*, const uint8_t*, const int32_t*, float*, float*,
     int, int, int, int, int, int, cudaStream_t);
 template void launch_dequant_prefix_batch<__nv_fp8_e4m3>(
     const uint8_t*, const uint8_t*, const int*, const int*, const int*,
-    const uint8_t*, const uint32_t*, const float*, __nv_fp8_e4m3*, __nv_fp8_e4m3*,
+    const uint8_t*, const uint32_t*, const float*, const uint8_t*, const int32_t*, __nv_fp8_e4m3*, __nv_fp8_e4m3*,
     int, int, int, int, int, int, cudaStream_t);
 template void launch_dequant_prefix_batch<__nv_fp8_e5m2>(
     const uint8_t*, const uint8_t*, const int*, const int*, const int*,
-    const uint8_t*, const uint32_t*, const float*, __nv_fp8_e5m2*, __nv_fp8_e5m2*,
+    const uint8_t*, const uint32_t*, const float*, const uint8_t*, const int32_t*, __nv_fp8_e5m2*, __nv_fp8_e5m2*,
     int, int, int, int, int, int, cudaStream_t);
 
 template void launch_dequant_kv<half>(

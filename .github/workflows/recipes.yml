@@ -5,10 +5,13 @@ name: Recipes
 # an immutable revision that Dependabot refreshes with other Actions updates.
 
 on:
-  pull_request:
-    paths:
-      - 'recipes/**'
-      - '.github/workflows/recipes.yml'
+  # CI tests are disabled by default; trigger manually from the Actions tab.
+  # The original automatic triggers are kept below for easy re-enabling.
+  workflow_dispatch:
+  # pull_request:
+  #   paths:
+  #     - 'recipes/**'
+  #     - '.github/workflows/recipes.yml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}

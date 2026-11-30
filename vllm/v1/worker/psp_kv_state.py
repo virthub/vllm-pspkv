@@ -285,12 +285,14 @@ class PSPKVState:
 
         # GPU tables (allocated in initialize()).
         self.precision_table: torch.Tensor | None = None
+        self.k_fmt_table: torch.Tensor | None = None  # per-(block, head, group) K formats
         self.scale_table: torch.Tensor | None = None
         self.tma_descriptors: torch.Tensor | None = None
         self.block_offsets: torch.Tensor | None = None
         self.block_sizes_cpu: torch.Tensor | None = None
         self.block_offsets_cpu: torch.Tensor | None = None
         self.precision_cpu: torch.Tensor | None = None
+        self.k_fmt_cpu: torch.Tensor | None = None
         self.scale_cpu: torch.Tensor | None = None
 
         # CPU-side dispatch flags.
@@ -301,6 +303,7 @@ class PSPKVState:
         self.precision_int_fmt = 0
         self.precision_k_lossless = False
         self.precision_v_lossless = False
+        self.precision_k_mixed = False  # per-group K table present with fp4 groups
         self.k_cache_bytes = 0
         self.v_cache_bytes = 0
         self.psp_kv_avg_bytes = psp_kv_avg_bytes
@@ -423,8 +426,15 @@ class PSPKVState:
             if self.precision_default == 4
             else self.psp_kv_default_k | (self.psp_kv_default_v << 2)
         )
+        # One precision table per attention layer: the adaptive derivation
+        # samples each layer's own magnitudes (scratch[layer_idx]), so every
+        # layer carries its own per-block formats. Uniform engines fill every
+        # layer with the same default.
         self.precision_table = torch.full(
-            (total_blocks,), packed_default, dtype=torch.uint8, device=self.device
+            (self.num_layers, total_blocks),
+            packed_default,
+            dtype=torch.uint8,
+            device=self.device,
         )
         # Per-layer, per-(block, head, scale-group) K/V scales. Each attention
         # layer has its own magnitude distribution, and low-precision formats
@@ -452,6 +462,27 @@ class PSPKVState:
             dtype=torch.float32,
             device=self.device,
         )
+        # Per-(layer, block, head, group) K format table for adaptive
+        # precision: 1 = fp8 e4m3, 3 = fp4 (low nibble of the fixed-mode byte
+        # slot). Allocated only for adaptive mode; uniform tables keep the
+        # fast paths.
+        if self.psp_kv_adaptive_precision:
+            self.k_fmt_table = torch.full(
+                (self.num_layers, total_blocks, self.num_kv_heads, num_groups),
+                self.psp_kv_default_k,
+                dtype=torch.uint8,
+                device=self.device,
+            )
+        self.pack_fp4 = bool(
+            envs.PSPKV_PACK_FP4 and self.psp_kv_adaptive_precision
+        )
+        self.k_row_offsets: torch.Tensor | None = None
+        if self.pack_fp4:
+            self.k_row_offsets = torch.zeros(
+                (self.num_layers, total_blocks, self.num_kv_heads + 1),
+                dtype=torch.int32,
+                device=self.device,
+            )
         self.tma_descriptors = torch.zeros(
             total_blocks, 16, dtype=torch.int64, device=self.device
         )
@@ -469,12 +500,19 @@ class PSPKVState:
         # connector (generic hook; PSP-KV supplies size + sidecar).
         self._register_virthub_transfer_info_provider()
 
-        # Pinned host staging buffers.
+        # Pinned host staging buffers (one row set per layer).
         self.h_precision_table = torch.full(
-            (total_blocks,), packed_default, dtype=torch.uint8, pin_memory=True
+            (self.num_layers, total_blocks),
+            packed_default,
+            dtype=torch.uint8,
+            pin_memory=True,
         )
         self.h_scale_table = torch.zeros(
-            2 * total_blocks, self.num_kv_heads, dtype=torch.float32, pin_memory=True
+            self.num_layers,
+            2 * total_blocks,
+            self.num_kv_heads,
+            dtype=torch.float32,
+            pin_memory=True,
         )
         self.h_tma_descriptors = torch.zeros(
             total_blocks, 16, dtype=torch.int64, pin_memory=True
@@ -499,18 +537,22 @@ class PSPKVState:
             self.max_dirty_blocks, dtype=torch.long, device=self.device
         )
         self.h_prec_batch_buffer = torch.empty(
-            self.max_dirty_blocks, dtype=torch.uint8, pin_memory=True
+            (self.max_dirty_blocks, self.num_layers),
+            dtype=torch.uint8,
+            pin_memory=True,
         )
         self.d_prec_batch_buffer = torch.empty(
-            self.max_dirty_blocks, dtype=torch.uint8, device=self.device
+            (self.max_dirty_blocks, self.num_layers),
+            dtype=torch.uint8,
+            device=self.device,
         )
         self.h_scale_batch_buffer = torch.empty(
-            (self.max_dirty_blocks, self.num_kv_heads),
+            (self.max_dirty_blocks, self.num_layers, self.num_kv_heads),
             dtype=torch.float32,
             pin_memory=True,
         )
         self.d_scale_batch_buffer = torch.empty(
-            (self.max_dirty_blocks, self.num_kv_heads),
+            (self.max_dirty_blocks, self.num_layers, self.num_kv_heads),
             dtype=torch.float32,
             device=self.device,
         )
@@ -567,15 +609,27 @@ class PSPKVState:
 
         Each page holds one block's K bytes followed by its V bytes, so the
         offsets are ``b * page`` and ``b * page + k_block``. ``block_offsets``
-        stacks K then V, matching the V1 layout of the array.
+        stacks K then V, matching the V1 layout of the array. With the
+        packed-fp4 layout the per-block K sizes vary per layer (from the
+        k_fmt_table), so the offsets gain a leading layer dimension.
         """
         num_blocks = self.num_blocks
         block_ids = torch.arange(num_blocks, dtype=torch.int64, device=self.device)
-        k_offsets = block_ids * self.page_bytes
-        v_offsets = k_offsets + self.k_block_bytes
-        self.block_offsets = torch.cat([k_offsets, v_offsets]).to(torch.int32)
-        self.k_cache_bytes = num_blocks * self.k_block_bytes
-        self.v_cache_bytes = num_blocks * self.v_block_bytes
+        if self.pack_fp4 and self.k_row_offsets is not None:
+            self._refresh_packed_row_offsets()
+            self.k_cache_bytes = int(
+                self.kernel_block_size
+                * self.k_row_offsets[:, :, self.num_kv_heads].sum().item()
+            )
+            self.v_cache_bytes = self.num_layers * num_blocks * self.v_block_bytes
+        else:
+            k_offsets = block_ids * self.page_bytes
+            v_offsets = k_offsets + self.k_block_bytes
+            self.block_offsets = torch.cat([k_offsets, v_offsets]).to(
+                torch.int32
+            )
+            self.k_cache_bytes = num_blocks * self.k_block_bytes
+            self.v_cache_bytes = num_blocks * self.v_block_bytes
         base = self.kernel_block_size * self.head_size * self.num_kv_heads
         if num_blocks > 0 and base > 0:
             self.psp_kv_avg_bytes = (
@@ -584,17 +638,71 @@ class PSPKVState:
         else:
             self.psp_kv_avg_bytes = 1.0
         # CPU copies for the virthub connector's variable-size transfer
-        # provider and sidecar serialization.
-        block_sizes = torch.full(
-            (num_blocks,),
-            self.k_block_bytes + self.v_block_bytes,
-            dtype=torch.int32,
-        )
+        # provider and sidecar serialization. The packed layout's actual
+        # per-block K bytes vary per layer; the layer-0 row drives the
+        # provider (the per-layer rows share the same block geometry).
+        if self.pack_fp4 and self.k_row_offsets is not None:
+            block_sizes = (
+                self.kernel_block_size
+                * self.k_row_offsets[0, :, self.num_kv_heads]
+            ).to(torch.int32) + self.v_block_bytes
+        else:
+            block_sizes = torch.full(
+                (num_blocks,),
+                self.k_block_bytes + self.v_block_bytes,
+                dtype=torch.int32,
+            )
         self.block_sizes_cpu = block_sizes
+
+    def _refresh_packed_row_offsets(self) -> None:
+        if self.k_fmt_table is None or self.k_row_offsets is None:
+            return
+        # Pure-tensor computation: fp4 groups occupy 8 packed bytes, all
+        # others 16; the per-(block, head) row offsets are the running sums.
+        # Every row is padded to a multiple of 16 bytes so the rows start
+        # 16-byte aligned (SM120's cp.async only accepts 16-byte copies);
+        # the stride entry (kv_heads) is the padded total.
+        widths = torch.where(
+            self.k_fmt_table == 3,
+            torch.tensor(8, dtype=torch.int32, device=self.device),
+            torch.tensor(16, dtype=torch.int32, device=self.device),
+        )
+        row_lens = widths.sum(-1)  # [layers, blocks, kv]
+        row_lens = ((row_lens + 15) // 16) * 16
+        offs = torch.zeros(
+            (self.num_layers, self.num_blocks, self.num_kv_heads + 1),
+            dtype=torch.int32,
+            device=self.device,
+        )
+        offs[:, :, 1:] = row_lens.cumsum(-1)
+        offs[:, :, self.num_kv_heads] = row_lens.sum(-1)
+        self.k_row_offsets = offs
+        # The cache layout keeps the K region and the V region split (the
+        # separate k_cache/v_cache tensors): the K offsets are the cumulative
+        # per-block K sizes (variable under the packed layout), the V offsets
+        # stay b * v_block_bytes.
+        k_bytes = (
+            self.kernel_block_size
+            * self.k_row_offsets[:, :, self.num_kv_heads]
+        )
+        k_off = torch.zeros(
+            (self.num_layers, self.num_blocks),
+            dtype=torch.int64,
+            device=self.device,
+        )
+        k_off[:, 1:] = k_bytes[:, :-1].cumsum(1)
+        block_ids = torch.arange(
+            self.num_blocks, dtype=torch.int64, device=self.device
+        )
+        v_off = (block_ids * self.v_block_bytes).unsqueeze(0).expand(
+            self.num_layers, -1
+        )
+        self.block_offsets = torch.stack([k_off, v_off], dim=1).to(torch.int32)
         self.block_offsets_cpu = self.block_offsets.cpu()
-        self.precision_cpu = self.precision_table.to(torch.uint8).cpu()
-        self.scale_cpu = self.scale_table.to(torch.float32).cpu()
-        self._refresh_dispatch_flags()
+        self.block_sizes_cpu = (
+            self.kernel_block_size
+            * self.k_row_offsets[0, :, self.num_kv_heads]
+        ).to(torch.int32) + self.v_block_bytes
 
     def _refresh_dispatch_flags(self) -> None:
         """Update the CPU dispatch flags from the precision table."""
@@ -612,6 +720,9 @@ class PSPKVState:
             self.precision_k_lossless = False
             self.precision_v_lossless = False
             return
+        # Per-layer tables aggregate into one flat view for the uniform
+        # dispatch flags (uniformity is required across every layer).
+        p = p.reshape(-1)
         is_int8 = p == 4
         k_fmt = torch.where(
             is_int8, torch.full_like(p, 4), torch.where(p >= 4, p & 3, p)
@@ -652,6 +763,15 @@ class PSPKVState:
         # only run when every K block is quantized.
         self.precision_k_lossless = bool((k_fmt == 0).any().item())
         self.precision_v_lossless = bool((v_fmt == 0).any().item())
+        # True when any K group derived fp4: the per-group mixed table must not
+        # take the uniform tensor-core flags.
+        self.precision_k_mixed = bool(
+            self.k_fmt_cpu is not None and (self.k_fmt_cpu == 3).any().item()
+        )
+        if self.precision_k_mixed:
+            self.precision_fp8_fmt = 0
+            self.precision_int_fmt = 0
+            self.precision_k_fmt = 0
 
     # ------------------------------------------------------------------
     # Introspection / control
@@ -666,7 +786,9 @@ class PSPKVState:
         p = self.precision_cpu
         num_blocks = int(p.numel()) if p is not None else 0
         if num_used_blocks > 0:
-            p = p[: min(num_used_blocks, num_blocks)]
+            # The table is [num_layers, num_blocks]: slice the block dim and
+            # aggregate the histogram across layers.
+            p = p[:, : min(num_used_blocks, p.size(1))]
             num_blocks = int(p.numel())
         stats: dict[str, Any] = {
             "num_blocks": num_blocks,
@@ -763,6 +885,9 @@ class PSPKVState:
             "precision_int_fmt": self.precision_int_fmt,
             "precision_k_lossless": self.precision_k_lossless,
             "precision_v_lossless": self.precision_v_lossless,
+            "k_fmt_table": self.k_fmt_table,
+            "k_row_offsets": self.k_row_offsets,
+            "precision_k_mixed": self.precision_k_mixed,
             "k_cache_bytes": self.k_cache_bytes,
             "v_cache_bytes": self.v_cache_bytes,
         }
@@ -801,64 +926,113 @@ class PSPKVState:
             )
             ev_derive[0].record()
 
-        # Derive per-block precision from the prefill magnitude (only when
-        # adaptive precision is enabled).
-        if has_prefill and self.psp_kv_adaptive_precision:
-            torch.ops.psp_kv.derive_precision_kv(
-                scratch[0],
-                slot_mapping,
-                self.precision_table,
-                self.scale_table[0],
-                num_tokens,
-                self.psp_kv_default_k,
-                self.psp_kv_default_v,
-                self.psp_kv_adaptive_e,
-                self.psp_kv_k_cap_fmt,
-            )
-            self.precision_cpu = self.precision_table.to(torch.uint8).cpu()
-            self._refresh_dispatch_flags()
-        if prof:
-            ev_derive[1].record()
-            ev_quant[0].record()
-
         from vllm.v1.attention.backends.psp_kv_attn import psp_kv_flat_byte_caches
+
+        # Packed layout: the kernels need this layer's K/V offset rows and
+        # the K row-offset table (empty tensor = the fixed-width path).
+        def _layer_slice(t: torch.Tensor | None, idx: int):
+            if t is None or os.environ.get("PSPKV_FORCE_EMPTY_RO") == "1":
+                return torch.empty(0, dtype=torch.int32, device=self.device)
+            return t[idx] if t.dim() == 3 else t
 
         for layer_idx, layer_kv_cache in self.layer_caches:
             k_cache, v_cache = psp_kv_flat_byte_caches(layer_kv_cache)
+            # Derive per-layer precision from THIS layer's prefill magnitude
+            # (only when adaptive precision is enabled): every layer carries
+            # its own per-block formats in the per-layer slices of the shared
+            # tables. With the per-group K table allocated, each
+            # (block, head, group) derives its own K format (fp8 or fp4).
+            if has_prefill and self.psp_kv_adaptive_precision:
+                if self.k_fmt_table is not None:
+                    torch.ops.psp_kv.derive_precision_kv_groups(
+                        scratch[layer_idx],
+                        slot_mapping,
+                        self.precision_table[layer_idx],
+                        self.k_fmt_table[layer_idx],
+                        self.scale_table[layer_idx],
+                        num_tokens,
+                        self.psp_kv_default_k,
+                        self.psp_kv_default_v,
+                        self.psp_kv_adaptive_e,
+                        self.psp_kv_k_cap_fmt,
+                    )
+                else:
+                    torch.ops.psp_kv.derive_precision_kv(
+                        scratch[layer_idx],
+                        slot_mapping,
+                        self.precision_table[layer_idx],
+                        self.scale_table[layer_idx],
+                        num_tokens,
+                        self.psp_kv_default_k,
+                        self.psp_kv_default_v,
+                        self.psp_kv_adaptive_e,
+                        self.psp_kv_k_cap_fmt,
+                    )
+            if self.pack_fp4:
+                self._refresh_packed_row_offsets()
             # The verify (decode-like, no prefill) uses the scatter-only op so
             # the accepted blocks' scale is preserved.
             if has_prefill:
                 if envs.PSPKV_DEBUG:
                     print(
-                        f"[quant-debug] num_prefill_tokens={num_tokens} "
+                        f"[quant-debug] layer={layer_idx} "
+                        f"num_prefill_tokens={num_tokens} "
                         f"slot_map[:3]={slot_mapping[:3].tolist()} "
                         f"block_offsets[:3]={self.block_offsets[:3].tolist()}",
                         flush=True,
                     )
-                torch.ops.psp_kv.quantize_and_scatter_kv(
-                    scratch[layer_idx],
-                    k_cache,
-                    v_cache,
-                    block_table,
-                    slot_mapping,
-                    self.precision_table,
-                    self.block_offsets,
-                    self.scale_table[layer_idx],
-                    num_tokens,
-                    self.format_generation,
-                )
+                if self.k_fmt_table is not None:
+                    torch.ops.psp_kv.quantize_and_scatter_kv_groups(
+                        scratch[layer_idx],
+                        k_cache,
+                        v_cache,
+                        block_table,
+                        slot_mapping,
+                        self.precision_table[layer_idx],
+                        self.k_fmt_table[layer_idx],
+                        _layer_slice(self.k_row_offsets, layer_idx),
+                        _layer_slice(self.block_offsets, layer_idx),
+                        self.scale_table[layer_idx],
+                        num_tokens,
+                        self.format_generation,
+                    )
+                else:
+                    torch.ops.psp_kv.quantize_and_scatter_kv(
+                        scratch[layer_idx],
+                        k_cache,
+                        v_cache,
+                        block_table,
+                        slot_mapping,
+                        self.precision_table[layer_idx],
+                        self.block_offsets,
+                        self.scale_table[layer_idx],
+                        num_tokens,
+                        self.format_generation,
+                    )
             else:
                 torch.ops.psp_kv.quantize_scatter_multi(
                     scratch[layer_idx],
                     k_cache,
                     v_cache,
                     slot_mapping,
-                    self.precision_table,
+                    self.precision_table[layer_idx],
                     self.block_offsets,
                     self.scale_table[layer_idx],
                     num_tokens,
                     self.format_generation,
                 )
+
+        if prof:
+            ev_derive[1].record()
+            ev_quant[0].record()
+
+        # Refresh the CPU mirrors and dispatch flags once per step, after all
+        # layers derived their formats.
+        if has_prefill and self.psp_kv_adaptive_precision:
+            self.precision_cpu = self.precision_table.to(torch.uint8).cpu()
+            if self.k_fmt_table is not None:
+                self.k_fmt_cpu = self.k_fmt_table.to(torch.uint8).cpu()
+            self._refresh_dispatch_flags()
 
         if prof:
             ev_quant[1].record()
@@ -879,9 +1053,9 @@ class PSPKVState:
         """Called by the connector when a block is allocated or changed."""
         if self.precision_table is None:
             return  # PSP-KV not initialized
-        self.h_precision_table[block_id] = precision_level
+        self.h_precision_table[:, block_id] = precision_level
         if scale is not None:
-            self.h_scale_table[block_id] = torch.as_tensor(
+            self.h_scale_table[:, block_id] = torch.as_tensor(
                 scale, dtype=torch.float32
             )
             self.h_has_scale[block_id] = True
@@ -933,18 +1107,17 @@ class PSPKVState:
                 )
                 active_indices = self.d_dirty_indices[:k]
 
-                # 3. Gather precision rows into the pinned buffer (async).
-                torch.index_select(
-                    self.h_precision_table,
-                    0,
-                    self.h_dirty_indices[:k],
-                    out=self.h_prec_batch_buffer[:k],
+                # 3. Gather precision rows into the pinned buffer (async) and
+                # apply to every layer's table (the connector reports one
+                # precision per physical block id).
+                self.h_prec_batch_buffer[:k] = (
+                    self.h_precision_table[:, self.h_dirty_indices[:k]].t()
                 )
                 self.d_prec_batch_buffer[:k].copy_(
                     self.h_prec_batch_buffer[:k], non_blocking=True
                 )
-                self.precision_table.index_copy_(
-                    0, active_indices, self.d_prec_batch_buffer[:k]
+                self.precision_table[:, active_indices] = (
+                    self.d_prec_batch_buffer[:k].t()
                 )
 
                 # 4. Gather scale rows ONLY for blocks where host provided a
@@ -961,17 +1134,18 @@ class PSPKVState:
                     )
                     d_s_indices = self.d_dirty_scale_indices[:n_scale]
 
-                    torch.index_select(
+                    gathered = torch.index_select(
                         self.h_scale_table,
-                        0,
+                        1,
                         self.h_dirty_scale_indices[:n_scale],
-                        out=self.h_scale_batch_buffer[:n_scale],
-                    )
+                    )  # [layers, n, kv]
+                    self.h_scale_batch_buffer[:n_scale] = gathered.permute(1, 0, 2)
                     self.d_scale_batch_buffer[:n_scale].copy_(
                         self.h_scale_batch_buffer[:n_scale], non_blocking=True
                     )
-                    self.scale_table.index_copy_(
-                        0, d_s_indices, self.d_scale_batch_buffer[:n_scale]
+                    self.scale_table[:, d_s_indices] = (
+                        self.d_scale_batch_buffer[:n_scale]
+                        .permute(1, 0, 2)[..., None]
                     )
 
                 # 5. TMA descriptors for BT-KV.
@@ -998,26 +1172,58 @@ class PSPKVState:
         """Backend hook for the virthub connector."""
         from virthub import KVBlockTransferInfo  # type: ignore[import-not-found]
 
-        from vllm.v1.attention.psp_kv_virthub import serialize_sidecar
+        from vllm.v1.attention.psp_kv_virthub import (
+            pack_k_format_bitmap,
+            serialize_sidecar,
+            variable_block_bytes,
+        )
 
         size_bytes = 0
         sizes = self.block_sizes_cpu
         if sizes is not None and 0 <= block_id < len(sizes):
+            # Fixed-mode layout; the variable-stride sizes arrive with the
+            # M3 kernel layout (variable_block_bytes computes them).
             size_bytes = int(sizes[block_id].item())
 
         metadata = b""
         precisions = self.precision_cpu
-        if precisions is not None and 0 <= block_id < len(precisions):
-            base_precision = int(precisions[block_id].item())
+        if precisions is not None and 0 <= block_id < precisions.size(1):
+            base_precision = int(precisions[0, block_id].item())
             per_head = []
             scales = self.scale_cpu
-            if scales is not None and 0 <= block_id < len(scales):
-                per_head = scales[block_id].tolist()
+            if scales is not None and 0 <= block_id < scales.size(1):
+                per_head = scales[0, block_id].flatten().tolist()[:8]
             base_ptr = 0
             offsets = self.block_offsets_cpu
-            if offsets is not None and 0 <= block_id < len(offsets):
-                base_ptr = int(offsets[block_id].item())
-            metadata = serialize_sidecar(base_precision, per_head, base_ptr)
+            if offsets is not None:
+                if offsets.dim() == 3:
+                    if 0 <= block_id < offsets.size(2):
+                        base_ptr = int(offsets[0, 0, block_id].item())
+                elif 0 <= block_id < len(offsets):
+                    base_ptr = int(offsets[block_id].item())
+            # Sidecar v2: carry this block's per-group K formats in the
+            # reserved padding (layer 0's row; the provider has no layer id).
+            k_format_bitmap = None
+            k_fmts = self.k_fmt_cpu
+            if (k_fmts is not None and k_fmts.dim() == 4
+                    and 0 <= block_id < k_fmts.size(1)):
+                k_format_bitmap = pack_k_format_bitmap(
+                    k_fmts[0, block_id].tolist()
+                )
+                # PSPKV_VARIABLE_STRIDE=1: report the variable-stride byte
+                # size (fp4 K groups halve) instead of the fixed width; the
+                # GPU buffer keeps the fixed layout and the store gathers
+                # per the sidecar bitmap.
+                if os.environ.get("PSPKV_VARIABLE_STRIDE") == "1":
+                    num_groups = k_fmts.size(3)
+                    v_fmt = base_precision >> 2
+                    size_bytes = variable_block_bytes(
+                        k_format_bitmap, v_fmt, self.num_kv_heads,
+                        self.block_size, self.head_size, num_groups,
+                    )
+            metadata = serialize_sidecar(
+                base_precision, per_head, base_ptr, k_format_bitmap
+            )
         return KVBlockTransferInfo(size_bytes=size_bytes, metadata=metadata)
 
     def _register_virthub_transfer_info_provider(self) -> None:
