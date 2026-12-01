@@ -1,0 +1,55 @@
+{
+  "complete": true,
+  "world_size": 2,
+  "shape": [
+    4096,
+    8,
+    1
+  ],
+  "modes": {
+    "fp16": {
+      "ttft_seconds": 0.5934573225677013,
+      "prefill_seconds": 0.5918801464140415,
+      "decode_seconds": 0.5924939699470997,
+      "total_seconds": 1.185951292514801,
+      "ring_kv_sent_bytes_all_ranks": 603979776,
+      "kv_bytes_all_ranks": 641728512
+    },
+    "fp32": {
+      "ttft_seconds": 0.633757084608078,
+      "prefill_seconds": 0.6318207457661629,
+      "decode_seconds": 0.5042519979178905,
+      "total_seconds": 1.1380090825259686,
+      "ring_kv_sent_bytes_all_ranks": 1207959552,
+      "kv_bytes_all_ranks": 1283457024
+    }
+  },
+  "quality": {
+    "generated_tokens_equal_each_round": [
+      true
+    ]
+  },
+  "reduction_percent": {
+    "ttft_seconds": 6.358865726179374,
+    "prefill_seconds": 6.321508057429847,
+    "decode_seconds": -17.499578066833553,
+    "total_seconds": -4.2128143549098995
+  },
+  "rank0_quality_vs_single_card": [
+    {
+      "mode": "fp32",
+      "round": 0
+    },
+    {
+      "mode": "fp16",
+      "round": 0
+    }
+  ],
+  "startup_cumulative_seconds": {
+    "python_imports_complete_ns": 12.405523649,
+    "hccl_ready_ns": 15.61239572,
+    "model_loaded_ns": 20.110791556,
+    "warmup_complete_ns": 22.359326763
+  },
+  "cold_wall_seconds_through_summary": 34.035703353
+}

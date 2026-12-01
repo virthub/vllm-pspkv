@@ -1,0 +1,325 @@
+{
+  "matrix": [
+    {
+      "batch": 1,
+      "input": 512,
+      "old_total_seconds": 0.34800631552934647,
+      "new_total_seconds": 0.2187887206673622,
+      "native_total_seconds": 0.32251204922795296,
+      "old_decode_seconds": 0.25561029091477394,
+      "new_decode_seconds": 0.17091210186481476,
+      "native_decode_seconds": 0.26242273300886154,
+      "fp16_decode_seconds": 0.16975518316030502,
+      "total_reduction_pct": 37.130818923626016,
+      "decode_reduction_pct": 33.13567256891054,
+      "total_slower_than_native_pct": -32.161070821660566
+    },
+    {
+      "batch": 1,
+      "input": 32768,
+      "old_total_seconds": 1.912806712090969,
+      "new_total_seconds": 1.8900453709065914,
+      "native_total_seconds": 1.7645050249993801,
+      "old_decode_seconds": 0.4408262297511101,
+      "new_decode_seconds": 0.4179263524711132,
+      "native_decode_seconds": 0.2909022867679596,
+      "fp16_decode_seconds": 0.39889584854245186,
+      "total_reduction_pct": 1.1899446525622137,
+      "decode_reduction_pct": 5.194762864479752,
+      "total_slower_than_native_pct": 7.1147627311095585
+    },
+    {
+      "batch": 8,
+      "input": 512,
+      "old_total_seconds": 0.34838899970054626,
+      "new_total_seconds": 0.33924229070544243,
+      "native_total_seconds": 0.3196561820805073,
+      "old_decode_seconds": 0.2706458456814289,
+      "new_decode_seconds": 0.26096056401729584,
+      "native_decode_seconds": 0.23955923691391945,
+      "fp16_decode_seconds": 0.24827448278665543,
+      "total_reduction_pct": 2.625429908224941,
+      "decode_reduction_pct": 3.578581315278495,
+      "total_slower_than_native_pct": 6.127242244294306
+    },
+    {
+      "batch": 8,
+      "input": 32768,
+      "old_total_seconds": 14.873056657612324,
+      "new_total_seconds": 14.614340391010046,
+      "native_total_seconds": 13.608949236571789,
+      "old_decode_seconds": 2.5514111034572124,
+      "new_decode_seconds": 2.3359457962214947,
+      "native_decode_seconds": 1.3951562643051147,
+      "fp16_decode_seconds": 2.1944157406687737,
+      "total_reduction_pct": 1.739496275433483,
+      "decode_reduction_pct": 8.44494667847757,
+      "total_slower_than_native_pct": 7.387720660581465
+    }
+  ],
+  "main_models": 20,
+  "inverse_models": 4,
+  "quality": [
+    {
+      "task": "arithmetic",
+      "variant": "native",
+      "rounds": "2",
+      "output": "192",
+      "equal_native_rounds": "2",
+      "equal_old_rounds": "2",
+      "finite_decode_nll": "True",
+      "max_abs_mean_nll_delta": "0.0003544298107920759",
+      "max_mean_abs_token_nll_delta": "0.0012255976085048348",
+      "max_abs_token_nll_delta": "0.11789679527282715",
+      "quality_gate_passed": "False"
+    },
+    {
+      "task": "arithmetic",
+      "variant": "optimized_int8",
+      "rounds": "2",
+      "output": "192",
+      "equal_native_rounds": "2",
+      "equal_old_rounds": "2",
+      "finite_decode_nll": "True",
+      "max_abs_mean_nll_delta": "0.0",
+      "max_mean_abs_token_nll_delta": "0.0",
+      "max_abs_token_nll_delta": "0.0",
+      "quality_gate_passed": "True"
+    },
+    {
+      "task": "arithmetic",
+      "variant": "previous_int8",
+      "rounds": "2",
+      "output": "192",
+      "equal_native_rounds": "2",
+      "equal_old_rounds": "2",
+      "finite_decode_nll": "True",
+      "max_abs_mean_nll_delta": "0.0",
+      "max_mean_abs_token_nll_delta": "0.0",
+      "max_abs_token_nll_delta": "0.0",
+      "quality_gate_passed": "True"
+    },
+    {
+      "task": "natural",
+      "variant": "native",
+      "rounds": "2",
+      "output": "192",
+      "equal_native_rounds": "2",
+      "equal_old_rounds": "0",
+      "finite_decode_nll": "True",
+      "max_abs_mean_nll_delta": "",
+      "max_mean_abs_token_nll_delta": "",
+      "max_abs_token_nll_delta": "",
+      "quality_gate_passed": "False"
+    },
+    {
+      "task": "natural",
+      "variant": "optimized_int8",
+      "rounds": "2",
+      "output": "192",
+      "equal_native_rounds": "0",
+      "equal_old_rounds": "2",
+      "finite_decode_nll": "True",
+      "max_abs_mean_nll_delta": "0.0",
+      "max_mean_abs_token_nll_delta": "0.0",
+      "max_abs_token_nll_delta": "0.0",
+      "quality_gate_passed": "True"
+    },
+    {
+      "task": "natural",
+      "variant": "previous_int8",
+      "rounds": "2",
+      "output": "192",
+      "equal_native_rounds": "0",
+      "equal_old_rounds": "2",
+      "finite_decode_nll": "True",
+      "max_abs_mean_nll_delta": "0.0",
+      "max_mean_abs_token_nll_delta": "0.0",
+      "max_abs_token_nll_delta": "0.0",
+      "quality_gate_passed": "True"
+    },
+    {
+      "task": "retrieval",
+      "variant": "native",
+      "rounds": "2",
+      "output": "192",
+      "equal_native_rounds": "2",
+      "equal_old_rounds": "2",
+      "finite_decode_nll": "True",
+      "max_abs_mean_nll_delta": "2.8379138367973116e-05",
+      "max_mean_abs_token_nll_delta": "5.756882738646096e-05",
+      "max_abs_token_nll_delta": "0.005930900573730469",
+      "quality_gate_passed": "True"
+    },
+    {
+      "task": "retrieval",
+      "variant": "optimized_int8",
+      "rounds": "2",
+      "output": "192",
+      "equal_native_rounds": "2",
+      "equal_old_rounds": "2",
+      "finite_decode_nll": "True",
+      "max_abs_mean_nll_delta": "0.0",
+      "max_mean_abs_token_nll_delta": "0.0",
+      "max_abs_token_nll_delta": "0.0",
+      "quality_gate_passed": "True"
+    },
+    {
+      "task": "retrieval",
+      "variant": "previous_int8",
+      "rounds": "2",
+      "output": "192",
+      "equal_native_rounds": "2",
+      "equal_old_rounds": "2",
+      "finite_decode_nll": "True",
+      "max_abs_mean_nll_delta": "0.0",
+      "max_mean_abs_token_nll_delta": "0.0",
+      "max_abs_token_nll_delta": "0.0",
+      "quality_gate_passed": "True"
+    }
+  ],
+  "validation_checks": 4992,
+  "focused_exact_checks": 720,
+  "replay_mutations": 48,
+  "poisoned_page_control_cases": 24,
+  "experiment": {
+    "remote": "/root/zhang/pspkv-group-fix-20261128",
+    "model": "Qwen3-1.7B",
+    "model_dtype": "float16",
+    "primary_card": 3,
+    "quality_card": 4,
+    "previous_preset": "group2",
+    "new_preset": "group2_direct_exchange",
+    "accepted_revision": 3,
+    "library_sha256": {
+      "libpspkv-mixed-cube-previous.so": "d88f1e5baf89e4d50a0ef816a383441b6790897bc09ccf585eb44e2920b1a5b5",
+      "libpspkv-mixed-cube.so": "2b2013e016ddbf226698ae521805a2e91aa9a955c4b4869bf96e4fe59b139c37"
+    },
+    "fixed": {
+      "kv_nmse": 5e-05,
+      "q_nmse": 0.0001,
+      "p_nmse": 0.0001,
+      "prefill_writer": "direct",
+      "prefill_engine": "native",
+      "graph": true,
+      "output_tokens": 32
+    },
+    "shapes": [
+      {
+        "batch": 1,
+        "input": 512,
+        "splits": 8,
+        "rounds": 3
+      },
+      {
+        "batch": 1,
+        "input": 32768,
+        "splits": 5,
+        "rounds": 3
+      },
+      {
+        "batch": 8,
+        "input": 512,
+        "splits": 1,
+        "rounds": 5
+      },
+      {
+        "batch": 8,
+        "input": 32768,
+        "splits": 8,
+        "rounds": 3
+      }
+    ],
+    "quality_inputs": {
+      "natural": 4096,
+      "arithmetic": 4096,
+      "retrieval": 32768
+    },
+    "quality_output_tokens": 192,
+    "quality_rounds": 2,
+    "quality_nll_gate": {
+      "absolute_mean_delta": 0.0001,
+      "mean_absolute_token_delta": 0.001,
+      "reference": "matched previous INT8",
+      "generated_suffix_positions": 191
+    },
+    "old_scratch_bytes": 6291456,
+    "new_scratch_bytes": 6291456,
+    "limitations": [
+      "No native FP16 prefill change.",
+      "Original Q/P codec and error guards retained; rejected reciprocal variants removed.",
+      "No direct L0C-to-UB support on 910B3.",
+      "QK rectangular publication writes additional unused cross blocks.",
+      "Operator screen gains are not full-model gains.",
+      "Quality finishes before same-card formal performance begins.",
+      "Natural text: new and old INT8 generated tokens/NLL match, but both differ from native FP16 continuation; not evidence of native-equivalent quality."
+    ],
+    "quality_completed": true,
+    "quality_gate_passed": true,
+    "natural_first_divergent_generated_token_vs_native": 19,
+    "short_audit": {
+      "batch": 1,
+      "input": 512,
+      "output": 32,
+      "rounds": 5,
+      "order": [
+        "optimized_int8",
+        "previous_int8"
+      ],
+      "reason": "The first short-input archived INT8 control was unusually slow; preserve main samples and reverse-check separately."
+    },
+    "outcome": {
+      "correctness_passed": true,
+      "quality_gate_passed": true,
+      "long_performance_gate_passed": true,
+      "default_changed": false,
+      "recommended_long_preset": "group2_direct_exchange",
+      "scope": "Qwen3-1.7B, B1/B8, 32K input, 32 output, fixed 5/8 splits"
+    }
+  },
+  "short_audit": [
+    {
+      "variant": "optimized_int8",
+      "ttft_seconds": 0.04739997535943985,
+      "prefill_seconds": 0.04740174859762192,
+      "decode_seconds": 0.17176774144172668,
+      "total_seconds": 0.219301238656044,
+      "decode_samples_seconds": [
+        0.1718466393649578,
+        0.1717187985777855,
+        0.17127147316932678,
+        0.1718994900584221,
+        0.17176774144172668
+      ]
+    },
+    {
+      "variant": "previous_int8",
+      "ttft_seconds": 0.04592505842447281,
+      "prefill_seconds": 0.04592668637633324,
+      "decode_seconds": 0.1711326241493225,
+      "total_seconds": 0.21725915372371674,
+      "decode_samples_seconds": [
+        0.17218594253063202,
+        0.182237446308136,
+        0.17045744135975838,
+        0.17108026146888733,
+        0.1711326241493225
+      ]
+    }
+  ],
+  "inverse": [
+    {
+      "batch": 1,
+      "decode_reduction_pct": 5.753617457220727,
+      "total_reduction_pct": 1.5984646506697509
+    },
+    {
+      "batch": 8,
+      "decode_reduction_pct": 8.409594344717375,
+      "total_reduction_pct": 1.555341793407261
+    }
+  ],
+  "stable_long_total_gain_established": true,
+  "quality_gate_passed": true,
+  "recommendation": "Use group2_direct_exchange only for the tested long-input settings; retain scenario-specific selection."
+}

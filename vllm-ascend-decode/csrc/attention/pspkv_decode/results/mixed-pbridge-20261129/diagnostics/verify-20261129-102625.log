@@ -1,0 +1,20 @@
+WRITER HEAD TILE CHECKS PASSED 8
+/plugin/vllm_ascend/ops/pspkv_decode.py:55: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  output = torch.empty_like(query, memory_format=torch.contiguous_format)
+VERIFIED 1 MixedPolicy(mode=<PrecisionPolicy.FP16: 0>, max_nmse=1e-05) cases 400 max_abs 6.103515625e-05
+VERIFIED 1 MixedPolicy(mode=<PrecisionPolicy.INT8: 1>, max_nmse=1e-05) cases 400 max_abs 0.002685546875
+VERIFIED 1 MixedPolicy(mode=<PrecisionPolicy.ADAPTIVE: 2>, max_nmse=0) cases 400 max_abs 6.103515625e-05
+VERIFIED 1 MixedPolicy(mode=<PrecisionPolicy.ADAPTIVE: 2>, max_nmse=0.0001) cases 400 max_abs 0.002685546875
+VERIFIED 2 MixedPolicy(mode=<PrecisionPolicy.FP16: 0>, max_nmse=1e-05) cases 400 max_abs 0.0001220703125
+VERIFIED 2 MixedPolicy(mode=<PrecisionPolicy.INT8: 1>, max_nmse=1e-05) cases 400 max_abs 0.002044677734375
+VERIFIED 2 MixedPolicy(mode=<PrecisionPolicy.ADAPTIVE: 2>, max_nmse=0) cases 400 max_abs 0.0001220703125
+VERIFIED 2 MixedPolicy(mode=<PrecisionPolicy.ADAPTIVE: 2>, max_nmse=0.0001) cases 400 max_abs 0.002044677734375
+VERIFIED 7 MixedPolicy(mode=<PrecisionPolicy.FP16: 0>, max_nmse=1e-05) cases 400 max_abs 0.0001220703125
+VERIFIED 7 MixedPolicy(mode=<PrecisionPolicy.INT8: 1>, max_nmse=1e-05) cases 400 max_abs 0.00201416015625
+VERIFIED 7 MixedPolicy(mode=<PrecisionPolicy.ADAPTIVE: 2>, max_nmse=0) cases 400 max_abs 0.0001220703125
+VERIFIED 7 MixedPolicy(mode=<PrecisionPolicy.ADAPTIVE: 2>, max_nmse=0.0001) cases 400 max_abs 0.00201416015625
+VERIFIED 8 MixedPolicy(mode=<PrecisionPolicy.FP16: 0>, max_nmse=1e-05) cases 400 max_abs 0.000244140625
+VERIFIED 8 MixedPolicy(mode=<PrecisionPolicy.INT8: 1>, max_nmse=1e-05) cases 400 max_abs 0.001953125
+VERIFIED 8 MixedPolicy(mode=<PrecisionPolicy.ADAPTIVE: 2>, max_nmse=0) cases 400 max_abs 0.000244140625
+VERIFIED 8 MixedPolicy(mode=<PrecisionPolicy.ADAPTIVE: 2>, max_nmse=0.0001) cases 400 max_abs 0.001953125
+MIXED CUBE VERIFICATION PASSED 6400 {'writer_graph_seal_and_new_fp16_tail': True, 'int8_pv': False, 'components': 1, 'optimization': 'none'} {'writer_graph_seal_and_new_fp16_tail': True, 'int8_pv': True, 'components': 1, 'optimization': 'none'} {'scratch_guard_bytes': 64, 'scratch_bytes': 2097152, 'replays': 5, 'guards_unchanged': True, 'quad_int8_path': False, 'page_count': 4}

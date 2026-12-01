@@ -1,0 +1,64 @@
+NPU initialization probe
+tensor([1.])
+
+[smoke] running; log=/results/smoke.log
+{'event': 'first_token', 'mode': 'fp32_torch', 'round': 0, 'input_tokens': 135, 'batch': 1, 'ttft_seconds': 0.28843433409929276, 'first_token_ids': [[6798]]}
+{'mode': 'fp32_torch', 'round': 0, 'output_tokens': 8, 'decode_seconds': 0.4654131978750229, 'total_seconds': 0.7538475319743156, 'last_token_ids': [[15]]}
+{'mode': 'fp32_torch', 'round': 0, 'output_tokens': 16, 'decode_seconds': 0.9786469452083111, 'total_seconds': 1.2670812793076038, 'last_token_ids': [[330]]}
+{'mode': 'fp32_torch', 'splits': 4, 'prefill_query_tile': 64, 'value_layout': 'original', 'input_tokens': 135, 'requested_input_tokens': 135, 'batch': 1, 'output_tokens': 16, 'round': 0, 'warmup': False, 'prompt_token_sha256': '30723303430f9ae412eb4374a702a0e8e22739c89c188556d0d86e56f0e821ac', 'prefill_seconds': 0.28834065422415733, 'prefill_compute_seconds': 0.28833845257759094, 'cache_conversion_seconds': 2.201646566390991e-06, 'decode_seconds': 0.9821166098117828, 'total_seconds': 1.2705509439110756, 'decode_tokens_per_second': 15.273135440479585, 'cache_bytes': 75497472, 'peak_allocated_bytes': 16380168192, 'quality_only': False, 'ttft_seconds': 0.28843433409929276, 'first_token_transfer_seconds': 9.367987513542175e-05, 'first_token_ids': [[6798]], 'decode_checkpoints': [{'output_tokens': 8, 'decode_seconds': 0.4654131978750229, 'total_seconds': 0.7538475319743156, 'last_token_ids': [[15]]}, {'output_tokens': 16, 'decode_seconds': 0.9786469452083111, 'total_seconds': 1.2670812793076038, 'last_token_ids': [[330]]}]}
+{'event': 'first_token', 'mode': 'fp32_cube', 'round': 0, 'input_tokens': 135, 'batch': 1, 'ttft_seconds': 0.12092960253357887, 'first_token_ids': [[6798]]}
+{'mode': 'fp32_cube', 'round': 0, 'output_tokens': 8, 'decode_seconds': 0.3947575204074383, 'total_seconds': 0.5156871229410172, 'last_token_ids': [[15]]}
+{'mode': 'fp32_cube', 'round': 0, 'output_tokens': 16, 'decode_seconds': 0.8672240972518921, 'total_seconds': 0.988153699785471, 'last_token_ids': [[330]]}
+{'mode': 'fp32_cube', 'splits': 4, 'prefill_query_tile': 64, 'value_layout': 'original', 'input_tokens': 135, 'requested_input_tokens': 135, 'batch': 1, 'output_tokens': 16, 'round': 0, 'warmup': False, 'prompt_token_sha256': '30723303430f9ae412eb4374a702a0e8e22739c89c188556d0d86e56f0e821ac', 'prefill_seconds': 0.12081563100218773, 'prefill_compute_seconds': 0.12081221863627434, 'cache_conversion_seconds': 3.4123659133911133e-06, 'decode_seconds': 0.8674761280417442, 'total_seconds': 0.9884057305753231, 'decode_tokens_per_second': 17.291542112935446, 'cache_bytes': 75497472, 'peak_allocated_bytes': 16514312192, 'quality_only': False, 'ttft_seconds': 0.12092960253357887, 'first_token_transfer_seconds': 0.0001139715313911438, 'first_token_ids': [[6798]], 'decode_checkpoints': [{'output_tokens': 8, 'decode_seconds': 0.3947575204074383, 'total_seconds': 0.5156871229410172, 'last_token_ids': [[15]]}, {'output_tokens': 16, 'decode_seconds': 0.8672240972518921, 'total_seconds': 0.988153699785471, 'last_token_ids': [[330]]}]}
+{'event': 'first_token', 'mode': 'fp16_cube', 'round': 0, 'input_tokens': 135, 'batch': 1, 'ttft_seconds': 0.134342972189188, 'first_token_ids': [[6798]]}
+{'mode': 'fp16_cube', 'round': 0, 'output_tokens': 8, 'decode_seconds': 0.4466690719127655, 'total_seconds': 0.5810120441019535, 'last_token_ids': [[15]]}
+{'mode': 'fp16_cube', 'round': 0, 'output_tokens': 16, 'decode_seconds': 0.93584343791008, 'total_seconds': 1.070186410099268, 'last_token_ids': [[330]]}
+{'mode': 'fp16_cube', 'splits': 4, 'prefill_query_tile': 64, 'value_layout': 'original', 'input_tokens': 135, 'requested_input_tokens': 135, 'batch': 1, 'output_tokens': 16, 'round': 0, 'warmup': False, 'prompt_token_sha256': '30723303430f9ae412eb4374a702a0e8e22739c89c188556d0d86e56f0e821ac', 'prefill_seconds': 0.13424238935112953, 'prefill_compute_seconds': 0.13081856071949005, 'cache_conversion_seconds': 0.0034238286316394806, 'decode_seconds': 0.9361686296761036, 'total_seconds': 1.0705116018652916, 'decode_tokens_per_second': 16.022754367650315, 'cache_bytes': 37748736, 'peak_allocated_bytes': 16514312192, 'quality_only': False, 'ttft_seconds': 0.134342972189188, 'first_token_transfer_seconds': 0.00010058283805847168, 'first_token_ids': [[6798]], 'decode_checkpoints': [{'output_tokens': 8, 'decode_seconds': 0.4466690719127655, 'total_seconds': 0.5810120441019535, 'last_token_ids': [[15]]}, {'output_tokens': 16, 'decode_seconds': 0.93584343791008, 'total_seconds': 1.070186410099268, 'last_token_ids': [[330]]}]}
+
+Times: seconds. Positive delta = FP16 latency reduction.
+Each FP32 metric uses the fastest measured FP32 control for that metric.
+TTFT includes KV conversion and first CPU token; excludes model loading/HTTP.
+Input is pre-tokenized and already on NPU when the timed request starts.
+
+TOTAL METRICS
+Case  | Input | B | Out | ttft32 | ttft16 | delta% | total32 | total16 | delta%
+------+-------+---+-----+--------+--------+--------+---------+---------+-------
+smoke | 135   | 1 | 8   | 0.121  | 0.134  | -11.09 | 0.516   | 0.581   | -12.67
+smoke | 135   | 1 | 16  | 0.121  | 0.134  | -11.09 | 0.988   | 1.071   | -8.31 
+
+PREFILL / DECODE
+Case  | Input | B | Out | prefill32 | prefill16 | delta% | decode32 | decode16 | delta%
+------+-------+---+-----+-----------+-----------+--------+----------+----------+-------
+smoke | 135   | 1 | 8   | 0.121     | 0.131     | -8.28  | 0.395    | 0.447    | -13.15
+smoke | 135   | 1 | 16  | 0.121     | 0.131     | -8.28  | 0.867    | 0.936    | -7.92 
+
+Checkpoint rows are cumulative prefixes of one generation, not independent requests.
+Prefill uses FP32 in both paths; small prefill/TTFT changes include run variation.
+Output prefix equality (all requests and FP32 controls):
+  smoke: 8 tokens: 1/1 rounds; 16 tokens: 1/1 rounds
+
+FINAL COMPARISON
+
+Times: seconds. Positive delta = FP16 latency reduction.
+Each FP32 metric uses the fastest measured FP32 control for that metric.
+TTFT includes KV conversion and first CPU token; excludes model loading/HTTP.
+Input is pre-tokenized and already on NPU when the timed request starts.
+
+TOTAL METRICS
+Case  | Input | B | Out | ttft32 | ttft16 | delta% | total32 | total16 | delta%
+------+-------+---+-----+--------+--------+--------+---------+---------+-------
+smoke | 135   | 1 | 8   | 0.121  | 0.134  | -11.09 | 0.516   | 0.581   | -12.67
+smoke | 135   | 1 | 16  | 0.121  | 0.134  | -11.09 | 0.988   | 1.071   | -8.31 
+
+PREFILL / DECODE
+Case  | Input | B | Out | prefill32 | prefill16 | delta% | decode32 | decode16 | delta%
+------+-------+---+-----+-----------+-----------+--------+----------+----------+-------
+smoke | 135   | 1 | 8   | 0.121     | 0.131     | -8.28  | 0.395    | 0.447    | -13.15
+smoke | 135   | 1 | 16  | 0.121     | 0.131     | -8.28  | 0.867    | 0.936    | -7.92 
+
+Checkpoint rows are cumulative prefixes of one generation, not independent requests.
+Prefill uses FP32 in both paths; small prefill/TTFT changes include run variation.
+Output prefix equality (all requests and FP32 controls):
+  smoke: 8 tokens: 1/1 rounds; 16 tokens: 1/1 rounds
+
+Saved JSON, CSV and logs: /results

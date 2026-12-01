@@ -1,0 +1,28 @@
+--- a/csrc/attention/pspkv_decode/README.zh-CN.md
++++ b/csrc/attention/pspkv_decode/README.zh-CN.md
+@@ -16,9 +16,9 @@
+ [实现和开关](MIXED_STREAM_20261127.zh-CN.md)与[实测对照及剩余差距](MIXED_STREAM_REPORT_20261127.zh-CN.md)。
+ 后续让第二个Vector核承担Q准备，并补测均衡split，见
+ [双Vector实现与复现](MIXED_DUAL_20261127.zh-CN.md)和[完整模型、算子及设备对照](MIXED_DUAL_REPORT_20261127.zh-CN.md)。
+-最新的AIV1深流水、逐阶段计时与两页矩阵布局原型，见
++随后加入的AIV1深流水、逐阶段计时与两页矩阵布局原型，见
+ [实现与复现](MIXED_DEEP_20261127.zh-CN.md)和[含逆序复测的完整报告](MIXED_DEEP_REPORT_20261127.zh-CN.md)。
+-32K完整模型decode相对上一版改善约4%–5%；长输入INT8仍慢于同版FP16与原生FIA，两页原型尚未接入完整attention。
++该阶段32K完整模型decode相对上一版改善约4%–5%；长输入INT8仍慢于同版FP16与原生FIA，当时两页原型尚未接入完整attention。
+ 后续直接prefill writer与中心化PFA实验，见
+ [实现、交接状态与下一步](MIXED_PREFILL_20261127.zh-CN.md)和[完整数据及PFA准入结论](MIXED_PREFILL_REPORT_20261127.zh-CN.md)。
+ 直接writer已通过验证；PFA未通过本轮NLL门限，保持显式实验选项。
+@@ -26,6 +26,13 @@
+ [传输路径、校验与复现](MIXED_VSCALE_20261127.zh-CN.md)和
+ [四类场景及预取消融报告](MIXED_VSCALE_REPORT_20261127.zh-CN.md)。
+ 直读减少逻辑GM请求，但部分长输入回退；预取收益较小，均保留为显式选项。
++后续两页矩阵布局已接入完整attention，见
++[group2实现与复现](MIXED_GROUP_20261127.zh-CN.md)和
++[完整模型及设备对照](MIXED_GROUP_REPORT_20261127.zh-CN.md)。
++11月28日进一步复用query relay并批量执行Q/P编码，见
++[实现及实验选项](MIXED_GROUP_PIPE_20261128.zh-CN.md)和
++[主矩阵、逆序复测及原生对照](MIXED_GROUP_PIPE_REPORT_20261128.zh-CN.md)。
++本轮算子有小幅改善，完整请求收益未稳定复现；长输入仍慢于原生FP16，建议维持原有group2配置。
+ 
+ ## 与 NVIDIA 实现的关系
+ 

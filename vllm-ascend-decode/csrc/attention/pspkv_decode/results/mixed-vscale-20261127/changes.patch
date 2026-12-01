@@ -1,0 +1,447 @@
+--- a/csrc/attention/pspkv_decode/mixed_cube.asc
++++ b/csrc/attention/pspkv_decode/mixed_cube.asc
+@@ -21,6 +21,8 @@
+ constexpr uint32_t OPT_STREAM = 256, OPT_RESIDENT_Q = 512;
+ constexpr uint32_t OPT_DUAL_Q = 1024;
+ constexpr uint32_t OPT_DEEP_Q = 2048, OPT_STAGE_TRACE = 4096;
++constexpr uint32_t OPT_DIRECT_V_SCALE = 8192;
++constexpr uint32_t OPT_WARM_V_SCALE = 16384;
+ constexpr uint32_t QUERY_RELAY_OFF = STICKY_OFF + STICKY_BYTES;
+ constexpr uint32_t QUERY_RELAY_HEADER = 128, QUERY_RELAY_DIAG = QUERY_RELAY_HEADER;
+ constexpr uint32_t QUERY_RELAY_HIGH = 64, QUERY_RELAY_LOW = 96;
+@@ -48,6 +50,12 @@
+     uint64_t arena_bytes, bool int8_qk, float query_nmse, bool int8_pv, float probability_nmse, bool paired,
+     GM_ADDR routes) {
+   constexpr uint32_t optimizations = Optimizations;
++  static_assert(!(Optimizations & OPT_DIRECT_V_SCALE) ||
++                ((Optimizations & (OPT_DUAL_Q | OPT_STREAM | OPT_PAGE_CONTROLS)) ==
++                 (OPT_DUAL_Q | OPT_STREAM | OPT_PAGE_CONTROLS)),
++                "Direct V scales require the validated dual-query page protocol");
++  static_assert(!(Optimizations & OPT_WARM_V_SCALE) || (Optimizations & OPT_DIRECT_V_SCALE),
++                "V scale warming requires direct reads");
+   constexpr uint32_t diagnostic_stride = Optimizations ? 16 : 8;
+   // Fixed residual step s/128 has ideal NMSE <= D/(4*(127*128)^2)
+   // (<1.3e-7). Use a conservative 1e-5 budget to infer PV routing.
+@@ -203,12 +211,18 @@
+         prepared = {uint64_t(control_local.GetValue(0)), uint32_t(control_local.GetValue(3)),
+                     uint32_t(control_local.GetValue(2)), uint32_t(control_local.GetValue(1)),
+                     uint32_t(control_local.GetValue(4)), control_local.GetValue(5) != 0};
++        if constexpr (Optimizations & OPT_DIRECT_V_SCALE)
++          prepared.scale_index = uint64_t(control_local.GetValue(6));
+         if (prepared.mode == 1) {
+           Adds(qstats[32], control_local.ReinterpretCast<float>()[QUERY_RELAY_HIGH / sizeof(float)], 0.0f, 8);
+           Adds(qstats[160], control_local.ReinterpretCast<float>()[QUERY_RELAY_LOW / sizeof(float)], 0.0f, 8);
+         }
+-        if (!prepared.error && prepared.format == 1)
+-          DataCopy(saved_vb.Get<float>(), relay_float[QUERY_RELAY_VALUE / sizeof(float)], DIM);
++        if (!prepared.error && prepared.format == 1) {
++          if constexpr (Optimizations & OPT_DIRECT_V_SCALE)
++            DataCopy(saved_vb.Get<float>(), sv[prepared.scale_index], DIM);
++          else
++            DataCopy(saved_vb.Get<float>(), relay_float[QUERY_RELAY_VALUE / sizeof(float)], DIM);
++        }
+         if (tile + 1 == end)
+           DataCopy(counts, relay_float[QUERY_RELAY_DIAG / sizeof(float)], 16);
+         pipe_barrier(PIPE_ALL);
+@@ -451,7 +465,9 @@
+               optimizations == 95 || optimizations == 143 || optimizations == 159 ||
+               optimizations == 223 || optimizations == 415 || optimizations == 671 ||
+               optimizations == 927 || optimizations == 1439 || optimizations == 1951 ||
+-              optimizations == 3999 || optimizations == 6047 || optimizations == 8095,
++              optimizations == 3999 || optimizations == 6047 || optimizations == 8095 ||
++              optimizations == 12191 || optimizations == 16287 ||
++              optimizations == 28575 || optimizations == 32671,
+               "Unknown mixed Cube specialization");
+   const uint32_t diagnostic_stride = optimizations ? 16 : 8;
+   TORCH_CHECK(scratch.scalar_type() == at::kByte && scratch.numel() >=
+@@ -508,6 +524,10 @@
+     case 3999: launch(std::integral_constant<uint32_t, 3999>{}); break;
+     case 6047: launch(std::integral_constant<uint32_t, 6047>{}); break;
+     case 8095: launch(std::integral_constant<uint32_t, 8095>{}); break;
++    case 12191: launch(std::integral_constant<uint32_t, 12191>{}); break;
++    case 16287: launch(std::integral_constant<uint32_t, 16287>{}); break;
++    case 28575: launch(std::integral_constant<uint32_t, 28575>{}); break;
++    case 32671: launch(std::integral_constant<uint32_t, 32671>{}); break;
+     case 223: launch(std::integral_constant<uint32_t, 223>{}); break;
+   }
+   MergeDecode<false><<<std::min<int64_t>(40, q.size(0) * q.size(1)), nullptr, stream>>>(
+--- a/csrc/attention/pspkv_decode/mixed_cube_stream.h
++++ b/csrc/attention/pspkv_decode/mixed_cube_stream.h
+@@ -253,6 +253,7 @@
+   uint64_t offset = 0;
+   uint32_t valid = 0, format = 0, mode = 0, error = 0;
+   bool query_single = false;
++  uint64_t scale_index = 0;
+ };
+ 
+ template <uint32_t Optimizations>
+@@ -280,6 +281,7 @@
+   const int32_t physical = bt.GetValue(seq * max_pages + tile);
+   uint32_t format = 0;
+   uint64_t offset = 0;
++  uint64_t scale_index = 0;
+   if (physical < 0 || uint32_t(physical) >= blocks) {
+     error |= 2;
+   } else {
+@@ -294,8 +296,18 @@
+       offset = candidate;
+     if (!error && format == 1) {
+       DataCopy(meta, sk[uint64_t(mh) * DIM], DIM);
+-      DataCopy(meta[DIM], sv[uint64_t(mh) * DIM], DIM);
++      if constexpr (Optimizations & OPT_DIRECT_V_SCALE)
++        scale_index = uint64_t(mh) * DIM;
++      else
++        DataCopy(meta[DIM], sv[uint64_t(mh) * DIM], DIM);
+       pipe_barrier(PIPE_ALL);
++      if constexpr (Optimizations & OPT_WARM_V_SCALE) {
++        // Warm the source cache lines without a GM relay write. This DMA is
++        // independent of Q's K-scale multiplication and may overlap Vector
++        // work. PrepareMixedQuery's later completion fences finish it before
++        // Q-ready is published. AIV0 still reads the authoritative V scales.
++        DataCopy(meta[DIM], sv[uint64_t(mh) * DIM], DIM);
++      }
+     }
+   }
+   uint32_t mode = error ? 3 : format == 1 ? 2 : 0;
+@@ -356,7 +368,7 @@
+   DataCopy(control_i, control_local.ReinterpretCast<int32_t>(), 16);
+   pipe_barrier(PIPE_ALL);
+   if (publish) CrossCoreSetFlag<2, PIPE_MTE3>(0);
+-  return {offset, valid, format, mode, error, query_single};
++  return {offset, valid, format, mode, error, query_single, scale_index};
+ }
+ 
+ template <uint32_t Optimizations>
+--- a/csrc/attention/pspkv_decode/mixed_cube_dual.h
++++ b/csrc/attention/pspkv_decode/mixed_cube_dual.h
+@@ -104,8 +104,10 @@
+         (core * 2 + (tile - begin) % 2) * QUERY_RELAY_BYTES;
+       relay_header.SetGlobalBuffer(reinterpret_cast<__gm__ int64_t*>(relay));
+       relay_float.SetGlobalBuffer(reinterpret_cast<__gm__ float*>(relay));
+-      if (!prepared.error && prepared.format == 1)
+-        DataCopy(relay_float[QUERY_RELAY_VALUE / sizeof(float)], meta[DIM], DIM);
++      if constexpr (!(Optimizations & OPT_DIRECT_V_SCALE)) {
++        if (!prepared.error && prepared.format == 1)
++          DataCopy(relay_float[QUERY_RELAY_VALUE / sizeof(float)], meta[DIM], DIM);
++      }
+       if (tile + 1 == end) {
+         counts.SetValue(0, float(static_cast<int32_t>(quant_tiles)));
+         counts.SetValue(1, float(static_cast<int32_t>(rejected_tiles)));
+@@ -133,6 +135,8 @@
+       relay_local.SetValue(3, int64_t(prepared.valid));
+       relay_local.SetValue(4, int64_t(prepared.error));
+       relay_local.SetValue(5, int64_t(prepared.query_single));
++      if constexpr (Optimizations & OPT_DIRECT_V_SCALE)
++        relay_local.SetValue(6, int64_t(prepared.scale_index));
+       pipe_barrier(PIPE_ALL);
+       DataCopy(relay_header, relay_local, QUERY_RELAY_HEADER / sizeof(int64_t));
+       pipe_barrier(PIPE_ALL);
+--- a/vllm_ascend/ops/pspkv_mixed.py
++++ b/vllm_ascend/ops/pspkv_mixed.py
+@@ -66,6 +66,10 @@
+         "deep": 3999,
+         "dual_trace": 6047,
+         "deep_trace": 8095,
++        "vscale": 12191,
++        "vscale_trace": 16287,
++        "vscale_warm": 28575,
++        "vscale_warm_trace": 32671,
+     }
+ )
+ 
+--- a/benchmarks/bench_pspkv_mixed_cube_vllm.py
++++ b/benchmarks/bench_pspkv_mixed_cube_vllm.py
+@@ -197,6 +197,10 @@
+             "deep",
+             "dual_trace",
+             "deep_trace",
++            "vscale",
++            "vscale_trace",
++            "vscale_warm",
++            "vscale_warm_trace",
+         ),
+         default="none",
+     )
+--- a/benchmarks/verify_pspkv_mixed_cube.py
++++ b/benchmarks/verify_pspkv_mixed_cube.py
+@@ -111,6 +111,10 @@
+                     "deep",
+                     "dual_trace",
+                     "deep_trace",
++                    "vscale",
++                    "vscale_trace",
++                    "vscale_warm",
++                    "vscale_warm_trace",
+                 )
+             ) + (
+                 api.MixedComputePolicy(True, 1e-5, True, 1e-5, 2, "rows_adaptive"),
+@@ -124,6 +128,10 @@
+                 api.MixedComputePolicy(True, 0, True, 0, 2, "dual_resident"),
+                 api.MixedComputePolicy(True, 0, True, 0, 2, "deep"),
+                 api.MixedComputePolicy(True, 0, True, 0, 2, "deep_trace"),
++                api.MixedComputePolicy(True, 0, True, 0, 2, "vscale"),
++                api.MixedComputePolicy(True, 0, True, 0, 2, "vscale_trace"),
++                api.MixedComputePolicy(True, 0, True, 0, 2, "vscale_warm"),
++                api.MixedComputePolicy(True, 0, True, 0, 2, "vscale_warm_trace"),
+             )
+         for compute in compute_modes:
+             current_ws = (
+@@ -219,7 +227,21 @@
+             )
+         del ws
+     for name in (
+-        ("all", "stream", "resident", "stream_resident", "dual", "dual_resident", "deep", "dual_trace", "deep_trace")
++        (
++            "all",
++            "stream",
++            "resident",
++            "stream_resident",
++            "dual",
++            "dual_resident",
++            "deep",
++            "dual_trace",
++            "deep_trace",
++            "vscale",
++            "vscale_trace",
++            "vscale_warm",
++            "vscale_warm_trace",
++        )
+         if optimized
+         else ("none",)
+     ):
+@@ -452,6 +474,10 @@
+                 "deep",
+                 "dual_trace",
+                 "deep_trace",
++                "vscale",
++                "vscale_trace",
++                "vscale_warm",
++                "vscale_warm_trace",
+             )
+         }
+         if args.optimized
+--- a/benchmarks/capture_pspkv_mixed_opt_environment.py
++++ b/benchmarks/capture_pspkv_mixed_opt_environment.py
+@@ -29,6 +29,9 @@
+             "mixed_cube_timing.h",
+             "mixed_cube_softmax.h",
+             "mixed_kv.asc",
++            "mixed_attention.asc",
++            "mixed_prefill_quant.h",
++            "mixed_prefill_write.h",
+             "build.py",
+         )
+     ]
+@@ -39,6 +42,7 @@
+             "bench_pspkv_mixed_cube.py",
+             "bench_pspkv_mixed_cube_vllm.py",
+             "verify_pspkv_mixed_cube.py",
++            "verify_pspkv_vscale.py",
+             "run_pspkv_mixed_cube.sh",
+             "run_pspkv_mixed_opt.sh",
+             "summarize_pspkv_mixed_opt.py",
+--- a/benchmarks/run_pspkv_mixed_opt.sh
++++ b/benchmarks/run_pspkv_mixed_opt.sh
+@@ -11,6 +11,7 @@
+ PREVIOUS_OPT=none
+ ROUNDS=3
+ MODEL_SPLITS=
++PREFILL_WRITER=legacy
+ OUT=32
+ SHAPES=1x512,1x32768,8x512,8x32768
+ VARIANTS=native,previous_fp16,previous_int8,optimized_fp16,optimized_int8
+@@ -26,6 +27,7 @@
+     --previous-optimization) PREVIOUS_OPT=$2; shift 2 ;;
+     --rounds) ROUNDS=$2; shift 2 ;;
+     --model-splits) MODEL_SPLITS=$2; shift 2 ;;
++    --prefill-writer) PREFILL_WRITER=$2; shift 2 ;;
+     --output-tokens) OUT=$2; shift 2 ;;
+     --shapes) SHAPES=$2; shift 2 ;;
+     --variants) VARIANTS=$2; shift 2 ;;
+@@ -36,9 +38,10 @@
+ done
+ [[ $CARD =~ ^[0-9]+$ && $ROUNDS =~ ^[1-9][0-9]*$ && $OUT =~ ^[1-9][0-9]*$ && -f $PREVIOUS ]] || exit 2
+ case "$PHASE" in all|build|verify|kernel|model|summary) ;; *) exit 2 ;; esac
+-case "$OPT" in all|certificate|controls|pipeline|cast|rows|adaptive|rows_adaptive|query|rows_query|pmax|rows_pmax|codec|stream|resident|stream_resident|dual|dual_resident|deep|dual_trace|deep_trace) ;; *) exit 2 ;; esac
+-case "$PREVIOUS_OPT" in none|all|certificate|controls|pipeline|cast|rows|adaptive|rows_adaptive|query|rows_query|pmax|rows_pmax|codec|stream|resident|stream_resident|dual|dual_resident|deep|dual_trace|deep_trace) ;; *) exit 2 ;; esac
++case "$OPT" in all|certificate|controls|pipeline|cast|rows|adaptive|rows_adaptive|query|rows_query|pmax|rows_pmax|codec|stream|resident|stream_resident|dual|dual_resident|deep|dual_trace|deep_trace|vscale|vscale_trace|vscale_warm|vscale_warm_trace) ;; *) exit 2 ;; esac
++case "$PREVIOUS_OPT" in none|all|certificate|controls|pipeline|cast|rows|adaptive|rows_adaptive|query|rows_query|pmax|rows_pmax|codec|stream|resident|stream_resident|dual|dual_resident|deep|dual_trace|deep_trace|vscale|vscale_trace|vscale_warm|vscale_warm_trace) ;; *) exit 2 ;; esac
+ [[ -z $MODEL_SPLITS || $MODEL_SPLITS =~ ^([1-9]|[12][0-9]|3[0-2])$ ]] || exit 2
++case "$PREFILL_WRITER" in legacy|direct) ;; *) exit 2 ;; esac
+ mkdir -p "$RUN/assets" "$RUN/results"
+ if [[ -f $RUN/assets/libpspkv-mixed-cube-previous.so ]]; then
+   cmp -s "$PREVIOUS" "$RUN/assets/libpspkv-mixed-cube-previous.so" || { echo 'Previous library changed'; exit 2; }
+@@ -89,16 +92,16 @@
+     for variant in "${MODEL_VARIANTS[@]}"; do
+       file="$RUN/results/model-$variant-$shape.json"
+       [[ ! -f $file ]] || { echo "Results preserved: $file"; exit 2; }
+-      engine=cube_int8_pair_pv; policy=adaptive; optimization=$PREVIOUS_OPT
++      engine=cube_int8_pair_pv; policy=adaptive; optimization=$PREVIOUS_OPT; writer=$PREFILL_WRITER
+       library=/assets/libpspkv-mixed-cube-previous.so
+-      if [[ $variant == native ]]; then engine=native; policy=fp16; optimization=none; fi
++      if [[ $variant == native ]]; then engine=native; policy=fp16; optimization=none; writer=legacy; fi
+       if [[ $variant == *_fp16 ]]; then engine=cube_fp16; policy=fp16; fi
+       if [[ $variant == optimized_* ]]; then
+         library=/assets/libpspkv-mixed-cube.so; optimization=$OPT
+       fi
+       echo "Running $variant: $shape; output=$OUT; optimization=$optimization"
+       "${RUNNER[@]}" model --library "$library" --variant "$variant" --engine "$engine" --kv-policy "$policy" \
+-        --cube-optimization "$optimization" --graph --input "$input" --batch "$batch" --output-tokens "$OUT" \
++        --cube-optimization "$optimization" --prefill-writer "$writer" --prefill-engine native --graph --input "$input" --batch "$batch" --output-tokens "$OUT" \
+         --rounds "$ROUNDS" --splits "$splits" --kv-bytes "$bytes" --kv-nmse 5e-5 --q-nmse 1e-4 --p-nmse 1e-4 \
+         --output "/results/model-$variant-$shape.json" > "$RUN/results/model-$variant-$shape.log" 2>&1
+       grep '^SUMMARY' "$RUN/results/model-$variant-$shape.log" || tail -n 2 "$RUN/results/model-$variant-$shape.log"
+--- a/tests/ut/ops/test_pspkv_mixed.py
++++ b/tests/ut/ops/test_pspkv_mixed.py
+@@ -135,6 +135,10 @@
+             ("deep", 3999),
+             ("dual_trace", 6047),
+             ("deep_trace", 8095),
++            ("vscale", 12191),
++            ("vscale_trace", 16287),
++            ("vscale_warm", 28575),
++            ("vscale_warm_trace", 32671),
+         ):
+             with self.subTest(name=name):
+                 policy = self.api.MixedComputePolicy(int8_components=2, optimization=name)
+--- a/benchmarks/verify_pspkv_vscale.py
++++ b/benchmarks/verify_pspkv_vscale.py
+@@ -0,0 +1,138 @@
++# SPDX-License-Identifier: Apache-2.0
++# SPDX-FileCopyrightText: Copyright contributors to the vLLM project
++"""Verify direct V scale reads, relay independence and mutable graph replay."""
++
++import argparse
++import json
++from functools import partial
++from pathlib import Path
++
++import torch
++import torch_npu  # noqa: F401
++from bench_pspkv_cube_graph import capture
++from verify_pspkv_mixed import load_apis
++
++RELAY_OFFSET = 20 * 92_224 + 20 * 32
++RELAY_BYTES = 704
++RELAY_VALUE_OFFSET = 192
++VALUE_BYTES = 128 * 4
++
++
++def one_case(api, splits, query_budget):
++    torch.manual_seed(271127)
++    heads, group, pages = 2, 2, 9
++    mappings = ([6, 2, 7, 1], [4, 8, 3])
++    lengths_cpu = [391, 257]
++    slots = torch.tensor(
++        [
++            p * 128 + t
++            for mapping, length in zip(mappings, lengths_cpu)
++            for p, count in zip(mapping, [128] * (length // 128) + [length % 128])
++            for t in range(count)
++        ],
++        dtype=torch.int32,
++        device="npu",
++    )
++    closing = slots[(slots % 128) == 127].contiguous()
++    key = torch.randn(sum(lengths_cpu), heads, 128, dtype=torch.float16, device="npu")
++    value = torch.randn_like(key) * torch.linspace(0.25, 2.0, 128, device="npu").half()[None, None, :]
++    cache = api.make_mixed_cache(pages, heads, key.device)
++    cache.key.fill_(0x7E)
++    cache.value.fill_(0x7E)
++    policy = api.MixedPolicy(api.PrecisionPolicy.INT8)
++    status = torch.empty(key.shape[0], heads, 8, dtype=torch.int32, device="npu")
++    api.mixed_write(key, value, slots, closing, cache, status, policy)
++    assert not status.cpu().any()
++    query = torch.randn(2, heads * group, 128, dtype=torch.float16, device="npu")
++    lengths = torch.tensor(lengths_cpu, dtype=torch.int32, device="npu")
++    tables = torch.tensor([mappings[0], [*mappings[1], -999]], dtype=torch.int32, device="npu")
++    resources = {}
++    for name in ("deep", "vscale", "vscale_trace", "vscale_warm", "vscale_warm_trace"):
++        compute = api.MixedComputePolicy(True, query_budget, True, 1e-4, 2, name)
++        ws = api.make_mixed_cube_workspace(query, heads, splits, policy=compute, max_pages=4)
++        run = partial(api.mixed_cube_decode, query, lengths, tables, cache, ws, compute)
++        resources[name] = (ws, compute, run, capture(run))
++    replacement_k = torch.randn(128, heads, 128, dtype=torch.float16, device="npu")
++    replacement_v = torch.randn_like(replacement_k) * 3
++    replacement_slots = torch.arange(128, device="npu", dtype=torch.int32) + mappings[0][0] * 128
++    write_status = torch.empty(128, heads, 8, dtype=torch.int32, device="npu")
++    checks = []
++    for mutation in ("initial", "value_scale", "key_scale", "table", "reuse_fp16", "reseal_int8"):
++        if mutation == "value_scale":
++            cache.value_scales.mul_(1.125)
++        elif mutation == "key_scale":
++            cache.key_scales.mul_(0.75)
++        elif mutation == "table":
++            tables[:, :2].copy_(tables[:, :2].flip(1))
++        elif mutation == "reuse_fp16":
++            api.mixed_write(
++                replacement_k, replacement_v, replacement_slots, replacement_slots[:0], cache, write_status, policy
++            )
++            assert not write_status.cpu().any()
++            assert not cache.formats[mappings[0][0], :, 0].cpu().any()
++        elif mutation == "reseal_int8":
++            api.mixed_write(
++                replacement_k[-1:],
++                replacement_v[-1:],
++                replacement_slots[-1:],
++                replacement_slots[-1:],
++                cache,
++                write_status[:1],
++                policy,
++            )
++            assert not write_status[:1].cpu().any()
++            assert (cache.formats[mappings[0][0], :, 0].cpu() == 1).all()
++        # Complete all producers before the captured consumer. This fixture
++        # synchronization is untimed and is not part of the production op.
++        torch.npu.synchronize()
++        old_ws, _, old_run, _ = resources["deep"]
++        expected = old_run().cpu()
++        expected_lse = old_ws.decode.logsumexp.cpu()
++        for name in ("vscale", "vscale_trace", "vscale_warm", "vscale_warm_trace"):
++            ws, compute, _, graph = resources[name]
++            for slot in range(20 * 2):
++                start = RELAY_OFFSET + slot * RELAY_BYTES + RELAY_VALUE_OFFSET
++                ws.scratch[start : start + VALUE_BYTES].fill_(255)  # FP32 NaNs if accidentally consumed
++            torch.npu.synchronize()
++            graph.replay()
++            torch.npu.synchronize()
++            torch.testing.assert_close(ws.decode.output.cpu(), expected, atol=0, rtol=0)
++            torch.testing.assert_close(ws.decode.logsumexp.cpu(), expected_lse, atol=0, rtol=0)
++            diagnostic = api.cube_diagnostics(ws)
++            assert not diagnostic["status_nonzero"] and not diagnostic["budget_violation"]
++            host = ws.scratch.cpu()
++            for slot in range(20 * 2):
++                start = RELAY_OFFSET + slot * RELAY_BYTES + RELAY_VALUE_OFFSET
++                assert (host[start : start + VALUE_BYTES] == 255).all(), "V scale relay was still written"
++            if name.endswith("trace"):
++                api.cube_stage_statistics(ws, compute)
++            checks.append(
++                dict(
++                    mutation=mutation,
++                    optimization=name,
++                    relay_value_unmodified=True,
++                    outputs_bitwise_equal=True,
++                    **diagnostic,
++                )
++            )
++    return dict(splits=splits, query_budget=query_budget, checks=checks)
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--library", required=True)
++    parser.add_argument("--output", required=True, type=Path)
++    args = parser.parse_args()
++    torch.npu.set_device(0)
++    torch.set_num_threads(4)
++    _, api = load_apis(args.library)
++    records = []
++    for splits in (1, 8):
++        for budget in (0.0, 1e-4):
++            records.append(one_case(api, splits, budget))
++            print("DIRECT_V_SCALE_VERIFIED", splits, budget, flush=True)
++    args.output.write_text(json.dumps(dict(passed=True, records=records), indent=2) + "\n")
++
++
++if __name__ == "__main__":
++    main()

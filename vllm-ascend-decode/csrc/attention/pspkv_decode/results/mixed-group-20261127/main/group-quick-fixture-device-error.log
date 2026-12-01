@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/plugin/benchmarks/verify_pspkv_group.py", line 123, in <module>
+    main()
+  File "/plugin/benchmarks/verify_pspkv_group.py", line 117, in main
+    records.extend(one_case(api, group, mode, splits))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/plugin/benchmarks/verify_pspkv_group.py", line 43, in one_case
+    cache = api.make_mixed_cache(pages, heads, torch.device("npu"))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/plugin/vllm_ascend/ops/pspkv_mixed.py", line 132, in make_mixed_cache
+    raise ValueError("Arena device mismatch")
+ValueError: Arena device mismatch
+[ERROR] 2026-11-27-15:11:46 (PID:394, Device:0, RankID:-1) ERR99999 UNKNOWN applicaiton exception

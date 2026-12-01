@@ -1,0 +1,68 @@
+/plugin/benchmarks/verify_pspkv_group.py:49: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  api.mixed_write(key.npu(), value.npu(), slots, slots[slots % 128 == 127].contiguous(), cache, status, policy)
+GROUP_CHECK 2 fp16 1 group2_events 0.0001 0.0001
+GROUP_CHECK 2 fp16 1 group2_events 0.0 0.0001
+GROUP_CHECK 2 fp16 1 group2_events 0.0001 0.0
+GROUP_CHECK 2 fp16 1 group2_events 0.0 0.0
+GROUP_VERIFIED 2 fp16 1
+GROUP_CHECK 2 fp16 3 group2_events 0.0001 0.0001
+GROUP_CHECK 2 fp16 3 group2_events 0.0 0.0001
+GROUP_CHECK 2 fp16 3 group2_events 0.0001 0.0
+GROUP_CHECK 2 fp16 3 group2_events 0.0 0.0
+GROUP_VERIFIED 2 fp16 3
+GROUP_CHECK 2 fp16 8 group2_events 0.0001 0.0001
+GROUP_CHECK 2 fp16 8 group2_events 0.0 0.0001
+GROUP_CHECK 2 fp16 8 group2_events 0.0001 0.0
+GROUP_CHECK 2 fp16 8 group2_events 0.0 0.0
+GROUP_VERIFIED 2 fp16 8
+GROUP_CHECK 2 int8 1 group2_events 0.0001 0.0001
+GROUP_CHECK 2 int8 1 group2_events 0.0 0.0001
+GROUP_CHECK 2 int8 1 group2_events 0.0001 0.0
+GROUP_CHECK 2 int8 1 group2_events 0.0 0.0
+GROUP_VERIFIED 2 int8 1
+GROUP_CHECK 2 int8 3 group2_events 0.0001 0.0001
+GROUP_CHECK 2 int8 3 group2_events 0.0 0.0001
+GROUP_CHECK 2 int8 3 group2_events 0.0001 0.0
+GROUP_CHECK 2 int8 3 group2_events 0.0 0.0
+GROUP_VERIFIED 2 int8 3
+GROUP_CHECK 2 int8 8 group2_events 0.0001 0.0001
+GROUP_CHECK 2 int8 8 group2_events 0.0 0.0001
+GROUP_CHECK 2 int8 8 group2_events 0.0001 0.0
+GROUP_CHECK 2 int8 8 group2_events 0.0 0.0
+GROUP_VERIFIED 2 int8 8
+GROUP_CHECK 2 mixed 1 group2_events 0.0001 0.0001
+GROUP_CHECK 2 mixed 1 group2_events 0.0 0.0001
+[W1128 07:34:11.963457174 CopyKernelOpApi.cpp:58] Warning: EZ9999: Inner Error!
+EZ9999[PID: 75] 2026-11-28-07:34:11.238.568 (EZ9999):  The error from device(chipId:3, dieId:0), serial number is 3, there is an exception of fftsplus aicore error, core id is 21, error code = 0x4000000800, dump info: pc start: 0x12c04147bce0, current: 0x12c04147c5f0, vec error info: 0, mte error info: 0xf200002dec, ifu error info: 0xc7d831d65d80, ccu error info: 0xbf8f5dbd12040205, cube error info: 0xf20020bc, biu error info: 0, aic error mask: 0x6500020bd00028c, para base: 0x12c100002080.[FUNC:PrintCoreInfo][FILE:device_error_core_proc.cc][LINE:645]
+        TraceBack (most recent call last):
+       The extend info: errcode:(0x4000000800, 0, 0) errorStr: L0A read/write conflict.L0A read/write conflict in the MTE (same address). fixp_error0 info: 0x2dec, fixp_error1 info: 0xf2, fsmId:0, tslot:2, thread:0, ctxid:0, blk:0, sublk:0, subErrType:4.[FUNC:PrintCoreInfo][FILE:device_error_core_proc.cc][LINE:658]
+       Kernel task happen error, retCode=0x26, [aicore exception].[FUNC:PreCheckTaskErr][FILE:davinci_kernel_task.cc][LINE:1729]
+       rtStreamSynchronize execution failed, reason=aicore exception[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+       synchronize stream failed, runtime result = 507015[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+ (function copy_between_host_and_device_opapi)
+Traceback (most recent call last):
+  File "/plugin/benchmarks/verify_pspkv_group.py", line 137, in <module>
+    main()
+  File "/plugin/benchmarks/verify_pspkv_group.py", line 128, in main
+    one_case(
+  File "/plugin/benchmarks/verify_pspkv_group.py", line 66, in one_case
+    output = run().cpu()
+             ^^^^^^^^^^^
+RuntimeError: ACL stream synchronize failed, error code:507015
+[W1128 07:34:11.980596274 NPUStream.cpp:596] Warning: NPU warning, error code is 507015[Error]: 
+[Error]: The aicore execution is abnormal. 
+        Rectify the fault based on the error information in the ascend log.
+EE9999: Inner Error!
+EE9999[PID: 75] 2026-11-28-07:34:11.258.563 (EE9999):  rtDeviceSynchronizeWithTimeout execution failed, reason=aicore exception[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+        TraceBack (most recent call last):
+       wait for compute device to finish failed, runtime result = 507015.[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+ (function npuSynchronizeUsedDevices)
+[W1128 07:34:11.981245010 NPUStream.cpp:578] Warning: NPU warning, error code is 507015[Error]: 
+[Error]: The aicore execution is abnormal. 
+        Rectify the fault based on the error information in the ascend log.
+EE9999: Inner Error!
+EE9999[PID: 75] 2026-11-28-07:34:11.259.257 (EE9999):  rtDeviceSynchronizeWithTimeout execution failed, reason=aicore exception[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+        TraceBack (most recent call last):
+       wait for compute device to finish failed, runtime result = 507015.[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+ (function npuSynchronizeDevice)
+[ERROR] 2026-11-28-07:34:12 (PID:75, Device:0, RankID:-1) ERR99999 UNKNOWN applicaiton exception

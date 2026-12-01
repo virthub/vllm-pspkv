@@ -1,0 +1,828 @@
+driver start 2026-11-06T03:28:38+00:00
+############ default-47 start 2026-11-06T03:28:38+00:00
+=== container CANN version ===
+Version=9.0.0
+version_dir=cann
+required_package_runtime_version="9.0"
+/usr/local/Ascend/cann-9.0.0
+=== driver version ===
+Version=25.3.rc1
+ascendhal_version=7.35.23
+aicpu_version=1.0
+tdt_version=1.0
+log_version=1.0
+prof_version=2.0
+dvppkernels_version=1.1
+tsfw_version=1.0
+UserName=HwHiAiUser
+UserGroup=HwHiAiUser
+Firmware_Install_Type=full
+Firmware_Install_Path_Param=/usr/local/Ascend
+Driver_Install_Type=full
+Driver_Install_Path_Param=/usr/local/Ascend
+Driver_Install_For_All=yes
+Driver_Install_Mode=normal
+=== HCCL/ASCEND/PYTORCH env ===
+ASCEND_AICPU_PATH=/usr/local/Ascend/cann-9.0.0
+ASCEND_DOCKER_RUNTIME=True
+ASCEND_HOME_PATH=/usr/local/Ascend/cann-9.0.0
+ASCEND_OPP_PATH=/usr/local/Ascend/cann-9.0.0/opp
+ASCEND_TOOLKIT_HOME=/usr/local/Ascend/cann-9.0.0
+ASCEND_TOOLKIT_LATEST_HOME=/usr/local/Ascend/ascend-toolkit/latest
+ASCEND_VISIBLE_DEVICES=4,7
+HCCL_CONNECT_TIMEOUT=120
+HCCL_EXEC_TIMEOUT=300
+[launcher] start rank 0 (port 36047)
+[launcher] start rank 1 (port 36047)
+DrvMngGetConsoleLogLevel failed. (ret=4)
+DrvMngGetConsoleLogLevel failed. (ret=4)
+[rank 0] set_device attempt 1 failed: Initialize:../torch_npu/csrc/core/npu/sys_ctrl/npu_sys_ctrl.cpp:165 NPU function error: aclInit, error code is 507899
+[ERROR] 2026-11-06-03:28:49 (PID:85, Device:0, RankID:0) ERR00100 PTA call acl api failed
+[Error]: An internal error occurs in the Driver module. 
+        Rectify the fault based on the error information in the ascend log.
+[PID: 85] 2026-11-06-03:28:49.737.011 Resource_Busy(EL0005): The resources are busy.
+        Possible Cause: 1. The resources have been occupied. 2. The device is being reset. 3. Software is not ready.
+        Solution: 1. Close applications not in use. 2. Wait for a while and try again.
+        TraceBack (most recent call last):
+        Get device cnt failed, retCode=0x7020010[FUNC:CheckDeviceIdIsValid][FILE:api_error.cc][LINE:4791]
+        drv devId is invalid, drv devId=0, retCode=0x7020010[FUNC:SetDefaultDeviceId][FILE:api_error.cc][LINE:5436]
+        rtSetDefaultDeviceId execution failed, reason=driver error:internal error[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+        set default device id failed, ret:507899[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+        [Process][DefaultDevice]process HandleDefaultDevice failed[FUNC:ReportInnerError][FILE:log_inner.cpp][LINE:132]
+        chipType=0 does not support get device msg feature.[FUNC:GetDevMsg][FILE:api_impl.cc][LINE:6181]
+        The argument is invalid.Reason: rtGetDevMsg execution failed, the feature is not supported.
+
+[rank 1] set_device attempt 1 failed: Initialize:../torch_npu/csrc/core/npu/sys_ctrl/npu_sys_ctrl.cpp:165 NPU function error: aclInit, error code is 507899
+[ERROR] 2026-11-06-03:28:51 (PID:86, Device:0, RankID:1) ERR00100 PTA call acl api failed
+[Error]: An internal error occurs in the Driver module. 
+        Rectify the fault based on the error information in the ascend log.
+[PID: 86] 2026-11-06-03:28:51.861.207 Resource_Busy(EL0005): The resources are busy.
+        Possible Cause: 1. The resources have been occupied. 2. The device is being reset. 3. Software is not ready.
+        Solution: 1. Close applications not in use. 2. Wait for a while and try again.
+        TraceBack (most recent call last):
+        Get device cnt failed, retCode=0x7020010[FUNC:CheckDeviceIdIsValid][FILE:api_error.cc][LINE:4791]
+        drv devId is invalid, drv devId=0, retCode=0x7020010[FUNC:SetDefaultDeviceId][FILE:api_error.cc][LINE:5436]
+        rtSetDefaultDeviceId execution failed, reason=driver error:internal error[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+        set default device id failed, ret:507899[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+        [Process][DefaultDevice]process HandleDefaultDevice failed[FUNC:ReportInnerError][FILE:log_inner.cpp][LINE:132]
+        chipType=0 does not support get device msg feature.[FUNC:GetDevMsg][FILE:api_impl.cc][LINE:6181]
+        The argument is invalid.Reason: rtGetDevMsg execution failed, the feature is not supported.
+
+[rank 0] set_device attempt 2 failed: Initialize:../torch_npu/csrc/core/npu/sys_ctrl/npu_sys_ctrl.cpp:165 NPU function error: aclInit, error code is 507899
+[ERROR] 2026-11-06-03:28:52 (PID:85, Device:0, RankID:0) ERR00100 PTA call acl api failed
+[Error]: An internal error occurs in the Driver module. 
+        Rectify the fault based on the error information in the ascend log.
+[PID: 85] 2026-11-06-03:28:52.802.658 Resource_Busy(EL0005): The resources are busy.
+        Possible Cause: 1. The resources have been occupied. 2. The device is being reset. 3. Software is not ready.
+        Solution: 1. Close applications not in use. 2. Wait for a while and try again.
+        TraceBack (most recent call last):
+        Get device cnt failed, retCode=0x7020010[FUNC:CheckDeviceIdIsValid][FILE:api_error.cc][LINE:4791]
+        drv devId is invalid, drv devId=0, retCode=0x7020010[FUNC:SetDefaultDeviceId][FILE:api_error.cc][LINE:5436]
+        rtSetDefaultDeviceId execution failed, reason=driver error:internal error[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+        set default device id failed, ret:507899[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+        [Process][DefaultDevice]process HandleDefaultDevice failed[FUNC:ReportInnerError][FILE:log_inner.cpp][LINE:132]
+        chipType=0 does not support get device msg feature.[FUNC:GetDevMsg][FILE:api_impl.cc][LINE:6181]
+        The argument is invalid.Reason: rtGetDevMsg execution failed, the feature is not supported.
+
+[PID: 85] 2026-11-06-03:28:49.737.011 Resource_Busy(EL0005): The resources are busy.
+        Possible Cause: 1. The resources have been occupied. 2. The device is being reset. 3. Software is not ready.
+        Solution: 1. Close applications not in use. 2. Wait for a while and try again.
+        TraceBack (most recent call last):
+        Get device cnt failed, retCode=0x7020010[FUNC:CheckDeviceIdIsValid][FILE:api_error.cc][LINE:4791]
+        drv devId is invalid, drv devId=0, retCode=0x7020010[FUNC:SetDefaultDeviceId][FILE:api_error.cc][LINE:5436]
+        rtSetDefaultDeviceId execution failed, reason=driver error:internal error[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+        set default device id failed, ret:507899[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+        [Process][DefaultDevice]process HandleDefaultDevice failed[FUNC:ReportInnerError][FILE:log_inner.cpp][LINE:132]
+        chipType=0 does not support get device msg feature.[FUNC:GetDevMsg][FILE:api_impl.cc][LINE:6181]
+        The argument is invalid.Reason: rtGetDevMsg execution failed, the feature is not supported.
+
+[rank 1] set_device attempt 2 failed: Initialize:../torch_npu/csrc/core/npu/sys_ctrl/npu_sys_ctrl.cpp:165 NPU function error: aclInit, error code is 507899
+[ERROR] 2026-11-06-03:28:54 (PID:86, Device:0, RankID:1) ERR00100 PTA call acl api failed
+[Error]: An internal error occurs in the Driver module. 
+        Rectify the fault based on the error information in the ascend log.
+[PID: 86] 2026-11-06-03:28:54.913.747 Resource_Busy(EL0005): The resources are busy.
+        Possible Cause: 1. The resources have been occupied. 2. The device is being reset. 3. Software is not ready.
+        Solution: 1. Close applications not in use. 2. Wait for a while and try again.
+        TraceBack (most recent call last):
+        Get device cnt failed, retCode=0x7020010[FUNC:CheckDeviceIdIsValid][FILE:api_error.cc][LINE:4791]
+        drv devId is invalid, drv devId=0, retCode=0x7020010[FUNC:SetDefaultDeviceId][FILE:api_error.cc][LINE:5436]
+        rtSetDefaultDeviceId execution failed, reason=driver error:internal error[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+        set default device id failed, ret:507899[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+        [Process][DefaultDevice]process HandleDefaultDevice failed[FUNC:ReportInnerError][FILE:log_inner.cpp][LINE:132]
+        chipType=0 does not support get device msg feature.[FUNC:GetDevMsg][FILE:api_impl.cc][LINE:6181]
+        The argument is invalid.Reason: rtGetDevMsg execution failed, the feature is not supported.
+
+[PID: 86] 2026-11-06-03:28:51.861.207 Resource_Busy(EL0005): The resources are busy.
+        Possible Cause: 1. The resources have been occupied. 2. The device is being reset. 3. Software is not ready.
+        Solution: 1. Close applications not in use. 2. Wait for a while and try again.
+        TraceBack (most recent call last):
+        Get device cnt failed, retCode=0x7020010[FUNC:CheckDeviceIdIsValid][FILE:api_error.cc][LINE:4791]
+        drv devId is invalid, drv devId=0, retCode=0x7020010[FUNC:SetDefaultDeviceId][FILE:api_error.cc][LINE:5436]
+        rtSetDefaultDeviceId execution failed, reason=driver error:internal error[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+        set default device id failed, ret:507899[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+        [Process][DefaultDevice]process HandleDefaultDevice failed[FUNC:ReportInnerError][FILE:log_inner.cpp][LINE:132]
+        chipType=0 does not support get device msg feature.[FUNC:GetDevMsg][FILE:api_impl.cc][LINE:6181]
+        The argument is invalid.Reason: rtGetDevMsg execution failed, the feature is not supported.
+
+[rank 0] set_device attempt 3 failed: Initialize:../torch_npu/csrc/core/npu/sys_ctrl/npu_sys_ctrl.cpp:165 NPU function error: aclInit, error code is 507899
+[ERROR] 2026-11-06-03:28:58 (PID:85, Device:0, RankID:0) ERR00100 PTA call acl api failed
+[Error]: An internal error occurs in the Driver module. 
+        Rectify the fault based on the error information in the ascend log.
+[PID: 85] 2026-11-06-03:28:58.813.457 Resource_Busy(EL0005): The resources are busy.
+        Possible Cause: 1. The resources have been occupied. 2. The device is being reset. 3. Software is not ready.
+        Solution: 1. Close applications not in use. 2. Wait for a while and try again.
+        TraceBack (most recent call last):
+        Get device cnt failed, retCode=0x7020010[FUNC:CheckDeviceIdIsValid][FILE:api_error.cc][LINE:4791]
+        drv devId is invalid, drv devId=0, retCode=0x7020010[FUNC:SetDefaultDeviceId][FILE:api_error.cc][LINE:5436]
+        rtSetDefaultDeviceId execution failed, reason=driver error:internal error[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+        set default device id failed, ret:507899[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+        [Process][DefaultDevice]process HandleDefaultDevice failed[FUNC:ReportInnerError][FILE:log_inner.cpp][LINE:132]
+        chipType=0 does not support get device msg feature.[FUNC:GetDevMsg][FILE:api_impl.cc][LINE:6181]
+        The argument is invalid.Reason: rtGetDevMsg execution failed, the feature is not supported.
+
+[PID: 85] 2026-11-06-03:28:52.802.658 Resource_Busy(EL0005): The resources are busy.
+        Possible Cause: 1. The resources have been occupied. 2. The device is being reset. 3. Software is not ready.
+        Solution: 1. Close applications not in use. 2. Wait for a while and try again.
+        TraceBack (most recent call last):
+        Get device cnt failed, retCode=0x7020010[FUNC:CheckDeviceIdIsValid][FILE:api_error.cc][LINE:4791]
+        drv devId is invalid, drv devId=0, retCode=0x7020010[FUNC:SetDefaultDeviceId][FILE:api_error.cc][LINE:5436]
+        rtSetDefaultDeviceId execution failed, reason=driver error:internal error[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+        set default device id failed, ret:507899[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+        [Process][DefaultDevice]process HandleDefaultDevice failed[FUNC:ReportInnerError][FILE:log_inner.cpp][LINE:132]
+        chipType=0 does not support get device msg feature.[FUNC:GetDevMsg][FILE:api_impl.cc][LINE:6181]
+        The argument is invalid.Reason: rtGetDevMsg execution failed, the feature is not supported.
+
+[PID: 85] 2026-11-06-03:28:49.737.011 Resource_Busy(EL0005): The resources are busy.
+        Possible Cause: 1. The resources have been occupied. 2. The device is being reset. 3. Software is not ready.
+        Solution: 1. Close applications not in use. 2. Wait for a while and try again.
+        TraceBack (most recent call last):
+        Get device cnt failed, retCode=0x7020010[FUNC:CheckDeviceIdIsValid][FILE:api_error.cc][LINE:4791]
+        drv devId is invalid, drv devId=0, retCode=0x7020010[FUNC:SetDefaultDeviceId][FILE:api_error.cc][LINE:5436]
+        rtSetDefaultDeviceId execution failed, reason=driver error:internal error[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+        set default device id failed, ret:507899[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+        [Process][DefaultDevice]process HandleDefaultDevice failed[FUNC:ReportInnerError][FILE:log_inner.cpp][LINE:132]
+        chipType=0 does not support get device msg feature.[FUNC:GetDevMsg][FILE:api_impl.cc][LINE:6181]
+        The argument is invalid.Reason: rtGetDevMsg execution failed, the feature is not supported.
+
+[rank 1] set_device attempt 3 failed: Initialize:../torch_npu/csrc/core/npu/sys_ctrl/npu_sys_ctrl.cpp:165 NPU function error: aclInit, error code is 507899
+[ERROR] 2026-11-06-03:29:00 (PID:86, Device:0, RankID:1) ERR00100 PTA call acl api failed
+[Error]: An internal error occurs in the Driver module. 
+        Rectify the fault based on the error information in the ascend log.
+[PID: 86] 2026-11-06-03:29:00.924.206 Resource_Busy(EL0005): The resources are busy.
+        Possible Cause: 1. The resources have been occupied. 2. The device is being reset. 3. Software is not ready.
+        Solution: 1. Close applications not in use. 2. Wait for a while and try again.
+        TraceBack (most recent call last):
+        Get device cnt failed, retCode=0x7020010[FUNC:CheckDeviceIdIsValid][FILE:api_error.cc][LINE:4791]
+        drv devId is invalid, drv devId=0, retCode=0x7020010[FUNC:SetDefaultDeviceId][FILE:api_error.cc][LINE:5436]
+        rtSetDefaultDeviceId execution failed, reason=driver error:internal error[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+        set default device id failed, ret:507899[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+        [Process][DefaultDevice]process HandleDefaultDevice failed[FUNC:ReportInnerError][FILE:log_inner.cpp][LINE:132]
+        chipType=0 does not support get device msg feature.[FUNC:GetDevMsg][FILE:api_impl.cc][LINE:6181]
+        The argument is invalid.Reason: rtGetDevMsg execution failed, the feature is not supported.
+
+[PID: 86] 2026-11-06-03:28:54.913.747 Resource_Busy(EL0005): The resources are busy.
+        Possible Cause: 1. The resources have been occupied. 2. The device is being reset. 3. Software is not ready.
+        Solution: 1. Close applications not in use. 2. Wait for a while and try again.
+        TraceBack (most recent call last):
+        Get device cnt failed, retCode=0x7020010[FUNC:CheckDeviceIdIsValid][FILE:api_error.cc][LINE:4791]
+        drv devId is invalid, drv devId=0, retCode=0x7020010[FUNC:SetDefaultDeviceId][FILE:api_error.cc][LINE:5436]
+        rtSetDefaultDeviceId execution failed, reason=driver error:internal error[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+        set default device id failed, ret:507899[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+        [Process][DefaultDevice]process HandleDefaultDevice failed[FUNC:ReportInnerError][FILE:log_inner.cpp][LINE:132]
+        chipType=0 does not support get device msg feature.[FUNC:GetDevMsg][FILE:api_impl.cc][LINE:6181]
+        The argument is invalid.Reason: rtGetDevMsg execution failed, the feature is not supported.
+
+[PID: 86] 2026-11-06-03:28:51.861.207 Resource_Busy(EL0005): The resources are busy.
+        Possible Cause: 1. The resources have been occupied. 2. The device is being reset. 3. Software is not ready.
+        Solution: 1. Close applications not in use. 2. Wait for a while and try again.
+        TraceBack (most recent call last):
+        Get device cnt failed, retCode=0x7020010[FUNC:CheckDeviceIdIsValid][FILE:api_error.cc][LINE:4791]
+        drv devId is invalid, drv devId=0, retCode=0x7020010[FUNC:SetDefaultDeviceId][FILE:api_error.cc][LINE:5436]
+        rtSetDefaultDeviceId execution failed, reason=driver error:internal error[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+        set default device id failed, ret:507899[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+        [Process][DefaultDevice]process HandleDefaultDevice failed[FUNC:ReportInnerError][FILE:log_inner.cpp][LINE:132]
+        chipType=0 does not support get device msg feature.[FUNC:GetDevMsg][FILE:api_impl.cc][LINE:6181]
+        The argument is invalid.Reason: rtGetDevMsg execution failed, the feature is not supported.
+
+[rank 0] set_device attempt 4 failed: ExchangeDevice:../torch_npu/csrc/core/npu/sys_ctrl/npu_sys_ctrl.cpp:286 NPU function error: c10_npu::SetDevice(device), error code is 507033
+[ERROR] 2026-11-06-03:29:07 (PID:85, Device:0, RankID:0) ERR00100 PTA call acl api failed
+[Error]: Failed to start the device. 
+        Rectify the fault based on the error information in the ascend log.
+[PID: 85] 2026-11-06-03:29:07.861.093 Invalid_Argument(EL0003): The argument is invalid.
+        Solution: Try again with a valid argument.
+        TraceBack (most recent call last):
+        Failed to open device, retCode=0x7020014, deviceId=0.[FUNC:InitRawDriver][FILE:raw_device.cc][LINE:213]
+        Failed to init RawDriver, device_id=0, retCode=0x7020014[FUNC:Init][FILE:raw_device.cc][LINE:518]
+        Check param failed, dev can not be NULL![FUNC:DeviceRetain][FILE:runtime.cc][LINE:3558]
+        Check param failed, dev can not be NULL![FUNC:PrimaryContextRetain][FILE:runtime.cc][LINE:3175]
+        Check param failed, ctx can not be NULL![FUNC:PrimaryContextRetain][FILE:runtime.cc][LINE:3206]
+        Check param failed, context can not be null.[FUNC:SetDevice][FILE:api_impl.cc][LINE:3319]
+        rtSetDevice execution failed, reason=device retain error[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+        open device 0 failed, runtime result = 507033.[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+        chipType=0 does not support get device msg feature.[FUNC:GetDevMsg][FILE:api_impl.cc][LINE:6181]
+        The argument is invalid.Reason: rtGetDevMsg execution failed, the feature is not supported.
+
+[PID: 85] 2026-11-06-03:28:58.813.457 Resource_Busy(EL0005): The resources are busy.
+        Possible Cause: 1. The resources have been occupied. 2. The device is being reset. 3. Software is not ready.
+        Solution: 1. Close applications not in use. 2. Wait for a while and try again.
+        TraceBack (most recent call last):
+        Get device cnt failed, retCode=0x7020010[FUNC:CheckDeviceIdIsValid][FILE:api_error.cc][LINE:4791]
+        drv devId is invalid, drv devId=0, retCode=0x7020010[FUNC:SetDefaultDeviceId][FILE:api_error.cc][LINE:5436]
+        rtSetDefaultDeviceId execution failed, reason=driver error:internal error[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+        set default device id failed, ret:507899[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+        [Process][DefaultDevice]process HandleDefaultDevice failed[FUNC:ReportInnerError][FILE:log_inner.cpp][LINE:132]
+        chipType=0 does not support get device msg feature.[FUNC:GetDevMsg][FILE:api_impl.cc][LINE:6181]
+        The argument is invalid.Reason: rtGetDevMsg execution failed, the feature is not supported.
+
+[PID: 85] 2026-11-06-03:28:52.802.658 Resource_Busy(EL0005): The resources are busy.
+        Possible Cause: 1. The resources have been occupied. 2. The device is being reset. 3. Software is not ready.
+        Solution: 1. Close applications not in use. 2. Wait for a while and try again.
+        TraceBack (most recent call last):
+        Get device cnt failed, retCode=0x7020010[FUNC:CheckDeviceIdIsValid][FILE:api_error.cc][LINE:4791]
+        drv devId is invalid, drv devId=0, retCode=0x7020010[FUNC:SetDefaultDeviceId][FILE:api_error.cc][LINE:5436]
+        rtSetDefaultDeviceId execution failed, reason=driver error:internal error[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+        set default device id failed, ret:507899[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+        [Process][DefaultDevice]process HandleDefaultDevice failed[FUNC:ReportInnerError][FILE:log_inner.cpp][LINE:132]
+        chipType=0 does not support get device msg feature.[FUNC:GetDevMsg][FILE:api_impl.cc][LINE:6181]
+        The argument is invalid.Reason: rtGetDevMsg execution failed, the feature is not supported.
+
+[PID: 85] 2026-11-06-03:28:49.737.011 Resource_Busy(EL0005): The resources are busy.
+        Possible Cause: 1. The resources have been occupied. 2. The device is being reset. 3. Software is not ready.
+        Solution: 1. Close applications not in use. 2. Wait for a while and try again.
+        TraceBack (most recent call last):
+        Get device cnt failed, retCode=0x7020010[FUNC:CheckDeviceIdIsValid][FILE:api_error.cc][LINE:4791]
+        drv devId is invalid, drv devId=0, retCode=0x7020010[FUNC:SetDefaultDeviceId][FILE:api_error.cc][LINE:5436]
+        rtSetDefaultDeviceId execution failed, reason=driver error:internal error[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+        set default device id failed, ret:507899[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+        [Process][DefaultDevice]process HandleDefaultDevice failed[FUNC:ReportInnerError][FILE:log_inner.cpp][LINE:132]
+        chipType=0 does not support get device msg feature.[FUNC:GetDevMsg][FILE:api_impl.cc][LINE:6181]
+        The argument is invalid.Reason: rtGetDevMsg execution failed, the feature is not supported.
+
+[rank 1] set_device attempt 4 failed: ExchangeDevice:../torch_npu/csrc/core/npu/sys_ctrl/npu_sys_ctrl.cpp:286 NPU function error: c10_npu::SetDevice(device), error code is 507033
+[ERROR] 2026-11-06-03:29:09 (PID:86, Device:0, RankID:1) ERR00100 PTA call acl api failed
+[Error]: Failed to start the device. 
+        Rectify the fault based on the error information in the ascend log.
+[PID: 86] 2026-11-06-03:29:09.960.060 Invalid_Argument(EL0003): The argument is invalid.
+        Solution: Try again with a valid argument.
+        TraceBack (most recent call last):
+        Failed to open device, retCode=0x7020014, deviceId=1.[FUNC:InitRawDriver][FILE:raw_device.cc][LINE:213]
+        Failed to init RawDriver, device_id=1, retCode=0x7020014[FUNC:Init][FILE:raw_device.cc][LINE:518]
+        Check param failed, dev can not be NULL![FUNC:DeviceRetain][FILE:runtime.cc][LINE:3558]
+        Check param failed, dev can not be NULL![FUNC:PrimaryContextRetain][FILE:runtime.cc][LINE:3175]
+        Check param failed, ctx can not be NULL![FUNC:PrimaryContextRetain][FILE:runtime.cc][LINE:3206]
+        Check param failed, context can not be null.[FUNC:SetDevice][FILE:api_impl.cc][LINE:3319]
+        rtSetDevice execution failed, reason=device retain error[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+        open device 1 failed, runtime result = 507033.[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+        chipType=0 does not support get device msg feature.[FUNC:GetDevMsg][FILE:api_impl.cc][LINE:6181]
+        The argument is invalid.Reason: rtGetDevMsg execution failed, the feature is not supported.
+
+[PID: 86] 2026-11-06-03:29:00.924.206 Resource_Busy(EL0005): The resources are busy.
+        Possible Cause: 1. The resources have been occupied. 2. The device is being reset. 3. Software is not ready.
+        Solution: 1. Close applications not in use. 2. Wait for a while and try again.
+        TraceBack (most recent call last):
+        Get device cnt failed, retCode=0x7020010[FUNC:CheckDeviceIdIsValid][FILE:api_error.cc][LINE:4791]
+        drv devId is invalid, drv devId=0, retCode=0x7020010[FUNC:SetDefaultDeviceId][FILE:api_error.cc][LINE:5436]
+        rtSetDefaultDeviceId execution failed, reason=driver error:internal error[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+        set default device id failed, ret:507899[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+        [Process][DefaultDevice]process HandleDefaultDevice failed[FUNC:ReportInnerError][FILE:log_inner.cpp][LINE:132]
+        chipType=0 does not support get device msg feature.[FUNC:GetDevMsg][FILE:api_impl.cc][LINE:6181]
+        The argument is invalid.Reason: rtGetDevMsg execution failed, the feature is not supported.
+
+[PID: 86] 2026-11-06-03:28:54.913.747 Resource_Busy(EL0005): The resources are busy.
+        Possible Cause: 1. The resources have been occupied. 2. The device is being reset. 3. Software is not ready.
+        Solution: 1. Close applications not in use. 2. Wait for a while and try again.
+        TraceBack (most recent call last):
+        Get device cnt failed, retCode=0x7020010[FUNC:CheckDeviceIdIsValid][FILE:api_error.cc][LINE:4791]
+        drv devId is invalid, drv devId=0, retCode=0x7020010[FUNC:SetDefaultDeviceId][FILE:api_error.cc][LINE:5436]
+        rtSetDefaultDeviceId execution failed, reason=driver error:internal error[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+        set default device id failed, ret:507899[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+        [Process][DefaultDevice]process HandleDefaultDevice failed[FUNC:ReportInnerError][FILE:log_inner.cpp][LINE:132]
+        chipType=0 does not support get device msg feature.[FUNC:GetDevMsg][FILE:api_impl.cc][LINE:6181]
+        The argument is invalid.Reason: rtGetDevMsg execution failed, the feature is not supported.
+
+[PID: 86] 2026-11-06-03:28:51.861.207 Resource_Busy(EL0005): The resources are busy.
+        Possible Cause: 1. The resources have been occupied. 2. The device is being reset. 3. Software is not ready.
+        Solution: 1. Close applications not in use. 2. Wait for a while and try again.
+        TraceBack (most recent call last):
+        Get device cnt failed, retCode=0x7020010[FUNC:CheckDeviceIdIsValid][FILE:api_error.cc][LINE:4791]
+        drv devId is invalid, drv devId=0, retCode=0x7020010[FUNC:SetDefaultDeviceId][FILE:api_error.cc][LINE:5436]
+        rtSetDefaultDeviceId execution failed, reason=driver error:internal error[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+        set default device id failed, ret:507899[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+        [Process][DefaultDevice]process HandleDefaultDevice failed[FUNC:ReportInnerError][FILE:log_inner.cpp][LINE:132]
+        chipType=0 does not support get device msg feature.[FUNC:GetDevMsg][FILE:api_impl.cc][LINE:6181]
+        The argument is invalid.Reason: rtGetDevMsg execution failed, the feature is not supported.
+
+[rank 0] set_device attempt 5 failed: ExchangeDevice:../torch_npu/csrc/core/npu/sys_ctrl/npu_sys_ctrl.cpp:286 NPU function error: c10_npu::SetDevice(device), error code is 507033
+[ERROR] 2026-11-06-03:29:19 (PID:85, Device:0, RankID:0) ERR00100 PTA call acl api failed
+[Error]: Failed to start the device. 
+        Rectify the fault based on the error information in the ascend log.
+[PID: 85] 2026-11-06-03:29:19.876.829 Invalid_Argument(EL0003): The argument is invalid.
+        Solution: Try again with a valid argument.
+        TraceBack (most recent call last):
+        Failed to open device, retCode=0x7020014, deviceId=0.[FUNC:InitRawDriver][FILE:raw_device.cc][LINE:213]
+        Failed to init RawDriver, device_id=0, retCode=0x7020014[FUNC:Init][FILE:raw_device.cc][LINE:518]
+        Check param failed, dev can not be NULL![FUNC:DeviceRetain][FILE:runtime.cc][LINE:3558]
+        Check param failed, dev can not be NULL![FUNC:PrimaryContextRetain][FILE:runtime.cc][LINE:3175]
+        Check param failed, ctx can not be NULL![FUNC:PrimaryContextRetain][FILE:runtime.cc][LINE:3206]
+        Check param failed, context can not be null.[FUNC:SetDevice][FILE:api_impl.cc][LINE:3319]
+        rtSetDevice execution failed, reason=device retain error[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+        open device 0 failed, runtime result = 507033.[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+        chipType=0 does not support get device msg feature.[FUNC:GetDevMsg][FILE:api_impl.cc][LINE:6181]
+        The argument is invalid.Reason: rtGetDevMsg execution failed, the feature is not supported.
+
+[PID: 85] 2026-11-06-03:29:07.861.093 Invalid_Argument(EL0003): The argument is invalid.
+        Solution: Try again with a valid argument.
+        TraceBack (most recent call last):
+        Failed to open device, retCode=0x7020014, deviceId=0.[FUNC:InitRawDriver][FILE:raw_device.cc][LINE:213]
+        Failed to init RawDriver, device_id=0, retCode=0x7020014[FUNC:Init][FILE:raw_device.cc][LINE:518]
+        Check param failed, dev can not be NULL![FUNC:DeviceRetain][FILE:runtime.cc][LINE:3558]
+        Check param failed, dev can not be NULL![FUNC:PrimaryContextRetain][FILE:runtime.cc][LINE:3175]
+        Check param failed, ctx can not be NULL![FUNC:PrimaryContextRetain][FILE:runtime.cc][LINE:3206]
+        Check param failed, context can not be null.[FUNC:SetDevice][FILE:api_impl.cc][LINE:3319]
+        rtSetDevice execution failed, reason=device retain error[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+        open device 0 failed, runtime result = 507033.[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+        chipType=0 does not support get device msg feature.[FUNC:GetDevMsg][FILE:api_impl.cc][LINE:6181]
+        The argument is invalid.Reason: rtGetDevMsg execution failed, the feature is not supported.
+
+[PID: 85] 2026-11-06-03:28:58.813.457 Resource_Busy(EL0005): The resources are busy.
+        Possible Cause: 1. The resources have been occupied. 2. The device is being reset. 3. Software is not ready.
+        Solution: 1. Close applications not in use. 2. Wait for a while and try again.
+        TraceBack (most recent call last):
+        Get device cnt failed, retCode=0x7020010[FUNC:CheckDeviceIdIsValid][FILE:api_error.cc][LINE:4791]
+        drv devId is invalid, drv devId=0, retCode=0x7020010[FUNC:SetDefaultDeviceId][FILE:api_error.cc][LINE:5436]
+        rtSetDefaultDeviceId execution failed, reason=driver error:internal error[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+        set default device id failed, ret:507899[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+        [Process][DefaultDevice]process HandleDefaultDevice failed[FUNC:ReportInnerError][FILE:log_inner.cpp][LINE:132]
+        chipType=0 does not support get device msg feature.[FUNC:GetDevMsg][FILE:api_impl.cc][LINE:6181]
+        The argument is invalid.Reason: rtGetDevMsg execution failed, the feature is not supported.
+
+[PID: 85] 2026-11-06-03:28:52.802.658 Resource_Busy(EL0005): The resources are busy.
+        Possible Cause: 1. The resources have been occupied. 2. The device is being reset. 3. Software is not ready.
+        Solution: 1. Close applications not in use. 2. Wait for a while and try again.
+        TraceBack (most recent call last):
+        Get device cnt failed, retCode=0x7020010[FUNC:CheckDeviceIdIsValid][FILE:api_error.cc][LINE:4791]
+        drv devId is invalid, drv devId=0, retCode=0x7020010[FUNC:SetDefaultDeviceId][FILE:api_error.cc][LINE:5436]
+        rtSetDefaultDeviceId execution failed, reason=driver error:internal error[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+        set default device id failed, ret:507899[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+        [Process][DefaultDevice]process HandleDefaultDevice failed[FUNC:ReportInnerError][FILE:log_inner.cpp][LINE:132]
+        chipType=0 does not support get device msg feature.[FUNC:GetDevMsg][FILE:api_impl.cc][LINE:6181]
+        The argument is invalid.Reason: rtGetDevMsg execution failed, the feature is not supported.
+
+[PID: 85] 2026-11-06-03:28:49.737.011 Resource_Busy(EL0005): The resources are busy.
+        Possible Cause: 1. The resources have been occupied. 2. The device is being reset. 3. Software is not ready.
+        Solution: 1. Close applications not in use. 2. Wait for a while and try again.
+        TraceBack (most recent call last):
+        Get device cnt failed, retCode=0x7020010[FUNC:CheckDeviceIdIsValid][FILE:api_error.cc][LINE:4791]
+        drv devId is invalid, drv devId=0, retCode=0x7020010[FUNC:SetDefaultDeviceId][FILE:api_error.cc][LINE:5436]
+        rtSetDefaultDeviceId execution failed, reason=driver error:internal error[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+        set default device id failed, ret:507899[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+        [Process][DefaultDevice]process HandleDefaultDevice failed[FUNC:ReportInnerError][FILE:log_inner.cpp][LINE:132]
+        chipType=0 does not support get device msg feature.[FUNC:GetDevMsg][FILE:api_impl.cc][LINE:6181]
+        The argument is invalid.Reason: rtGetDevMsg execution failed, the feature is not supported.
+
+[rank 1] set_device attempt 5 failed: ExchangeDevice:../torch_npu/csrc/core/npu/sys_ctrl/npu_sys_ctrl.cpp:286 NPU function error: c10_npu::SetDevice(device), error code is 507033
+[ERROR] 2026-11-06-03:29:21 (PID:86, Device:0, RankID:1) ERR00100 PTA call acl api failed
+[Error]: Failed to start the device. 
+        Rectify the fault based on the error information in the ascend log.
+[PID: 86] 2026-11-06-03:29:21.975.545 Invalid_Argument(EL0003): The argument is invalid.
+        Solution: Try again with a valid argument.
+        TraceBack (most recent call last):
+        Failed to open device, retCode=0x7020014, deviceId=1.[FUNC:InitRawDriver][FILE:raw_device.cc][LINE:213]
+        Failed to init RawDriver, device_id=1, retCode=0x7020014[FUNC:Init][FILE:raw_device.cc][LINE:518]
+        Check param failed, dev can not be NULL![FUNC:DeviceRetain][FILE:runtime.cc][LINE:3558]
+        Check param failed, dev can not be NULL![FUNC:PrimaryContextRetain][FILE:runtime.cc][LINE:3175]
+        Check param failed, ctx can not be NULL![FUNC:PrimaryContextRetain][FILE:runtime.cc][LINE:3206]
+        Check param failed, context can not be null.[FUNC:SetDevice][FILE:api_impl.cc][LINE:3319]
+        rtSetDevice execution failed, reason=device retain error[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+        open device 1 failed, runtime result = 507033.[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+        chipType=0 does not support get device msg feature.[FUNC:GetDevMsg][FILE:api_impl.cc][LINE:6181]
+        The argument is invalid.Reason: rtGetDevMsg execution failed, the feature is not supported.
+
+[PID: 86] 2026-11-06-03:29:09.960.060 Invalid_Argument(EL0003): The argument is invalid.
+        Solution: Try again with a valid argument.
+        TraceBack (most recent call last):
+        Failed to open device, retCode=0x7020014, deviceId=1.[FUNC:InitRawDriver][FILE:raw_device.cc][LINE:213]
+        Failed to init RawDriver, device_id=1, retCode=0x7020014[FUNC:Init][FILE:raw_device.cc][LINE:518]
+        Check param failed, dev can not be NULL![FUNC:DeviceRetain][FILE:runtime.cc][LINE:3558]
+        Check param failed, dev can not be NULL![FUNC:PrimaryContextRetain][FILE:runtime.cc][LINE:3175]
+        Check param failed, ctx can not be NULL![FUNC:PrimaryContextRetain][FILE:runtime.cc][LINE:3206]
+        Check param failed, context can not be null.[FUNC:SetDevice][FILE:api_impl.cc][LINE:3319]
+        rtSetDevice execution failed, reason=device retain error[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+        open device 1 failed, runtime result = 507033.[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+        chipType=0 does not support get device msg feature.[FUNC:GetDevMsg][FILE:api_impl.cc][LINE:6181]
+        The argument is invalid.Reason: rtGetDevMsg execution failed, the feature is not supported.
+
+[PID: 86] 2026-11-06-03:29:00.924.206 Resource_Busy(EL0005): The resources are busy.
+        Possible Cause: 1. The resources have been occupied. 2. The device is being reset. 3. Software is not ready.
+        Solution: 1. Close applications not in use. 2. Wait for a while and try again.
+        TraceBack (most recent call last):
+        Get device cnt failed, retCode=0x7020010[FUNC:CheckDeviceIdIsValid][FILE:api_error.cc][LINE:4791]
+        drv devId is invalid, drv devId=0, retCode=0x7020010[FUNC:SetDefaultDeviceId][FILE:api_error.cc][LINE:5436]
+        rtSetDefaultDeviceId execution failed, reason=driver error:internal error[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+        set default device id failed, ret:507899[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+        [Process][DefaultDevice]process HandleDefaultDevice failed[FUNC:ReportInnerError][FILE:log_inner.cpp][LINE:132]
+        chipType=0 does not support get device msg feature.[FUNC:GetDevMsg][FILE:api_impl.cc][LINE:6181]
+        The argument is invalid.Reason: rtGetDevMsg execution failed, the feature is not supported.
+
+[PID: 86] 2026-11-06-03:28:54.913.747 Resource_Busy(EL0005): The resources are busy.
+        Possible Cause: 1. The resources have been occupied. 2. The device is being reset. 3. Software is not ready.
+        Solution: 1. Close applications not in use. 2. Wait for a while and try again.
+        TraceBack (most recent call last):
+        Get device cnt failed, retCode=0x7020010[FUNC:CheckDeviceIdIsValid][FILE:api_error.cc][LINE:4791]
+        drv devId is invalid, drv devId=0, retCode=0x7020010[FUNC:SetDefaultDeviceId][FILE:api_error.cc][LINE:5436]
+        rtSetDefaultDeviceId execution failed, reason=driver error:internal error[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+        set default device id failed, ret:507899[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+        [Process][DefaultDevice]process HandleDefaultDevice failed[FUNC:ReportInnerError][FILE:log_inner.cpp][LINE:132]
+        chipType=0 does not support get device msg feature.[FUNC:GetDevMsg][FILE:api_impl.cc][LINE:6181]
+        The argument is invalid.Reason: rtGetDevMsg execution failed, the feature is not supported.
+
+[PID: 86] 2026-11-06-03:28:51.861.207 Resource_Busy(EL0005): The resources are busy.
+        Possible Cause: 1. The resources have been occupied. 2. The device is being reset. 3. Software is not ready.
+        Solution: 1. Close applications not in use. 2. Wait for a while and try again.
+        TraceBack (most recent call last):
+        Get device cnt failed, retCode=0x7020010[FUNC:CheckDeviceIdIsValid][FILE:api_error.cc][LINE:4791]
+        drv devId is invalid, drv devId=0, retCode=0x7020010[FUNC:SetDefaultDeviceId][FILE:api_error.cc][LINE:5436]
+        rtSetDefaultDeviceId execution failed, reason=driver error:internal error[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+        set default device id failed, ret:507899[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+        [Process][DefaultDevice]process HandleDefaultDevice failed[FUNC:ReportInnerError][FILE:log_inner.cpp][LINE:132]
+        chipType=0 does not support get device msg feature.[FUNC:GetDevMsg][FILE:api_impl.cc][LINE:6181]
+        The argument is invalid.Reason: rtGetDevMsg execution failed, the feature is not supported.
+
+[rank 0] set_device attempt 6 failed: ExchangeDevice:../torch_npu/csrc/core/npu/sys_ctrl/npu_sys_ctrl.cpp:286 NPU function error: c10_npu::SetDevice(device), error code is 507033
+[ERROR] 2026-11-06-03:29:34 (PID:85, Device:0, RankID:0) ERR00100 PTA call acl api failed
+[Error]: Failed to start the device. 
+        Rectify the fault based on the error information in the ascend log.
+[PID: 85] 2026-11-06-03:29:34.893.307 Invalid_Argument(EL0003): The argument is invalid.
+        Solution: Try again with a valid argument.
+        TraceBack (most recent call last):
+        Failed to open device, retCode=0x7020014, deviceId=0.[FUNC:InitRawDriver][FILE:raw_device.cc][LINE:213]
+        Failed to init RawDriver, device_id=0, retCode=0x7020014[FUNC:Init][FILE:raw_device.cc][LINE:518]
+        Check param failed, dev can not be NULL![FUNC:DeviceRetain][FILE:runtime.cc][LINE:3558]
+        Check param failed, dev can not be NULL![FUNC:PrimaryContextRetain][FILE:runtime.cc][LINE:3175]
+        Check param failed, ctx can not be NULL![FUNC:PrimaryContextRetain][FILE:runtime.cc][LINE:3206]
+        Check param failed, context can not be null.[FUNC:SetDevice][FILE:api_impl.cc][LINE:3319]
+        rtSetDevice execution failed, reason=device retain error[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+        open device 0 failed, runtime result = 507033.[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+        chipType=0 does not support get device msg feature.[FUNC:GetDevMsg][FILE:api_impl.cc][LINE:6181]
+        The argument is invalid.Reason: rtGetDevMsg execution failed, the feature is not supported.
+
+[PID: 85] 2026-11-06-03:29:19.876.829 Invalid_Argument(EL0003): The argument is invalid.
+        Solution: Try again with a valid argument.
+        TraceBack (most recent call last):
+        Failed to open device, retCode=0x7020014, deviceId=0.[FUNC:InitRawDriver][FILE:raw_device.cc][LINE:213]
+        Failed to init RawDriver, device_id=0, retCode=0x7020014[FUNC:Init][FILE:raw_device.cc][LINE:518]
+        Check param failed, dev can not be NULL![FUNC:DeviceRetain][FILE:runtime.cc][LINE:3558]
+        Check param failed, dev can not be NULL![FUNC:PrimaryContextRetain][FILE:runtime.cc][LINE:3175]
+        Check param failed, ctx can not be NULL![FUNC:PrimaryContextRetain][FILE:runtime.cc][LINE:3206]
+        Check param failed, context can not be null.[FUNC:SetDevice][FILE:api_impl.cc][LINE:3319]
+        rtSetDevice execution failed, reason=device retain error[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+        open device 0 failed, runtime result = 507033.[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+        chipType=0 does not support get device msg feature.[FUNC:GetDevMsg][FILE:api_impl.cc][LINE:6181]
+        The argument is invalid.Reason: rtGetDevMsg execution failed, the feature is not supported.
+
+[PID: 85] 2026-11-06-03:29:07.861.093 Invalid_Argument(EL0003): The argument is invalid.
+        Solution: Try again with a valid argument.
+        TraceBack (most recent call last):
+        Failed to open device, retCode=0x7020014, deviceId=0.[FUNC:InitRawDriver][FILE:raw_device.cc][LINE:213]
+        Failed to init RawDriver, device_id=0, retCode=0x7020014[FUNC:Init][FILE:raw_device.cc][LINE:518]
+        Check param failed, dev can not be NULL![FUNC:DeviceRetain][FILE:runtime.cc][LINE:3558]
+        Check param failed, dev can not be NULL![FUNC:PrimaryContextRetain][FILE:runtime.cc][LINE:3175]
+        Check param failed, ctx can not be NULL![FUNC:PrimaryContextRetain][FILE:runtime.cc][LINE:3206]
+        Check param failed, context can not be null.[FUNC:SetDevice][FILE:api_impl.cc][LINE:3319]
+        rtSetDevice execution failed, reason=device retain error[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+        open device 0 failed, runtime result = 507033.[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+        chipType=0 does not support get device msg feature.[FUNC:GetDevMsg][FILE:api_impl.cc][LINE:6181]
+        The argument is invalid.Reason: rtGetDevMsg execution failed, the feature is not supported.
+
+[PID: 85] 2026-11-06-03:28:58.813.457 Resource_Busy(EL0005): The resources are busy.
+        Possible Cause: 1. The resources have been occupied. 2. The device is being reset. 3. Software is not ready.
+        Solution: 1. Close applications not in use. 2. Wait for a while and try again.
+        TraceBack (most recent call last):
+        Get device cnt failed, retCode=0x7020010[FUNC:CheckDeviceIdIsValid][FILE:api_error.cc][LINE:4791]
+        drv devId is invalid, drv devId=0, retCode=0x7020010[FUNC:SetDefaultDeviceId][FILE:api_error.cc][LINE:5436]
+        rtSetDefaultDeviceId execution failed, reason=driver error:internal error[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+        set default device id failed, ret:507899[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+        [Process][DefaultDevice]process HandleDefaultDevice failed[FUNC:ReportInnerError][FILE:log_inner.cpp][LINE:132]
+        chipType=0 does not support get device msg feature.[FUNC:GetDevMsg][FILE:api_impl.cc][LINE:6181]
+        The argument is invalid.Reason: rtGetDevMsg execution failed, the feature is not supported.
+
+[PID: 85] 2026-11-06-03:28:52.802.658 Resource_Busy(EL0005): The resources are busy.
+        Possible Cause: 1. The resources have been occupied. 2. The device is being reset. 3. Software is not ready.
+        Solution: 1. Close applications not in use. 2. Wait for a while and try again.
+        TraceBack (most recent call last):
+        Get device cnt failed, retCode=0x7020010[FUNC:CheckDeviceIdIsValid][FILE:api_error.cc][LINE:4791]
+        drv devId is invalid, drv devId=0, retCode=0x7020010[FUNC:SetDefaultDeviceId][FILE:api_error.cc][LINE:5436]
+        rtSetDefaultDeviceId execution failed, reason=driver error:internal error[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+        set default device id failed, ret:507899[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+        [Process][DefaultDevice]process HandleDefaultDevice failed[FUNC:ReportInnerError][FILE:log_inner.cpp][LINE:132]
+        chipType=0 does not support get device msg feature.[FUNC:GetDevMsg][FILE:api_impl.cc][LINE:6181]
+        The argument is invalid.Reason: rtGetDevMsg execution failed, the feature is not supported.
+
+[PID: 85] 2026-11-06-03:28:49.737.011 Resource_Busy(EL0005): The resources are busy.
+        Possible Cause: 1. The resources have been occupied. 2. The device is being reset. 3. Software is not ready.
+        Solution: 1. Close applications not in use. 2. Wait for a while and try again.
+        TraceBack (most recent call last):
+        Get device cnt failed, retCode=0x7020010[FUNC:CheckDeviceIdIsValid][FILE:api_error.cc][LINE:4791]
+        drv devId is invalid, drv devId=0, retCode=0x7020010[FUNC:SetDefaultDeviceId][FILE:api_error.cc][LINE:5436]
+        rtSetDefaultDeviceId execution failed, reason=driver error:internal error[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+        set default device id failed, ret:507899[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+        [Process][DefaultDevice]process HandleDefaultDevice failed[FUNC:ReportInnerError][FILE:log_inner.cpp][LINE:132]
+        chipType=0 does not support get device msg feature.[FUNC:GetDevMsg][FILE:api_impl.cc][LINE:6181]
+        The argument is invalid.Reason: rtGetDevMsg execution failed, the feature is not supported.
+
+[rank 1] set_device attempt 6 failed: ExchangeDevice:../torch_npu/csrc/core/npu/sys_ctrl/npu_sys_ctrl.cpp:286 NPU function error: c10_npu::SetDevice(device), error code is 507033
+[ERROR] 2026-11-06-03:29:36 (PID:86, Device:0, RankID:1) ERR00100 PTA call acl api failed
+[Error]: Failed to start the device. 
+        Rectify the fault based on the error information in the ascend log.
+[PID: 86] 2026-11-06-03:29:36.991.060 Invalid_Argument(EL0003): The argument is invalid.
+        Solution: Try again with a valid argument.
+        TraceBack (most recent call last):
+        Failed to open device, retCode=0x7020014, deviceId=1.[FUNC:InitRawDriver][FILE:raw_device.cc][LINE:213]
+        Failed to init RawDriver, device_id=1, retCode=0x7020014[FUNC:Init][FILE:raw_device.cc][LINE:518]
+        Check param failed, dev can not be NULL![FUNC:DeviceRetain][FILE:runtime.cc][LINE:3558]
+        Check param failed, dev can not be NULL![FUNC:PrimaryContextRetain][FILE:runtime.cc][LINE:3175]
+        Check param failed, ctx can not be NULL![FUNC:PrimaryContextRetain][FILE:runtime.cc][LINE:3206]
+        Check param failed, context can not be null.[FUNC:SetDevice][FILE:api_impl.cc][LINE:3319]
+        rtSetDevice execution failed, reason=device retain error[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+        open device 1 failed, runtime result = 507033.[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+        chipType=0 does not support get device msg feature.[FUNC:GetDevMsg][FILE:api_impl.cc][LINE:6181]
+        The argument is invalid.Reason: rtGetDevMsg execution failed, the feature is not supported.
+
+[PID: 86] 2026-11-06-03:29:21.975.545 Invalid_Argument(EL0003): The argument is invalid.
+        Solution: Try again with a valid argument.
+        TraceBack (most recent call last):
+        Failed to open device, retCode=0x7020014, deviceId=1.[FUNC:InitRawDriver][FILE:raw_device.cc][LINE:213]
+        Failed to init RawDriver, device_id=1, retCode=0x7020014[FUNC:Init][FILE:raw_device.cc][LINE:518]
+        Check param failed, dev can not be NULL![FUNC:DeviceRetain][FILE:runtime.cc][LINE:3558]
+        Check param failed, dev can not be NULL![FUNC:PrimaryContextRetain][FILE:runtime.cc][LINE:3175]
+        Check param failed, ctx can not be NULL![FUNC:PrimaryContextRetain][FILE:runtime.cc][LINE:3206]
+        Check param failed, context can not be null.[FUNC:SetDevice][FILE:api_impl.cc][LINE:3319]
+        rtSetDevice execution failed, reason=device retain error[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+        open device 1 failed, runtime result = 507033.[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+        chipType=0 does not support get device msg feature.[FUNC:GetDevMsg][FILE:api_impl.cc][LINE:6181]
+        The argument is invalid.Reason: rtGetDevMsg execution failed, the feature is not supported.
+
+[PID: 86] 2026-11-06-03:29:09.960.060 Invalid_Argument(EL0003): The argument is invalid.
+        Solution: Try again with a valid argument.
+        TraceBack (most recent call last):
+        Failed to open device, retCode=0x7020014, deviceId=1.[FUNC:InitRawDriver][FILE:raw_device.cc][LINE:213]
+        Failed to init RawDriver, device_id=1, retCode=0x7020014[FUNC:Init][FILE:raw_device.cc][LINE:518]
+        Check param failed, dev can not be NULL![FUNC:DeviceRetain][FILE:runtime.cc][LINE:3558]
+        Check param failed, dev can not be NULL![FUNC:PrimaryContextRetain][FILE:runtime.cc][LINE:3175]
+        Check param failed, ctx can not be NULL![FUNC:PrimaryContextRetain][FILE:runtime.cc][LINE:3206]
+        Check param failed, context can not be null.[FUNC:SetDevice][FILE:api_impl.cc][LINE:3319]
+        rtSetDevice execution failed, reason=device retain error[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+        open device 1 failed, runtime result = 507033.[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+        chipType=0 does not support get device msg feature.[FUNC:GetDevMsg][FILE:api_impl.cc][LINE:6181]
+        The argument is invalid.Reason: rtGetDevMsg execution failed, the feature is not supported.
+
+[PID: 86] 2026-11-06-03:29:00.924.206 Resource_Busy(EL0005): The resources are busy.
+        Possible Cause: 1. The resources have been occupied. 2. The device is being reset. 3. Software is not ready.
+        Solution: 1. Close applications not in use. 2. Wait for a while and try again.
+        TraceBack (most recent call last):
+        Get device cnt failed, retCode=0x7020010[FUNC:CheckDeviceIdIsValid][FILE:api_error.cc][LINE:4791]
+        drv devId is invalid, drv devId=0, retCode=0x7020010[FUNC:SetDefaultDeviceId][FILE:api_error.cc][LINE:5436]
+        rtSetDefaultDeviceId execution failed, reason=driver error:internal error[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+        set default device id failed, ret:507899[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+        [Process][DefaultDevice]process HandleDefaultDevice failed[FUNC:ReportInnerError][FILE:log_inner.cpp][LINE:132]
+        chipType=0 does not support get device msg feature.[FUNC:GetDevMsg][FILE:api_impl.cc][LINE:6181]
+        The argument is invalid.Reason: rtGetDevMsg execution failed, the feature is not supported.
+
+[PID: 86] 2026-11-06-03:28:54.913.747 Resource_Busy(EL0005): The resources are busy.
+        Possible Cause: 1. The resources have been occupied. 2. The device is being reset. 3. Software is not ready.
+        Solution: 1. Close applications not in use. 2. Wait for a while and try again.
+        TraceBack (most recent call last):
+        Get device cnt failed, retCode=0x7020010[FUNC:CheckDeviceIdIsValid][FILE:api_error.cc][LINE:4791]
+        drv devId is invalid, drv devId=0, retCode=0x7020010[FUNC:SetDefaultDeviceId][FILE:api_error.cc][LINE:5436]
+        rtSetDefaultDeviceId execution failed, reason=driver error:internal error[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+        set default device id failed, ret:507899[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+        [Process][DefaultDevice]process HandleDefaultDevice failed[FUNC:ReportInnerError][FILE:log_inner.cpp][LINE:132]
+        chipType=0 does not support get device msg feature.[FUNC:GetDevMsg][FILE:api_impl.cc][LINE:6181]
+        The argument is invalid.Reason: rtGetDevMsg execution failed, the feature is not supported.
+
+[PID: 86] 2026-11-06-03:28:51.861.207 Resource_Busy(EL0005): The resources are busy.
+        Possible Cause: 1. The resources have been occupied. 2. The device is being reset. 3. Software is not ready.
+        Solution: 1. Close applications not in use. 2. Wait for a while and try again.
+        TraceBack (most recent call last):
+        Get device cnt failed, retCode=0x7020010[FUNC:CheckDeviceIdIsValid][FILE:api_error.cc][LINE:4791]
+        drv devId is invalid, drv devId=0, retCode=0x7020010[FUNC:SetDefaultDeviceId][FILE:api_error.cc][LINE:5436]
+        rtSetDefaultDeviceId execution failed, reason=driver error:internal error[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+        set default device id failed, ret:507899[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+        [Process][DefaultDevice]process HandleDefaultDevice failed[FUNC:ReportInnerError][FILE:log_inner.cpp][LINE:132]
+        chipType=0 does not support get device msg feature.[FUNC:GetDevMsg][FILE:api_impl.cc][LINE:6181]
+        The argument is invalid.Reason: rtGetDevMsg execution failed, the feature is not supported.
+
+Traceback (most recent call last):
+  File "/bench/bench.py", line 617, in <module>
+    main()
+  File "/bench/bench.py", line 584, in main
+    raise last_error
+  File "/bench/bench.py", line 576, in main
+    torch.npu.set_device(local_rank)
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/npu/utils.py", line 91, in set_device
+    torch_npu._C._npu_setDevice(device_id)
+RuntimeError: ExchangeDevice:../torch_npu/csrc/core/npu/sys_ctrl/npu_sys_ctrl.cpp:286 NPU function error: c10_npu::SetDevice(device), error code is 507033
+[ERROR] 2026-11-06-03:29:34 (PID:85, Device:0, RankID:0) ERR00100 PTA call acl api failed
+[Error]: Failed to start the device. 
+        Rectify the fault based on the error information in the ascend log.
+[PID: 85] 2026-11-06-03:29:34.893.307 Invalid_Argument(EL0003): The argument is invalid.
+        Solution: Try again with a valid argument.
+        TraceBack (most recent call last):
+        Failed to open device, retCode=0x7020014, deviceId=0.[FUNC:InitRawDriver][FILE:raw_device.cc][LINE:213]
+        Failed to init RawDriver, device_id=0, retCode=0x7020014[FUNC:Init][FILE:raw_device.cc][LINE:518]
+        Check param failed, dev can not be NULL![FUNC:DeviceRetain][FILE:runtime.cc][LINE:3558]
+        Check param failed, dev can not be NULL![FUNC:PrimaryContextRetain][FILE:runtime.cc][LINE:3175]
+        Check param failed, ctx can not be NULL![FUNC:PrimaryContextRetain][FILE:runtime.cc][LINE:3206]
+        Check param failed, context can not be null.[FUNC:SetDevice][FILE:api_impl.cc][LINE:3319]
+        rtSetDevice execution failed, reason=device retain error[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+        open device 0 failed, runtime result = 507033.[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+        chipType=0 does not support get device msg feature.[FUNC:GetDevMsg][FILE:api_impl.cc][LINE:6181]
+        The argument is invalid.Reason: rtGetDevMsg execution failed, the feature is not supported.
+
+[PID: 85] 2026-11-06-03:29:19.876.829 Invalid_Argument(EL0003): The argument is invalid.
+        Solution: Try again with a valid argument.
+        TraceBack (most recent call last):
+        Failed to open device, retCode=0x7020014, deviceId=0.[FUNC:InitRawDriver][FILE:raw_device.cc][LINE:213]
+        Failed to init RawDriver, device_id=0, retCode=0x7020014[FUNC:Init][FILE:raw_device.cc][LINE:518]
+        Check param failed, dev can not be NULL![FUNC:DeviceRetain][FILE:runtime.cc][LINE:3558]
+        Check param failed, dev can not be NULL![FUNC:PrimaryContextRetain][FILE:runtime.cc][LINE:3175]
+        Check param failed, ctx can not be NULL![FUNC:PrimaryContextRetain][FILE:runtime.cc][LINE:3206]
+        Check param failed, context can not be null.[FUNC:SetDevice][FILE:api_impl.cc][LINE:3319]
+        rtSetDevice execution failed, reason=device retain error[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+        open device 0 failed, runtime result = 507033.[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+        chipType=0 does not support get device msg feature.[FUNC:GetDevMsg][FILE:api_impl.cc][LINE:6181]
+        The argument is invalid.Reason: rtGetDevMsg execution failed, the feature is not supported.
+
+[PID: 85] 2026-11-06-03:29:07.861.093 Invalid_Argument(EL0003): The argument is invalid.
+        Solution: Try again with a valid argument.
+        TraceBack (most recent call last):
+        Failed to open device, retCode=0x7020014, deviceId=0.[FUNC:InitRawDriver][FILE:raw_device.cc][LINE:213]
+        Failed to init RawDriver, device_id=0, retCode=0x7020014[FUNC:Init][FILE:raw_device.cc][LINE:518]
+        Check param failed, dev can not be NULL![FUNC:DeviceRetain][FILE:runtime.cc][LINE:3558]
+        Check param failed, dev can not be NULL![FUNC:PrimaryContextRetain][FILE:runtime.cc][LINE:3175]
+        Check param failed, ctx can not be NULL![FUNC:PrimaryContextRetain][FILE:runtime.cc][LINE:3206]
+        Check param failed, context can not be null.[FUNC:SetDevice][FILE:api_impl.cc][LINE:3319]
+        rtSetDevice execution failed, reason=device retain error[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+        open device 0 failed, runtime result = 507033.[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+        chipType=0 does not support get device msg feature.[FUNC:GetDevMsg][FILE:api_impl.cc][LINE:6181]
+        The argument is invalid.Reason: rtGetDevMsg execution failed, the feature is not supported.
+
+[PID: 85] 2026-11-06-03:28:58.813.457 Resource_Busy(EL0005): The resources are busy.
+        Possible Cause: 1. The resources have been occupied. 2. The device is being reset. 3. Software is not ready.
+        Solution: 1. Close applications not in use. 2. Wait for a while and try again.
+        TraceBack (most recent call last):
+        Get device cnt failed, retCode=0x7020010[FUNC:CheckDeviceIdIsValid][FILE:api_error.cc][LINE:4791]
+        drv devId is invalid, drv devId=0, retCode=0x7020010[FUNC:SetDefaultDeviceId][FILE:api_error.cc][LINE:5436]
+        rtSetDefaultDeviceId execution failed, reason=driver error:internal error[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+        set default device id failed, ret:507899[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+        [Process][DefaultDevice]process HandleDefaultDevice failed[FUNC:ReportInnerError][FILE:log_inner.cpp][LINE:132]
+        chipType=0 does not support get device msg feature.[FUNC:GetDevMsg][FILE:api_impl.cc][LINE:6181]
+        The argument is invalid.Reason: rtGetDevMsg execution failed, the feature is not supported.
+
+[PID: 85] 2026-11-06-03:28:52.802.658 Resource_Busy(EL0005): The resources are busy.
+        Possible Cause: 1. The resources have been occupied. 2. The device is being reset. 3. Software is not ready.
+        Solution: 1. Close applications not in use. 2. Wait for a while and try again.
+        TraceBack (most recent call last):
+        Get device cnt failed, retCode=0x7020010[FUNC:CheckDeviceIdIsValid][FILE:api_error.cc][LINE:4791]
+        drv devId is invalid, drv devId=0, retCode=0x7020010[FUNC:SetDefaultDeviceId][FILE:api_error.cc][LINE:5436]
+        rtSetDefaultDeviceId execution failed, reason=driver error:internal error[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+        set default device id failed, ret:507899[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+        [Process][DefaultDevice]process HandleDefaultDevice failed[FUNC:ReportInnerError][FILE:log_inner.cpp][LINE:132]
+        chipType=0 does not support get device msg feature.[FUNC:GetDevMsg][FILE:api_impl.cc][LINE:6181]
+        The argument is invalid.Reason: rtGetDevMsg execution failed, the feature is not supported.
+
+[PID: 85] 2026-11-06-03:28:49.737.011 Resource_Busy(EL0005): The resources are busy.
+        Possible Cause: 1. The resources have been occupied. 2. The device is being reset. 3. Software is not ready.
+        Solution: 1. Close applications not in use. 2. Wait for a while and try again.
+        TraceBack (most recent call last):
+        Get device cnt failed, retCode=0x7020010[FUNC:CheckDeviceIdIsValid][FILE:api_error.cc][LINE:4791]
+        drv devId is invalid, drv devId=0, retCode=0x7020010[FUNC:SetDefaultDeviceId][FILE:api_error.cc][LINE:5436]
+        rtSetDefaultDeviceId execution failed, reason=driver error:internal error[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+        set default device id failed, ret:507899[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+        [Process][DefaultDevice]process HandleDefaultDevice failed[FUNC:ReportInnerError][FILE:log_inner.cpp][LINE:132]
+        chipType=0 does not support get device msg feature.[FUNC:GetDevMsg][FILE:api_impl.cc][LINE:6181]
+        The argument is invalid.Reason: rtGetDevMsg execution failed, the feature is not supported.
+
+Traceback (most recent call last):
+  File "/bench/launch.py", line 160, in <module>
+    main()
+  File "/bench/launch.py", line 145, in main
+    raise RuntimeError(f"bench rank failed with exit={child.returncode}")
+RuntimeError: bench rank failed with exit=1
+variant default-47 finished rc=1 -> /root/zhang/pspkv-cp-comm-20261106/micro/results/default-47
+############ default-47 done rc=1 2026-11-06T03:29:56+00:00
+############ aiv-47 start 2026-11-06T03:29:56+00:00
+=== container CANN version ===
+Version=9.0.0
+version_dir=cann
+required_package_runtime_version="9.0"
+/usr/local/Ascend/cann-9.0.0
+=== driver version ===
+Version=25.3.rc1
+ascendhal_version=7.35.23
+aicpu_version=1.0
+tdt_version=1.0
+log_version=1.0
+prof_version=2.0
+dvppkernels_version=1.1
+tsfw_version=1.0
+UserName=HwHiAiUser
+UserGroup=HwHiAiUser
+Firmware_Install_Type=full
+Firmware_Install_Path_Param=/usr/local/Ascend
+Driver_Install_Type=full
+Driver_Install_Path_Param=/usr/local/Ascend
+Driver_Install_For_All=yes
+Driver_Install_Mode=normal
+=== HCCL/ASCEND/PYTORCH env ===
+ASCEND_AICPU_PATH=/usr/local/Ascend/cann-9.0.0
+ASCEND_DOCKER_RUNTIME=True
+ASCEND_HOME_PATH=/usr/local/Ascend/cann-9.0.0
+ASCEND_OPP_PATH=/usr/local/Ascend/cann-9.0.0/opp
+ASCEND_TOOLKIT_HOME=/usr/local/Ascend/cann-9.0.0
+ASCEND_TOOLKIT_LATEST_HOME=/usr/local/Ascend/ascend-toolkit/latest
+ASCEND_VISIBLE_DEVICES=4,7
+HCCL_CONNECT_TIMEOUT=120
+HCCL_EXEC_TIMEOUT=300
+HCCL_OP_EXPANSION_MODE=AIV
+[launcher] start rank 0 (port 51221)
+[launcher] start rank 1 (port 51221)
+[rank 0] torch=2.10.0+cpu torch_npu=2.10.0 device=Ascend910B3 variant=aiv-47
+[rank 1] torch=2.10.0+cpu torch_npu=2.10.0 device=Ascend910B3 variant=aiv-47
+[rank 1] process group ready (world=2)
+[rank 1] == correctness ==
+[rank 0] process group ready (world=2)
+[rank 0] == correctness ==
+/bench/bench.py:167: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  pattern = (torch.arange(numel, device="npu", dtype=torch.float32) % 32) / 8.0
+/bench/bench.py:167: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  pattern = (torch.arange(numel, device="npu", dtype=torch.float32) % 32) / 8.0
+[rank 0]   0.6B  float32  bit_exact=True async_matches=True max_abs_diff=0
+[rank 1]   0.6B  float32  bit_exact=True async_matches=True max_abs_diff=0
+[rank 0]   0.6B  float16  bit_exact=True async_matches=True max_abs_diff=0
+[rank 1]   0.6B  float16  bit_exact=True async_matches=True max_abs_diff=0
+[rank 1]   4B    float32  bit_exact=True async_matches=True max_abs_diff=0
+[rank 0]   4B    float32  bit_exact=True async_matches=True max_abs_diff=0
+[rank 1]   4B    float16  bit_exact=True async_matches=True max_abs_diff=0
+[rank 0]   4B    float16  bit_exact=True async_matches=True max_abs_diff=0
+[rank 1] == all_gather_into_tensor decode payloads ==
+[rank 0] == all_gather_into_tensor decode payloads ==
+[rank 0]   0.6B /fp32 bytes= 73728 dev med=0.1665 p90=0.1849 mean=0.1661 ms | host med=0.1644 ms | 868x dev/call=0.0631 ms
+[rank 1]   0.6B /fp32 bytes= 73728 dev med=0.1317 p90=0.1599 mean=0.1379 ms | host med=0.1700 ms | 868x dev/call=0.0629 ms
+[rank 0]   0.6B /fp16 bytes= 36864 dev med=0.1636 p90=0.1818 mean=0.1599 ms | host med=0.1669 ms | 868x dev/call=0.0656 ms
+[rank 1]   0.6B /fp16 bytes= 36864 dev med=0.1365 p90=0.1780 mean=0.1494 ms | host med=0.1696 ms | 868x dev/call=0.0656 ms
+[rank 0]   4B   /fp32 bytes=147456 dev med=0.1708 p90=0.1810 mean=0.1713 ms | host med=0.1682 ms | 868x dev/call=0.0648 ms
+[rank 1]   4B   /fp32 bytes=147456 dev med=0.1316 p90=0.1411 mean=0.1320 ms | host med=0.1696 ms | 868x dev/call=0.0647 ms
+[rank 0]   4B   /fp16 bytes= 73728 dev med=0.1784 p90=0.1959 mean=0.1808 ms | host med=0.1683 ms | 868x dev/call=0.0806 ms
+[rank 0] == payload amplification (1..28 layers in one gather) ==
+[rank 1]   4B   /fp16 bytes= 73728 dev med=0.1385 p90=0.1529 mean=0.1413 ms | host med=0.1768 ms | 868x dev/call=0.0806 ms
+[rank 1] == payload amplification (1..28 layers in one gather) ==
+[rank 0]   0.6B layers= 1 bytes=    73728 dev med=0.1791 ms bw=0.41 GB/s
+[rank 1]   0.6B layers= 1 bytes=    73728 dev med=0.1397 ms bw=0.53 GB/s
+[rank 0]   0.6B layers= 2 bytes=   147456 dev med=0.1803 ms bw=0.82 GB/s
+[rank 1]   0.6B layers= 2 bytes=   147456 dev med=0.1386 ms bw=1.06 GB/s
+[rank 0]   0.6B layers= 4 bytes=   294912 dev med=0.1811 ms bw=1.63 GB/s
+[rank 1]   0.6B layers= 4 bytes=   294912 dev med=0.1388 ms bw=2.12 GB/s
+[rank 0]   0.6B layers= 7 bytes=   516096 dev med=0.1807 ms bw=2.86 GB/s
+[rank 1]   0.6B layers= 7 bytes=   516096 dev med=0.1404 ms bw=3.68 GB/s
+[rank 0]   0.6B layers=14 bytes=  1032192 dev med=0.1808 ms bw=5.71 GB/s
+[rank 1]   0.6B layers=14 bytes=  1032192 dev med=0.1493 ms bw=6.91 GB/s
+[rank 0]   0.6B layers=28 bytes=  2064384 dev med=0.1799 ms bw=11.48 GB/s
+[rank 0]   fit 0.6B: t[ms] = 0.1803 + n / inf GB/s
+[rank 1]   0.6B layers=28 bytes=  2064384 dev med=0.1794 ms bw=11.51 GB/s
+[rank 1]   fit 0.6B: t[ms] = 0.1336 + n / 48.79 GB/s
+[rank 0]   4B   layers= 1 bytes=   147456 dev med=0.1799 ms bw=0.82 GB/s
+[rank 1]   4B   layers= 1 bytes=   147456 dev med=0.1397 ms bw=1.06 GB/s
+[rank 0]   4B   layers= 2 bytes=   294912 dev med=0.1804 ms bw=1.64 GB/s
+[rank 1]   4B   layers= 2 bytes=   294912 dev med=0.1401 ms bw=2.11 GB/s
+[rank 0]   4B   layers= 4 bytes=   589824 dev med=0.1716 ms bw=3.44 GB/s
+[rank 1]   4B   layers= 4 bytes=   589824 dev med=0.1314 ms bw=4.49 GB/s
+[rank 0]   4B   layers= 7 bytes=  1032192 dev med=0.1765 ms bw=5.85 GB/s
+[rank 1]   4B   layers= 7 bytes=  1032192 dev med=0.1469 ms bw=7.03 GB/s
+[rank 0]   4B   layers=14 bytes=  2064384 dev med=0.1753 ms bw=11.78 GB/s
+[rank 1]   4B   layers=14 bytes=  2064384 dev med=0.1749 ms bw=11.80 GB/s
+[rank 0]   4B   layers=28 bytes=  4128768 dev med=0.2231 ms bw=18.51 GB/s
+[rank 0]   fit 4B: t[ms] = 0.1697 + n / 93.30 GB/s
+[rank 0] == P2P ring isend/irecv (fp16, both directions) ==
+[rank 1]   4B   layers=28 bytes=  4128768 dev med=0.2225 ms bw=18.56 GB/s
+[rank 1]   fit 4B: t[ms] = 0.1285 + n / 44.83 GB/s
+[rank 1] == P2P ring isend/irecv (fp16, both directions) ==
+[rank 0]   2 MiB one-way: dev med=0.2818 p90=0.3142 ms host med=0.2493 ms bw(uni)=7.44 GB/s
+[rank 1]   2 MiB one-way: dev med=0.2822 p90=0.3140 ms host med=0.2765 ms bw(uni)=7.43 GB/s
+[rank 0]   4 MiB one-way: dev med=0.2852 p90=0.3039 ms host med=0.2520 ms bw(uni)=14.71 GB/s
+[rank 1]   4 MiB one-way: dev med=0.2850 p90=0.3034 ms host med=0.2842 ms bw(uni)=14.72 GB/s
+[rank 0]   8 MiB one-way: dev med=0.4514 p90=0.4521 ms host med=0.2468 ms bw(uni)=18.58 GB/s
+[rank 1]   8 MiB one-way: dev med=0.4514 p90=0.4520 ms host med=0.2805 ms bw(uni)=18.58 GB/s
+[rank 0]   ring payload matches peer ramp: True
+[rank 1]   ring payload matches peer ramp: True
+[rank 0] == async overlap: all_gather(async_op=True) + matmul ==
+[rank 1] == async overlap: all_gather(async_op=True) + matmul ==
+[rank 1]   matmul chosen n=4096 k=4096 median=0.5186 ms; all_gather median=0.1410 ms
+[rank 0]   matmul chosen n=4096 k=4096 median=0.5028 ms; all_gather median=0.1837 ms
+[rank 0]   sum(comm+mm)=0.6866 ms | sequential=0.5969 | overlap same-stream=0.6020 | overlap sep-stream=0.6020 | efficiency same=46.05% sep=46.02%
+[rank 1]   sum(comm+mm)=0.6596 ms | sequential=0.5873 | overlap same-stream=0.6017 | overlap sep-stream=0.6026 | efficiency same=41.07% sep=40.46%
+[rank 0]   async enqueue host=0.0488 ms, wait host=0.0056 ms, pipelined 100 iters dev/iter=0.5572 ms
+[rank 1]   async enqueue host=0.0576 ms, wait host=0.0061 ms, pipelined 100 iters dev/iter=0.5350 ms
+[rank 0] wrote /results/rank-0.json
+[rank 1] wrote /results/rank-1.json
+/root/zhang/pspkv-cp-comm-20261106/micro/scripts/run_variant.sh: line 103: /root/zhang/pspkv-cp-comm-20261106/micro/results/aiv-47/npu-after-4.txt: No such file or directory

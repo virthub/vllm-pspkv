@@ -1,0 +1,19 @@
+test_changed_prompt_shape_is_rejected (test_int8_kv_summary.Int8ReportTest.test_changed_prompt_shape_is_rejected) ... ok
+test_complete_table_preserves_latency_and_payload (test_int8_kv_summary.Int8ReportTest.test_complete_table_preserves_latency_and_payload) ... 
+FP16 MODEL; KV CACHE COMPARISON. Times: ms.
+Shape: {'input': 512, 'outputs': 2, 'batch': 1} ; loading excluded; conversions/writes included.
+model     | phase   | baseline | int8_cube
+synthetic | prefill | 900.000  | 900.000  
+synthetic | ttft    | 1000.000 | 1000.000 
+synthetic | decode  | 1000.000 | 1000.000 
+synthetic | total   | 2000.000 | 2000.000 
+ok
+test_conversion_time_cannot_be_hidden (test_int8_kv_summary.Int8ReportTest.test_conversion_time_cannot_be_hidden) ... ok
+test_missing_candidate_is_rejected (test_int8_kv_summary.Int8ReportTest.test_missing_candidate_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.002s
+
+OK
+Decode excludes first token; total = TTFT + decode. KV payload excludes metadata.
+int8_fused: vendor KV-antiquant attention; int8_cube: two native INT8 matmuls, unfused.

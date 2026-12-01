@@ -1,0 +1,133 @@
+{
+  "models": [
+    {
+      "batch": 1,
+      "input_tokens": 32768,
+      "decode_reduction_pct": 8.622294410617625,
+      "total_reduction_pct": 1.7920326118662566,
+      "total_slower_than_native_pct": 2.6665195780854356
+    },
+    {
+      "batch": 8,
+      "input_tokens": 32768,
+      "decode_reduction_pct": 12.494815786455039,
+      "total_reduction_pct": 1.381391477436511,
+      "total_slower_than_native_pct": 2.003741237802381
+    }
+  ],
+  "inverse": [
+    {
+      "batch": 1,
+      "old": {
+        "ttft_seconds": 1.4889222159981728,
+        "prefill_seconds": 1.4889271035790443,
+        "decode_seconds": 0.37445012107491493,
+        "total_seconds": 1.862631294876337
+      },
+      "new": {
+        "ttft_seconds": 1.4909346029162407,
+        "prefill_seconds": 1.49093846231699,
+        "decode_seconds": 0.3454275615513325,
+        "total_seconds": 1.8365580029785633
+      },
+      "native": {
+        "ttft_seconds": 1.4920202158391476,
+        "prefill_seconds": 1.4920247681438923,
+        "decode_seconds": 0.2910970486700535,
+        "total_seconds": 1.7830489538609982
+      },
+      "decode_reduction_pct": 7.75071441832329,
+      "total_reduction_pct": 1.3998096117838976,
+      "total_slower_than_native_pct": 3.0009859797565985
+    },
+    {
+      "batch": 8,
+      "old": {
+        "ttft_seconds": 12.764857575297356,
+        "prefill_seconds": 12.764868263155222,
+        "decode_seconds": 1.9748410694301128,
+        "total_seconds": 14.751858670264482
+      },
+      "new": {
+        "ttft_seconds": 12.7643456235528,
+        "prefill_seconds": 12.764356430619955,
+        "decode_seconds": 1.7250650525093079,
+        "total_seconds": 14.48836001381278
+      },
+      "native": {
+        "ttft_seconds": 12.64640649035573,
+        "prefill_seconds": 12.646417990326881,
+        "decode_seconds": 1.4066963717341423,
+        "total_seconds": 14.046717550605536
+      },
+      "decode_reduction_pct": 12.647904724448722,
+      "total_reduction_pct": 1.7862064865279637,
+      "total_slower_than_native_pct": 3.1440972712390547
+    }
+  ],
+  "quality": [
+    {
+      "task": "natural",
+      "rounds": 2,
+      "output_tokens": 192,
+      "recorded_nll_tokens_per_round": 192,
+      "post_prefill_nll_tokens_per_round": 191,
+      "tokens_equal_to_old": true,
+      "recorded_nll_equal_to_old": true,
+      "first_different_token_from_native": [
+        19,
+        19
+      ],
+      "old_mean_nll": [
+        0.5873505920077401,
+        0.5873505920077401
+      ],
+      "new_mean_nll": [
+        0.5873505920077401,
+        0.5873505920077401
+      ]
+    },
+    {
+      "task": "arithmetic",
+      "rounds": 2,
+      "output_tokens": 192,
+      "recorded_nll_tokens_per_round": 192,
+      "post_prefill_nll_tokens_per_round": 191,
+      "tokens_equal_to_old": true,
+      "recorded_nll_equal_to_old": true,
+      "first_different_token_from_native": [
+        null,
+        null
+      ],
+      "old_mean_nll": [
+        0.024288959585934983,
+        0.024288959585934983
+      ],
+      "new_mean_nll": [
+        0.024288959585934983,
+        0.024288959585934983
+      ]
+    },
+    {
+      "task": "retrieval",
+      "rounds": 2,
+      "output_tokens": 192,
+      "recorded_nll_tokens_per_round": 192,
+      "post_prefill_nll_tokens_per_round": 191,
+      "tokens_equal_to_old": true,
+      "recorded_nll_equal_to_old": true,
+      "first_different_token_from_native": [
+        null,
+        null
+      ],
+      "old_mean_nll": [
+        0.010592981933517764,
+        0.010592981933517764
+      ],
+      "new_mean_nll": [
+        0.010592981933517764,
+        0.010592981933517764
+      ]
+    }
+  ]
+}

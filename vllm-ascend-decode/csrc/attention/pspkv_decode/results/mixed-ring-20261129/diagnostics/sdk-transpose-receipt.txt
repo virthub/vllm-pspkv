@@ -1,0 +1,117 @@
+__aicore__ inline void LoadData(const LocalTensor<T>& dst, const LocalTensor<T>& src,
+    const LoadData3DParamsV2Pro& loadDataParams);
+
+#if defined(__NPU_ARCH__) && ((__NPU_ARCH__ == 3510) || (__NPU_ARCH__ == 5102))
+template <TPosition DstPos, TPosition SrcPos, typename T>
+__aicore__ inline void LoadData(const LocalTensor<T>& dst, const LocalTensor<T>& src,
+    const Load2DBitModeParam& loadDataParams);
+#endif
+/* **************************************************************************************************
+ * LoadDataWithTranspose                                             *
+ * ************************************************************************************************* */
+/*
+ * @ingroup DataLoad
+ * @brief Cube data loading
+ * @param [out] dst output LocalTensor
+ * @param [in] src input LocalTensor
+ * @param [in] loadDataParams.startIndex index of the first fractal in the first repeat in the source matrix
+ * in unit of frac num
+ * @param [in] loadDataParams.repeatTimes the repeat times
+ * @param [in] loadDataParams.srcStride source stride between consequent repeat times in unit of frac num
+ * @param [in] loadDataParams.dstGap destination gap between consequent repeat times in unit of 512byte
+ * @param [in] loadDataParams.dstFracGap dst fractal gap in unit of one 512byte fractal
+ */
+template <typename T>
+__aicore__ inline void LoadDataWithTranspose(const LocalTensor<T>& dst, const LocalTensor<T>& src,
+    const LoadData2dTransposeParams& loadDataParams);
+
+/*
+ * @ingroup DataLoad
+ * @brief Cube data loading
+ * @param [out] dst output LocalTensor
+ * @param [in] src input LocalTensor
+ * @param [in] loadDataParams.startIndex index of the first fractal in the first repeat in the source matrix
+ * in unit of 512byte fractal
+ * @param [in] loadDataParams.repeatTimes the repeat times
+ * @param [in] loadDataParams.srcStride source stride between consequent repeat times in unit of 512byte
+ * @param [in] loadDataParams.dstGap destination gap between consequent repeat times in unit of 512byte
+ * @param [in] loadDataParams.dstFracGap dst fractal gap in unit of one 512byte fractal
+ * @param [in] loadDataParams.srcFracGap dst fractal gap in unit of one 512byte fractal
+ */
+template <typename T>
+__aicore__ inline void LoadDataWithTranspose(const LocalTensor<T>& dst, const LocalTensor<T>& src,
+    const LoadData2dTransposeParamsV2& loadDataParams);
+
+/* **************************************************************************************************
+ * Mmad                                             *
+    } else {
+        ASCENDC_CHECK_TPOSITION(false, "dst", "A2 / B2",
+            "LoadData with LoadData2DParams",
+            ConstDefiner::Instance().logicNameMap.at(static_cast<uint8_t>(dst.GetPosition())));
+    }
+}
+#endif
+/* **************************************************************************************************
+ * LoadData 2d with transpose                                             *
+ * ************************************************************************************************* */
+/*
+ * @ingroup DataLoad
+ * @brief Cube data loading
+ * @param [out] dst output LocalTensor
+ * @param [in] src input LocalTensor
+ * @param [in] loadDataParams.startIndex Fractal matrix ID in unit of fractal nums depending on dtype
+ * @param [in] loadDataParams.repeatTimes repeat times
+ * @param [in] loadDataParams.srcStride src block stride in unit of fractal nums depending on dtype
+ * @param [in] loadDataParams.dstGap interval between the previous tail and the next fractal head in unit of one 512byte
+ * fractal
+ * @param [in] loadDataParams.dstFracGap dst fractal gap in unit of one 512byte fractal
+ */
+template <typename T>
+__aicore__ inline void LoadDataWithTransposeImpl(const LocalTensor<T>& dst, const LocalTensor<T>& src,
+    const LoadData2dTransposeParams& loadDataParams)
+{
+#if ASCENDC_CPU_DEBUG
+    if (!CheckFuncLoadDataTranspose(dst, src, loadDataParams, "LoadDataWithTranspose")) {
+        ASCENDC_REPORT_CHECK_ERROR("LoadDataWithTranspose with LoadData2dTransposeParams", KernelFuncType::NONE_MODE);
+    }
+#endif
+    CheckTensorAlign<T>(src, ONE_BLK_SIZE, "src", "LoadDataWithTranspose"); // L1 32B align
+#if __NPU_ARCH__ != 3102
+    CheckTensorAlign<T>(dst, VALUE_512, "dst", "LoadDataWithTranspose");    // L0A/L0B 512B align
+#endif
+    CheckTensorPos<T>(src, Hardware::L1, "src", "A1 / B1", "LoadDataWithTranspose");
+    const Hardware dstScope = GetPhyType((TPosition)dst.GetPosition());
+    if (dstScope == Hardware::L0A) {
+        LoadData2DL12L0ATransposeCal((__ca__ PrimT<T>*)dst.GetPhyAddr(),
+            (__cbuf__ PrimT<T>*)src.GetPhyAddr(),
+            loadDataParams);
+    } else if (dstScope == Hardware::L0B) {
+        LoadData2DL12L0BTransposeCal((__cb__ PrimT<T>*)dst.GetPhyAddr(),
+            (__cbuf__ PrimT<T>*)src.GetPhyAddr(),
+            loadDataParams);
+    } else {
+        ASCENDC_CHECK_TPOSITION(false, "dst", "A2/B2","LoadDataWithTranspose with LoadData2dTransposeParams",
+            ConstDefiner::Instance().logicNameMap.at(static_cast<uint8_t>(dst.GetPosition())));
+    }
+}
+
+/*
+ * @ingroup DataLoad
+ * @brief Cube data loading
+ * @param [out] dst output LocalTensor
+ * @param [in] src input LocalTensor
+ * @param [in] loadDataParams.startIndex Fractal matrix ID in unit of one 512byte fractal
+ * @param [in] loadDataParams.repeatTimes repeat times
+ * @param [in] loadDataParams.srcStride src block stride in unit of one 512byte fractal
+ * @param [in] loadDataParams.dstGap interval between the previous tail and the next fractal head in unit of one 512byte
+ * fractal
+ * @param [in] loadDataParams.dstFracGap dst fractal gap in unit of one 512byte fractal
+ * @param [in] loadDataParams.srcFracGap src fractal gap in unit of one 512byte fractal
+ */
+template <typename T>
+__aicore__ inline void LoadDataWithTransposeImpl(const LocalTensor<T>& dst, const LocalTensor<T>& src,
+    const LoadData2dTransposeParamsV2& loadDataParams)
+{
+#if ASCENDC_CPU_DEBUG
+    if (!CheckFuncLoadDataTranspose(dst, src, loadDataParams, "LoadDataWithTranspose")) {
+        ASCENDC_REPORT_CHECK_ERROR("LoadDataWithTranspose with LoadData2dTransposeParamsV2", KernelFuncType::NONE_MODE);

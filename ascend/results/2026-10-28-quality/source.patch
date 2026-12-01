@@ -1,0 +1,1693 @@
+diff --git a/ascend/README.md b/ascend/README.md
+index 07bb5c7..0d6284b 100644
+--- a/ascend/README.md
++++ b/ascend/README.md
+@@ -1,7 +1,8 @@
+ # Ascend 910B3 reference path
+ 
+-Current validation (2026-10-27): start with the
++Current validation (2026-10-28): start with the
+ [results index](results/README.md), the
++[quality fixes and performance re-evaluation](results/2026-10-28-quality/REPORT.zh-CN.md), the
+ [Vector encoding and Vector/Cube pipeline report](results/2026-10-27-vector-cube/REPORT.zh-CN.md), the
+ [NVIDIA strategy matrix and long-context report](results/2026-10-26-nvidia-strategies/REPORT.zh-CN.md), the
+ [fixed-FP8 pipeline report](results/2026-10-26-pipeline/REPORT.zh-CN.md), and the
+@@ -30,6 +31,13 @@ Cube PV. It uses bounded GM tiles between UB and Cube, with a shared 32 MiB
+ workspace; it does not retain full-context BF16 pages or claim zero HBM traffic.
+ The latest report includes per-stage cycles and whole-model measurements.
+ 
++The latest quality profiles explicitly enable sequence-wide key centering
++for FP8 and finite E2M1, independent K/V channel scales and a 128-token BF16
++residual ring for FP4. Legacy codecs remain the default for compatibility.
++These profiles improve diagnostic decode likelihood substantially; they do
++not establish a single-request latency advantage over native BF16. See the
++latest report for exact flags, memory overhead and longer-decode checks.
++
+ The sections below describe the original bring-up interfaces and historical
+ extensions. The older RMSE, grouped-FP4 and asymmetric-K/V experiments remain
+ available for reproducing their reports and are excluded from the main matrix.
+diff --git a/ascend/native/pspkv_cube.asc b/ascend/native/pspkv_cube.asc
+index c9c7430..e22f4e5 100644
+--- a/ascend/native/pspkv_cube.asc
++++ b/ascend/native/pspkv_cube.asc
+@@ -97,7 +97,10 @@ __aicore__ inline void DecodeCubeTile(
+     AscendC::GlobalTensor<int32_t>& offsets,
+     AscendC::GlobalTensor<float>& scales, AscendC::LocalTensor<bfloat16_t> zero,
+     uint32_t seq, uint32_t head, uint32_t kv_heads, uint32_t max_blocks,
+-    uint32_t chunk, uint32_t length) {
++    uint32_t chunk, uint32_t length, GM_ADDR channel_scales = nullptr,
++    bool is_value = false, GM_ADDR key_center = nullptr,
++    GM_ADDR residual = nullptr) {
++  const uint32_t rows = decoder.count / 128;
+   for (uint32_t page = 0; page < CUBE_TILE; page += 128) {
+     const uint32_t first = chunk * CUBE_TILE + page;
+     uint32_t base = 0;
+@@ -108,22 +111,38 @@ __aicore__ inline void DecodeCubeTile(
+       code = codes.GetValue(physical);
+       base = offsets.GetValue(physical) +
+              head * PackedBytesPerHead(code, 128, 128, 0);
+-      scale = code == 0 ? 1.0f : scales.GetValue(physical * kv_heads + head);
++      scale = code == 0 || channel_scales != nullptr
++                  ? 1.0f
++                  : scales.GetValue(physical * kv_heads + head);
+     }
+-    for (uint32_t t = 0; t < 128; t += 32) {
++    for (uint32_t t = 0; t < 128; t += rows) {
+       const uint32_t token = first + t;
+       if (token >= length) {
+         AscendC::DataCopy(destination[(page + t) * 128], zero, 32 * 128);
++        if (rows == 64)
++          AscendC::DataCopy(destination[(page + t + 32) * 128], zero, 32 * 128);
+         continue;
+       }
+-      auto decoded =
+-          decoder.Round(decoder.Load(source, base, code, scale, t, 128, false));
+-      const uint32_t keep = length - token < 32 ? length - token : 32;
+-      if (keep < 32)
++      const uint32_t keep = length - token < rows ? length - token : rows;
++      const uint32_t tail_begin = length > 128 ? length - 128 : 0;
++      auto decoded = decoder.bf16;
++      if (residual == nullptr || token < tail_begin) {
++        decoded = channel_scales != nullptr
++                      ? decoder.LoadChannelRounded(
++                            source, base, code, channel_scales,
++                            head * 2 + is_value, t, 128, key_center)
++                      : decoder.LoadRounded(source, base, code, scale, t, 128);
++      }
++      if (residual != nullptr && token + keep > tail_begin) {
++        const uint32_t begin = token < tail_begin ? tail_begin - token : 0;
++        decoder.OverlayTail(residual, head, (token + begin) % 128, begin,
++                            keep - begin);
++      }
++      if (keep < rows)
+         AscendC::Duplicate(decoded[keep * 128].ReinterpretCast<uint16_t>(),
+-                           static_cast<uint16_t>(0), (32 - keep) * 128);
++                           static_cast<uint16_t>(0), (rows - keep) * 128);
+       CubeSync<AscendC::HardEvent::V_MTE3>();
+-      AscendC::DataCopy(destination[(page + t) * 128], decoded, 32 * 128);
++      AscendC::DataCopy(destination[(page + t) * 128], decoded, rows * 128);
+       CubeSync<AscendC::HardEvent::MTE3_V>();
+     }
+   }
+@@ -149,8 +168,13 @@ __global__ __mix__(1, 2) void PspkvCubeAttention(
+     __kfc_workspace__ GM_ADDR workspace, uint32_t seqs, uint32_t heads,
+     uint32_t kv_heads, uint32_t max_blocks, uint32_t splits,
+     float softmax_scale, AscendC::tiling::TCubeTiling tq,
+-    AscendC::tiling::TCubeTiling tv) {
++    AscendC::tiling::TCubeTiling tv, bool channel_scaled, GM_ADDR key_center,
++    GM_ADDR tail_keys, GM_ADDR tail_values) {
+   AscendC::TPipe pipe;
++  const uint32_t group = heads / kv_heads;
++  // Respect both the compiler's 256-byte reservation and the SDK's optional
++  // 8 KiB reserve. Larger GQA groups use 32-row decoder tiles.
++  const uint32_t decode_rows = group <= 12 ? 64 : 32;
+   AscendC::TBuf<AscendC::TPosition::VECCALC> qStageBuf, pStageBuf;
+   pipe.InitBuffer(qStageBuf, 16 * 128 * 2);
+   pipe.InitBuffer(pStageBuf, 16 * CUBE_TILE * 2);
+@@ -160,9 +184,9 @@ __global__ __mix__(1, 2) void PspkvCubeAttention(
+   auto qStage = qStageBuf.Get<bfloat16_t>(),
+        pStage = pStageBuf.Get<bfloat16_t>();
+   PspkvTileDecoder decoder;
+-  decoder.Init(pipe, 128, e4, e5, permutation, true, true, true);
++  decoder.Init(pipe, 128, e4, e5, permutation, true, true, true, decode_rows);
+   AscendC::TBuf<AscendC::TPosition::VECCALC> sBuf, oBuf, aBuf, rBuf, hBuf;
+-  pipe.InitBuffer(sBuf, 16 * CUBE_TILE * 4);
++  pipe.InitBuffer(sBuf, group * CUBE_TILE * 4);
+   pipe.InitBuffer(oBuf, 16 * 128 * 4);
+   pipe.InitBuffer(aBuf, 16 * 128 * 4);
+   pipe.InitBuffer(rBuf, 2048);
+@@ -213,7 +237,7 @@ __global__ __mix__(1, 2) void PspkvCubeAttention(
+   AscendC::GlobalTensor<uint64_t> stats;
+   if (profiling)
+     stats.SetGlobalBuffer(reinterpret_cast<__gm__ uint64_t*>(statistics));
+-  const uint32_t group = heads / kv_heads;
++  bool padded_ready = false;
+   for (uint32_t job = AscendC::GetBlockIdx() / AscendC::GetTaskRation();
+        job < seqs * kv_heads * splits; job += AscendC::GetBlockNum()) {
+     uint32_t split = job % splits, kh = job / splits % kv_heads,
+@@ -226,11 +250,40 @@ __global__ __mix__(1, 2) void PspkvCubeAttention(
+         CubeWait(consumed, ticket > 2 ? ticket - 2 : 0);
+         DecodeCubeTile(decoder, gv, va[(ticket - 1) % 2 * CUBE_TILE * 128], gt,
+                        gc, go, gs, zero, seq, kh, kv_heads, max_blocks, page,
+-                       length);
++                       length, channel_scaled ? scales : nullptr, true, nullptr,
++                       tail_values);
+         CubePublish(produced, ticket++);
+       }
+       continue;
+     }
++    if (begin == end && group <= 14) {
++      // Short contexts leave most split jobs empty. Emit neutral partials in
++      // one strided DMA, without copying Q or executing seven header DMAs.
++      AscendC::Duplicate(o, 0.0f, group * 144);
++      CubeSync<AscendC::HardEvent::V_S>();
++      for (uint32_t h = 0; h < group; ++h)
++        o.SetValue(h * 144, -3.402823466e38f);
++      CubeSync<AscendC::HardEvent::S_MTE3>();
++      CubeSync<AscendC::HardEvent::V_MTE3>();
++      const uint32_t dst = ((seq * heads + kh * group) * splits + split) * 144;
++      AscendC::DataCopyParams copy{static_cast<uint16_t>(group), 18, 0,
++                                   static_cast<uint16_t>((splits - 1) * 18)};
++      AscendC::DataCopy(gpart[dst], o, copy);
++      CubeSync<AscendC::HardEvent::MTE3_S>();
++      if (profiling)
++        for (uint32_t field = 0; field < 8; ++field)
++          stats.SetValue(job * 8 + field, 0);
++      continue;
++    }
++    if (begin < end && !padded_ready && group < 16) {
++      AscendC::Duplicate(pStage[group * CUBE_TILE].ReinterpretCast<uint16_t>(),
++                         static_cast<uint16_t>(0), (16 - group) * CUBE_TILE);
++      CubeSync<AscendC::HardEvent::V_MTE3>();
++      AscendC::DataCopy(pa[group * CUBE_TILE], pStage[group * CUBE_TILE],
++                        (16 - group) * CUBE_TILE);
++      CubeSync<AscendC::HardEvent::MTE3_S>();
++      padded_ready = true;
++    }
+     uint64_t decode_cycles = 0, qk_cycles = 0, softmax_cycles = 0,
+              pv_cycles = 0;
+     uint64_t start = 0, timer = 0, prefetch_cycles = 0, v_wait_cycles = 0;
+@@ -256,7 +309,9 @@ __global__ __mix__(1, 2) void PspkvCubeAttention(
+       valid = valid < CUBE_TILE ? valid : CUBE_TILE;
+       if (!prefetched)
+         DecodeCubeTile(decoder, gk, ka, gt, gc, go, gs, zero, seq, kh, kv_heads,
+-                       max_blocks, page, length);
++                       max_blocks, page, length,
++                       channel_scaled ? scales : nullptr, false, key_center,
++                       tail_keys);
+       prefetched = false;
+       if (profiling) {
+         decode_cycles += AscendC::GetSystemCycle() - timer;
+@@ -268,14 +323,12 @@ __global__ __mix__(1, 2) void PspkvCubeAttention(
+       qk.template IterateAll<true>(so);
+       qk.End();
+       pipe_barrier(PIPE_ALL);
+-      AscendC::DataCopy(s, so, 16 * CUBE_TILE);
++      AscendC::DataCopy(s, so, group * CUBE_TILE);
+       CubeSync<AscendC::HardEvent::MTE2_V>();
+       if (profiling) {
+         qk_cycles += AscendC::GetSystemCycle() - timer;
+         timer = AscendC::GetSystemCycle();
+       }
+-      AscendC::Duplicate(p.ReinterpretCast<uint16_t>(),
+-                         static_cast<uint16_t>(0), 16 * CUBE_TILE);
+       for (uint32_t h = 0; h < group; ++h) {
+         auto row = s[h * CUBE_TILE];
+         AscendC::Muls(row, row, softmax_scale, CUBE_TILE);
+@@ -314,7 +367,7 @@ __global__ __mix__(1, 2) void PspkvCubeAttention(
+       }
+       pipe_barrier(PIPE_ALL);
+       CubeSync<AscendC::HardEvent::V_MTE3>();
+-      AscendC::DataCopy(pa, pStage, 16 * CUBE_TILE);
++      AscendC::DataCopy(pa, pStage, group * CUBE_TILE);
+       pipe_barrier(PIPE_ALL);
+       CubeSync<AscendC::HardEvent::MTE3_S>();
+       if (profiling) {
+@@ -333,7 +386,9 @@ __global__ __mix__(1, 2) void PspkvCubeAttention(
+         uint64_t prefetch_start = 0;
+         if (profiling) prefetch_start = AscendC::GetSystemCycle();
+         DecodeCubeTile(decoder, gk, ka, gt, gc, go, gs, zero, seq, kh, kv_heads,
+-                       max_blocks, page + 1, length);
++                       max_blocks, page + 1, length,
++                       channel_scaled ? scales : nullptr, false, key_center,
++                       tail_keys);
+         prefetched = true;
+         if (profiling)
+           prefetch_cycles += AscendC::GetSystemCycle() - prefetch_start;
+@@ -341,7 +396,7 @@ __global__ __mix__(1, 2) void PspkvCubeAttention(
+       pv.WaitIterateAll();
+       pv.End();
+       pipe_barrier(PIPE_ALL);
+-      AscendC::DataCopy(o, oo, 16 * 128);
++      AscendC::DataCopy(o, oo, group * 128);
+       CubeSync<AscendC::HardEvent::MTE2_V>();
+       AscendC::Add(acc, acc, o, group * 128);
+       pipe_barrier(PIPE_ALL);
+@@ -403,7 +458,10 @@ void pspkv_cube_attention(const at::Tensor& query, const at::Tensor& keys,
+                           const at::Tensor& e4, const at::Tensor& e5,
+                           const at::Tensor& permutation, at::Tensor& output,
+                           at::Tensor& workspace, int64_t splits, double scale,
+-                          const std::optional<at::Tensor>& statistics) {
++                          const std::optional<at::Tensor>& statistics,
++                          const std::optional<at::Tensor>& key_center,
++                          const std::optional<at::Tensor>& tail_keys,
++                          const std::optional<at::Tensor>& tail_values) {
+   TORCH_CHECK(query.device().type() == c10::DeviceType::PrivateUse1 &&
+                   query.is_contiguous() && query.dim() == 3 &&
+                   query.size(2) == 128 && query.scalar_type() == at::kBFloat16,
+@@ -411,10 +469,12 @@ void pspkv_cube_attention(const at::Tensor& query, const at::Tensor& keys,
+   TORCH_CHECK(tables.scalar_type() == at::kInt &&
+                   lengths.scalar_type() == at::kInt &&
+                   codes.scalar_type() == at::kByte &&
+-                  offsets.scalar_type() == at::kInt && scales.dim() == 2,
++                  offsets.scalar_type() == at::kInt &&
++                  (scales.dim() == 2 || scales.dim() == 3),
+               "Invalid Cube metadata");
+-  int64_t kv_heads = scales.size(1), heads = query.size(1),
+-          seqs = query.size(0);
++  const bool channel_scaled = scales.dim() == 3;
++  int64_t kv_heads = channel_scaled ? scales.size(0) : scales.size(1),
++          heads = query.size(1), seqs = query.size(0);
+   TORCH_CHECK(seqs > 0 && heads > 0 && kv_heads > 0 && heads % kv_heads == 0 &&
+                   heads / kv_heads <= 16 && splits >= 1 && splits <= 32,
+               "Unsupported GQA group/splits");
+@@ -436,7 +496,9 @@ void pspkv_cube_attention(const at::Tensor& query, const at::Tensor& keys,
+                   values.sizes() == keys.sizes() && tables.dim() == 2 &&
+                   tables.size(0) == seqs && lengths.numel() == seqs &&
+                   codes.dim() == 1 && offsets.sizes() == codes.sizes() &&
+-                  scales.size(0) == codes.numel() &&
++                  ((!channel_scaled && scales.size(0) == codes.numel()) ||
++                   (channel_scaled && scales.size(1) == 2 &&
++                    scales.size(2) == 128 && seqs == 1)) &&
+                   scales.scalar_type() == at::kFloat &&
+                   e4.scalar_type() == at::kFloat && e4.numel() >= 256 &&
+                   e5.scalar_type() == at::kFloat && e5.numel() >= 256 &&
+@@ -451,6 +513,25 @@ void pspkv_cube_attention(const at::Tensor& query, const at::Tensor& keys,
+                     statistics->numel() == seqs * kv_heads * splits * 8,
+                 "Cube cycle output must be contiguous NPU int64 [jobs, 8]");
+   }
++  TORCH_CHECK(tail_keys.has_value() == tail_values.has_value(),
++              "both residual tails are required");
++  if (key_center) {
++    TORCH_CHECK(channel_scaled && key_center->device() == query.device() &&
++                    key_center->scalar_type() == at::kFloat &&
++                    key_center->is_contiguous() &&
++                    key_center->numel() == kv_heads * 128,
++                "invalid restored-key center");
++  }
++  if (tail_keys) {
++    TORCH_CHECK(key_center.has_value(),
++                "residual keys must share the historical key center");
++    for (const auto* tail : {&*tail_keys, &*tail_values})
++      TORCH_CHECK(tail->device() == query.device() &&
++                      tail->scalar_type() == at::kBFloat16 &&
++                      tail->is_contiguous() &&
++                      tail->numel() == kv_heads * 128 * 128,
++                  "invalid BF16 residual tail");
++  }
+   const c10::DeviceGuard guard(query.device());
+   // Keep split outputs in caller-owned storage throughout graph capture and
+   // replay; no per-layer allocator activity or temporary Tensor lifetime.
+@@ -471,7 +552,10 @@ void pspkv_cube_attention(const at::Tensor& query, const at::Tensor& keys,
+       (GM_ADDR)permutation.const_data_ptr(), (GM_ADDR)partials,
+       statistics ? (GM_ADDR)statistics->mutable_data_ptr() : nullptr,
+       (GM_ADDR)workspace.mutable_data_ptr(), seqs, heads, kv_heads,
+-      tables.size(1), splits, static_cast<float>(scale), tq, tv);
++      tables.size(1), splits, static_cast<float>(scale), tq, tv, channel_scaled,
++      key_center ? (GM_ADDR)key_center->const_data_ptr() : nullptr,
++      tail_keys ? (GM_ADDR)tail_keys->const_data_ptr() : nullptr,
++      tail_values ? (GM_ADDR)tail_values->const_data_ptr() : nullptr);
+   PspkvCubeMergeSplits<<<std::min<int64_t>(40, seqs * heads), nullptr,
+                          stream>>>((GM_ADDR)partials,
+                                    (GM_ADDR)output.mutable_data_ptr(),
+@@ -482,7 +566,9 @@ TORCH_LIBRARY(psp_kv_ascend_cube, m) {
+       "attention(Tensor query, Tensor keys, Tensor values, Tensor tables, "
+       "Tensor lengths, Tensor codes, Tensor offsets, Tensor scales, Tensor e4, "
+       "Tensor e5, Tensor permutation, Tensor(a!) output, Tensor(b!) workspace, "
+-      "int splits, float scale, Tensor(c!)? statistics=None) -> ()");
++      "int splits, float scale, Tensor(c!)? statistics=None, Tensor? "
++      "key_center=None, Tensor? tail_keys=None, Tensor? tail_values=None) -> "
++      "()");
+ }
+ TORCH_LIBRARY_IMPL(psp_kv_ascend_cube, PrivateUse1, m) {
+   m.impl("attention", TORCH_FN(pspkv_cube_attention));
+diff --git a/ascend/native/pspkv_fp8.asc b/ascend/native/pspkv_fp8.asc
+index 1016b9a..16c7b74 100644
+--- a/ascend/native/pspkv_fp8.asc
++++ b/ascend/native/pspkv_fp8.asc
+@@ -14,6 +14,7 @@
+ #include <algorithm>
+ #include <cstdint>
+ #include <limits>
++#include <optional>
+ #include <tuple>
+ 
+ __aicore__ inline uint8_t EncodeE4M3(uint32_t bits) {
+@@ -2093,7 +2094,7 @@ void rope_scatter_kv(at::Tensor& query, const at::Tensor& key, const at::Tensor&
+         (GM_ADDR)positions.const_data_ptr(), (GM_ADDR)cos_sin.const_data_ptr(),
+         (GM_ADDR)key_cache.mutable_data_ptr(), (GM_ADDR)value_cache.mutable_data_ptr(),
+         (GM_ADDR)slots.const_data_ptr(), (GM_ADDR)formats.const_data_ptr(), (GM_ADDR)offsets.const_data_ptr(),
+-        query.size(1), key.size(1), 128, block_size, generation, cos_sin.scalar_type() == at::kFloat, nullptr);
++        query.size(1), key.size(1), 128, block_size, generation, cos_sin.scalar_type() == at::kFloat, nullptr, false, nullptr, false, nullptr, nullptr);
+ }
+ 
+ std::tuple<at::Tensor, at::Tensor> gather_paged_bf16(
+@@ -2279,9 +2280,24 @@ void check_strategy_views(const at::Tensor& key, const at::Tensor& value,
+         "strategy writer requires aligned BF16 Qwen head views and NPU slots");
+ }
+ 
++GM_ADDR checked_key_center(const at::Tensor& key, const std::optional<at::Tensor>& center) {
++    if (!center) return nullptr;
++    TORCH_CHECK(center->device() == key.device() && center->scalar_type() == at::kFloat
++        && center->is_contiguous() && center->dim() == 2
++        && center->size(0) == key.size(1) && center->size(1) == 128,
++        "key center must be contiguous FP32 [kv_heads, 128] on the input device");
++    return (GM_ADDR)center->const_data_ptr();
++}
++
++bool valid_strategy_scales(const at::Tensor& scales, int64_t blocks, int64_t heads) {
++    return (scales.dim() == 2 && scales.size(0) == blocks && scales.size(1) == heads)
++        || (scales.dim() == 3 && scales.size(0) == heads && scales.size(1) == 2 && scales.size(2) == 128);
++}
++
+ at::Tensor strategy_prefill_scales(const at::Tensor& key, const at::Tensor& value,
+-    const at::Tensor& slots, int64_t code) {
++    const at::Tensor& slots, int64_t code, const std::optional<at::Tensor>& center) {
+     check_strategy_views(key, value, slots, code);
++    auto center_data = checked_key_center(key, center);
+     const c10::DeviceGuard guard(key.device());
+     const int64_t pages = (key.size(0) + 127) / 128;
+     auto output = at::empty({pages, key.size(1), 16}, key.options().dtype(at::kFloat));
+@@ -2291,21 +2307,23 @@ at::Tensor strategy_prefill_scales(const at::Tensor& key, const at::Tensor& valu
+         (GM_ADDR)key.const_data_ptr(), (GM_ADDR)value.const_data_ptr(),
+         (GM_ADDR)slots.const_data_ptr(), (GM_ADDR)output.mutable_data_ptr(),
+         key.size(0), key.size(1), key.size(2), 128, code,
+-        key.stride(0), key.stride(1), value.stride(0), value.stride(1));
++        key.stride(0), key.stride(1), value.stride(0), value.stride(1), center_data);
+     return output;
+ }
+ 
+ void strategy_scatter_kv(const at::Tensor& key, const at::Tensor& value,
+     at::Tensor& keys, at::Tensor& values, const at::Tensor& slots,
+-    const at::Tensor& offsets, const at::Tensor& scales, int64_t code) {
++    const at::Tensor& offsets, const at::Tensor& scales, int64_t code, bool finite_fp4,
++    const std::optional<at::Tensor>& center) {
+     check_strategy_views(key, value, slots, code);
++    auto center_data = checked_key_center(key, center);
+     TORCH_CHECK(keys.device() == key.device() && values.device() == key.device()
+         && keys.scalar_type() == at::kByte && values.scalar_type() == at::kByte
+         && keys.is_contiguous() && values.is_contiguous()
+         && offsets.device() == key.device() && offsets.scalar_type() == at::kInt
+         && offsets.is_contiguous() && scales.device() == key.device()
+         && scales.scalar_type() == at::kFloat && scales.is_contiguous()
+-        && scales.dim() == 2 && scales.size(0) == offsets.numel() && scales.size(1) == key.size(1),
++        && valid_strategy_scales(scales, offsets.numel(), key.size(1)),
+         "strategy metadata must describe physical byte pages on the input NPU");
+     if (!key.size(0)) return;
+     const c10::DeviceGuard guard(key.device());
+@@ -2315,14 +2333,16 @@ void strategy_scatter_kv(const at::Tensor& key, const at::Tensor& value,
+         (GM_ADDR)keys.mutable_data_ptr(), (GM_ADDR)values.mutable_data_ptr(),
+         (GM_ADDR)slots.const_data_ptr(), (GM_ADDR)offsets.const_data_ptr(), (GM_ADDR)scales.const_data_ptr(),
+         key.size(0), key.size(1), key.size(2), 128, code,
+-        key.stride(0), key.stride(1), value.stride(0), value.stride(1), nullptr);
++        key.stride(0), key.stride(1), value.stride(0), value.stride(1), nullptr, finite_fp4, center_data, scales.dim() == 3);
+ }
+ 
+ void strategy_scatter_prefill_vec(const at::Tensor& key, const at::Tensor& value,
+     at::Tensor& keys, at::Tensor& values, const at::Tensor& slots,
+-    const at::Tensor& offsets, const at::Tensor& scales, int64_t code) {
++    const at::Tensor& offsets, const at::Tensor& scales, int64_t code, bool finite_fp4,
++    const std::optional<at::Tensor>& center) {
+     check_strategy_views(key, value, slots, code);
+-    TORCH_CHECK(code <= 2, "SIMD prefill writer requires lossless or FP8");
++    auto center_data = checked_key_center(key, center);
++    TORCH_CHECK(code <= 2 || finite_fp4, "FP4 SIMD prefill requires the finite E2M1 codec");
+     TORCH_CHECK(keys.device() == key.device() && values.device() == key.device()
+         && keys.scalar_type() == at::kByte && values.scalar_type() == at::kByte
+         && keys.dim() == 1 && values.sizes() == keys.sizes()
+@@ -2330,8 +2350,7 @@ void strategy_scatter_prefill_vec(const at::Tensor& key, const at::Tensor& value
+         && offsets.device() == key.device() && offsets.scalar_type() == at::kInt
+         && offsets.is_contiguous() && scales.device() == key.device()
+         && scales.scalar_type() == at::kFloat && scales.is_contiguous()
+-        && scales.dim() == 2 && scales.size(0) == offsets.numel()
+-        && scales.size(1) == key.size(1), "invalid SIMD prefill page metadata");
++        && valid_strategy_scales(scales, offsets.numel(), key.size(1)), "invalid SIMD prefill page metadata");
+     if (!key.size(0)) return;
+     const c10::DeviceGuard guard(key.device());
+     auto stream = c10_npu::getCurrentNPUStream().stream(true);
+@@ -2339,7 +2358,7 @@ void strategy_scatter_prefill_vec(const at::Tensor& key, const at::Tensor& value
+         (GM_ADDR)key.const_data_ptr(), (GM_ADDR)value.const_data_ptr(),
+         (GM_ADDR)keys.mutable_data_ptr(), (GM_ADDR)values.mutable_data_ptr(),
+         (GM_ADDR)slots.const_data_ptr(), (GM_ADDR)offsets.const_data_ptr(), (GM_ADDR)scales.const_data_ptr(),
+-        key.size(0), key.size(1), code, key.stride(0), key.stride(1), value.stride(0), value.stride(1));
++        key.size(0), key.size(1), code, key.stride(0), key.stride(1), value.stride(0), value.stride(1), center_data, scales.dim() == 3);
+ }
+ 
+ void strategy_scatter_codes(const at::Tensor& key, const at::Tensor& value,
+@@ -2363,14 +2382,23 @@ void strategy_scatter_codes(const at::Tensor& key, const at::Tensor& value,
+         (GM_ADDR)keys.mutable_data_ptr(), (GM_ADDR)values.mutable_data_ptr(),
+         (GM_ADDR)slots.const_data_ptr(), (GM_ADDR)offsets.const_data_ptr(), (GM_ADDR)scales.const_data_ptr(),
+         key.size(0), key.size(1), key.size(2), 128, 4,
+-        key.stride(0), key.stride(1), value.stride(0), value.stride(1), (GM_ADDR)formats.const_data_ptr());
++        key.stride(0), key.stride(1), value.stride(0), value.stride(1), (GM_ADDR)formats.const_data_ptr(), false, nullptr, false);
+ }
+ 
+ void strategy_rope_scatter(at::Tensor& query, const at::Tensor& key, const at::Tensor& value,
+     const at::Tensor& positions, const at::Tensor& cos_sin, at::Tensor& keys, at::Tensor& values,
+     const at::Tensor& slots, const at::Tensor& formats, const at::Tensor& offsets,
+-    const at::Tensor& scales) {
++    const at::Tensor& scales, bool finite_fp4, const std::optional<at::Tensor>& center,
++    const std::optional<at::Tensor>& tail_keys, const std::optional<at::Tensor>& tail_values) {
+     check_strategy_views(key, value, slots, 0);
++    auto center_data = checked_key_center(key, center);
++    TORCH_CHECK(tail_keys.has_value() == tail_values.has_value(), "both residual tails are required");
++    if (tail_keys) {
++        for (const auto* tail : {&*tail_keys, &*tail_values})
++            TORCH_CHECK(tail->device() == key.device() && tail->scalar_type() == at::kBFloat16
++                && tail->is_contiguous() && tail->numel() == key.size(1) * 128 * 128,
++                "residual tails must be contiguous BF16 [kv_heads, 128, 128]");
++    }
+     TORCH_CHECK(query.device() == key.device() && query.scalar_type() == at::kBFloat16
+         && query.dim() == 3 && query.size(0) == 1 && key.size(0) == 1
+         && query.size(2) == 128 && query.is_contiguous() && key.is_contiguous() && value.is_contiguous()
+@@ -2386,21 +2414,23 @@ void strategy_rope_scatter(at::Tensor& query, const at::Tensor& key, const at::T
+         (GM_ADDR)keys.mutable_data_ptr(), (GM_ADDR)values.mutable_data_ptr(),
+         (GM_ADDR)slots.const_data_ptr(), (GM_ADDR)formats.const_data_ptr(), (GM_ADDR)offsets.const_data_ptr(),
+         query.size(1), key.size(1), 128, 128, 0, cos_sin.scalar_type() == at::kFloat,
+-        (GM_ADDR)scales.const_data_ptr());
++        (GM_ADDR)scales.const_data_ptr(), finite_fp4, center_data, scales.dim() == 3,
++        tail_keys ? (GM_ADDR)tail_keys->mutable_data_ptr() : nullptr,
++        tail_values ? (GM_ADDR)tail_values->mutable_data_ptr() : nullptr);
+ }
+ 
+ }  // namespace psp_kv_ascend_native
+ 
+ TORCH_LIBRARY(psp_kv_ascend_native, m) {
+     m.def("strategy_scatter_prefill_vec(Tensor key, Tensor value, Tensor(a!) keys, Tensor(b!) values, "
+-          "Tensor slots, Tensor offsets, Tensor scales, int code) -> ()");
+-    m.def("strategy_prefill_scales(Tensor key, Tensor value, Tensor slots, int code) -> Tensor");
++          "Tensor slots, Tensor offsets, Tensor scales, int code, bool finite_fp4=False, Tensor? center=None) -> ()");
++    m.def("strategy_prefill_scales(Tensor key, Tensor value, Tensor slots, int code, Tensor? center=None) -> Tensor");
+     m.def("strategy_scatter_kv(Tensor key, Tensor value, Tensor(a!) keys, Tensor(b!) values, "
+-          "Tensor slots, Tensor offsets, Tensor scales, int code) -> ()");
++          "Tensor slots, Tensor offsets, Tensor scales, int code, bool finite_fp4=False, Tensor? center=None) -> ()");
+     m.def("strategy_scatter_codes(Tensor key, Tensor value, Tensor(a!) keys, Tensor(b!) values, "
+           "Tensor slots, Tensor formats, Tensor offsets, Tensor scales) -> ()");
+     m.def("strategy_rope_scatter(Tensor(a!) query, Tensor key, Tensor value, Tensor positions, Tensor cos_sin, "
+-          "Tensor(b!) keys, Tensor(c!) values, Tensor slots, Tensor formats, Tensor offsets, Tensor scales) -> ()");
++          "Tensor(b!) keys, Tensor(c!) values, Tensor slots, Tensor formats, Tensor offsets, Tensor scales, bool finite_fp4=False, Tensor? center=None, Tensor(d!)? tail_keys=None, Tensor(e!)? tail_values=None) -> ()");
+     m.def("gather_paged_bf16_vec_out(Tensor key_cache, Tensor value_cache, Tensor block_tables, "
+           "Tensor context_lens, Tensor formats, Tensor offsets, Tensor scales, Tensor e4, Tensor e5, "
+           "Tensor permutation, int generation, int heads, int head_dim, int block_size, "
+diff --git a/ascend/native/pspkv_rope.h b/ascend/native/pspkv_rope.h
+index 6251b06..7162981 100644
+--- a/ascend/native/pspkv_rope.h
++++ b/ascend/native/pspkv_rope.h
+@@ -11,7 +11,8 @@ __global__ __vector__ void PspkvRopeScatter(
+     GM_ADDR cos_sin, GM_ADDR key_cache, GM_ADDR value_cache, GM_ADDR slots,
+     GM_ADDR formats, GM_ADDR offsets, uint32_t q_heads, uint32_t kv_heads,
+     uint32_t dimension, uint32_t block_size, uint32_t generation,
+-    uint32_t cos_float, GM_ADDR scales) {
++    uint32_t cos_float, GM_ADDR scales, bool finite_fp4, GM_ADDR centers,
++    bool channel_scaled, GM_ADDR tail_keys, GM_ADDR tail_values) {
+   AscendC::GlobalTensor<bfloat16_t> q, k;
+   AscendC::GlobalTensor<uint8_t> v, keys, values, codes;
+   AscendC::GlobalTensor<int64_t> position, slot;
+@@ -30,8 +31,11 @@ __global__ __vector__ void PspkvRopeScatter(
+   byte_offsets.SetGlobalBuffer(reinterpret_cast<__gm__ int32_t*>(offsets));
+   AscendC::TPipe pipe;
+   AscendC::TBuf<AscendC::TPosition::VECCALC> raw_buffer, cos_raw_buffer,
+-      input_buffer, cos_buffer, temp_buffer, result_buffer, encoded_buffer;
++      input_buffer, cos_buffer, temp_buffer, result_buffer, encoded_buffer,
++      center_buffer;
+   pipe.InitBuffer(raw_buffer, dimension * 2);
++  pipe.InitBuffer(center_buffer, dimension * 4);
++  auto center = center_buffer.Get<float>();
+   pipe.InitBuffer(cos_raw_buffer, dimension * 2);
+   pipe.InitBuffer(input_buffer, dimension * 4);
+   pipe.InitBuffer(cos_buffer, dimension * 4);
+@@ -94,6 +98,7 @@ __global__ __vector__ void PspkvRopeScatter(
+       if (is_query) {
+         AscendC::DataCopy(q[head * dimension], raw, dimension);
+       } else {
++        PspkvStoreTail(raw, tail_keys, head, position.GetValue(0));
+         if constexpr (Aligned) {
+           const uint32_t row_bytes = code == 0   ? dimension * 2
+                                      : code == 3 ? dimension / 2
+@@ -106,15 +111,25 @@ __global__ __vector__ void PspkvRopeScatter(
+           } else {
+             AscendC::Cast(input, raw, AscendC::RoundMode::CAST_NONE, dimension);
+             pipe_barrier(PIPE_V);
+-            AscendC::Muls(
+-                input, input,
+-                1.0f / scale_table.GetValue(physical * kv_heads + head),
+-                dimension);
++            if (centers != nullptr) {
++              PspkvLoadCenter(center, centers, head);
++              PspkvSubtractCenter(input, center, 1);
++            }
++            if (channel_scaled) {
++              PspkvLoadCenter(center, scales, head * 2);
++              PspkvDivideRows(input, center, 1);
++            } else
++              AscendC::Muls(
++                  input, input,
++                  1.0f / scale_table.GetValue(physical * kv_heads + head),
++                  dimension);
+             pipe_barrier(PIPE_ALL);
+             for (uint32_t d = 0; d < dimension; d += code == 3 ? 2 : 1) {
+-              uint8_t byte = StrategyEncode(input.GetValue(d), code);
++              uint8_t byte =
++                  StrategyEncode(input.GetValue(d), code, finite_fp4);
+               if (code == 3)
+-                byte |= StrategyEncode(input.GetValue(d + 1), code) << 4;
++                byte |= StrategyEncode(input.GetValue(d + 1), code, finite_fp4)
++                        << 4;
+               encoded.SetValue(code == 3 ? d / 2 : d, byte);
+             }
+             pipe_barrier(PIPE_ALL);
+@@ -143,20 +158,27 @@ __global__ __vector__ void PspkvRopeScatter(
+         AscendC::DataCopy(raw.ReinterpretCast<uint8_t>(),
+                           v[head * dimension * 2], dimension * 2);
+         pipe_barrier(PIPE_ALL);
++        PspkvStoreTail(raw, tail_values, head, position.GetValue(0));
+         if (code == 0) {
+           AscendC::DataCopy(values[base], raw.ReinterpretCast<uint8_t>(),
+                             row_bytes);
+         } else {
+           AscendC::Cast(input, raw, AscendC::RoundMode::CAST_NONE, dimension);
+           pipe_barrier(PIPE_V);
+-          AscendC::Muls(input, input,
+-                        1.0f / scale_table.GetValue(physical * kv_heads + head),
+-                        dimension);
++          if (channel_scaled) {
++            PspkvLoadCenter(center, scales, head * 2 + 1);
++            PspkvDivideRows(input, center, 1);
++          } else
++            AscendC::Muls(
++                input, input,
++                1.0f / scale_table.GetValue(physical * kv_heads + head),
++                dimension);
+           pipe_barrier(PIPE_ALL);
+           for (uint32_t d = 0; d < dimension; d += code == 3 ? 2 : 1) {
+-            uint8_t byte = StrategyEncode(input.GetValue(d), code);
++            uint8_t byte = StrategyEncode(input.GetValue(d), code, finite_fp4);
+             if (code == 3)
+-              byte |= StrategyEncode(input.GetValue(d + 1), code) << 4;
++              byte |= StrategyEncode(input.GetValue(d + 1), code, finite_fp4)
++                      << 4;
+             encoded.SetValue(code == 3 ? d / 2 : d, byte);
+           }
+           pipe_barrier(PIPE_ALL);
+diff --git a/ascend/native/pspkv_strategy.h b/ascend/native/pspkv_strategy.h
+index d91d667..1e62518 100644
+--- a/ascend/native/pspkv_strategy.h
++++ b/ascend/native/pspkv_strategy.h
+@@ -1,15 +1,27 @@
+ // SPDX-License-Identifier: Apache-2.0
+ // SPDX-FileCopyrightText: Copyright contributors to the vLLM project
+ #pragma once
++#include "pspkv_center.h"
+ 
+ // Opt-in develop-compatible codecs. The legacy reference remains unchanged.
+-__aicore__ inline uint8_t StrategyEncode(float value, uint32_t code) {
++__aicore__ inline uint8_t StrategyEncode(float value, uint32_t code,
++                                         bool finite_fp4 = false) {
+   union {
+     float f;
+     uint32_t u;
+   } bits;
+   bits.f = value;
+   if (code == 3) {
++    if (finite_fp4) {
++      if ((bits.u & 0x7fffffffU) > 0x7f800000U) return 0;
++      const float magnitude = value < 0 ? -value : value;
++      const float midpoints[7] = {.25f, .75f, 1.25f, 1.75f, 2.5f, 3.5f, 5.f};
++      uint8_t result = 0;
++      for (uint32_t i = 0; i < 7; ++i)
++        if (magnitude > midpoints[i] || (magnitude == midpoints[i] && (i & 1)))
++          result = i + 1;
++      return result | ((bits.u >> 28) & 8);
++    }
+     const uint8_t old = EncodeE2M1(bits.u);
+     return (old & 7) == 6 ? static_cast<uint8_t>((old & 8) | 5) : old;
+   }
+@@ -44,7 +56,8 @@ __global__ __vector__ void PspkvStrategyScatter(
+     GM_ADDR key, GM_ADDR value, GM_ADDR key_cache, GM_ADDR value_cache,
+     GM_ADDR slots, GM_ADDR offsets, GM_ADDR scales, uint32_t tokens,
+     uint32_t heads, uint32_t dim, uint32_t block_size, uint32_t code,
+-    uint32_t kt, uint32_t kh, uint32_t vt, uint32_t vh, GM_ADDR formats) {
++    uint32_t kt, uint32_t kh, uint32_t vt, uint32_t vh, GM_ADDR formats,
++    bool finite_fp4, GM_ADDR centers, bool channel_scaled) {
+   AscendC::GlobalTensor<bfloat16_t> k, v;
+   AscendC::GlobalTensor<uint8_t> ko, vo;
+   AscendC::GlobalTensor<int64_t> slot;
+@@ -61,10 +74,13 @@ __global__ __vector__ void PspkvStrategyScatter(
+   offset.SetGlobalBuffer(reinterpret_cast<__gm__ int32_t*>(offsets));
+   scale.SetGlobalBuffer(reinterpret_cast<__gm__ float*>(scales));
+   AscendC::TPipe pipe;
+-  AscendC::TBuf<AscendC::TPosition::VECCALC> rawBuf, floatBuf, encodedBuf;
++  AscendC::TBuf<AscendC::TPosition::VECCALC> rawBuf, floatBuf, encodedBuf,
++      centerBuf;
+   pipe.InitBuffer(rawBuf, dim * 2);
+   pipe.InitBuffer(floatBuf, dim * 4);
+   pipe.InitBuffer(encodedBuf, dim * 2);
++  pipe.InitBuffer(centerBuf, dim * 4);
++  auto center = centerBuf.Get<float>();
+   auto raw = rawBuf.Get<bfloat16_t>();
+   auto real = floatBuf.Get<float>();
+   auto encoded = encodedBuf.Get<uint8_t>();
+@@ -94,13 +110,23 @@ __global__ __vector__ void PspkvStrategyScatter(
+     } else {
+       AscendC::Cast(real, raw, AscendC::RoundMode::CAST_NONE, dim);
+       pipe_barrier(PIPE_V);
+-      AscendC::Muls(real, real, 1.0f / scale.GetValue(block * heads + head),
+-                    dim);
++      if (centers != nullptr && stream == 0) {
++        PspkvLoadCenter(center, centers, head);
++        PspkvSubtractCenter(real, center, 1);
++      }
++      if (channel_scaled) {
++        PspkvLoadCenter(center, scales, head * 2 + stream);
++        PspkvDivideRows(real, center, 1);
++      } else {
++        AscendC::Muls(real, real, 1.0f / scale.GetValue(block * heads + head),
++                      dim);
++      }
+       pipe_barrier(PIPE_ALL);
+       for (uint32_t d = 0; d < dim; d += row_code == 3 ? 2 : 1) {
+-        uint8_t result = StrategyEncode(real.GetValue(d), row_code);
++        uint8_t result = StrategyEncode(real.GetValue(d), row_code, finite_fp4);
+         if (row_code == 3)
+-          result |= StrategyEncode(real.GetValue(d + 1), row_code) << 4;
++          result |= StrategyEncode(real.GetValue(d + 1), row_code, finite_fp4)
++                    << 4;
+         encoded.SetValue(row_code == 3 ? d / 2 : d, result);
+       }
+       pipe_barrier(PIPE_ALL);
+@@ -115,7 +141,7 @@ __global__ __vector__ void PspkvStrategyScatter(
+ __global__ __vector__ void PspkvStrategyScales(
+     GM_ADDR key, GM_ADDR value, GM_ADDR slots, GM_ADDR scales, uint32_t tokens,
+     uint32_t heads, uint32_t dim, uint32_t block_size, uint32_t code,
+-    uint32_t kt, uint32_t kh, uint32_t vt, uint32_t vh) {
++    uint32_t kt, uint32_t kh, uint32_t vt, uint32_t vh, GM_ADDR centers) {
+   AscendC::GlobalTensor<bfloat16_t> k, v;
+   AscendC::GlobalTensor<int64_t> slot;
+   AscendC::GlobalTensor<float> scale;
+@@ -125,11 +151,13 @@ __global__ __vector__ void PspkvStrategyScales(
+   scale.SetGlobalBuffer(reinterpret_cast<__gm__ float*>(scales));
+   AscendC::TPipe pipe;
+   AscendC::TBuf<AscendC::TPosition::VECCALC> rawBuf, floatBuf, reduceBuf,
+-      workBuf;
++      workBuf, centerBuf;
+   pipe.InitBuffer(rawBuf, block_size * dim * 2);
+   pipe.InitBuffer(floatBuf, block_size * dim * 4);
+   pipe.InitBuffer(reduceBuf, 64);
+   pipe.InitBuffer(workBuf, 2048);
++  pipe.InitBuffer(centerBuf, dim * 4);
++  auto center = centerBuf.Get<float>();
+   auto raw = rawBuf.Get<bfloat16_t>();
+   auto real = floatBuf.Get<float>();
+   auto reduced = reduceBuf.Get<float>();
+@@ -155,6 +183,10 @@ __global__ __vector__ void PspkvStrategyScales(
+       pipe_barrier(PIPE_ALL);
+       AscendC::Cast(real, raw, AscendC::RoundMode::CAST_NONE, valid * dim);
+       pipe_barrier(PIPE_V);
++      if (centers != nullptr && stream == 0) {
++        PspkvLoadCenter(center, centers, head);
++        PspkvSubtractCenter(real, center, valid);
++      }
+       AscendC::Abs(real, real, valid * dim);
+       pipe_barrier(PIPE_V);
+       AscendC::ReduceMax(reduced, real, work, valid * dim, false);
+diff --git a/ascend/native/pspkv_tiled.h b/ascend/native/pspkv_tiled.h
+index ad66aae..c65922c 100644
+--- a/ascend/native/pspkv_tiled.h
++++ b/ascend/native/pspkv_tiled.h
+@@ -2,6 +2,7 @@
+ // SPDX-FileCopyrightText: Copyright contributors to the vLLM project
+ 
+ #pragma once
++#include "pspkv_center.h"
+ 
+ // Included after the reference codecs in pspkv_fp8.asc. All working storage is
+ // private to one AIV. Tables and the transpose map are loaded once, not per
+@@ -13,22 +14,26 @@ class PspkvTileDecoder {
+   __aicore__ inline void Init(AscendC::TPipe& pipe, uint32_t dim, GM_ADDR e4,
+                               GM_ADDR e5, GM_ADDR permutation,
+                               bool pair_lut = false, bool no_transpose = false,
+-                              bool strict_sync = false) {
++                              bool strict_sync = false,
++                              uint32_t tile_rows = PSPKV_TILE) {
+     strict_pipeline = strict_sync;
+     dimension = dim;
+-    count = PSPKV_TILE * dim;
++    count = tile_rows * dim;
+     fp4_from_gm = pair_lut;
+     if (pair_lut)
+       fp4_global.SetGlobalBuffer(reinterpret_cast<__gm__ float*>(permutation) +
+-                                 count);
++                                 PSPKV_TILE * dim);
+     pipe.InitBuffer(inputBuffer, count);
+     pipe.InitBuffer(halfBuffer, count * 2);
+     pipe.InitBuffer(indexBuffer, count * 4);
+     pipe.InitBuffer(decodedBuffer, count * 4);
+-    pipe.InitBuffer(transposedBuffer, count * 4);
++    pipe.InitBuffer(transposedBuffer, no_transpose ? 512 * 4 : count * 4);
+     pipe.InitBuffer(permutationBuffer, no_transpose ? 32 : count * 4);
+     pipe.InitBuffer(tableBuffer, 1024 * 4);
+     pipe.InitBuffer(outputBuffer, count * 2);
++    pipe.InitBuffer(roundedTableBuffer, 256 * 4);
++    pipe.InitBuffer(channelScaleBuffer, 128 * 4);
++    pipe.InitBuffer(channelCenterBuffer, 128 * 4);
+     bytes = inputBuffer.Get<uint8_t>();
+     halves = halfBuffer.Get<half>();
+     indices = indexBuffer.Get<int32_t>();
+@@ -37,6 +42,9 @@ class PspkvTileDecoder {
+     permutationLocal = permutationBuffer.Get<uint32_t>();
+     table = tableBuffer.Get<float>();
+     bf16 = outputBuffer.Get<bfloat16_t>();
++    roundedTable = roundedTableBuffer.Get<float>();
++    channelScale = channelScaleBuffer.Get<float>();
++    channelCenter = channelCenterBuffer.Get<float>();
+     AscendC::GlobalTensor<float> e4Global, e5Global;
+     AscendC::GlobalTensor<uint32_t> permutationGlobal;
+     e4Global.SetGlobalBuffer(reinterpret_cast<__gm__ float*>(e4));
+@@ -180,12 +188,141 @@ class PspkvTileDecoder {
+     return bf16;
+   }
+ 
++  // Cube consumes BF16 directly. Fold scaling and rounding into a 256-entry
++  // page/head LUT, amortized across the four 32-token tiles of a physical page.
++  // FP4 indexes packed BF16 pairs, avoiding per-element nibble expansion.
++  __aicore__ inline AscendC::LocalTensor<bfloat16_t> LoadRounded(
++      AscendC::GlobalTensor<uint8_t>& source, uint32_t base, uint8_t code,
++      float scale, uint32_t token, uint32_t block_size) {
++    if (code == 0) {
++      if (strict_pipeline) {
++        event_t event = static_cast<event_t>(
++            GetTPipePtr()->FetchEventID(AscendC::HardEvent::MTE3_MTE2));
++        AscendC::SetFlag<AscendC::HardEvent::MTE3_MTE2>(event);
++        AscendC::WaitFlag<AscendC::HardEvent::MTE3_MTE2>(event);
++      }
++      AscendC::DataCopy(bf16.ReinterpretCast<uint8_t>(),
++                        source[base + token * dimension * 2], count * 2);
++      pipe_barrier(PIPE_ALL);
++      CopyReady();
++      if (strict_pipeline) {
++        event_t event = static_cast<event_t>(
++            GetTPipePtr()->FetchEventID(AscendC::HardEvent::MTE2_MTE3));
++        AscendC::SetFlag<AscendC::HardEvent::MTE2_MTE3>(event);
++        AscendC::WaitFlag<AscendC::HardEvent::MTE2_MTE3>(event);
++      }
++      return bf16;
++    }
++    if (code == 3 && !fp4_initialized) {
++      if (fp4_from_gm) {
++        AscendC::DataCopy(table[512], fp4_global, 512);
++      } else {
++        for (uint32_t byte = 0; byte < 256; ++byte) {
++          table.SetValue(512 + byte * 2, DecodeFP4(byte & 15));
++          table.SetValue(513 + byte * 2, DecodeFP4(byte >> 4));
++        }
++      }
++      pipe_barrier(PIPE_ALL);
++      CopyReady();
++      fp4_initialized = true;
++    }
++    if (rounded_code != code || rounded_scale != scale) {
++      const uint32_t entries = code == 3 ? 512 : 256;
++      const uint32_t start = code == 3 ? 512 : code == 2 ? 256 : 0;
++      AscendC::Muls(transposed, table[start], scale, entries);
++      pipe_barrier(PIPE_V);
++      AscendC::Cast(bf16, transposed, AscendC::RoundMode::CAST_RINT, entries);
++      pipe_barrier(PIPE_V);
++      if (code == 3) {
++        AscendC::Copy(roundedTable.ReinterpretCast<uint16_t>(),
++                      bf16.ReinterpretCast<uint16_t>(), 128, 4, {1, 1, 8, 8});
++      } else {
++        AscendC::Cast(roundedTable, bf16, AscendC::RoundMode::CAST_NONE,
++                      entries);
++      }
++      pipe_barrier(PIPE_V);
++      rounded_code = code;
++      rounded_scale = scale;
++    }
++    const uint32_t elements = code == 3 ? count / 2 : count;
++    AscendC::DataCopy(
++        bytes, source[base + token * (code == 3 ? dimension / 2 : dimension)],
++        elements);
++    pipe_barrier(PIPE_ALL);
++    CopyReady();
++    AscendC::Cast(halves, bytes, AscendC::RoundMode::CAST_NONE, elements);
++    pipe_barrier(PIPE_V);
++    AscendC::Cast(indices, halves, AscendC::RoundMode::CAST_RINT, elements);
++    pipe_barrier(PIPE_V);
++    auto offsets = indices.ReinterpretCast<uint32_t>();
++    AscendC::ShiftLeft(offsets, offsets, static_cast<uint32_t>(2), elements);
++    pipe_barrier(PIPE_V);
++    if (code == 3) {
++      AscendC::Gather(bf16.ReinterpretCast<uint32_t>(),
++                      roundedTable.ReinterpretCast<uint32_t>(), offsets, 0,
++                      elements);
++    } else {
++      AscendC::Gather(decoded, roundedTable, offsets, 0, elements);
++      pipe_barrier(PIPE_V);
++      uint64_t selected = 0;
++      // BF16 occupies the upper half of each already-rounded FP32 LUT entry.
++      AscendC::GatherMask(
++          bf16.ReinterpretCast<uint16_t>(), decoded.ReinterpretCast<uint16_t>(),
++          static_cast<uint8_t>(2), true, count * 2, {1, 1, 8, 0}, selected);
++    }
++    pipe_barrier(PIPE_V);
++    return bf16;
++  }
++
+   __aicore__ inline void RoundInPlace(AscendC::LocalTensor<float> values) {
+     Round(values);
+     AscendC::Cast(values, bf16, AscendC::RoundMode::CAST_NONE, count);
+     pipe_barrier(PIPE_V);
+   }
+ 
++  __aicore__ inline AscendC::LocalTensor<bfloat16_t> LoadChannelRounded(
++      AscendC::GlobalTensor<uint8_t>& source, uint32_t base, uint8_t code,
++      GM_ADDR scales, uint32_t head_stream, uint32_t token, uint32_t block_size,
++      GM_ADDR key_center = nullptr) {
++    auto raw = LoadRounded(source, base, code, 1.0f, token, block_size);
++    if (code == 0) return raw;
++    AscendC::Cast(decoded, raw, AscendC::RoundMode::CAST_NONE, count);
++    pipe_barrier(PIPE_V);
++    if (channel_head != head_stream) {
++      PspkvLoadCenter(channelScale, scales, head_stream);
++      channel_head = head_stream;
++    }
++    PspkvMultiplyRows(decoded, channelScale, count / dimension);
++    if (key_center != nullptr) {
++      if (center_head != head_stream / 2) {
++        PspkvLoadCenter(channelCenter, key_center, head_stream / 2);
++        center_head = head_stream / 2;
++      }
++      PspkvAddRows(decoded, channelCenter, count / dimension);
++    }
++    return Round(decoded);
++  }
++
++  __aicore__ inline void OverlayTail(GM_ADDR tail, uint32_t head,
++                                     uint32_t source_token,
++                                     uint32_t destination_token,
++                                     uint32_t rows) {
++    AscendC::GlobalTensor<bfloat16_t> source;
++    source.SetGlobalBuffer(reinterpret_cast<__gm__ bfloat16_t*>(tail));
++    event_t writable = static_cast<event_t>(
++        GetTPipePtr()->FetchEventID(AscendC::HardEvent::V_MTE2));
++    AscendC::SetFlag<AscendC::HardEvent::V_MTE2>(writable);
++    AscendC::WaitFlag<AscendC::HardEvent::V_MTE2>(writable);
++    AscendC::DataCopy(bf16[destination_token * dimension],
++                      source[(head * 128 + source_token) * dimension],
++                      rows * dimension);
++    CopyReady();
++    event_t copied = static_cast<event_t>(
++        GetTPipePtr()->FetchEventID(AscendC::HardEvent::MTE2_MTE3));
++    AscendC::SetFlag<AscendC::HardEvent::MTE2_MTE3>(copied);
++    AscendC::WaitFlag<AscendC::HardEvent::MTE2_MTE3>(copied);
++  }
++
+   __aicore__ inline AscendC::LocalTensor<float> DotProducts(
+       AscendC::LocalTensor<float> query, AscendC::LocalTensor<float> keys,
+       AscendC::LocalTensor<float> partials) {
+@@ -269,15 +406,20 @@ class PspkvTileDecoder {
+   bool strict_pipeline = false;
+   bool fp4_initialized = false;
+   bool fp4_from_gm = false;
++  uint8_t rounded_code = 255;
++  float rounded_scale = 0;
++  uint32_t channel_head = 0xffffffffU, center_head = 0xffffffffU;
+   AscendC::GlobalTensor<float> fp4_global;
+   AscendC::TBuf<AscendC::TPosition::VECCALC> inputBuffer, halfBuffer,
+       indexBuffer, decodedBuffer, transposedBuffer, permutationBuffer,
+-      tableBuffer, outputBuffer;
++      tableBuffer, outputBuffer, roundedTableBuffer, channelScaleBuffer,
++      channelCenterBuffer;
+   AscendC::LocalTensor<uint8_t> bytes;
+   AscendC::LocalTensor<half> halves;
+   AscendC::LocalTensor<int32_t> indices;
+   AscendC::LocalTensor<uint32_t> permutationLocal;
+-  AscendC::LocalTensor<float> decoded, transposed, table;
++  AscendC::LocalTensor<float> decoded, transposed, table, roundedTable,
++      channelScale, channelCenter;
+ };
+ 
+ #ifndef PSPKV_TILE_DECODER_ONLY
+diff --git a/ascend/native/pspkv_vector_encode.h b/ascend/native/pspkv_vector_encode.h
+index ee96489..34387d8 100644
+--- a/ascend/native/pspkv_vector_encode.h
++++ b/ascend/native/pspkv_vector_encode.h
+@@ -1,6 +1,7 @@
+ // SPDX-License-Identifier: Apache-2.0
+ // SPDX-FileCopyrightText: Copyright contributors to the vLLM project
+ #pragma once
++#include "pspkv_center.h"
+ 
+ // 910B has no native float-to-FP8 conversion. Encode the normal and gradual
+ // underflow paths in SIMD, including RNE ties, finite saturation and NaNs.
+@@ -22,6 +23,10 @@ class PspkvVectorEncoder {
+   }
+ 
+   __aicore__ inline void Encode(uint32_t code) {
++    if (code == 3) {
++      EncodeFiniteFP4();
++      return;
++    }
+     const uint32_t mantissa = code == 2 ? 2 : 3;
+     const uint32_t bias = code == 2 ? 15 : 7;
+     const uint32_t shift = 23 - mantissa;
+@@ -95,6 +100,77 @@ class PspkvVectorEncoder {
+   AscendC::LocalTensor<uint8_t> bytes;
+ 
+  private:
++  __aicore__ inline void EncodeFiniteFP4() {
++    auto magnitude = magBuf.Get<uint32_t>();
++    auto result = resultBuf.Get<float>();
++    auto mask = maskBuf.Get<uint8_t>();
++    auto integer = integerBuf.Get<int32_t>();
++    auto offsets = workBuf.Get<uint32_t>();
++    auto even = subBuf.Get<uint32_t>();
++    auto odd = magBuf.Get<uint32_t>();
++    auto halves = halfBuf.Get<half>();
++    AscendC::ShiftLeft(magnitude, real.ReinterpretCast<uint32_t>(),
++                       static_cast<uint32_t>(1), count);
++    pipe_barrier(PIPE_V);
++    AscendC::ShiftRight(magnitude, magnitude, static_cast<uint32_t>(1), count);
++    AscendC::Duplicate(result, 0.0f, count);
++    pipe_barrier(PIPE_V);
++    const float midpoints[7] = {.25f, .75f, 1.25f, 1.75f, 2.5f, 3.5f, 5.f};
++    for (uint32_t i = 0; i < 7; ++i) {
++      AscendC::Compares(mask, magnitude.ReinterpretCast<float>(), midpoints[i],
++                        i & 1 ? AscendC::CMPMODE::LT : AscendC::CMPMODE::LE,
++                        count);
++      pipe_barrier(PIPE_V);
++      AscendC::Select(result, mask, result,
++                      static_cast<float>(static_cast<int32_t>(i + 1)),
++                      AscendC::SELMODE::VSEL_TENSOR_SCALAR_MODE, count);
++      pipe_barrier(PIPE_V);
++    }
++    AscendC::Compare(mask, magnitude.ReinterpretCast<float>(),
++                     magnitude.ReinterpretCast<float>(), AscendC::CMPMODE::EQ,
++                     count);
++    pipe_barrier(PIPE_V);
++    AscendC::Select(result, mask, result, 0.0f,
++                    AscendC::SELMODE::VSEL_TENSOR_SCALAR_MODE, count);
++    pipe_barrier(PIPE_V);
++    AscendC::ShiftRight(offsets, real.ReinterpretCast<uint32_t>(),
++                        static_cast<uint32_t>(31), count);
++    pipe_barrier(PIPE_V);
++    AscendC::ShiftLeft(offsets, offsets, static_cast<uint32_t>(3), count);
++    pipe_barrier(PIPE_V);
++    AscendC::Cast(subBuf.Get<float>(), offsets.ReinterpretCast<int32_t>(),
++                  AscendC::RoundMode::CAST_NONE, count);
++    pipe_barrier(PIPE_V);
++    AscendC::Select(subBuf.Get<float>(), mask, subBuf.Get<float>(), 0.0f,
++                    AscendC::SELMODE::VSEL_TENSOR_SCALAR_MODE, count);
++    pipe_barrier(PIPE_V);
++    AscendC::Add(result, result, subBuf.Get<float>(), count);
++    pipe_barrier(PIPE_V);
++    AscendC::Cast(integer, result, AscendC::RoundMode::CAST_RINT, count);
++    AscendC::CreateVecIndex(offsets.ReinterpretCast<int32_t>(), 0, count / 2);
++    pipe_barrier(PIPE_V);
++    AscendC::ShiftLeft(offsets, offsets, static_cast<uint32_t>(3), count / 2);
++    pipe_barrier(PIPE_V);
++    AscendC::Gather(even, integer.ReinterpretCast<uint32_t>(), offsets, 0,
++                    count / 2);
++    AscendC::Gather(odd, integer.ReinterpretCast<uint32_t>(), offsets, 4,
++                    count / 2);
++    pipe_barrier(PIPE_V);
++    AscendC::ShiftLeft(odd, odd, static_cast<uint32_t>(4), count / 2);
++    pipe_barrier(PIPE_V);
++    AscendC::Add(even.ReinterpretCast<int32_t>(),
++                 even.ReinterpretCast<int32_t>(),
++                 odd.ReinterpretCast<int32_t>(), count / 2);
++    pipe_barrier(PIPE_V);
++    AscendC::Cast(result, even.ReinterpretCast<int32_t>(),
++                  AscendC::RoundMode::CAST_NONE, count / 2);
++    pipe_barrier(PIPE_V);
++    AscendC::Cast(halves, result, AscendC::RoundMode::CAST_NONE, count / 2);
++    pipe_barrier(PIPE_V);
++    AscendC::Cast(bytes, halves, AscendC::RoundMode::CAST_RINT, count / 2);
++    pipe_barrier(PIPE_ALL);
++  }
++
+   uint32_t count;
+   AscendC::TBuf<AscendC::TPosition::VECCALC> realBuf, magBuf, workBuf,
+       integerBuf, resultBuf, subBuf, halfBuf, byteBuf, maskBuf;
+@@ -106,7 +182,7 @@ __global__ __vector__ void PspkvPrefillScatterVec(
+     GM_ADDR key, GM_ADDR value, GM_ADDR key_cache, GM_ADDR value_cache,
+     GM_ADDR slots, GM_ADDR offsets, GM_ADDR scales, uint32_t tokens,
+     uint32_t heads, uint32_t code, uint32_t kt, uint32_t kh, uint32_t vt,
+-    uint32_t vh) {
++    uint32_t vh, GM_ADDR centers, bool channel_scaled) {
+   constexpr uint32_t rows = 16, dim = 128, count = rows * dim;
+   AscendC::GlobalTensor<bfloat16_t> k, v;
+   AscendC::GlobalTensor<uint8_t> ko, vo;
+@@ -121,8 +197,10 @@ __global__ __vector__ void PspkvPrefillScatterVec(
+   offset.SetGlobalBuffer(reinterpret_cast<__gm__ int32_t*>(offsets));
+   scale.SetGlobalBuffer(reinterpret_cast<__gm__ float*>(scales));
+   AscendC::TPipe pipe;
+-  AscendC::TBuf<AscendC::TPosition::VECCALC> rawBuf;
++  AscendC::TBuf<AscendC::TPosition::VECCALC> rawBuf, centerBuf;
+   pipe.InitBuffer(rawBuf, count * 2);
++  pipe.InitBuffer(centerBuf, dim * 4);
++  auto center = centerBuf.Get<float>();
+   auto raw = rawBuf.Get<bfloat16_t>();
+   PspkvVectorEncoder encoder;
+   encoder.Init(pipe, count);
+@@ -147,7 +225,7 @@ __global__ __vector__ void PspkvPrefillScatterVec(
+         raw, (stream ? v : k)[first * stride + head * (stream ? vh : kh)],
+         copy);
+     pipe_barrier(PIPE_ALL);
+-    const uint32_t row_bytes = code == 0 ? 256 : 128;
++    const uint32_t row_bytes = code == 0 ? 256 : code == 3 ? 64 : 128;
+     const uint32_t base =
+         offset.GetValue(page) + (head * 128 + within) * row_bytes;
+     if (code == 0) {
+@@ -156,11 +234,21 @@ __global__ __vector__ void PspkvPrefillScatterVec(
+     } else {
+       AscendC::Cast(encoder.real, raw, AscendC::RoundMode::CAST_NONE, count);
+       pipe_barrier(PIPE_V);
+-      AscendC::Muls(encoder.real, encoder.real,
+-                    1.0f / scale.GetValue(page * heads + head), count);
++      if (centers != nullptr && stream == 0) {
++        PspkvLoadCenter(center, centers, head);
++        PspkvSubtractCenter(encoder.real, center, rows);
++      }
++      if (channel_scaled) {
++        PspkvLoadCenter(center, scales, head * 2 + stream);
++        PspkvDivideRows(encoder.real, center, rows);
++      } else {
++        AscendC::Muls(encoder.real, encoder.real,
++                      1.0f / scale.GetValue(page * heads + head), count);
++      }
+       pipe_barrier(PIPE_V);
+       encoder.Encode(code);
+-      AscendC::DataCopy((stream ? vo : ko)[base], encoder.bytes, valid * dim);
++      AscendC::DataCopy((stream ? vo : ko)[base], encoder.bytes,
++                        valid * (code == 3 ? dim / 2 : dim));
+     }
+     pipe_barrier(PIPE_ALL);
+   }
+diff --git a/ascend/pipeline_runtime.py b/ascend/pipeline_runtime.py
+index 65d9c82..dd4d86c 100644
+--- a/ascend/pipeline_runtime.py
++++ b/ascend/pipeline_runtime.py
+@@ -7,7 +7,50 @@ import json
+ import os
+ from pathlib import Path
+ 
++import torch
++
+ GRAPH_INPUTS = set()
++_COMPILED_ROPE_IMPL = None
++_COMPILED_ROPE_LOGGED = False
++
++
++def compiled_rope_dispatch(
++    positions: torch.Tensor,
++    query: torch.Tensor,
++    key: torch.Tensor,
++    cos_sin_cache: torch.Tensor,
++    head_size: int,
++    rotary_dim: int,
++    is_neox_style: bool,
++    offsets: torch.Tensor | None = None,
++) -> tuple[torch.Tensor, torch.Tensor]:
++    """Registered custom-op boundary: keep the decode choice outside AOT.
++
++    The isolated plugin registration overlay selects this callable explicitly.
++    A Python model-forward branch alone is frozen by the prefill AOT trace.
++    """
++    global _COMPILED_ROPE_LOGGED
++    from shared_metadata import current_owner
++    from vllm_ascend.ops.rotary_embedding import rope_forward_oot
++
++    function = _COMPILED_ROPE_IMPL or rope_forward_oot
++    result = function(
++        positions,
++        query,
++        key,
++        cos_sin_cache,
++        head_size,
++        rotary_dim,
++        is_neox_style,
++        offsets,
++    )
++    owner = current_owner()
++    if not _COMPILED_ROPE_LOGGED and key.data_ptr() in getattr(
++        owner, "_pspkv_pending_rope", {}
++    ):
++        print("PSPKV_COMPILED_ROPE registered_dispatch_fused=true", flush=True)
++        _COMPILED_ROPE_LOGGED = True
++    return result
+ 
+ 
+ def graph_signature(metadata):
+@@ -133,6 +176,15 @@ def install_graph_bypass():
+             )
+             self._pspkv_ab_seen.add((mode, action))
+         try:
++            if (
++                action == "replay"
++                and os.environ.get("PSPKV_FP4_RESIDUAL_TOKENS") == "128"
++            ):
++                from vllm.v1.attention.backends.psp_kv_ascend_strategy import (
++                    refresh_residual_prefix,
++                )
++
++                refresh_residual_prefix(owner.attn_metadata)
+             return original(self, *args, **kwargs)
+         finally:
+             owner.cudagraph_runtime_mode = runtime_mode
+@@ -147,7 +199,7 @@ def install_deferred_rope():
+     Prefill, other RoPE styles/dtypes and calls outside a real forward keep
+     the plugin implementation. Pending tensors live only on this forward.
+     """
+-    import torch
++    global _COMPILED_ROPE_IMPL
+     import vllm_ascend.ops.rotary_embedding as rotary
+     from shared_metadata import current_owner
+ 
+@@ -253,12 +305,21 @@ def install_deferred_rope():
+     # earlier. Rebinding that function does not change the registered callable.
+     # Intercept the Qwen2 model's decode entry before it invokes that operator.
+     forward._pspkv_deferred = True
++    _COMPILED_ROPE_IMPL = deferred
+     Qwen2Attention.forward = forward
+ 
+ 
+ def consume_deferred_rope(owner, query, key):
+     pending = getattr(owner, "_pspkv_pending_rope", {}) if owner is not None else {}
+     record = pending.pop(key.data_ptr(), None)
++    if (
++        record is None
++        and pending
++        and os.environ.get("PSPKV_ASCEND_COMPILED_ROPE") == "1"
++    ):
++        raise RuntimeError(
++            "compiled RoPE changed deferred key storage before attention"
++        )
+     if record is not None and record[0] != query.data_ptr():
+         raise RuntimeError("deferred RoPE query/key pairing changed")
+     return record
+diff --git a/ascend/run_nvidia_strategies.sh b/ascend/run_nvidia_strategies.sh
+index 46dcf9a..634c856 100644
+--- a/ascend/run_nvidia_strategies.sh
++++ b/ascend/run_nvidia_strategies.sh
+@@ -24,6 +24,13 @@ trap 'exit 143' TERM
+ launch() {
+   local name="$1" port="$2" precision="$3"
+   local vars=() mounts=() attention=() import_path=/vllm-workspace/vllm-ascend
++  if [[ -n "${QUALITY_CONTROL_DIR:-}" ]]; then
++    mkdir -p "$QUALITY_CONTROL_DIR"
++    rm -f "$QUALITY_CONTROL_DIR/disable" "$QUALITY_CONTROL_DIR/plan.json"
++    vars+=(-e PSPKV_QUALITY_CONTROL_DIR=/quality-control)
++    vars+=(-e "PSPKV_CACHE_QUALITY_AUDIT=${CACHE_QUALITY_AUDIT:-0}")
++    mounts+=(-v "$QUALITY_CONTROL_DIR:/quality-control")
++  fi
+   local graph='{"mode":3,"cudagraph_mode":"FULL_DECODE_ONLY","cudagraph_capture_sizes":[1]}'
+   if [[ "$precision" != native ]]; then
+     import_path=/strategy:/workspace/pspkv-src:/vllm-workspace/vllm-ascend
+@@ -39,10 +46,14 @@ launch() {
+     esac
+     local adaptive=0 selected_precision="$precision"
+     if [[ "$precision" == adaptive ]]; then adaptive=1; selected_precision=e4m3; fi
+-    vars=(
++    vars+=(
+       -e PSPKV_NVIDIA_STRATEGIES=1 -e "PSPKV_FORMAT=$generation"
+       -e "PSPKV_PRECISION=$selected_precision" -e "PSPKV_AVG_BYTES=$bytes"
+       -e "PSPKV_ADAPTIVE_PRECISION=$adaptive"
++      -e "PSPKV_FP4_CODEC=${FP4_CODEC:-legacy}"
++      -e "PSPKV_KEY_CENTER=${KEY_CENTER:-0}"
++      -e "PSPKV_SCALE_MODE=${SCALE_MODE:-block}"
++      -e "PSPKV_FP4_RESIDUAL_TOKENS=${FP4_RESIDUAL_TOKENS:-0}"
+       -e "PSPKV_COMPARE_FORMAT=$STRATEGY_FORMAT" -e "PSPKV_COMPARE_PRECISION=$precision"
+       -e PSPKV_COMPARE_OPTIMIZED=1 -e PSPKV_ASCEND_PIPELINE_LEVEL=3
+       -e PSPKV_ASCEND_SHARE_METADATA=1 -e PSPKV_ASCEND_FULL_GRAPH=1
+@@ -52,7 +63,7 @@ launch() {
+       -e PSPKV_ASCEND_NATIVE_LIB=/strategy-native/libpspkv_strategy.so
+     )
+     attention=(--attention-backend PSP_KV --kv-cache-dtype fp8)
+-    mounts=(
++    mounts+=(
+       -v "${NATIVE_LIBRARY_PATH:-$STRATEGY_DIR/../${NATIVE_LIBRARY:-libpspkv_strategy.so}}:/strategy-native/libpspkv_strategy.so:ro"
+       -v "$STRATEGY_OVERLAY/vllm_ascend/platform.py:/vllm-workspace/vllm-ascend/vllm_ascend/platform.py:ro"
+       -v "$STRATEGY_OVERLAY/vllm_ascend/worker/model_runner_v1.py:/vllm-workspace/vllm-ascend/vllm_ascend/worker/model_runner_v1.py:ro"
+@@ -67,6 +78,13 @@ launch() {
+       vars+=(-e PSPKV_ASCEND_CUBE_LIB=/strategy-native/libpspkv_cube.so)
+       mounts+=(-v "$CUBE_LIBRARY_PATH:/strategy-native/libpspkv_cube.so:ro")
+     fi
++    if [[ -f "$STRATEGY_DIR/finite.py" ]]; then
++      mounts+=(-v "$STRATEGY_DIR/finite.py:/workspace/pspkv-src/vllm/v1/attention/backends/psp_kv_ascend_finite.py:ro")
++    fi
++    if [[ -n "${COMPILED_ROPE_PATCH_FILE:-}" ]]; then
++      vars+=(-e PSPKV_ASCEND_COMPILED_ROPE=1)
++      mounts+=(-v "$COMPILED_ROPE_PATCH_FILE:/vllm-workspace/vllm-ascend/vllm_ascend/ops/register_custom_ops.py:ro")
++    fi
+     if [[ "${CANDIDATE_COMPILE_MODE:-0}" == 0 ]]; then
+       graph='{"mode":0,"cudagraph_mode":"FULL_DECODE_ONLY","cudagraph_capture_sizes":[1]}'
+     fi
+@@ -103,6 +121,21 @@ wait_ready() {
+ 
+ run_client() {
+   local mode="$1" output="$2"
++  if [[ -n "${QUALITY_CONTROL_DIR:-}" ]]; then
++    local port="$STRATEGY_BASE_PORT"
++    [[ "$mode" == bf16 ]] || port="$STRATEGY_TEST_PORT"
++    docker run --rm --network host --platform linux/arm64 \
++      -v "$STRATEGY_BUILD:/workspace/pspkv-native-build:ro" \
++      -v "$STRATEGY_DIR:/strategy" -v "$QUALITY_CONTROL_DIR:/quality-control" \
++      --entrypoint /workspace/pspkv-native-build/.venv/bin/python "$STRATEGY_IMAGE" \
++      /strategy/evaluate_cache_quality.py --port "$port" --control /quality-control \
++      --text "/strategy/${QUALITY_TEXT_FILE:-alice.txt}" --windows "${QUALITY_WINDOWS:-3}" \
++      --source-url "${QUALITY_SOURCE_URL:-https://www.gutenberg.org/ebooks/11.txt.utf-8}" \
++      --lengths "${QUALITY_LENGTHS:-135,1024,8192}" \
++      --short-decode-tokens "${QUALITY_SHORT_DECODE_TOKENS:-128}" \
++      --output "/strategy/results/$STRATEGY_FORMAT/$output-quality.json" \
++      > "$STRATEGY_DIR/results/$STRATEGY_FORMAT/$output-quality-client.log" 2>&1
++  fi
+   docker run --rm --network host --platform linux/arm64 \
+     -v "$STRATEGY_BUILD:/workspace/pspkv-native-build:ro" -v "$STRATEGY_DIR:/strategy" \
+     --entrypoint /workspace/pspkv-native-build/.venv/bin/python "$STRATEGY_IMAGE" \
+diff --git a/ascend/serve_initialized_npu.py b/ascend/serve_initialized_npu.py
+index 259698b..7d806b3 100644
+--- a/ascend/serve_initialized_npu.py
++++ b/ascend/serve_initialized_npu.py
+@@ -15,6 +15,11 @@ import torch_npu  # noqa: F401
+ 
+ torch.npu.set_device(0)
+ 
++if os.environ.get("PSPKV_QUALITY_CONTROL_DIR"):
++    from quality_runtime import install
++
++    install()
++
+ if (
+     os.environ.get("PSPKV_COMPARE_GRAPH_AB") == "1"
+     or os.environ.get("PSPKV_ASCEND_FULL_GRAPH") == "1"
+diff --git a/tests/v1/attention/test_psp_kv_ascend_strategy.py b/tests/v1/attention/test_psp_kv_ascend_strategy.py
+index 784d36d..fae5de6 100644
+--- a/tests/v1/attention/test_psp_kv_ascend_strategy.py
++++ b/tests/v1/attention/test_psp_kv_ascend_strategy.py
+@@ -20,6 +20,10 @@ def clean_strategy(monkeypatch):
+         "PSPKV_AVG_K_BYTES",
+         "PSPKV_AVG_V_BYTES",
+         "PSPKV_ADAPTIVE_PRECISION",
++        "PSPKV_FP4_CODEC",
++        "PSPKV_KEY_CENTER",
++        "PSPKV_SCALE_MODE",
++        "PSPKV_FP4_RESIDUAL_TOKENS",
+     ):
+         monkeypatch.delenv(name, raising=False)
+     monkeypatch.setenv("PSPKV_NVIDIA_STRATEGIES", "1")
+@@ -28,6 +32,20 @@ def clean_strategy(monkeypatch):
+     read_strategy.cache_clear()
+ 
+ 
++def test_residual_window_requires_explicit_compatible_profile(monkeypatch):
++    monkeypatch.setenv("PSPKV_FORMAT", "enhanced")
++    monkeypatch.setenv("PSPKV_PRECISION", "fp4")
++    monkeypatch.setenv("PSPKV_FP4_RESIDUAL_TOKENS", "128")
++    with pytest.raises(ValueError, match="residual window requires"):
++        read_strategy()
++    monkeypatch.setenv("PSPKV_FP4_CODEC", "finite")
++    monkeypatch.setenv("PSPKV_SCALE_MODE", "channel")
++    monkeypatch.setenv("PSPKV_STRATEGY_DECODE_PATH", "cube")
++    monkeypatch.setenv("PSPKV_KEY_CENTER", "1")
++    read_strategy.cache_clear()
++    assert read_strategy().residual_tokens == 128
++
++
+ @pytest.mark.parametrize("generation", ("basic", "enhanced", "btkv"))
+ @pytest.mark.parametrize(
+     "precision,element_bytes",
+diff --git a/vllm/v1/attention/backends/psp_kv_ascend_strategy.py b/vllm/v1/attention/backends/psp_kv_ascend_strategy.py
+index 4201c4b..7570bac 100644
+--- a/vllm/v1/attention/backends/psp_kv_ascend_strategy.py
++++ b/vllm/v1/attention/backends/psp_kv_ascend_strategy.py
+@@ -3,8 +3,9 @@
+ 
+ """Opt-in Ascend execution of develop's uniform PSP-KV strategy matrix.
+ 
+-Same four inner precisions and token-major K/V as develop 00b78e9. No RMSE
+-selector, grouped calibration, asymmetric K/V, or BF16 shadow allocation.
++Legacy defaults preserve develop 00b78e9's four precisions and token-major K/V.
++Explicit quality controls enable key centering, finite E2M1, independent K/V
++channel scales and a bounded BF16 residual window. No full BF16 shadow exists.
+ """
+ 
+ import json
+@@ -18,6 +19,8 @@ import torch
+ FORMATS = ("basic", "enhanced", "btkv")
+ PRECISIONS = {"lossless": 0, "e4m3": 1, "e5m2": 2, "fp4": 3}
+ STATES = {}
++KEY_CENTERS = {}
++RESIDUAL_STATES: dict[tuple[int, int], "ResidualState"] = {}
+ 
+ 
+ @lru_cache(maxsize=1)
+@@ -34,15 +37,20 @@ def causal_mask(device):
+     return torch.ones((2048, 2048), dtype=torch.bool).triu(1).to(device)
+ 
+ 
+-@lru_cache(maxsize=2)
+-def strategy_tile_permutation(device):
++@lru_cache(maxsize=4)
++def strategy_tile_permutation(device, finite_fp4=False):
+     from vllm.v1.attention.backends.psp_kv_ascend_reference import decode_e2m1
+ 
+     index = torch.arange(32 * 128, dtype=torch.int32)
+     permutation = (index % 128 * 32 + index // 128) * 4
+     byte = torch.arange(256, dtype=torch.int32)
+     nibbles = torch.stack((byte & 15, byte >> 4), dim=-1).flatten().to(torch.uint8)
+-    pair_table = decode_e2m1(nibbles).view(torch.int32)
++    if finite_fp4:
++        from vllm.v1.attention.backends.psp_kv_ascend_finite import decode_finite_e2m1
++
++        pair_table = decode_finite_e2m1(nibbles).view(torch.int32)
++    else:
++        pair_table = decode_e2m1(nibbles).view(torch.int32)
+     return torch.cat((permutation, pair_table)).to(device)
+ 
+ 
+@@ -51,6 +59,10 @@ class Strategy:
+     generation: int
+     precision: str
+     adaptive: bool = False
++    finite_fp4: bool = False
++    center_keys: bool = False
++    channel_scales: bool = False
++    residual_tokens: int = 0
+ 
+     @property
+     def code(self):
+@@ -87,7 +99,40 @@ def read_strategy():
+         raise ValueError(
+             "The separate adaptive experiment uses the NVIDIA E4M3 default"
+         )
+-    strategy = Strategy(generation, precision, adaptive)
++    codec = os.environ.get("PSPKV_FP4_CODEC", "legacy")
++    if codec not in ("legacy", "finite"):
++        raise ValueError("PSPKV_FP4_CODEC must be legacy or finite")
++    if codec == "finite" and (precision != "fp4" or adaptive):
++        raise ValueError("The finite E2M1 experiment requires fixed FP4")
++    center_keys = os.environ.get("PSPKV_KEY_CENTER", "0") == "1"
++    if adaptive and center_keys:
++        raise ValueError("Amplitude-adaptive legacy comparison requires uncentered K")
++    scale_mode = os.environ.get("PSPKV_SCALE_MODE", "block")
++    if scale_mode not in ("block", "channel"):
++        raise ValueError("PSPKV_SCALE_MODE must be block or channel")
++    if scale_mode == "channel" and (codec != "finite" or precision != "fp4"):
++        raise ValueError("Channel scales currently require finite FP4")
++    if (
++        scale_mode == "channel"
++        and os.environ.get("PSPKV_STRATEGY_DECODE_PATH") != "cube"
++    ):
++        raise ValueError("Channel scales require Cube attention")
++    residual_tokens = int(os.environ.get("PSPKV_FP4_RESIDUAL_TOKENS", "0"))
++    if residual_tokens not in (0, 128):
++        raise ValueError("FP4 residual window must be 0 or 128 tokens")
++    if residual_tokens and not (scale_mode == "channel" and center_keys):
++        raise ValueError(
++            "The residual window requires centered finite channel-scaled FP4"
++        )
++    strategy = Strategy(
++        generation,
++        precision,
++        adaptive,
++        codec == "finite",
++        center_keys,
++        scale_mode == "channel",
++        residual_tokens,
++    )
+     for name in ("PSPKV_AVG_BYTES", "PSPKV_AVG_K_BYTES", "PSPKV_AVG_V_BYTES"):
+         if name in os.environ and float(os.environ[name]) != strategy.element_bytes:
+             raise ValueError(
+@@ -103,6 +148,82 @@ def derive_develop_codes(maxima):
+     return torch.where((worst == 0) | (required > 1), 1, 3).to(torch.uint8)
+ 
+ 
++@dataclass
++class ResidualState:
++    keys: torch.Tensor
++    values: torch.Tensor
++    tail_keys: torch.Tensor
++    tail_values: torch.Tensor
++    offsets: torch.Tensor
++    scales: torch.Tensor
++    center: torch.Tensor
++    needs_refresh: bool = False
++
++
++@lru_cache(maxsize=4)
++def residual_metadata(device, heads):
++    return (
++        torch.arange(128, dtype=torch.int64, device=device),
++        torch.zeros(1, dtype=torch.int32, device=device),
++        torch.ones(1, heads, dtype=torch.float32, device=device),
++    )
++
++
++def refresh_residual_prefix(metadata):
++    """Before replay 129, recalibrate/repack the complete 128-token prefix.
++
++    The ring still contains original tokens 0..127. This one-time operation
++    prevents a 3-token prompt's range from being used for an entire long decode.
++    All work stays on the current stream, before the captured graph is launched.
++    """
++    if not RESIDUAL_STATES:
++        return
++    source = next(iter(metadata.values())) if isinstance(metadata, dict) else metadata
++    length = source.seq_lens_list[0]
++    if length == 1:
++        for state in RESIDUAL_STATES.values():
++            state.needs_refresh = True
++        return
++    if length != 129 or not any(s.needs_refresh for s in RESIDUAL_STATES.values()):
++        return
++    from vllm.v1.attention.backends.psp_kv_ascend_finite import channel_scales
++    from vllm.v1.attention.backends.psp_kv_ascend_native import load_native_fp8_ops
++
++    native = load_native_fp8_ops()
++    first = next(iter(RESIDUAL_STATES.values()))
++    indices, _, _ = residual_metadata(first.keys.device, first.tail_keys.shape[0])
++    slots = indices + source.block_tables[0, 0].to(torch.int64) * 128
++    refreshed = 0
++    for state in RESIDUAL_STATES.values():
++        if not state.needs_refresh:
++            continue
++        key, value = (
++            state.tail_keys.permute(1, 0, 2),
++            state.tail_values.permute(1, 0, 2),
++        )
++        state.center.copy_(key.mean(dim=0, dtype=torch.float32))
++        sk, sv = channel_scales(key, value, state.center)
++        state.scales[:, 0].copy_(sk)
++        state.scales[:, 1].copy_(sv)
++        native.strategy_scatter_prefill_vec(
++            key,
++            value,
++            state.keys,
++            state.values,
++            slots,
++            state.offsets,
++            state.scales,
++            3,
++            True,
++            state.center,
++        )
++        state.needs_refresh = False
++        refreshed += 1
++    print(
++        f"PSPKV_RESIDUAL_CALIBRATION prefix_tokens=128 layers={refreshed}", flush=True
++    )
++
++
+ def strategy_attention(
+     query, key, value, keys, values, metadata, output, softmax_scale, implementation
+ ):
+@@ -152,7 +273,8 @@ def strategy_attention(
+         offsets = (
+             torch.arange(blocks, dtype=torch.int32, device=query.device) * page_bytes
+         )
+-        scales = torch.ones((blocks, heads), device=query.device)
++        scale_shape = (heads, 2, 128) if strategy.channel_scales else (blocks, heads)
++        scales = torch.ones(scale_shape, dtype=torch.float32, device=query.device)
+         STATES[identity] = (codes, offsets, scales)
+         print(
+             "PSPKV_NVIDIA_STRATEGY "
+@@ -164,7 +286,15 @@ def strategy_attention(
+                     "bytes_per_element": strategy.element_bytes,
+                     "physical_blocks": blocks,
+                     "layout": "token_major_both",
+-                    "scales": "develop_shared_block_head_maxabs",
++                    "scales": (
++                        "sequence_kv_channel_maxabs"
++                        if strategy.channel_scales
++                        else "develop_shared_block_head_maxabs"
++                    ),
++                    "fp4_codec": "finite_rne" if strategy.finite_fp4 else "legacy",
++                    "key_center": strategy.center_keys,
++                    "scale_mode": "channel" if strategy.channel_scales else "block",
++                    "bf16_residual_tokens": strategy.residual_tokens,
+                     "native_writer": "direct_strided",
+                     "decode_rope": "fused",
+                     "decode_attention": os.environ.get(
+@@ -181,8 +311,35 @@ def strategy_attention(
+     prefill = actual > 1
+     if actual > 1 and metadata.seq_lens_list[0] != actual:
+         raise NotImplementedError("Strategy comparison requires unchunked prefill")
+-    if prefill and strategy.code:
+-        sample = native.strategy_prefill_scales(k, v, prepared.slots, strategy.code)
++    center = None
++    if strategy.center_keys and strategy.code:
++        if identity not in KEY_CENTERS:
++            KEY_CENTERS[identity] = torch.zeros(
++                heads, 128, dtype=torch.float32, device=query.device
++            )
++        center = KEY_CENTERS[identity]
++        if prefill:
++            mean = k.mean(dim=0, dtype=torch.float32)
++            center.copy_(mean)
++    if prefill and strategy.channel_scales:
++        # One sequence-wide scale per K/V channel: tiny fixed metadata, also
++        # valid for decode pages not present during prefill. No BF16 shadow.
++        from vllm.v1.attention.backends.psp_kv_ascend_finite import channel_scales
++
++        k_scale, v_scale = channel_scales(k, v, center)
++        scales[:, 0].copy_(k_scale)
++        scales[:, 1].copy_(v_scale)
++    elif prefill and strategy.code:
++        # A physical page reused by a later request must not retain a scale
++        # calibrated under an earlier sequence (and possibly another center).
++        scales.fill_(1.0)
++        sample = native.strategy_prefill_scales(
++            k,
++            v,
++            prepared.slots,
++            strategy.code,
++            *((center,) if center is not None else ()),
++        )
+         physical = (prepared.slots[::128] // 128).to(torch.int64)
+         if strategy.adaptive:
+             maxima = sample[:, :, 1]
+@@ -199,7 +356,32 @@ def strategy_attention(
+             selected_scales = torch.where(selected_scales < 1e-8, 1.0, selected_scales)
+             scales.index_copy_(0, physical, selected_scales)
+         else:
+-            scales.index_copy_(0, physical, sample[:, :, 0])
++            selected_scales = sample[:, :, 0]
++            if strategy.finite_fp4:
++                # The finite codec's largest magnitude is 6 rather than 3.
++                selected_scales = torch.where(
++                    sample[:, :, 1] == 0, 1.0, selected_scales * 0.5
++                )
++            scales.index_copy_(0, physical, selected_scales)
++    writer_options: tuple[bool | torch.Tensor, ...] = (
++        (True,) if strategy.finite_fp4 else ()
++    )
++    if center is not None:
++        writer_options = (strategy.finite_fp4, center)
++    residual = None
++    if strategy.residual_tokens:
++        if identity not in RESIDUAL_STATES:
++            tail = torch.zeros(
++                heads, 128, 128, dtype=torch.bfloat16, device=query.device
++            )
++            RESIDUAL_STATES[identity] = ResidualState(
++                keys, values, tail, torch.zeros_like(tail), offsets, scales, center
++            )
++        residual = RESIDUAL_STATES[identity]
++        if prefill:
++            residual.needs_refresh = actual <= 128
++        elif actual == 1:
++            refresh_residual_prefix(metadata)
+     rope = consume_deferred_rope(owner, q, k)
+     if rope is not None:
+         native.strategy_rope_scatter(
+@@ -214,19 +396,60 @@ def strategy_attention(
+             codes,
+             offsets,
+             scales,
++            *writer_options,
++            *(
++                (residual.tail_keys, residual.tail_values)
++                if residual is not None
++                else ()
++            ),
+         )
+     elif strategy.adaptive:
+         native.strategy_scatter_codes(
+             k, v, keys, values, prepared.slots, codes, offsets, scales
+         )
+-    elif prefill and strategy.code <= 2:
++    elif prefill and (strategy.code <= 2 or strategy.finite_fp4):
+         native.strategy_scatter_prefill_vec(
+-            k, v, keys, values, prepared.slots, offsets, scales, strategy.code
++            k,
++            v,
++            keys,
++            values,
++            prepared.slots,
++            offsets,
++            scales,
++            strategy.code,
++            *writer_options,
+         )
+     else:
+         native.strategy_scatter_kv(
+-            k, v, keys, values, prepared.slots, offsets, scales, strategy.code
++            k,
++            v,
++            keys,
++            values,
++            prepared.slots,
++            offsets,
++            scales,
++            strategy.code,
++            *writer_options,
++        )
++    if residual is not None and rope is None:
++        count = min(actual, 128)
++        _, tail_offsets, tail_scales = residual_metadata(query.device, heads)
++        if not hasattr(owner, "_pspkv_residual_slots"):
++            owner._pspkv_residual_slots = (prepared.slots[-count:] % 128).contiguous()
++        native.strategy_scatter_kv(
++            k[-count:],
++            v[-count:],
++            residual.tail_keys.view(torch.uint8).flatten(),
++            residual.tail_values.view(torch.uint8).flatten(),
++            owner._pspkv_residual_slots,
++            tail_offsets,
++            tail_scales,
++            0,
+         )
++    if os.environ.get("PSPKV_CACHE_QUALITY_AUDIT") == "1":
++        from cache_quality_audit import audit
++
++        audit(q, k, v, keys, values, prepared.slots, codes, offsets, scales, rope)
+     if actual == 1:
+         full_graph = os.environ.get("PSPKV_ASCEND_FULL_GRAPH") == "1"
+         tables = (
+@@ -267,11 +490,16 @@ def strategy_attention(
+                 scales,
+                 e4,
+                 e5,
+-                strategy_tile_permutation(query.device),
++                strategy_tile_permutation(query.device, strategy.finite_fp4),
+                 result,
+                 owner._pspkv_cube_workspaces[stream_key],
+                 int(os.environ.get("PSPKV_ASCEND_SPLITS", "8")),
+                 softmax_scale,
++                *(
++                    (None, center, residual.tail_keys, residual.tail_values)
++                    if residual is not None
++                    else ()
++                ),
+             )
+             return output
+         if decode_path == "paged":
+@@ -290,7 +518,7 @@ def strategy_attention(
+                 scales,
+                 e4,
+                 e5,
+-                strategy_tile_permutation(query.device),
++                strategy_tile_permutation(query.device, strategy.finite_fp4),
+                 3,
+                 heads,
+                 128,
+@@ -316,7 +544,7 @@ def strategy_attention(
+             scales,
+             e4,
+             e5,
+-            strategy_tile_permutation(query.device),
++            strategy_tile_permutation(query.device, strategy.finite_fp4),
+             3,
+             heads,
+             128,

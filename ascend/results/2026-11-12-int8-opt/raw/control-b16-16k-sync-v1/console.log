@@ -1,0 +1,18 @@
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:  44%|████▍     | 138/311 [00:00<00:00, 1271.17it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 1705.02it/s]
+{"event": "loaded", "path": "/root/.cache/modelscope/hub/models/Qwen/Qwen3-0___6B", "model_type": "qwen3", "layers": 28, "heads": 16, "kv_heads": 8, "prompt_sha256": "d7d51e0395f82f54d7317d889f469a32e46bd9dc78943d95bcfd2173d768f77a"}
+/int8/runtime.py:61: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  self.values = torch.empty_like(self.keys)
+{"mode": "baseline", "input_tokens": 16384, "output_tokens": 512, "batch": 16, "prefill_seconds": 7.459476955235004, "ttft_seconds": 7.46000712364912, "decode_seconds": 25.242119662463665, "total_seconds": 32.702126786112785, "first_token_ids": [[49085], [49085], [49085], [49085], [49085], [49085], [49085], [49085], [49085], [49085], [49085], [49085], [49085], [49085], [49085], [49085]], "kv_payload_bytes": 31004295168, "metadata_bytes": 0, "capacity": 16896, "model": "/root/.cache/modelscope/hub/models/Qwen/Qwen3-0___6B", "round": 0}
+{"mode": "baseline", "input_tokens": 16384, "output_tokens": 512, "batch": 16, "prefill_seconds": 7.4697520062327385, "ttft_seconds": 7.470256023108959, "decode_seconds": 25.11440409719944, "total_seconds": 32.5846601203084, "first_token_ids": [[49085], [49085], [49085], [49085], [49085], [49085], [49085], [49085], [49085], [49085], [49085], [49085], [49085], [49085], [49085], [49085]], "kv_payload_bytes": 31004295168, "metadata_bytes": 0, "capacity": 16896, "model": "/root/.cache/modelscope/hub/models/Qwen/Qwen3-0___6B", "round": 1}
+{"mode": "baseline", "input_tokens": 16384, "output_tokens": 512, "batch": 16, "prefill_seconds": 7.480715159326792, "ttft_seconds": 7.481158476322889, "decode_seconds": 24.78083263337612, "total_seconds": 32.26199110969901, "first_token_ids": [[49085], [49085], [49085], [49085], [49085], [49085], [49085], [49085], [49085], [49085], [49085], [49085], [49085], [49085], [49085], [49085]], "kv_payload_bytes": 31004295168, "metadata_bytes": 0, "capacity": 16896, "model": "/root/.cache/modelscope/hub/models/Qwen/Qwen3-0___6B", "round": 2}
+{"mode": "baseline", "input_tokens": 16384, "output_tokens": 512, "batch": 16, "prefill_seconds": 7.473432529717684, "ttft_seconds": 7.474140703678131, "decode_seconds": 24.304229330271482, "total_seconds": 31.778370033949614, "first_token_ids": [[49085], [49085], [49085], [49085], [49085], [49085], [49085], [49085], [49085], [49085], [49085], [49085], [49085], [49085], [49085], [49085]], "kv_payload_bytes": 31004295168, "metadata_bytes": 0, "capacity": 16896, "model": "/root/.cache/modelscope/hub/models/Qwen/Qwen3-0___6B", "round": 3}
+
+FP16 MODEL; KV CACHE COMPARISON. Times: ms.
+Shape: {'input': 16384, 'outputs': 512, 'batch': 16} ; loading excluded; conversions/writes included.
+model        | phase   | baseline 
+Qwen3-0___6B | prefill | 7470.844 
+Qwen3-0___6B | ttft    | 7471.391 
+Qwen3-0___6B | decode  | 24860.396
+Qwen3-0___6B | total   | 32331.787
+Decode excludes first token; total = TTFT + decode. KV payload excludes metadata.
+int8_cube_opt: fused Vector stages + two native INT8 matmuls.

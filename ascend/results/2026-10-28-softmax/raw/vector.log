@@ -1,0 +1,13 @@
+can not use command: npu-smi info
+/experiment/checks-source/ascend/check_cube_mixed_npu.py:64: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  source[:, heads : heads + kv_heads].copy_(key)
+{"passed": 16, "max_abs_error": 0.015625}
+can not use command: npu-smi info
+/softmax/benchmark_cube_ablation_npu.py:71: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  dense_v = torch.empty_like(dense_k)
+1 8192 0.05980600118637085 [(4, 0.07838199734687805)] [(4, 0.11804000139236451)]
+32 8192 0.5356939792633056 [(4, 1.3295559883117676)] [(4, 2.4126659393310548)]
+32 32768 2.0595640182495116 [(4, 4.7250019073486325)] [(4, 9.040258026123047)]
+1 131072 0.23883600234985353 [(4, 0.7292799949645996)] [(4, 1.3192279815673829)]
+2 131072 0.48430600166320803 [(4, 1.4267459869384767)] [(4, 2.7652399063110353)]
+vector_validation_complete

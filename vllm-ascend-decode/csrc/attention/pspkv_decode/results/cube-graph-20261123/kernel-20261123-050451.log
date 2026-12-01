@@ -1,0 +1,17 @@
+/plugin/benchmarks/bench_pspkv_cube_graph.py:177: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  values = torch.randint_like(keys, -64, 64)
+PERFORMANCE {"batch": 16, "context": 32768, "group": 2, "kv_heads": 8, "splits": 8, "ms": {"vector_eager": 5.116971582174301, "vector_graph": 5.1345206797122955, "cube_eager": 3.955935686826706, "cube_graph": 3.9679743349552155, "fia_int8_eager": 3.5426467657089233, "fia_int8_graph": 3.5362176597118378, "fia_fp16_eager": 2.1885961294174194, "fia_fp16_graph": 2.173943817615509}, "samples_ms": {"vector_eager": [5.112485587596893, 5.116971582174301, 5.123798921704292], "vector_graph": [5.15843890607357, 5.1285576075315475, 5.1345206797122955], "cube_eager": [3.955935686826706, 3.9488527923822403, 3.958878666162491], "cube_graph": [3.986746445298195, 3.9679743349552155, 3.967098891735077], "fia_int8_eager": [3.538275510072708, 3.5513736307621, 3.5426467657089233], "fia_int8_graph": [3.5362176597118378, 4.080154374241829, 3.520817682147026], "fia_fp16_eager": [2.174718677997589, 2.340007573366165, 2.1885961294174194], "fia_fp16_graph": [2.173943817615509, 2.1746311336755753, 2.1561376750469208]}, "cube_vs_vector_graph_pct": 22.719673705208365, "cube_vs_fia_fp16_graph_pct": -82.5242355760366}
+[2026-11-23 05:05:04] [INFO] [130] profiler.py: Start parsing profiling data in sync mode at: /results/profiles-pipeline/b16-ctx32768/vector_eager/a57c586c0a78_1_20261123050504205_ascend_pt
+|/-[2026-11-23 05:05:06] [INFO] [139] profiler.py: CANN profiling data parsed in a total time of 0:00:02.023612
+\[2026-11-23 05:05:07] [INFO] [130] profiler.py: All profiling data parsed in a total time of 0:00:03.192490
+PROFILE /results/profiles-pipeline/b16-ctx32768/vector_eager
+[2026-11-23 05:05:09] [INFO] [405] profiler.py: Start parsing profiling data in sync mode at: /results/profiles-pipeline/b16-ctx32768/cube_eager/a57c586c0a78_1_20261123050508853_ascend_pt
+|/-[2026-11-23 05:05:11] [INFO] [414] profiler.py: CANN profiling data parsed in a total time of 0:00:02.022565
+\[2026-11-23 05:05:12] [INFO] [405] profiler.py: All profiling data parsed in a total time of 0:00:03.189804
+PROFILE /results/profiles-pipeline/b16-ctx32768/cube_eager
+[2026-11-23 05:05:14] [INFO] [680] profiler.py: Start parsing profiling data in sync mode at: /results/profiles-pipeline/b16-ctx32768/fia_fp16_eager/a57c586c0a78_1_20261123050513571_ascend_pt
+|/-[2026-11-23 05:05:16] [INFO] [689] profiler.py: CANN profiling data parsed in a total time of 0:00:02.027204
+\[2026-11-23 05:05:17] [INFO] [680] profiler.py: All profiling data parsed in a total time of 0:00:03.195325
+PROFILE /results/profiles-pipeline/b16-ctx32768/fia_fp16_eager
+B | Context | Vector graph ms | Cube graph ms | FIA FP16 graph ms | Cube reduction vs FIA
+16 | 32768 | 5.1345 | 3.9680 | 2.1739 | -82.52%

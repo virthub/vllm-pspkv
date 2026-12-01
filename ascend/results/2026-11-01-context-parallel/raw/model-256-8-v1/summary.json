@@ -1,0 +1,53 @@
+{
+  "complete": true,
+  "world_size": 2,
+  "shape": [
+    256,
+    8,
+    1
+  ],
+  "modes": {
+    "fp16": {
+      "ttft_seconds": 0.19593315571546555,
+      "prefill_seconds": 0.19483781605958939,
+      "decode_seconds": 0.8808806464076042,
+      "total_seconds": 1.0768138021230698,
+      "ring_kv_sent_bytes_all_ranks": 37748736,
+      "kv_bytes_all_ranks": 75497472
+    },
+    "fp32": {
+      "ttft_seconds": 0.17167750746011734,
+      "prefill_seconds": 0.17052822560071945,
+      "decode_seconds": 0.8373212404549122,
+      "total_seconds": 1.0089987479150295,
+      "ring_kv_sent_bytes_all_ranks": 75497472,
+      "kv_bytes_all_ranks": 150994944
+    }
+  },
+  "quality": {
+    "generated_tokens_equal_each_round": [
+      true
+    ]
+  },
+  "reduction_percent": {
+    "ttft_seconds": -14.128611612667473,
+    "prefill_seconds": -14.255464380301031,
+    "decode_seconds": -5.202233485564811,
+    "total_seconds": -6.721024614566828
+  },
+  "rank0_quality_vs_single_card": [
+    {
+      "mode": "fp32",
+      "round": 0,
+      "single_card_reference_tokens_equal": true,
+      "last_logits_max_abs_diff_vs_single_fp32": 3.62396240234375e-05
+    },
+    {
+      "mode": "fp16",
+      "round": 0,
+      "single_card_reference_tokens_equal": true,
+      "last_logits_max_abs_diff_vs_single_fp32": 0.005961418151855469
+    }
+  ],
+  "cold_wall_seconds_through_summary": 44.525753276
+}

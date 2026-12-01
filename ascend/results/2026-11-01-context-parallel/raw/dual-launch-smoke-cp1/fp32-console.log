@@ -1,0 +1,26 @@
+New isolated CP test: cards=4 worker=experiment.py output=/root/zhang/pspkv-cp-20261101/dual-launch-smoke-cp1/fp32
+[W1101 05:19:49.959190967 ProcessGroupHCCL.cpp:1152] Warning: The watchdog timeout 300000ms(which is set by init_process_group) is less than or equal to HCCL execution timeout 300000ms! The plog may not be recorded. (function ProcessGroupHCCL)
+/usr/local/python3.11.15/lib/python3.11/site-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+  return func(*args, **kwargs)
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:  61%|██████▏   | 191/311 [00:00<00:00, 1905.71it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 2176.09it/s]
+/cp/experiment.py:166: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  out = torch.empty_like(query)
+{"event": "first_token", "mode": "fp32", "rank": 0, "ttft_seconds": 0.22360040619969368}
+{"event": "warmup_complete", "rank": 0}
+{"event": "first_token", "mode": "fp32", "rank": 0, "ttft_seconds": 0.06255535036325455}
+{"mode": "fp32", "rank": 0, "world_size": 1, "input_tokens": 256, "output_tokens": 2, "batch": 1, "ttft_seconds": 0.06255535036325455, "prefill_seconds": 0.06234924495220184, "decode_seconds": 0.044077105820178986, "total_seconds": 0.10663245618343353, "kv_sent_bytes": 0, "kv_received_bytes": 0, "collective_tensor_bytes": 0, "local_kv_bytes": 88080384, "first_token_ids": [[279]], "profile_ms": {}, "prefill_includes_kv_cast_and_ring": true, "round": 0}
+
+CONTEXT PARALLEL: FP32 compute; FP16 KV storage/transport
+Model: /root/.cache/modelscope/hub/models/Qwen/Qwen3-0___6B
+CP=1 input/output/batch=(256, 2, 1)
+Request times exclude loading; cold wall includes launch/loading/summary.
+Prefill includes KV Cast and ring; timings use the slowest-total rank.
+Metric          | FP32 KV  | FP16 KV | Latency reduction
+ttft_seconds    | 0.062555 | -       | -                
+prefill_seconds | 0.062349 | -       | -                
+decode_seconds  | 0.044077 | -       | -                
+total_seconds   | 0.106632 | -       | -                
+Ring KV bytes sent, all ranks: {'fp32': 0}
+Token equality: {}
+Cold wall: 20.877 s; <=30s: True
+Host results: /root/zhang/pspkv-cp-20261101/dual-launch-smoke-cp1/fp32

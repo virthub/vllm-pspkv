@@ -1,0 +1,60 @@
+[W1101 05:15:57.901262535 ProcessGroupHCCL.cpp:1152] Warning: The watchdog timeout 300000ms(which is set by init_process_group) is less than or equal to HCCL execution timeout 300000ms! The plog may not be recorded. (function ProcessGroupHCCL)
+/usr/local/python3.11.15/lib/python3.11/site-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+  return func(*args, **kwargs)
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:  83%|████████▎ | 259/311 [00:00<00:00, 2562.50it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 2610.28it/s]
+Loading weights:  32%|███▏      | 98/311 [00:00<00:00, 979.11it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 1701.56it/s]
+/cp/experiment.py:94: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  torch.empty_like(current) for _ in range(min(2, self.world - 1))
+/cp/experiment.py:94: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  torch.empty_like(current) for _ in range(min(2, self.world - 1))
+{"event": "first_token", "mode": "fp32", "rank": 1, "ttft_seconds": 0.5740385316312313}
+{"event": "first_token", "mode": "fp32", "rank": 0, "ttft_seconds": 0.574021689593792}
+{"event": "first_token", "mode": "fp16", "rank": 1, "ttft_seconds": 0.11964171752333641}
+{"event": "first_token", "mode": "fp16", "rank": 0, "ttft_seconds": 0.11973436921834946}
+{"event": "warmup_complete", "rank": 1}
+{"event": "warmup_complete", "rank": 0}
+{"event": "first_token", "mode": "fp32", "rank": 1, "ttft_seconds": 0.3508572280406952}
+{"event": "first_token", "mode": "fp32", "rank": 0, "ttft_seconds": 0.3508916236460209}
+{"mode": "fp32", "rank": 1, "world_size": 2, "input_tokens": 4096, "output_tokens": 4, "batch": 1, "ttft_seconds": 0.3508572280406952, "prefill_seconds": 0.34991490840911865, "decode_seconds": 0.1664743907749653, "total_seconds": 0.5173316188156605, "kv_sent_bytes": 469762048, "kv_received_bytes": 469762048, "collective_tensor_bytes": 774144, "local_kv_bytes": 499122176, "first_token_ids": [[55980]], "profile_ms": {}, "prefill_includes_kv_cast_and_ring": true, "round": 0}
+{"mode": "fp32", "rank": 0, "world_size": 2, "input_tokens": 4096, "output_tokens": 4, "batch": 1, "ttft_seconds": 0.3508916236460209, "prefill_seconds": 0.34753401577472687, "decode_seconds": 0.1664574258029461, "total_seconds": 0.517349049448967, "kv_sent_bytes": 469762048, "kv_received_bytes": 469762048, "collective_tensor_bytes": 774144, "local_kv_bytes": 499122176, "first_token_ids": [[55980]], "profile_ms": {}, "prefill_includes_kv_cast_and_ring": true, "round": 0}
+{"event": "first_token", "mode": "fp16", "rank": 1, "ttft_seconds": 0.3270441070199013}
+{"event": "first_token", "mode": "fp16", "rank": 0, "ttft_seconds": 0.3271119110286236}
+{"mode": "fp16", "rank": 0, "world_size": 2, "input_tokens": 4096, "output_tokens": 4, "batch": 1, "ttft_seconds": 0.3271119110286236, "prefill_seconds": 0.32366782426834106, "decode_seconds": 0.16433124616742134, "total_seconds": 0.4914431571960449, "kv_sent_bytes": 234881024, "kv_received_bytes": 234881024, "collective_tensor_bytes": 774144, "local_kv_bytes": 249561088, "first_token_ids": [[55980]], "profile_ms": {}, "prefill_includes_kv_cast_and_ring": true, "round": 0}
+{"mode": "fp16", "rank": 1, "world_size": 2, "input_tokens": 4096, "output_tokens": 4, "batch": 1, "ttft_seconds": 0.3270441070199013, "prefill_seconds": 0.3261416591703892, "decode_seconds": 0.16431985050439835, "total_seconds": 0.4913639575242996, "kv_sent_bytes": 234881024, "kv_received_bytes": 234881024, "collective_tensor_bytes": 774144, "local_kv_bytes": 249561088, "first_token_ids": [[55980]], "profile_ms": {}, "prefill_includes_kv_cast_and_ring": true, "round": 0}
+{"event": "first_token", "mode": "fp16", "rank": 1, "ttft_seconds": 0.3194103166460991}
+{"event": "first_token", "mode": "fp16", "rank": 0, "ttft_seconds": 0.3194626420736313}
+{"mode": "fp16", "rank": 0, "world_size": 2, "input_tokens": 4096, "output_tokens": 4, "batch": 1, "ttft_seconds": 0.3194626420736313, "prefill_seconds": 0.3161911964416504, "decode_seconds": 0.1635785885155201, "total_seconds": 0.4830412305891514, "kv_sent_bytes": 234881024, "kv_received_bytes": 234881024, "collective_tensor_bytes": 774144, "local_kv_bytes": 249561088, "first_token_ids": [[55980]], "profile_ms": {}, "prefill_includes_kv_cast_and_ring": true, "round": 1}
+{"mode": "fp16", "rank": 1, "world_size": 2, "input_tokens": 4096, "output_tokens": 4, "batch": 1, "ttft_seconds": 0.3194103166460991, "prefill_seconds": 0.3185569494962692, "decode_seconds": 0.16358792781829834, "total_seconds": 0.48299824446439743, "kv_sent_bytes": 234881024, "kv_received_bytes": 234881024, "collective_tensor_bytes": 774144, "local_kv_bytes": 249561088, "first_token_ids": [[55980]], "profile_ms": {}, "prefill_includes_kv_cast_and_ring": true, "round": 1}
+{"event": "first_token", "mode": "fp32", "rank": 1, "ttft_seconds": 0.31925809010863304}
+{"event": "first_token", "mode": "fp32", "rank": 0, "ttft_seconds": 0.3192819803953171}
+{"mode": "fp32", "rank": 0, "world_size": 2, "input_tokens": 4096, "output_tokens": 4, "batch": 1, "ttft_seconds": 0.3192819803953171, "prefill_seconds": 0.31541702523827553, "decode_seconds": 0.16550427302718163, "total_seconds": 0.4847862534224987, "kv_sent_bytes": 469762048, "kv_received_bytes": 469762048, "collective_tensor_bytes": 774144, "local_kv_bytes": 499122176, "first_token_ids": [[55980]], "profile_ms": {}, "prefill_includes_kv_cast_and_ring": true, "round": 1}
+{"mode": "fp32", "rank": 1, "world_size": 2, "input_tokens": 4096, "output_tokens": 4, "batch": 1, "ttft_seconds": 0.31925809010863304, "prefill_seconds": 0.31734828278422356, "decode_seconds": 0.16544898599386215, "total_seconds": 0.4847070761024952, "kv_sent_bytes": 469762048, "kv_received_bytes": 469762048, "collective_tensor_bytes": 774144, "local_kv_bytes": 499122176, "first_token_ids": [[55980]], "profile_ms": {}, "prefill_includes_kv_cast_and_ring": true, "round": 1}
+{"event": "first_token", "mode": "fp32", "rank": 1, "ttft_seconds": 0.3184456117451191}
+{"event": "first_token", "mode": "fp32", "rank": 0, "ttft_seconds": 0.31841835007071495}
+{"mode": "fp32", "rank": 0, "world_size": 2, "input_tokens": 4096, "output_tokens": 4, "batch": 1, "ttft_seconds": 0.31841835007071495, "prefill_seconds": 0.31555941328406334, "decode_seconds": 0.16425368189811707, "total_seconds": 0.482672031968832, "kv_sent_bytes": 469762048, "kv_received_bytes": 469762048, "collective_tensor_bytes": 774144, "local_kv_bytes": 499122176, "first_token_ids": [[55980]], "profile_ms": {}, "prefill_includes_kv_cast_and_ring": true, "round": 2}
+{"mode": "fp32", "rank": 1, "world_size": 2, "input_tokens": 4096, "output_tokens": 4, "batch": 1, "ttft_seconds": 0.3184456117451191, "prefill_seconds": 0.31753038242459297, "decode_seconds": 0.16429008543491364, "total_seconds": 0.48273569718003273, "kv_sent_bytes": 469762048, "kv_received_bytes": 469762048, "collective_tensor_bytes": 774144, "local_kv_bytes": 499122176, "first_token_ids": [[55980]], "profile_ms": {}, "prefill_includes_kv_cast_and_ring": true, "round": 2}
+{"event": "first_token", "mode": "fp16", "rank": 1, "ttft_seconds": 0.3268014192581177}
+{"event": "first_token", "mode": "fp16", "rank": 0, "ttft_seconds": 0.32691042125225067}
+{"mode": "fp16", "rank": 0, "world_size": 2, "input_tokens": 4096, "output_tokens": 4, "batch": 1, "ttft_seconds": 0.32691042125225067, "prefill_seconds": 0.32349060103297234, "decode_seconds": 0.17428214475512505, "total_seconds": 0.5011925660073757, "kv_sent_bytes": 234881024, "kv_received_bytes": 234881024, "collective_tensor_bytes": 774144, "local_kv_bytes": 249561088, "first_token_ids": [[55980]], "profile_ms": {}, "prefill_includes_kv_cast_and_ring": true, "round": 2}{"mode": "fp16", "rank": 1, "world_size": 2, "input_tokens": 4096, "output_tokens": 4, "batch": 1, "ttft_seconds": 0.3268014192581177, "prefill_seconds": 0.3259226717054844, "decode_seconds": 0.17425664141774178, "total_seconds": 0.5010580606758595, "kv_sent_bytes": 234881024, "kv_received_bytes": 234881024, "collective_tensor_bytes": 774144, "local_kv_bytes": 249561088, "first_token_ids": [[55980]], "profile_ms": {}, "prefill_includes_kv_cast_and_ring": true, "round": 2}
+
+{"event": "first_token", "mode": "fp16", "rank": 0, "ttft_seconds": 0.31193092465400696}{"event": "first_token", "mode": "fp16", "rank": 1, "ttft_seconds": 0.3120260238647461}
+
+{"mode": "fp16", "rank": 0, "world_size": 2, "input_tokens": 4096, "output_tokens": 4, "batch": 1, "ttft_seconds": 0.31193092465400696, "prefill_seconds": 0.3088320642709732, "decode_seconds": 0.16386060044169426, "total_seconds": 0.4757915250957012, "kv_sent_bytes": 234881024, "kv_received_bytes": 234881024, "collective_tensor_bytes": 774144, "local_kv_bytes": 249561088, "first_token_ids": [[55980]], "profile_ms": {}, "prefill_includes_kv_cast_and_ring": true, "round": 3}
+{"mode": "fp16", "rank": 1, "world_size": 2, "input_tokens": 4096, "output_tokens": 4, "batch": 1, "ttft_seconds": 0.3120260238647461, "prefill_seconds": 0.31112563982605934, "decode_seconds": 0.16382144019007683, "total_seconds": 0.4758474640548229, "kv_sent_bytes": 234881024, "kv_received_bytes": 234881024, "collective_tensor_bytes": 774144, "local_kv_bytes": 249561088, "first_token_ids": [[55980]], "profile_ms": {}, "prefill_includes_kv_cast_and_ring": true, "round": 3}
+{"event": "first_token", "mode": "fp32", "rank": 1, "ttft_seconds": 0.3237910605967045}
+{"event": "first_token", "mode": "fp32", "rank": 0, "ttft_seconds": 0.32397446408867836}
+{"mode": "fp32", "rank": 0, "world_size": 2, "input_tokens": 4096, "output_tokens": 4, "batch": 1, "ttft_seconds": 0.32397446408867836, "prefill_seconds": 0.3209146037697792, "decode_seconds": 0.16146185621619225, "total_seconds": 0.4854363203048706, "kv_sent_bytes": 469762048, "kv_received_bytes": 469762048, "collective_tensor_bytes": 774144, "local_kv_bytes": 499122176, "first_token_ids": [[55980]], "profile_ms": {}, "prefill_includes_kv_cast_and_ring": true, "round": 3}
+{"mode": "fp32", "rank": 1, "world_size": 2, "input_tokens": 4096, "output_tokens": 4, "batch": 1, "ttft_seconds": 0.3237910605967045, "prefill_seconds": 0.3228568993508816, "decode_seconds": 0.16146288812160492, "total_seconds": 0.4852539487183094, "kv_sent_bytes": 469762048, "kv_received_bytes": 469762048, "collective_tensor_bytes": 774144, "local_kv_bytes": 499122176, "first_token_ids": [[55980]], "profile_ms": {}, "prefill_includes_kv_cast_and_ring": true, "round": 3}
+
+CONTEXT PARALLEL: FP32 compute; FP16 KV storage/transport
+CP=2 input/output/batch=(4096, 4, 1)
+Request times exclude loading; cold wall includes launch/loading/summary.
+Prefill includes KV Cast and ring; timings use the slowest-total rank.
+Metric          | FP32 KV  | FP16 KV  | Latency reduction
+ttft_seconds    | 0.328148 | 0.321378 | +2.06%           
+prefill_seconds | 0.325349 | 0.318619 | +2.07%           
+decode_seconds  | 0.164428 | 0.166503 | -1.26%           
+total_seconds   | 0.492577 | 0.487881 | +0.95%           
+Ring KV bytes sent, all ranks: {'fp16': 469762048, 'fp32': 939524096}
+Token equality: {'generated_tokens_equal_each_round': [True, True, True, True]}
+Cold wall: 31.411 s; <=30s: False

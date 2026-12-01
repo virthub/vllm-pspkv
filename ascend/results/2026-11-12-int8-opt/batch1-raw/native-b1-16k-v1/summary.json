@@ -1,0 +1,101 @@
+{
+  "models": {
+    "/root/.cache/modelscope/hub/models/Qwen/Qwen3-0___6B": {
+      "baseline": {
+        "prefill_seconds": 0.36267583072185516,
+        "ttft_seconds": 0.36316211769978207,
+        "decode_seconds": 24.012556339303654,
+        "total_seconds": 24.375718457003433,
+        "stdev_seconds": {
+          "prefill_seconds": 0.0012622488892521638,
+          "ttft_seconds": 0.0013253076552279157,
+          "decode_seconds": 0.18158890860522572,
+          "total_seconds": 0.18039096003116067
+        },
+        "kv_payload_bytes": 1937653760,
+        "metadata_bytes": 0,
+        "logical_kv_bytes": 1937653760,
+        "cache_policy": "hf_dynamic",
+        "repeated_4gram_fraction": 0.05108055009823187,
+        "corpus_mean_nll": 2.1260394735969284
+      },
+      "int8_fused": {
+        "prefill_seconds": 0.41470537583033246,
+        "ttft_seconds": 0.41512176891167957,
+        "decode_seconds": 25.157789019246895,
+        "total_seconds": 25.572910788158577,
+        "stdev_seconds": {
+          "prefill_seconds": 0.0015997361364262182,
+          "ttft_seconds": 0.0017093180542949618,
+          "decode_seconds": 0.31211339560151,
+          "total_seconds": 0.31382118791176866
+        },
+        "kv_payload_bytes": 968884224,
+        "metadata_bytes": 458752,
+        "logical_kv_bytes": 968826880,
+        "cache_policy": "pspkv_static",
+        "repeated_4gram_fraction": 0.05108055009823187,
+        "all_tokens_equal_rounds": [
+          true,
+          true,
+          true
+        ],
+        "token_match_fraction": 1.0,
+        "latency_reduction_percent": {
+          "prefill_seconds": -14.34601942040632,
+          "ttft_seconds": -14.307563669086033,
+          "decode_seconds": -4.769307622898644,
+          "total_seconds": -4.911413516967245
+        },
+        "paired_total_reduction_percent": [
+          -4.770789725651059,
+          -3.5021541868746953,
+          -6.4724540434046185
+        ],
+        "cache_allocation_note": "HF dynamic vs PSP-KV static; compare logical payload",
+        "corpus_mean_nll": 2.130071168993098
+      },
+      "int8_graph": {
+        "prefill_seconds": 0.41395051529010135,
+        "ttft_seconds": 0.4144341287513574,
+        "decode_seconds": 3.9714181050658226,
+        "total_seconds": 4.38585223381718,
+        "stdev_seconds": {
+          "prefill_seconds": 0.00044468624229326435,
+          "ttft_seconds": 0.0005155659552544925,
+          "decode_seconds": 0.005098027674446233,
+          "total_seconds": 0.005609383578723187
+        },
+        "kv_payload_bytes": 968884224,
+        "metadata_bytes": 458752,
+        "logical_kv_bytes": 968826880,
+        "cache_policy": "pspkv_static",
+        "repeated_4gram_fraction": 0.05108055009823187,
+        "all_tokens_equal_rounds": [
+          true,
+          true,
+          true
+        ],
+        "token_match_fraction": 1.0,
+        "latency_reduction_percent": {
+          "prefill_seconds": -14.137882986630546,
+          "ttft_seconds": -14.118215681835157,
+          "decode_seconds": 83.46107740904944,
+          "total_seconds": 82.0072904043693
+        },
+        "paired_total_reduction_percent": [
+          81.8994470657713,
+          82.15292308938407,
+          81.9675875896389
+        ],
+        "cache_allocation_note": "HF dynamic vs PSP-KV static; compare logical payload",
+        "corpus_mean_nll": 2.130071168993098
+      }
+    }
+  },
+  "shape": {
+    "input": 16384,
+    "outputs": 512,
+    "batch": 1
+  }
+}

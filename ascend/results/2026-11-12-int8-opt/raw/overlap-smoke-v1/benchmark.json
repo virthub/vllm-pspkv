@@ -1,0 +1,292 @@
+{
+  "complete": true,
+  "compute_dtype": "float16",
+  "static_batch": true,
+  "nvidia_reference": "c2fb80a",
+  "cases": [
+    {
+      "mode": "baseline",
+      "input_tokens": 2048,
+      "output_tokens": 16,
+      "batch": 2,
+      "prefill_seconds": 0.05548366531729698,
+      "ttft_seconds": 0.055674437433481216,
+      "decode_seconds": 0.8272352516651154,
+      "total_seconds": 0.8829096890985966,
+      "token_ids": [
+        [
+          279,
+          4231,
+          315,
+          220,
+          17,
+          15,
+          1154,
+          714,
+          566,
+          572,
+          537,
+          2952,
+          311,
+          1281,
+          279,
+          5871
+        ],
+        [
+          279,
+          4231,
+          315,
+          220,
+          17,
+          15,
+          1154,
+          714,
+          566,
+          572,
+          537,
+          2952,
+          311,
+          1281,
+          279,
+          5871
+        ]
+      ],
+      "first_token_ids": [
+        [
+          279
+        ],
+        [
+          279
+        ]
+      ],
+      "kv_payload_bytes": 499122176,
+      "metadata_bytes": 0,
+      "nll": [],
+      "capacity": 2176,
+      "model": "/root/.cache/modelscope/hub/models/Qwen/Qwen3-0___6B",
+      "round": 0
+    },
+    {
+      "mode": "int8_fused",
+      "input_tokens": 2048,
+      "output_tokens": 16,
+      "batch": 2,
+      "prefill_seconds": 0.08885745704174042,
+      "ttft_seconds": 0.08911661058664322,
+      "decode_seconds": 0.8178160712122917,
+      "total_seconds": 0.9069326817989349,
+      "token_ids": [
+        [
+          279,
+          4231,
+          315,
+          220,
+          17,
+          15,
+          659,
+          715,
+          284,
+          284,
+          284,
+          24885,
+          1635,
+          284,
+          284,
+          284
+        ],
+        [
+          279,
+          4231,
+          315,
+          220,
+          17,
+          15,
+          1154,
+          714,
+          566,
+          572,
+          537,
+          2952,
+          311,
+          1281,
+          279,
+          5871
+        ]
+      ],
+      "first_token_ids": [
+        [
+          279
+        ],
+        [
+          279
+        ]
+      ],
+      "kv_payload_bytes": 249561088,
+      "metadata_bytes": 458752,
+      "nll": [],
+      "capacity": 2176,
+      "model": "/root/.cache/modelscope/hub/models/Qwen/Qwen3-0___6B",
+      "round": 0
+    },
+    {
+      "mode": "int8_folded",
+      "input_tokens": 2048,
+      "output_tokens": 16,
+      "batch": 2,
+      "prefill_seconds": 0.08155276998877525,
+      "ttft_seconds": 0.08177616074681282,
+      "decode_seconds": 0.8451914563775063,
+      "total_seconds": 0.9269676171243191,
+      "token_ids": [
+        [
+          279,
+          101555,
+          124740,
+          105785,
+          18480,
+          112720,
+          40364,
+          20687,
+          86039,
+          0,
+          68368,
+          95456,
+          7892,
+          28579,
+          681,
+          8980
+        ],
+        [
+          279,
+          75852,
+          46305,
+          132114,
+          30671,
+          14582,
+          102224,
+          725,
+          28454,
+          22033,
+          7239,
+          104447,
+          2583,
+          27098,
+          25840,
+          117030
+        ]
+      ],
+      "first_token_ids": [
+        [
+          279
+        ],
+        [
+          279
+        ]
+      ],
+      "kv_payload_bytes": 249561088,
+      "metadata_bytes": 458752,
+      "nll": [],
+      "capacity": 2176,
+      "model": "/root/.cache/modelscope/hub/models/Qwen/Qwen3-0___6B",
+      "round": 0
+    }
+  ],
+  "models": [
+    {
+      "path": "/root/.cache/modelscope/hub/models/Qwen/Qwen3-0___6B",
+      "model_type": "qwen3",
+      "layers": 28,
+      "heads": 16,
+      "kv_heads": 8,
+      "prompt_sha256": "99f4b04390bc2d5e0556a7363ee8d9973b8c67434e7886327269bfc964908403"
+    }
+  ],
+  "arguments": {
+    "models": [
+      "/root/.cache/modelscope/hub/models/Qwen/Qwen3-0___6B"
+    ],
+    "input": 2048,
+    "outputs": 16,
+    "batch": 2,
+    "rounds": 1,
+    "modes": [
+      "baseline",
+      "int8_fused",
+      "int8_folded"
+    ],
+    "quality": true,
+    "no_native_writer": false,
+    "fused_prefill": true,
+    "overlap_prefill": true,
+    "profile_steps": 0,
+    "output_dir": "/results"
+  },
+  "quality": [
+    {
+      "model": "/root/.cache/modelscope/hub/models/Qwen/Qwen3-0___6B",
+      "mode": "baseline",
+      "corpus_nll": [
+        2.021296501159668,
+        4.043933868408203,
+        4.8771162033081055,
+        1.2867954969406128,
+        1.150195598602295,
+        5.028658866882324,
+        4.839107513427734,
+        1.3641164302825928,
+        1.0894622802734375,
+        4.291108131408691,
+        1.2172648906707764,
+        3.221065044403076,
+        1.5837689638137817,
+        0.9457285404205322,
+        3.2839956283569336
+      ],
+      "tokens": 15
+    },
+    {
+      "model": "/root/.cache/modelscope/hub/models/Qwen/Qwen3-0___6B",
+      "mode": "int8_fused",
+      "corpus_nll": [
+        2.021296501159668,
+        4.022263050079346,
+        4.897832870483398,
+        1.262639045715332,
+        1.1858441829681396,
+        5.03209114074707,
+        4.814533233642578,
+        1.3540632724761963,
+        1.06956148147583,
+        4.274013519287109,
+        1.2191259860992432,
+        3.19700288772583,
+        1.5935688018798828,
+        0.9391686916351318,
+        3.181198835372925
+      ],
+      "tokens": 15
+    },
+    {
+      "model": "/root/.cache/modelscope/hub/models/Qwen/Qwen3-0___6B",
+      "mode": "int8_folded",
+      "corpus_nll": [
+        2.021296501159668,
+        13.797428131103516,
+        20.49276351928711,
+        16.265743255615234,
+        19.68692398071289,
+        15.21679973602295,
+        19.50048065185547,
+        27.743627548217773,
+        17.95332908630371,
+        17.99512481689453,
+        12.370731353759766,
+        17.13349151611328,
+        11.90641975402832,
+        14.378568649291992,
+        23.602706909179688
+      ],
+      "tokens": 15
+    }
+  ]
+}

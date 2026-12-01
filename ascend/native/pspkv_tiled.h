@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: Copyright contributors to the vLLM project
 
 #pragma once
+#include "pspkv_center.h"
 
 // Included after the reference codecs in pspkv_fp8.asc. All working storage is
 // private to one AIV. Tables and the transpose map are loaded once, not per
@@ -13,22 +14,26 @@ class PspkvTileDecoder {
   __aicore__ inline void Init(AscendC::TPipe& pipe, uint32_t dim, GM_ADDR e4,
                               GM_ADDR e5, GM_ADDR permutation,
                               bool pair_lut = false, bool no_transpose = false,
-                              bool strict_sync = false) {
+                              bool strict_sync = false,
+                              uint32_t tile_rows = PSPKV_TILE) {
     strict_pipeline = strict_sync;
     dimension = dim;
-    count = PSPKV_TILE * dim;
+    count = tile_rows * dim;
     fp4_from_gm = pair_lut;
     if (pair_lut)
       fp4_global.SetGlobalBuffer(reinterpret_cast<__gm__ float*>(permutation) +
-                                 count);
+                                 PSPKV_TILE * dim);
     pipe.InitBuffer(inputBuffer, count);
     pipe.InitBuffer(halfBuffer, count * 2);
     pipe.InitBuffer(indexBuffer, count * 4);
     pipe.InitBuffer(decodedBuffer, count * 4);
-    pipe.InitBuffer(transposedBuffer, count * 4);
+    pipe.InitBuffer(transposedBuffer, no_transpose ? 512 * 4 : count * 4);
     pipe.InitBuffer(permutationBuffer, no_transpose ? 32 : count * 4);
     pipe.InitBuffer(tableBuffer, 1024 * 4);
     pipe.InitBuffer(outputBuffer, count * 2);
+    pipe.InitBuffer(roundedTableBuffer, 256 * 4);
+    pipe.InitBuffer(channelScaleBuffer, 128 * 4);
+    pipe.InitBuffer(channelCenterBuffer, 128 * 4);
     bytes = inputBuffer.Get<uint8_t>();
     halves = halfBuffer.Get<half>();
     indices = indexBuffer.Get<int32_t>();
@@ -37,6 +42,9 @@ class PspkvTileDecoder {
     permutationLocal = permutationBuffer.Get<uint32_t>();
     table = tableBuffer.Get<float>();
     bf16 = outputBuffer.Get<bfloat16_t>();
+    roundedTable = roundedTableBuffer.Get<float>();
+    channelScale = channelScaleBuffer.Get<float>();
+    channelCenter = channelCenterBuffer.Get<float>();
     AscendC::GlobalTensor<float> e4Global, e5Global;
     AscendC::GlobalTensor<uint32_t> permutationGlobal;
     e4Global.SetGlobalBuffer(reinterpret_cast<__gm__ float*>(e4));
@@ -180,10 +188,137 @@ class PspkvTileDecoder {
     return bf16;
   }
 
+  // Cube consumes BF16 directly. Fold scaling and rounding into a 256-entry
+  // page/head LUT, amortized across the four 32-token tiles of a physical page.
+  // FP4 indexes packed BF16 pairs, avoiding per-element nibble expansion.
+  __aicore__ inline AscendC::LocalTensor<bfloat16_t> LoadRounded(
+      AscendC::GlobalTensor<uint8_t>& source, uint32_t base, uint8_t code,
+      float scale, uint32_t token, uint32_t block_size) {
+    if (code == 0) {
+      if (strict_pipeline) {
+        event_t event = static_cast<event_t>(
+            GetTPipePtr()->FetchEventID(AscendC::HardEvent::MTE3_MTE2));
+        AscendC::SetFlag<AscendC::HardEvent::MTE3_MTE2>(event);
+        AscendC::WaitFlag<AscendC::HardEvent::MTE3_MTE2>(event);
+      }
+      AscendC::DataCopy(bf16.ReinterpretCast<uint8_t>(),
+                        source[base + token * dimension * 2], count * 2);
+      pipe_barrier(PIPE_ALL);
+      CopyReady();
+      if (strict_pipeline) {
+        event_t event = static_cast<event_t>(
+            GetTPipePtr()->FetchEventID(AscendC::HardEvent::MTE2_MTE3));
+        AscendC::SetFlag<AscendC::HardEvent::MTE2_MTE3>(event);
+        AscendC::WaitFlag<AscendC::HardEvent::MTE2_MTE3>(event);
+      }
+      return bf16;
+    }
+    if (code == 3 && !fp4_initialized) {
+      if (fp4_from_gm) {
+        AscendC::DataCopy(table[512], fp4_global, 512);
+      } else {
+        for (uint32_t byte = 0; byte < 256; ++byte) {
+          table.SetValue(512 + byte * 2, DecodeFP4(byte & 15));
+          table.SetValue(513 + byte * 2, DecodeFP4(byte >> 4));
+        }
+      }
+      pipe_barrier(PIPE_ALL);
+      CopyReady();
+      fp4_initialized = true;
+    }
+    if (rounded_code != code || rounded_scale != scale) {
+      const uint32_t entries = code == 3 ? 512 : 256;
+      const uint32_t start = code == 3 ? 512 : code == 2 ? 256 : 0;
+      AscendC::Muls(transposed, table[start], scale, entries);
+      pipe_barrier(PIPE_V);
+      AscendC::Cast(bf16, transposed, AscendC::RoundMode::CAST_RINT, entries);
+      pipe_barrier(PIPE_V);
+      if (code == 3) {
+        AscendC::Copy(roundedTable.ReinterpretCast<uint16_t>(),
+                      bf16.ReinterpretCast<uint16_t>(), 128, 4, {1, 1, 8, 8});
+      } else {
+        // FP8 needs only one BF16 value per code. Keep the already-rounded
+        // lookup in 16-bit form and gather directly to the Cube input tile.
+        AscendC::Copy(roundedTable.ReinterpretCast<uint16_t>(),
+                      bf16.ReinterpretCast<uint16_t>(), 128, 2, {1, 1, 8, 8});
+      }
+      pipe_barrier(PIPE_V);
+      rounded_code = code;
+      rounded_scale = scale;
+    }
+    const uint32_t elements = code == 3 ? count / 2 : count;
+    AscendC::DataCopy(
+        bytes, source[base + token * (code == 3 ? dimension / 2 : dimension)],
+        elements);
+    pipe_barrier(PIPE_ALL);
+    CopyReady();
+    AscendC::Cast(halves, bytes, AscendC::RoundMode::CAST_NONE, elements);
+    pipe_barrier(PIPE_V);
+    AscendC::Cast(indices, halves, AscendC::RoundMode::CAST_RINT, elements);
+    pipe_barrier(PIPE_V);
+    auto offsets = indices.ReinterpretCast<uint32_t>();
+    AscendC::ShiftLeft(offsets, offsets,
+                       static_cast<uint32_t>(code == 3 ? 2 : 1), elements);
+    pipe_barrier(PIPE_V);
+    if (code == 3) {
+      AscendC::Gather(bf16.ReinterpretCast<uint32_t>(),
+                      roundedTable.ReinterpretCast<uint32_t>(), offsets, 0,
+                      elements);
+    } else {
+      AscendC::Gather(bf16, roundedTable.ReinterpretCast<bfloat16_t>(), offsets,
+                      0, elements);
+    }
+    pipe_barrier(PIPE_V);
+    return bf16;
+  }
+
   __aicore__ inline void RoundInPlace(AscendC::LocalTensor<float> values) {
     Round(values);
     AscendC::Cast(values, bf16, AscendC::RoundMode::CAST_NONE, count);
     pipe_barrier(PIPE_V);
+  }
+
+  __aicore__ inline AscendC::LocalTensor<bfloat16_t> LoadChannelRounded(
+      AscendC::GlobalTensor<uint8_t>& source, uint32_t base, uint8_t code,
+      GM_ADDR scales, uint32_t head_stream, uint32_t token, uint32_t block_size,
+      GM_ADDR key_center = nullptr) {
+    auto raw = LoadRounded(source, base, code, 1.0f, token, block_size);
+    if (code == 0) return raw;
+    AscendC::Cast(decoded, raw, AscendC::RoundMode::CAST_NONE, count);
+    pipe_barrier(PIPE_V);
+    if (channel_head != head_stream) {
+      PspkvLoadCenter(channelScale, scales, head_stream);
+      channel_head = head_stream;
+    }
+    PspkvMultiplyRows(decoded, channelScale, count / dimension);
+    if (key_center != nullptr) {
+      if (center_head != head_stream / 2) {
+        PspkvLoadCenter(channelCenter, key_center, head_stream / 2);
+        center_head = head_stream / 2;
+      }
+      PspkvAddRows(decoded, channelCenter, count / dimension);
+    }
+    return Round(decoded);
+  }
+
+  __aicore__ inline void OverlayTail(GM_ADDR tail, uint32_t head,
+                                     uint32_t source_token,
+                                     uint32_t destination_token, uint32_t rows,
+                                     uint32_t window = 128) {
+    AscendC::GlobalTensor<bfloat16_t> source;
+    source.SetGlobalBuffer(reinterpret_cast<__gm__ bfloat16_t*>(tail));
+    event_t writable = static_cast<event_t>(
+        GetTPipePtr()->FetchEventID(AscendC::HardEvent::V_MTE2));
+    AscendC::SetFlag<AscendC::HardEvent::V_MTE2>(writable);
+    AscendC::WaitFlag<AscendC::HardEvent::V_MTE2>(writable);
+    AscendC::DataCopy(bf16[destination_token * dimension],
+                      source[(head * window + source_token) * dimension],
+                      rows * dimension);
+    CopyReady();
+    event_t copied = static_cast<event_t>(
+        GetTPipePtr()->FetchEventID(AscendC::HardEvent::MTE2_MTE3));
+    AscendC::SetFlag<AscendC::HardEvent::MTE2_MTE3>(copied);
+    AscendC::WaitFlag<AscendC::HardEvent::MTE2_MTE3>(copied);
   }
 
   __aicore__ inline AscendC::LocalTensor<float> DotProducts(
@@ -269,15 +404,20 @@ class PspkvTileDecoder {
   bool strict_pipeline = false;
   bool fp4_initialized = false;
   bool fp4_from_gm = false;
+  uint8_t rounded_code = 255;
+  float rounded_scale = 0;
+  uint32_t channel_head = 0xffffffffU, center_head = 0xffffffffU;
   AscendC::GlobalTensor<float> fp4_global;
   AscendC::TBuf<AscendC::TPosition::VECCALC> inputBuffer, halfBuffer,
       indexBuffer, decodedBuffer, transposedBuffer, permutationBuffer,
-      tableBuffer, outputBuffer;
+      tableBuffer, outputBuffer, roundedTableBuffer, channelScaleBuffer,
+      channelCenterBuffer;
   AscendC::LocalTensor<uint8_t> bytes;
   AscendC::LocalTensor<half> halves;
   AscendC::LocalTensor<int32_t> indices;
   AscendC::LocalTensor<uint32_t> permutationLocal;
-  AscendC::LocalTensor<float> decoded, transposed, table;
+  AscendC::LocalTensor<float> decoded, transposed, table, roundedTable,
+      channelScale, channelCenter;
 };
 
 #ifndef PSPKV_TILE_DECODER_ONLY

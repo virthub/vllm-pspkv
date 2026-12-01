@@ -1,0 +1,204 @@
+{
+  "ascend/results/2026-10-29-fp32-fp16/raw/perf-cube-v4-128k.json": {
+    "complete": true,
+    "groups": [
+      {
+        "input_tokens": 131072,
+        "batch": 1,
+        "mode": "fp16_cube",
+        "rounds": 2,
+        "cache_bytes": 19402850304,
+        "prefill_seconds": {
+          "median": 455.8996338862926,
+          "min": 453.47348803281784,
+          "max": 458.3257797397673,
+          "values": [
+            458.3257797397673,
+            453.47348803281784
+          ]
+        },
+        "cache_conversion_seconds": {
+          "median": 0.048950331285595894,
+          "min": 0.048900824040174484,
+          "max": 0.0489998385310173,
+          "values": [
+            0.048900824040174484,
+            0.0489998385310173
+          ]
+        },
+        "decode_seconds": {
+          "median": 34.34229995496571,
+          "min": 34.3221656344831,
+          "max": 34.36243427544832,
+          "values": [
+            34.36243427544832,
+            34.3221656344831
+          ]
+        },
+        "total_seconds": {
+          "median": 490.2419338412583,
+          "min": 487.79565366730094,
+          "max": 492.68821401521564,
+          "values": [
+            492.68821401521564,
+            487.79565366730094
+          ]
+        },
+        "mean_free_generation_repeated_4gram_fraction": 0.08447937131630645,
+        "paired_decode_seconds_speedup": {
+          "median": 1.0321642334110417,
+          "min": 1.0311588407049783,
+          "max": 1.033169626117105
+        },
+        "paired_total_seconds_speedup": {
+          "median": 1.0111423563223219,
+          "min": 1.0101270361415853,
+          "max": 1.0121576765030587
+        }
+      },
+      {
+        "input_tokens": 131072,
+        "batch": 1,
+        "mode": "fp32_cube",
+        "rounds": 2,
+        "cache_bytes": 38805700608,
+        "prefill_seconds": {
+          "median": 460.25502693094313,
+          "min": 458.26549638807774,
+          "max": 462.2445574738085,
+          "values": [
+            462.2445574738085,
+            458.26549638807774
+          ]
+        },
+        "cache_conversion_seconds": {
+          "median": 1.0322779417037964e-05,
+          "min": 6.6570937633514404e-06,
+          "max": 1.3988465070724487e-05,
+          "values": [
+            1.3988465070724487e-05,
+            6.6570937633514404e-06
+          ]
+        },
+        "decode_seconds": {
+          "median": 35.44687346369028,
+          "min": 35.433127891272306,
+          "max": 35.460619036108255,
+          "values": [
+            35.433127891272306,
+            35.460619036108255
+          ]
+        },
+        "total_seconds": {
+          "median": 495.7019003946334,
+          "min": 493.726115424186,
+          "max": 497.67768536508083,
+          "values": [
+            497.67768536508083,
+            493.726115424186
+          ]
+        },
+        "mean_free_generation_repeated_4gram_fraction": 0.08447937131630645,
+        "paired_decode_seconds_speedup": {
+          "median": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        },
+        "paired_total_seconds_speedup": {
+          "median": 1.0,
+          "min": 1.0,
+          "max": 1.0
+        }
+      }
+    ]
+  },
+  "ascend/results/2026-10-29-fp32-fp16/raw/quality-cube-v4.json": {
+    "complete": true,
+    "groups": [
+      {
+        "input_tokens": 3,
+        "batch": 1,
+        "mode": "fp16_cube",
+        "rounds": 3,
+        "cache_bytes": 37748736,
+        "scored_suffix_tokens": 381,
+        "mean_nll": 2.643564155938808,
+        "suffix_ppl": 14.063237962749243,
+        "cache_finite": true,
+        "mean_sampled_kl": 7.574654211074743e-08,
+        "kl_samples": 12,
+        "top1_agreement": 1,
+        "ppl_relative_change": -5.0789554407108544e-05
+      },
+      {
+        "input_tokens": 3,
+        "batch": 1,
+        "mode": "fp32_cube",
+        "rounds": 3,
+        "cache_bytes": 75497472,
+        "scored_suffix_tokens": 381,
+        "mean_nll": 2.6436149467830483,
+        "suffix_ppl": 14.063952264617965,
+        "cache_finite": true,
+        "top1_agreement": 1,
+        "ppl_relative_change": 0.0
+      },
+      {
+        "input_tokens": 135,
+        "batch": 1,
+        "mode": "fp16_cube",
+        "rounds": 3,
+        "cache_bytes": 56623104,
+        "scored_suffix_tokens": 381,
+        "mean_nll": 2.4465647684114527,
+        "suffix_ppl": 11.548606362259976,
+        "cache_finite": true,
+        "mean_sampled_kl": 1.6468304970621606e-07,
+        "kl_samples": 12,
+        "top1_agreement": 1,
+        "ppl_relative_change": -5.322967189097169e-06
+      },
+      {
+        "input_tokens": 135,
+        "batch": 1,
+        "mode": "fp32_cube",
+        "rounds": 3,
+        "cache_bytes": 113246208,
+        "scored_suffix_tokens": 381,
+        "mean_nll": 2.446570091392809,
+        "suffix_ppl": 11.548667835439943,
+        "cache_finite": true,
+        "top1_agreement": 1,
+        "ppl_relative_change": 0.0
+      },
+      {
+        "input_tokens": 8192,
+        "batch": 1,
+        "mode": "fp16_cube",
+        "rounds": 3,
+        "cache_bytes": 1226833920,
+        "scored_suffix_tokens": 381,
+        "mean_nll": 1.5152647799381695,
+        "suffix_ppl": 4.550625881780749,
+        "cache_finite": true,
+        "mean_sampled_kl": 1.7903878361679036e-07,
+        "kl_samples": 12,
+        "top1_agreement": 1,
+        "ppl_relative_change": -4.072369076540494e-06
+      },
+      {
+        "input_tokens": 8192,
+        "batch": 1,
+        "mode": "fp32_cube",
+        "rounds": 3,
+        "cache_bytes": 2453667840,
+        "scored_suffix_tokens": 381,
+        "mean_nll": 1.5152688523155382,
+        "suffix_ppl": 4.550644413684338,
+        "cache_finite": true,
+        "top1_agreement": 1,
+        "ppl_relative_change": 0.0
+      }
+    ]
+  }
+}

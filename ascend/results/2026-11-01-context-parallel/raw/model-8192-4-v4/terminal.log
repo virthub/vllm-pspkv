@@ -1,0 +1,13 @@
+
+CONTEXT PARALLEL: FP32 compute; FP16 KV storage/transport
+CP=2 input/output/batch=(8192, 4, 1)
+Request times exclude loading; cold wall includes launch/loading/summary.
+Prefill includes KV Cast and ring; timings use the slowest-total rank.
+Metric          | FP32 KV  | FP16 KV  | Latency reduction
+ttft_seconds    | 1.827627 | 1.745812 | +4.48%           
+prefill_seconds | 1.824626 | 1.743776 | +4.43%           
+decode_seconds  | 0.243720 | 0.240536 | +1.31%           
+total_seconds   | 2.071347 | 1.986348 | +4.10%           
+Ring KV bytes sent, all ranks: {'fp16': 1207959552, 'fp32': 2415919104}
+Token equality: {'generated_tokens_equal_each_round': [True]}
+Cold wall: 35.370 s; <=30s: False

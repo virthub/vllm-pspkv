@@ -1,0 +1,86 @@
+Building /assets/libpspkv-mixed-cube.so for dav-2201
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:32:
+/plugin/csrc/attention/pspkv_decode/mixed_cube_dual.h:102:34: error: cast between floating and unsigned integer variable is not allowed in aicore function
+        counts.SetValue(0, float(quant_tiles));
+                                 ^
+/plugin/csrc/attention/pspkv_decode/mixed_cube_dual.h:103:34: error: cast between floating and unsigned integer variable is not allowed in aicore function
+        counts.SetValue(1, float(rejected_tiles));
+                                 ^
+/plugin/csrc/attention/pspkv_decode/mixed_cube_dual.h:104:34: error: cast between floating and unsigned integer variable is not allowed in aicore function
+        counts.SetValue(2, float(half_tiles));
+                                 ^
+/plugin/csrc/attention/pspkv_decode/mixed_cube_dual.h:107:35: error: cast between floating and unsigned integer variable is not allowed in aicore function
+        counts.SetValue(10, float(query_certificates));
+                                  ^
+/plugin/csrc/attention/pspkv_decode/mixed_cube_dual.h:108:35: error: cast between floating and unsigned integer variable is not allowed in aicore function
+        counts.SetValue(12, float(query_single_tiles));
+                                  ^
+/plugin/csrc/attention/pspkv_decode/mixed_cube_dual.h:109:35: error: cast between floating and unsigned integer variable is not allowed in aicore function
+        counts.SetValue(14, float(query_pair_tiles));
+                                  ^
+/plugin/csrc/attention/pspkv_decode/mixed_cube.asc:390:39: error: cast between floating and unsigned integer variable is not allowed in aicore function
+        quant_tiles = uint32_t(counts.GetValue(0));
+                                      ^
+/plugin/csrc/attention/pspkv_decode/mixed_cube.asc:391:42: error: cast between floating and unsigned integer variable is not allowed in aicore function
+        rejected_tiles = uint32_t(counts.GetValue(1));
+                                         ^
+/plugin/csrc/attention/pspkv_decode/mixed_cube.asc:392:38: error: cast between floating and unsigned integer variable is not allowed in aicore function
+        half_tiles = uint32_t(counts.GetValue(2));
+                                     ^
+/plugin/csrc/attention/pspkv_decode/mixed_cube.asc:395:46: error: cast between floating and unsigned integer variable is not allowed in aicore function
+        query_certificates = uint32_t(counts.GetValue(10));
+                                             ^
+/plugin/csrc/attention/pspkv_decode/mixed_cube.asc:396:46: error: cast between floating and unsigned integer variable is not allowed in aicore function
+        query_single_tiles = uint32_t(counts.GetValue(12));
+                                             ^
+/plugin/csrc/attention/pspkv_decode/mixed_cube.asc:397:44: error: cast between floating and unsigned integer variable is not allowed in aicore function
+        query_pair_tiles = uint32_t(counts.GetValue(14));
+                                           ^
+12 errors generated.
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:32:
+/plugin/csrc/attention/pspkv_decode/mixed_cube_dual.h:102:34: error: cast between floating and unsigned integer variable is not allowed in aicore function
+        counts.SetValue(0, float(quant_tiles));
+                                 ^
+/plugin/csrc/attention/pspkv_decode/mixed_cube_dual.h:103:34: error: cast between floating and unsigned integer variable is not allowed in aicore function
+        counts.SetValue(1, float(rejected_tiles));
+                                 ^
+/plugin/csrc/attention/pspkv_decode/mixed_cube_dual.h:104:34: error: cast between floating and unsigned integer variable is not allowed in aicore function
+        counts.SetValue(2, float(half_tiles));
+                                 ^
+/plugin/csrc/attention/pspkv_decode/mixed_cube_dual.h:107:35: error: cast between floating and unsigned integer variable is not allowed in aicore function
+        counts.SetValue(10, float(query_certificates));
+                                  ^
+/plugin/csrc/attention/pspkv_decode/mixed_cube_dual.h:108:35: error: cast between floating and unsigned integer variable is not allowed in aicore function
+        counts.SetValue(12, float(query_single_tiles));
+                                  ^
+/plugin/csrc/attention/pspkv_decode/mixed_cube_dual.h:109:35: error: cast between floating and unsigned integer variable is not allowed in aicore function
+        counts.SetValue(14, float(query_pair_tiles));
+                                  ^
+/plugin/csrc/attention/pspkv_decode/mixed_cube.asc:390:39: error: cast between floating and unsigned integer variable is not allowed in aicore function
+        quant_tiles = uint32_t(counts.GetValue(0));
+                                      ^
+/plugin/csrc/attention/pspkv_decode/mixed_cube.asc:391:42: error: cast between floating and unsigned integer variable is not allowed in aicore function
+        rejected_tiles = uint32_t(counts.GetValue(1));
+                                         ^
+/plugin/csrc/attention/pspkv_decode/mixed_cube.asc:392:38: error: cast between floating and unsigned integer variable is not allowed in aicore function
+        half_tiles = uint32_t(counts.GetValue(2));
+                                     ^
+/plugin/csrc/attention/pspkv_decode/mixed_cube.asc:395:46: error: cast between floating and unsigned integer variable is not allowed in aicore function
+        query_certificates = uint32_t(counts.GetValue(10));
+                                             ^
+/plugin/csrc/attention/pspkv_decode/mixed_cube.asc:396:46: error: cast between floating and unsigned integer variable is not allowed in aicore function
+        query_single_tiles = uint32_t(counts.GetValue(12));
+                                             ^
+/plugin/csrc/attention/pspkv_decode/mixed_cube.asc:397:44: error: cast between floating and unsigned integer variable is not allowed in aicore function
+        query_pair_tiles = uint32_t(counts.GetValue(14));
+                                           ^
+12 errors generated.
+Traceback (most recent call last):
+  File "/plugin/csrc/attention/pspkv_decode/build.py", line 71, in <module>
+    main()
+  File "/plugin/csrc/attention/pspkv_decode/build.py", line 67, in main
+[ERROR] 2026-11-27-02:20:10 (PID:75, Device:-1, RankID:-1) ERR99999 UNKNOWN applicaiton exception
+    subprocess.run(command, check=True)
+  File "/usr/local/python3.11.15/lib/python3.11/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['bisheng', '-x', 'asc', '--npu-arch=dav-2201', '-shared', '-fPIC', '-O2', '-std=c++17', '-D_GLIBCXX_USE_CXX11_ABI=1', '/plugin/csrc/attention/pspkv_decode/mixed_cube.asc', '-o', '/assets/libpspkv-mixed-cube.so', '-I/usr/local/python3.11.15/lib/python3.11/site-packages/torch/include', '-I/usr/local/python3.11.15/lib/python3.11/site-packages/torch/include/torch/csrc/api/include', '-I/usr/local/python3.11.15/include/python3.11', '-I/usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/include', '-I/usr/local/Ascend/cann-9.0.0/aarch64-linux/asc', '-I/usr/local/Ascend/cann-9.0.0/aarch64-linux/asc/include/adv_api', '-L/usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib', '-L/usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib', '-ltorch_npu', '-ltorch', '-ltorch_cpu', '-lc10']' returned non-zero exit status 1.

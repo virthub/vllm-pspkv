@@ -1,0 +1,128 @@
+{
+  "scope": "Isolate FP8 calibration, writer and consumer costs by scale granularity.\n\nSynthetic per-layer graph timings, not whole-model throughput. Each library\nmust run in a separate process because its Torch operator namespace is fixed.\n",
+  "cases": [
+    {
+      "batch": 32,
+      "context_tokens": 8192,
+      "bf16_kv_bytes_per_layer": 536870912,
+      "bf16_graph": {
+        "wall_ms": 0.5514506250619888,
+        "event_ms": 0.5355199813842774
+      },
+      "fp8": [
+        {
+          "splits": 4,
+          "timing": {
+            "wall_ms": 1.9915353506803513,
+            "event_ms": 1.9763980865478517
+          },
+          "relative_l2_vs_bf16": 0.027029210701584816,
+          "speedup_vs_bf16": 0.27095754900252056,
+          "profile_mean_cycles": {
+            "first_k": 576.787109375,
+            "qk_transfer": 697.134765625,
+            "softmax_transfer": 265.603515625,
+            "pv_prefetch_transfer": 1946.138671875,
+            "job_total": 3672.408203125,
+            "tiles": 4.0,
+            "k_prefetch": 1675.435546875,
+            "v_wait": 22.564453125
+          }
+        }
+      ],
+      "cube_bf16": [
+        {
+          "splits": 4,
+          "timing": {
+            "wall_ms": 1.3472974300384521,
+            "event_ms": 1.3297320365905763
+          },
+          "relative_l2_vs_bf16": 0.0027028124313801527,
+          "profile_mean_cycles": {
+            "first_k": 257.48046875,
+            "qk_transfer": 700.7890625,
+            "softmax_transfer": 266.216796875,
+            "pv_prefetch_transfer": 1008.01953125,
+            "job_total": 2417.873046875,
+            "tiles": 4.0,
+            "k_prefetch": 733.25390625,
+            "v_wait": 24.52734375
+          }
+        }
+      ],
+      "scale_group": 128,
+      "independent": true,
+      "scale_metadata_bytes": 1048576,
+      "quant_prefill_graph": {
+        "wall_ms": 6.734047085046768,
+        "event_ms": 6.674286524454753
+      },
+      "quant_write_decode_graph": {
+        "wall_ms": 0.037423521280288696,
+        "event_ms": 0.02457199990749359
+      }
+    },
+    {
+      "batch": 1,
+      "context_tokens": 131072,
+      "bf16_kv_bytes_per_layer": 268435456,
+      "bf16_graph": {
+        "wall_ms": 0.25537721812725067,
+        "event_ms": 0.24289801120758056
+      },
+      "fp8": [
+        {
+          "splits": 4,
+          "timing": {
+            "wall_ms": 1.1358533054590225,
+            "event_ms": 1.1200320243835449
+          },
+          "relative_l2_vs_bf16": 0.026424037292599678,
+          "speedup_vs_bf16": 0.21686702337039815,
+          "profile_mean_cycles": {
+            "first_k": 598.5,
+            "qk_transfer": 11191.625,
+            "softmax_transfer": 4263.25,
+            "pv_prefetch_transfer": 37005.6875,
+            "job_total": 54027.4375,
+            "tiles": 64.0,
+            "k_prefetch": 34730.875,
+            "v_wait": 337.5
+          }
+        }
+      ],
+      "cube_bf16": [
+        {
+          "splits": 4,
+          "timing": {
+            "wall_ms": 0.7409896701574326,
+            "event_ms": 0.728357982635498
+          },
+          "relative_l2_vs_bf16": 0.0028069207910448313,
+          "profile_mean_cycles": {
+            "first_k": 281.4375,
+            "qk_transfer": 11224.9375,
+            "softmax_transfer": 4256.9375,
+            "pv_prefetch_transfer": 15931.625,
+            "job_total": 32704.8125,
+            "tiles": 64.0,
+            "k_prefetch": 13584.375,
+            "v_wait": 394.5
+          }
+        }
+      ],
+      "scale_group": 128,
+      "independent": true,
+      "scale_metadata_bytes": 524288,
+      "quant_prefill_graph": {
+        "wall_ms": 3.4430064260959625,
+        "event_ms": 3.3835932413736978
+      },
+      "quant_write_decode_graph": {
+        "wall_ms": 0.041156262159347534,
+        "event_ms": 0.028126001358032227
+      }
+    }
+  ],
+  "complete": true
+}

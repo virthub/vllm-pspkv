@@ -1,0 +1,53 @@
+{
+  "platform": "Linux-4.19.90-52.22.v2207.ky10.aarch64-aarch64-with-glibc2.35",
+  "python": "3.11.15 (main, May 13 2026, 07:56:17) [GCC 11.4.0]",
+  "executable": "/workspace/pspkv-native-build/.venv/bin/python",
+  "cann_home": "/usr/local/Ascend/cann-9.0.0",
+  "packages": {
+    "torch": "2.10.0+cpu",
+    "torch-npu": "2.10.0",
+    "vllm": "0.20.2+empty",
+    "vllm-ascend": "0.20.2rc1"
+  },
+  "source_sha256": {
+    "csrc/attention/pspkv_decode/mixed_cube.asc": "95b67b83e5609c9f291314476fcb37a2975f6f6b5674aaa9ce3b0507e364304f",
+    "csrc/attention/pspkv_decode/mixed_cube_worker.h": "939b4011598106ba7c755bfda983243a2f40c17249018b34f62b8085abbe4593",
+    "csrc/attention/pspkv_decode/mixed_cube_vector.h": "01e38effa4cbd50a2ae5ee38b3430b5b6a8ce485a46d5bfd0a044028a35de26a",
+    "csrc/attention/pspkv_decode/mixed_cube_stream.h": "9af925b1782e6b81977286ee1a1c5fcfc95d9fb5ba1e8dba4cde122b9ff0e49c",
+    "csrc/attention/pspkv_decode/mixed_cube_dual.h": "2a2476b9e2325d69a5662696839398aed172184be843f7a0e4018a34f8540085",
+    "csrc/attention/pspkv_decode/mixed_cube_timing.h": "02322f3cab8ccc7db1dce4b63286c9794efad3179d28d372383b9a8d8f390373",
+    "csrc/attention/pspkv_decode/mixed_cube_softmax.h": "1fe40481b1b88a2120105dbd6f98b77e21cac39a747a0634e0c7b5dad2d232ac",
+    "csrc/attention/pspkv_decode/mixed_cube_group_worker.h": "32f9c1eebf9592a6349c7cbd0678c54c55c3d863d710b7c5c546b790dbd22358",
+    "csrc/attention/pspkv_decode/mixed_cube_group_query.h": "c8929bccf5122fbbada667f560a04700ede4efe297d72fc5b47afb10914ef761",
+    "csrc/attention/pspkv_decode/mixed_cube_group.h": "418b38827d4bb71e3f84ff9ab4584170922030681f8ae4d5b51921c32089cacc",
+    "csrc/attention/pspkv_decode/mixed_cube_group_batch.h": "4de24e1a56472858ca570c2b3d2c92c164955b3521497fc246d08b643ff9f89b",
+    "csrc/attention/pspkv_decode/mixed_cube_quad_worker.h": "b781cc29605d7331883b8ad9b7be7a53fafb178f0df9155caa9934cb42002a28",
+    "csrc/attention/pspkv_decode/mixed_cube_quad_query.h": "d915170994b243df7e61e149f7d1e1baa3540c58fee81bb2fccfb68a9f588818",
+    "csrc/attention/pspkv_decode/mixed_cube_quad.h": "d1a08bffeb3640643ee4ad363b7a6959d9d6369065a32e5f1e520b29832354f9",
+    "csrc/attention/pspkv_decode/mixed_cube_quad_softmax.h": "8d9a5d18b1b4c5f123db38428aa5310fdc42097964a780097e40eef779002490",
+    "csrc/attention/pspkv_decode/mixed_kv.asc": "176c45ccbd4d7777f4cbfdfbcaefb15a23ecf53b798449964da6c5a24c6556c5",
+    "csrc/attention/pspkv_decode/mixed_attention.asc": "60c518ad2f83da3ffe7c5ec1432e956688b3c8065207da5dec7b12b0f2248e35",
+    "csrc/attention/pspkv_decode/mixed_prefill_quant.h": "e783d22cda33f458fcf3b988bad9019b9c4b52627d27c2f288aab22452ac0c66",
+    "csrc/attention/pspkv_decode/mixed_prefill_write.h": "a3b772759f97761ea72449f2cb32c87e57fca0943e92c855db8f834d32616b73",
+    "csrc/attention/pspkv_decode/build.py": "d975a9c9040aedd96fe4de6ba162ae9de57c35c7c84c832577ccd980e1032984",
+    "vllm_ascend/ops/pspkv_mixed.py": "3b3d901ca12881892ea8f9f39e20e7bf530e6ab64f6cc698703225e04c869dc9",
+    "vllm_ascend/attention/pspkv_mixed.py": "b2f19f67b56ebef3b31450f4bba9d4a910daff85495cde1ba7cd03f9232feb14",
+    "benchmarks/bench_pspkv_mixed_cube.py": "f47d18736d491c051a391d3e8d864666bf67b6788b6d1930c60255960140caf2",
+    "benchmarks/bench_pspkv_mixed_cube_vllm.py": "72719bf517d0a64b65e714e8f725be4798d38afa7ebcf603d4a207f029db841b",
+    "benchmarks/verify_pspkv_mixed_cube.py": "53cfd10f46d0e0353ec1d02741c94df6e5cd89c8a55d24867b173d1df5fae669",
+    "benchmarks/verify_pspkv_vscale.py": "c747d1eea2352e783ffd1d35b722ca92df80e4cd836bb1084afa844be2550ab7",
+    "benchmarks/verify_pspkv_group.py": "3222ad5ca12f1141b7a678741d29d0111bc7c2e697dae2da1011ebb8ac373ebe",
+    "benchmarks/verify_pspkv_group_pipeline.py": "f6b89ffca63c9bf7732dac5c19eeaeb773434f9ca6b86b340dc063fa84d5013c",
+    "benchmarks/verify_pspkv_quad_prefix.py": "f6d9a944a0bdadb6f189f0943657a84c3d30d76654a699984ffbbcbadb7e1ee5",
+    "benchmarks/run_pspkv_mixed_cube.sh": "cdd6a34f8fd2a2c70eb0d10435a8dffb88640e0c080c1cff76d3f35b5cdffb7d",
+    "benchmarks/run_pspkv_mixed_opt.sh": "0105d21432deab544c322452fd3ddd720577eb8626d827ef1d54f2d257677bb2",
+    "benchmarks/summarize_pspkv_mixed_opt.py": "6f1239954f997a79192275e87574f3e1e6341a87189dc4d2dd0b307d1f14a38e",
+    "benchmarks/pspkv_benchmark_validity.py": "70e6e92ce54c76f7cdf8c236162973daef9a25affd2b655d322286ceaa5d1965"
+  },
+  "library_sha256": {
+    "libpspkv-mixed-cube-previous.so": "99667f9da23a66ecfe1c720af24ceb87d7edbfbab40d9c1af71f831b2c849f70",
+    "libpspkv-pbridge-r1.so": "5ce855ccf284cb2e36874cc66958ed690610915ad8ba4658ff6f19268c29db32",
+    "libpspkv-mixed-cube.so": "f16b2512cace9b823016583e9a176e5c7081a54d51f93b825faf7e708de34383",
+    "libpspkv-pbridge-r2.so": "f16b2512cace9b823016583e9a176e5c7081a54d51f93b825faf7e708de34383"
+  }
+}

@@ -1,0 +1,1603 @@
+{
+  "schema_version": 2,
+  "variant": "native",
+  "library": null,
+  "library_sha256": null,
+  "model": "/models/Qwen3-1.7B",
+  "engine": "native",
+  "graph": true,
+  "cube_optimization": "none",
+  "prefill_engine": "native",
+  "prefill_key_centering": false,
+  "prefill_writer": "legacy",
+  "kv_policy": "fp16",
+  "kv_nmse": 5e-05,
+  "q_nmse": 0.0001,
+  "p_nmse": 0.0001,
+  "input_tokens": 32768,
+  "output_tokens": 32,
+  "batch": 8,
+  "splits": 8,
+  "kv_bytes": 34359738368,
+  "cache_capacity": {
+    "available_blocks": 2340,
+    "required_blocks": 2056,
+    "page_size": 128,
+    "sufficient": true,
+    "allocation": "FP16 reserved spans; no online compressed allocator"
+  },
+  "max_num_batched_tokens": 262144,
+  "prompt_kind": "repeat",
+  "prompt_source": "repeat",
+  "prompt_logprobs": false,
+  "decode_logprobs": false,
+  "prompt_sha256": "f93caece94a96c6cb1594a538e5919bf10fc64e69803abd6a591ecab4bf49586",
+  "summary_median": {
+    "ttft_seconds": 12.738451112061739,
+    "prefill_seconds": 12.73846223950386,
+    "decode_seconds": 1.4110771752893925,
+    "total_seconds": 14.149539414793253
+  },
+  "records": [
+    {
+      "round": 0,
+      "ttft_seconds": 12.738451112061739,
+      "prefill_seconds": 12.73846223950386,
+      "prefill_barrier_seconds": 12.73846223950386,
+      "decode_seconds": 1.4110771752893925,
+      "total_seconds": 14.149539414793253,
+      "per_request_ttft_seconds": [
+        12.738451112061739,
+        12.73845275864005,
+        12.738453559577465,
+        12.738454151898623,
+        12.738454800099134,
+        12.738455418497324,
+        12.738456591963768,
+        12.738457091152668
+      ],
+      "tokens_after_prefill": 248,
+      "first_token_counts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "scheduler_steps": [
+        {
+          "requests": 8,
+          "decode": false,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 0,
+          "decode": false,
+          "preemptions": 0
+        }
+      ],
+      "tokens": [
+        [
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562,
+          13,
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562,
+          13,
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562
+        ],
+        [
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562,
+          13,
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562,
+          13,
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562
+        ],
+        [
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562,
+          13,
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562,
+          13,
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562
+        ],
+        [
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562,
+          13,
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562,
+          13,
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562
+        ],
+        [
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562,
+          13,
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562,
+          13,
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562
+        ],
+        [
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562,
+          13,
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562,
+          13,
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562
+        ],
+        [
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562,
+          13,
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562,
+          13,
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562
+        ],
+        [
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562,
+          13,
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562,
+          13,
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562
+        ]
+      ],
+      "text": [
+        " The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog",
+        " The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog",
+        " The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog",
+        " The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog",
+        " The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog",
+        " The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog",
+        " The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog",
+        " The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog"
+      ],
+      "repetition_4gram": [
+        0.6206896551724138,
+        0.6206896551724138,
+        0.6206896551724138,
+        0.6206896551724138,
+        0.6206896551724138,
+        0.6206896551724138,
+        0.6206896551724138,
+        0.6206896551724138
+      ],
+      "prompt_nll": null,
+      "decode_nll": null
+    },
+    {
+      "round": 1,
+      "ttft_seconds": 12.736965533345938,
+      "prefill_seconds": 12.736977893859148,
+      "prefill_barrier_seconds": 12.736977893859148,
+      "decode_seconds": 1.4084572717547417,
+      "total_seconds": 14.14543516561389,
+      "per_request_ttft_seconds": [
+        12.736965533345938,
+        12.736968655139208,
+        12.736969444900751,
+        12.736970093101263,
+        12.736970584839582,
+        12.736971024423838,
+        12.736972227692604,
+        12.73697292432189
+      ],
+      "tokens_after_prefill": 248,
+      "first_token_counts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "scheduler_steps": [
+        {
+          "requests": 8,
+          "decode": false,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 0,
+          "decode": false,
+          "preemptions": 0
+        }
+      ],
+      "tokens": [
+        [
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562,
+          13,
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562,
+          13,
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562
+        ],
+        [
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562,
+          13,
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562,
+          13,
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562
+        ],
+        [
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562,
+          13,
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562,
+          13,
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562
+        ],
+        [
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562,
+          13,
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562,
+          13,
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562
+        ],
+        [
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562,
+          13,
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562,
+          13,
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562
+        ],
+        [
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562,
+          13,
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562,
+          13,
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562
+        ],
+        [
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562,
+          13,
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562,
+          13,
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562
+        ],
+        [
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562,
+          13,
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562,
+          13,
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562
+        ]
+      ],
+      "text": [
+        " The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog",
+        " The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog",
+        " The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog",
+        " The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog",
+        " The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog",
+        " The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog",
+        " The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog",
+        " The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog"
+      ],
+      "repetition_4gram": [
+        0.6206896551724138,
+        0.6206896551724138,
+        0.6206896551724138,
+        0.6206896551724138,
+        0.6206896551724138,
+        0.6206896551724138,
+        0.6206896551724138,
+        0.6206896551724138
+      ],
+      "prompt_nll": null,
+      "decode_nll": null
+    },
+    {
+      "round": 2,
+      "ttft_seconds": 12.819902013987303,
+      "prefill_seconds": 12.819912943989038,
+      "prefill_barrier_seconds": 12.819912943989038,
+      "decode_seconds": 1.42496332898736,
+      "total_seconds": 14.244876272976398,
+      "per_request_ttft_seconds": [
+        12.819902013987303,
+        12.81990371644497,
+        12.819904536008835,
+        12.819905254989862,
+        12.819905776530504,
+        12.819906234741211,
+        12.81990733742714,
+        12.81990783661604
+      ],
+      "tokens_after_prefill": 248,
+      "first_token_counts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "scheduler_steps": [
+        {
+          "requests": 8,
+          "decode": false,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 8,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 0,
+          "decode": false,
+          "preemptions": 0
+        }
+      ],
+      "tokens": [
+        [
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562,
+          13,
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562,
+          13,
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562
+        ],
+        [
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562,
+          13,
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562,
+          13,
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562
+        ],
+        [
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562,
+          13,
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562,
+          13,
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562
+        ],
+        [
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562,
+          13,
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562,
+          13,
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562
+        ],
+        [
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562,
+          13,
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562,
+          13,
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562
+        ],
+        [
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562,
+          13,
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562,
+          13,
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562
+        ],
+        [
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562,
+          13,
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562,
+          13,
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562
+        ],
+        [
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562,
+          13,
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562,
+          13,
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562
+        ]
+      ],
+      "text": [
+        " The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog",
+        " The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog",
+        " The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog",
+        " The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog",
+        " The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog",
+        " The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog",
+        " The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog",
+        " The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog"
+      ],
+      "repetition_4gram": [
+        0.6206896551724138,
+        0.6206896551724138,
+        0.6206896551724138,
+        0.6206896551724138,
+        0.6206896551724138,
+        0.6206896551724138,
+        0.6206896551724138,
+        0.6206896551724138
+      ],
+      "prompt_nll": null,
+      "decode_nll": null
+    }
+  ],
+  "cache_audit": [],
+  "host_decode_counts_before": [],
+  "host_decode_counts_after": [],
+  "audit_scope": "last-active-decode-batch",
+  "metric_note": "Batch prefill barrier includes early decode; decode is the prefill-free suffix.",
+  "source_sha256": {
+    "benchmarks/pspkv_benchmark_validity.py": "70e6e92ce54c76f7cdf8c236162973daef9a25affd2b655d322286ceaa5d1965",
+    "benchmarks/bench_pspkv_mixed_cube_vllm.py": "8a5c40f6f8d9e1631610a4921a006e3b55d1068aec60e6d9e4a32a01243181c3",
+    "vllm_ascend/attention/pspkv_mixed.py": "b2f19f67b56ebef3b31450f4bba9d4a910daff85495cde1ba7cd03f9232feb14",
+    "vllm_ascend/ops/pspkv_mixed.py": "54ea037f613a4d34a5030c5e91401f3f5f10633edb8c69f37c2fd2fdb0b0b063"
+  },
+  "validation": {
+    "eligible_for_speedup": true,
+    "issues": [],
+    "concurrency": [
+      {
+        "verified": true,
+        "expected_suffix_tokens": 248,
+        "observed_suffix_tokens": 248,
+        "first_token_counts": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "decode_batch_histogram": {
+          "8": 31
+        },
+        "preemptions": 0
+      },
+      {
+        "verified": true,
+        "expected_suffix_tokens": 248,
+        "observed_suffix_tokens": 248,
+        "first_token_counts": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "decode_batch_histogram": {
+          "8": 31
+        },
+        "preemptions": 0
+      },
+      {
+        "verified": true,
+        "expected_suffix_tokens": 248,
+        "observed_suffix_tokens": 248,
+        "first_token_counts": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "decode_batch_histogram": {
+          "8": 31
+        },
+        "preemptions": 0
+      }
+    ],
+    "quantization": {
+      "status": "native_fp16",
+      "fp16_page_heads": 0,
+      "int8_page_heads": 0,
+      "int8_qk_tiles": 0,
+      "int8_pv_tiles": 0,
+      "int8_page_fraction": null,
+      "scope": "last-active-decode-batch; not request-wide path counts",
+      "errors_fully_guarded": true
+    }
+  }
+}

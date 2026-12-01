@@ -1,0 +1,35 @@
+=== container CANN version ===
+Version=9.0.0
+version_dir=cann
+required_package_runtime_version="9.0"
+/usr/local/Ascend/cann-9.0.0
+=== driver version ===
+Version=25.3.rc1
+ascendhal_version=7.35.23
+aicpu_version=1.0
+tdt_version=1.0
+log_version=1.0
+prof_version=2.0
+dvppkernels_version=1.1
+tsfw_version=1.0
+UserName=HwHiAiUser
+UserGroup=HwHiAiUser
+Firmware_Install_Type=full
+Firmware_Install_Path_Param=/usr/local/Ascend
+Driver_Install_Type=full
+Driver_Install_Path_Param=/usr/local/Ascend
+Driver_Install_For_All=yes
+Driver_Install_Mode=normal
+=== HCCL/ASCEND/PYTORCH env ===
+ASCEND_AICPU_PATH=/usr/local/Ascend/cann-9.0.0
+ASCEND_DOCKER_RUNTIME=True
+ASCEND_HOME_PATH=/usr/local/Ascend/cann-9.0.0
+ASCEND_OPP_PATH=/usr/local/Ascend/cann-9.0.0/opp
+ASCEND_TOOLKIT_HOME=/usr/local/Ascend/cann-9.0.0
+ASCEND_TOOLKIT_LATEST_HOME=/usr/local/Ascend/ascend-toolkit/latest
+ASCEND_VISIBLE_DEVICES=0,1
+HCCL_CONNECT_TIMEOUT=120
+HCCL_EXEC_TIMEOUT=300
+[launcher] start rank 0 (port 44577)
+[launcher] start rank 1 (port 44577)
+[rank 1] torch=2.10.0+cpu torch_npu=2.10.0 device=Ascend910B3 variant=default

@@ -145,14 +145,14 @@ class PSPKVAscendImpl(AscendAttentionBackendImpl):
                 )
             if (
                 config.scheduler_config.max_num_seqs != 1
-                or config.cache_config.enable_prefix_caching
-            ):
+                and os.environ.get("PSPKV_ASCEND_BATCH") != "1"
+            ) or config.cache_config.enable_prefix_caching:
                 raise ValueError(
                     "NVIDIA strategies require one request and no prefix caching"
                 )
-            comparison_graph = (
-                os.environ.get("PSPKV_ASCEND_FULL_GRAPH") == "1"
-                and config.model_config.max_model_len <= 16384
+            comparison_graph = os.environ.get("PSPKV_ASCEND_FULL_GRAPH") == "1" and (
+                config.model_config.max_model_len <= 16384
+                or os.environ.get("PSPKV_ASCEND_BATCH") == "1"
             )
         if not config.model_config.enforce_eager and not comparison_graph:
             raise ValueError("PSP-KV Ascend reference backend requires --enforce-eager")

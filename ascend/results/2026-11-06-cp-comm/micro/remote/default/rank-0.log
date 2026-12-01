@@ -1,0 +1,39 @@
+[rank 0] torch=2.10.0+cpu torch_npu=2.10.0 device=Ascend910B3 variant=default
+[rank 0] process group ready (world=2)
+[rank 0] == correctness ==
+/bench/bench.py:167: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  pattern = (torch.arange(numel, device="npu", dtype=torch.float32) % 32) / 8.0
+[rank 0]   0.6B  float32  bit_exact=True async_matches=True max_abs_diff=0
+[rank 0]   0.6B  float16  bit_exact=True async_matches=True max_abs_diff=0
+[rank 0]   4B    float32  bit_exact=True async_matches=True max_abs_diff=0
+[rank 0]   4B    float16  bit_exact=True async_matches=True max_abs_diff=0
+[rank 0] == all_gather_into_tensor decode payloads ==
+[rank 0]   0.6B /fp32 bytes= 73728 dev med=0.1582 p90=0.1768 mean=0.1605 ms | host med=0.1578 ms | 868x dev/call=0.1100 ms
+[rank 0]   0.6B /fp16 bytes= 36864 dev med=0.1580 p90=0.1722 mean=0.2523 ms | host med=0.1606 ms | 868x dev/call=0.1185 ms
+[rank 0]   4B   /fp32 bytes=147456 dev med=0.1562 p90=0.1737 mean=0.1570 ms | host med=0.1576 ms | 868x dev/call=0.1162 ms
+[rank 0]   4B   /fp16 bytes= 73728 dev med=0.1560 p90=0.1759 mean=0.1584 ms | host med=0.1576 ms | 868x dev/call=0.1171 ms
+[rank 0] == payload amplification (1..28 layers in one gather) ==
+[rank 0]   0.6B layers= 1 bytes=    73728 dev med=0.1587 ms bw=0.46 GB/s
+[rank 0]   0.6B layers= 2 bytes=   147456 dev med=0.1570 ms bw=0.94 GB/s
+[rank 0]   0.6B layers= 4 bytes=   294912 dev med=0.1587 ms bw=1.86 GB/s
+[rank 0]   0.6B layers= 7 bytes=   516096 dev med=0.1619 ms bw=3.19 GB/s
+[rank 0]   0.6B layers=14 bytes=  1032192 dev med=0.1631 ms bw=6.33 GB/s
+[rank 0]   0.6B layers=28 bytes=  2064384 dev med=0.1630 ms bw=12.66 GB/s
+[rank 0]   fit 0.6B: t[ms] = 0.1585 + n / 363.94 GB/s
+[rank 0]   4B   layers= 1 bytes=   147456 dev med=0.1608 ms bw=0.92 GB/s
+[rank 0]   4B   layers= 2 bytes=   294912 dev med=0.1604 ms bw=1.84 GB/s
+[rank 0]   4B   layers= 4 bytes=   589824 dev med=0.1609 ms bw=3.67 GB/s
+[rank 0]   4B   layers= 7 bytes=  1032192 dev med=0.1619 ms bw=6.38 GB/s
+[rank 0]   4B   layers=14 bytes=  2064384 dev med=0.1605 ms bw=12.86 GB/s
+[rank 0]   4B   layers=28 bytes=  4128768 dev med=0.2386 ms bw=17.30 GB/s
+[rank 0]   fit 4B: t[ms] = 0.1482 + n / 53.61 GB/s
+[rank 0] == P2P ring isend/irecv (fp16, both directions) ==
+[rank 0]   2 MiB one-way: dev med=0.2585 p90=0.2833 ms host med=0.2569 ms bw(uni)=8.11 GB/s
+[rank 0]   4 MiB one-way: dev med=0.2578 p90=0.2821 ms host med=0.2576 ms bw(uni)=16.27 GB/s
+[rank 0]   8 MiB one-way: dev med=0.4511 p90=0.4518 ms host med=0.2545 ms bw(uni)=18.60 GB/s
+[rank 0]   ring payload matches peer ramp: True
+[rank 0] == async overlap: all_gather(async_op=True) + matmul ==
+[rank 0]   matmul chosen n=4096 k=4096 median=0.4991 ms; all_gather median=0.1539 ms
+[rank 0]   sum(comm+mm)=0.6530 ms | sequential=0.6046 | overlap same-stream=0.5956 | overlap sep-stream=0.5951 | efficiency same=37.25% sep=37.61%
+[rank 0]   async enqueue host=0.0455 ms, wait host=0.0050 ms, pipelined 100 iters dev/iter=0.5127 ms
+[rank 0] wrote /results/rank-0.json

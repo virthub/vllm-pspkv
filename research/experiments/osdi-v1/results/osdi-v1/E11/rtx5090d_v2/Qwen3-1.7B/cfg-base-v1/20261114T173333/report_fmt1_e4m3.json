@@ -1,0 +1,110 @@
+{
+ "model": "/home/zhangminghui/pspkv-osdi/models/Qwen3-1.7B",
+ "max_tokens": 24,
+ "prompts": [
+  "The capital of France is",
+  "The capital of Japan is",
+  "The chemical symbol for gold is",
+  "The largest planet in the solar system is",
+  "Water boils at 100 degrees Celsius at sea level. True or false?",
+  "2 + 2 equals",
+  "The author of Hamlet was",
+  "The square root of 144 is",
+  "The first president of the United States was",
+  "Photosynthesis converts carbon dioxide and water into",
+  "The currency of Switzerland is",
+  "The longest river in Africa is",
+  "The chemical formula for table salt is",
+  "The speed of light in vacuum is approximately",
+  "The Great Wall of China is located in",
+  "The smallest prime number is"
+ ],
+ "native": {
+  "seconds": 0.4,
+  "peak_mib": 0.0,
+  "texts": [
+   " Paris. The capital of the United States is Washington, D.C. The capital of the United Kingdom is London. The",
+   " Tokyo, and the capital of the United States is Washington, D.C. So, what is the capital of the United",
+   " Au. The atomic number of gold is 79. The atomic weight of gold is 197.0",
+   " the planet Jupiter. It has a mass of 1.898 × 10^27 kg.",
+   " | Answers\nWater boils at 100 degrees Celsius at sea level. True or false?\nTrue or false?",
+   " 4, and 4 + 2 equals 6, and 6 + 2 equals 8, and",
+   " William Shakespeare, and the author of The Merchant of Venice was also William Shakespeare. Is this statement true or false? Let",
+   " 12, and the square root of 169 is 13. So, the square root of",
+   " George Washington, who was born in 1732. In 1799, he was elected to",
+   " glucose and oxygen. The overall reaction is: 6CO2 + 6H2O + light energy → C",
+   " the Swiss Franc, and the Swiss Franc is denoted as CHF. The Swiss Franc is the most traded currency in",
+   " the Nile, which is 6656 km long. The Nile is 200 km longer than ",
+   " NaCl. What is the chemical formula for sodium chloride? - Brainly.com\nprofile\nprofile\njessic",
+   " 3.00 x 10^8 m/s. What is the speed of light in a medium with",
+   " the north of China, and it is the longest and the most famous historical monument in the world. The Great Wall of",
+   " 2, the next is 3, then 5, 7, 11, 13,"
+  ]
+ },
+ "pspkv": {
+  "seconds": 0.3,
+  "peak_mib": 0.0,
+  "texts": [
+   " Paris. France. France. France. France. France. France. France. France. France. France. France.",
+   " Tokyo, and the population is about 37 million. The capital of the United States is Washington, D.C.,",
+   " Au. The atomic number of gold is 79. The atomic weight of gold is 197.0",
+   " the planet Jupiter. It has a mass of 1.898 × 10^27 kg.",
+   " | Answers\nWater boils at 100 degrees Celsius at sea level. True or false?\nTrue or false?",
+   " 4, and 4 + 2 equals 6, and 6 + 2 equals 8, and",
+   " William Shakespeare, and the author of The Merchant of Venice was also William Shakespeare. Is this statement true or false? Let",
+   " 12. What is the square root of 169? - Brainly.com\nprofile\nprofile\n",
+   " George Washington, who was born in 1732. In 1799, he was elected to",
+   " glucose and oxygen. The overall reaction is: 6CO2 + 6H2O + light energy → C",
+   " the Swiss franc, and the currency of the United States is the US dollar. The currency of the United Kingdom is the",
+   " the Nile, which is 6,653 kilometers long. The Nile is also the longest river in the world",
+   " NaCl. What is the formula for sodium chloride? - Brainly.com\nprofile\nprofile\njessicaj",
+   " 3.00 x 10^8 m/s. What is the speed of light in a medium with",
+   " the north of China, and it is the longest and the most famous historical site in the world. The Great Wall of",
+   " 2, the next is 3, then 5, 7, 11, 13,"
+  ]
+ },
+ "agreement": {
+  "exact_match": 9,
+  "n": 16,
+  "exact_match_rate": 0.5625,
+  "prefix_char_agreement": 0.6136
+ },
+ "diffs": [
+  {
+   "prompt": "The capital of France is",
+   "native": " Paris. The capital of the United States is Washington, D.C. The capital of the United Kingdom is London. The",
+   "pspkv": " Paris. France. France. France. France. France. France. France. France. France. France. France."
+  },
+  {
+   "prompt": "The capital of Japan is",
+   "native": " Tokyo, and the capital of the United States is Washington, D.C. So, what is the capital of the United",
+   "pspkv": " Tokyo, and the population is about 37 million. The capital of the United States is Washington, D.C.,"
+  },
+  {
+   "prompt": "The square root of 144 is",
+   "native": " 12, and the square root of 169 is 13. So, the square root of",
+   "pspkv": " 12. What is the square root of 169? - Brainly.com\nprofile\nprofile\n"
+  },
+  {
+   "prompt": "The currency of Switzerland is",
+   "native": " the Swiss Franc, and the Swiss Franc is denoted as CHF. The Swiss Franc is the most traded currency in",
+   "pspkv": " the Swiss franc, and the currency of the United States is the US dollar. The currency of the United Kingdom is the"
+  },
+  {
+   "prompt": "The longest river in Africa is",
+   "native": " the Nile, which is 6656 km long. The Nile is 200 km longer than ",
+   "pspkv": " the Nile, which is 6,653 kilometers long. The Nile is also the longest river in the world"
+  },
+  {
+   "prompt": "The chemical formula for table salt is",
+   "native": " NaCl. What is the chemical formula for sodium chloride? - Brainly.com\nprofile\nprofile\njessic",
+   "pspkv": " NaCl. What is the formula for sodium chloride? - Brainly.com\nprofile\nprofile\njessicaj"
+  },
+  {
+   "prompt": "The Great Wall of China is located in",
+   "native": " the north of China, and it is the longest and the most famous historical monument in the world. The Great Wall of",
+   "pspkv": " the north of China, and it is the longest and the most famous historical site in the world. The Great Wall of"
+  }
+ ],
+ "note": "wall-clock is dominated by single-thread reference attention kernels; do not treat it as PSP-KV performance"
+}

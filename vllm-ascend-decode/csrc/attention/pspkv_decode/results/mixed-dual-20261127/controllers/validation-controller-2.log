@@ -1,0 +1,873 @@
+09e1c4c8ab41023ce797c4b93a4cb0c97b3db180e2fec2b63e1ce3161eb583bd
+Building /assets/libpspkv-mixed-cube.so for dav-2201
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:331:94: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+    if (tokens > 1) ResetPages<int32_t><<<std::min<uint32_t>(40, tokens), nullptr, stream>>>(RESET_ARGS);
+                                                                                             ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:319:21: note: expanded from macro 'RESET_ARGS'
+#define RESET_ARGS (GM_ADDR) slots.const_data_ptr(), (GM_ADDR)formats.mutable_data_ptr(), tokens, pages, heads
+                    ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:331:94: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+    if (tokens > 1) ResetPages<int32_t><<<std::min<uint32_t>(40, tokens), nullptr, stream>>>(RESET_ARGS);
+                                                                                             ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:319:55: note: expanded from macro 'RESET_ARGS'
+#define RESET_ARGS (GM_ADDR) slots.const_data_ptr(), (GM_ADDR)formats.mutable_data_ptr(), tokens, pages, heads
+                                                      ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:332:87: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+    ScatterHalf<int32_t><<<std::min<uint32_t>(40, tokens * heads), nullptr, stream>>>(WRITE_ARGS);
+                                                                                      ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:321:4: note: expanded from macro 'WRITE_ARGS'
+  (GM_ADDR) key.const_data_ptr(), (GM_ADDR)value.const_data_ptr(), (GM_ADDR)k.mutable_data_ptr(),             \
+   ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:332:87: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+    ScatterHalf<int32_t><<<std::min<uint32_t>(40, tokens * heads), nullptr, stream>>>(WRITE_ARGS);
+                                                                                      ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:321:36: note: expanded from macro 'WRITE_ARGS'
+  (GM_ADDR) key.const_data_ptr(), (GM_ADDR)value.const_data_ptr(), (GM_ADDR)k.mutable_data_ptr(),             \
+                                   ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:332:87: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+    ScatterHalf<int32_t><<<std::min<uint32_t>(40, tokens * heads), nullptr, stream>>>(WRITE_ARGS);
+                                                                                      ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:321:69: note: expanded from macro 'WRITE_ARGS'
+  (GM_ADDR) key.const_data_ptr(), (GM_ADDR)value.const_data_ptr(), (GM_ADDR)k.mutable_data_ptr(),             \
+                                                                    ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:332:87: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+    ScatterHalf<int32_t><<<std::min<uint32_t>(40, tokens * heads), nullptr, stream>>>(WRITE_ARGS);
+                                                                                      ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:322:8: note: expanded from macro 'WRITE_ARGS'
+      (GM_ADDR)v.mutable_data_ptr(), (GM_ADDR)slots.const_data_ptr(), (GM_ADDR)formats.mutable_data_ptr(),    \
+       ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:332:87: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+    ScatterHalf<int32_t><<<std::min<uint32_t>(40, tokens * heads), nullptr, stream>>>(WRITE_ARGS);
+                                                                                      ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:322:39: note: expanded from macro 'WRITE_ARGS'
+      (GM_ADDR)v.mutable_data_ptr(), (GM_ADDR)slots.const_data_ptr(), (GM_ADDR)formats.mutable_data_ptr(),    \
+                                      ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:332:87: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+    ScatterHalf<int32_t><<<std::min<uint32_t>(40, tokens * heads), nullptr, stream>>>(WRITE_ARGS);
+                                                                                      ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:322:72: note: expanded from macro 'WRITE_ARGS'
+      (GM_ADDR)v.mutable_data_ptr(), (GM_ADDR)slots.const_data_ptr(), (GM_ADDR)formats.mutable_data_ptr(),    \
+                                                                       ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:332:87: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+    ScatterHalf<int32_t><<<std::min<uint32_t>(40, tokens * heads), nullptr, stream>>>(WRITE_ARGS);
+                                                                                      ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:323:8: note: expanded from macro 'WRITE_ARGS'
+      (GM_ADDR)offsets.const_data_ptr(), (GM_ADDR)status.mutable_data_ptr(), tokens, pages, heads, k.numel(), \
+       ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:332:87: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+    ScatterHalf<int32_t><<<std::min<uint32_t>(40, tokens * heads), nullptr, stream>>>(WRITE_ARGS);
+                                                                                      ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:323:43: note: expanded from macro 'WRITE_ARGS'
+      (GM_ADDR)offsets.const_data_ptr(), (GM_ADDR)status.mutable_data_ptr(), tokens, pages, heads, k.numel(), \
+                                          ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:334:95: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      SealPages<int32_t><<<std::min<int64_t>(40, closing.numel() * heads), nullptr, stream>>>(SEAL_ARGS);
+                                                                                              ^~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:326:4: note: expanded from macro 'SEAL_ARGS'
+  (GM_ADDR) k.mutable_data_ptr(), (GM_ADDR)v.mutable_data_ptr(), (GM_ADDR)closing.const_data_ptr(),                 \
+   ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:334:95: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      SealPages<int32_t><<<std::min<int64_t>(40, closing.numel() * heads), nullptr, stream>>>(SEAL_ARGS);
+                                                                                              ^~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:326:36: note: expanded from macro 'SEAL_ARGS'
+  (GM_ADDR) k.mutable_data_ptr(), (GM_ADDR)v.mutable_data_ptr(), (GM_ADDR)closing.const_data_ptr(),                 \
+                                   ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:334:95: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      SealPages<int32_t><<<std::min<int64_t>(40, closing.numel() * heads), nullptr, stream>>>(SEAL_ARGS);
+                                                                                              ^~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:326:67: note: expanded from macro 'SEAL_ARGS'
+  (GM_ADDR) k.mutable_data_ptr(), (GM_ADDR)v.mutable_data_ptr(), (GM_ADDR)closing.const_data_ptr(),                 \
+                                                                  ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:334:95: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      SealPages<int32_t><<<std::min<int64_t>(40, closing.numel() * heads), nullptr, stream>>>(SEAL_ARGS);
+                                                                                              ^~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:327:8: note: expanded from macro 'SEAL_ARGS'
+      (GM_ADDR)formats.mutable_data_ptr(), (GM_ADDR)offsets.const_data_ptr(), (GM_ADDR)sk.mutable_data_ptr(),       \
+       ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:334:95: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      SealPages<int32_t><<<std::min<int64_t>(40, closing.numel() * heads), nullptr, stream>>>(SEAL_ARGS);
+                                                                                              ^~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:327:45: note: expanded from macro 'SEAL_ARGS'
+      (GM_ADDR)formats.mutable_data_ptr(), (GM_ADDR)offsets.const_data_ptr(), (GM_ADDR)sk.mutable_data_ptr(),       \
+                                            ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:334:95: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      SealPages<int32_t><<<std::min<int64_t>(40, closing.numel() * heads), nullptr, stream>>>(SEAL_ARGS);
+                                                                                              ^~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:327:80: note: expanded from macro 'SEAL_ARGS'
+      (GM_ADDR)formats.mutable_data_ptr(), (GM_ADDR)offsets.const_data_ptr(), (GM_ADDR)sk.mutable_data_ptr(),       \
+                                                                               ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:334:95: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      SealPages<int32_t><<<std::min<int64_t>(40, closing.numel() * heads), nullptr, stream>>>(SEAL_ARGS);
+                                                                                              ^~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:328:8: note: expanded from macro 'SEAL_ARGS'
+      (GM_ADDR)sv.mutable_data_ptr(), (GM_ADDR)errors.mutable_data_ptr(), closing.numel(), pages, heads, k.numel(), \
+       ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:334:95: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      SealPages<int32_t><<<std::min<int64_t>(40, closing.numel() * heads), nullptr, stream>>>(SEAL_ARGS);
+                                                                                              ^~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:328:40: note: expanded from macro 'SEAL_ARGS'
+      (GM_ADDR)sv.mutable_data_ptr(), (GM_ADDR)errors.mutable_data_ptr(), closing.numel(), pages, heads, k.numel(), \
+                                       ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:336:94: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+    if (tokens > 1) ResetPages<int64_t><<<std::min<uint32_t>(40, tokens), nullptr, stream>>>(RESET_ARGS);
+                                                                                             ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:319:21: note: expanded from macro 'RESET_ARGS'
+#define RESET_ARGS (GM_ADDR) slots.const_data_ptr(), (GM_ADDR)formats.mutable_data_ptr(), tokens, pages, heads
+                    ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:336:94: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+    if (tokens > 1) ResetPages<int64_t><<<std::min<uint32_t>(40, tokens), nullptr, stream>>>(RESET_ARGS);
+                                                                                             ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:319:55: note: expanded from macro 'RESET_ARGS'
+#define RESET_ARGS (GM_ADDR) slots.const_data_ptr(), (GM_ADDR)formats.mutable_data_ptr(), tokens, pages, heads
+                                                      ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:337:87: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+    ScatterHalf<int64_t><<<std::min<uint32_t>(40, tokens * heads), nullptr, stream>>>(WRITE_ARGS);
+                                                                                      ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:321:4: note: expanded from macro 'WRITE_ARGS'
+  (GM_ADDR) key.const_data_ptr(), (GM_ADDR)value.const_data_ptr(), (GM_ADDR)k.mutable_data_ptr(),             \
+   ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:337:87: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+    ScatterHalf<int64_t><<<std::min<uint32_t>(40, tokens * heads), nullptr, stream>>>(WRITE_ARGS);
+                                                                                      ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:321:36: note: expanded from macro 'WRITE_ARGS'
+  (GM_ADDR) key.const_data_ptr(), (GM_ADDR)value.const_data_ptr(), (GM_ADDR)k.mutable_data_ptr(),             \
+                                   ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:337:87: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+    ScatterHalf<int64_t><<<std::min<uint32_t>(40, tokens * heads), nullptr, stream>>>(WRITE_ARGS);
+                                                                                      ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:321:69: note: expanded from macro 'WRITE_ARGS'
+  (GM_ADDR) key.const_data_ptr(), (GM_ADDR)value.const_data_ptr(), (GM_ADDR)k.mutable_data_ptr(),             \
+                                                                    ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:337:87: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+    ScatterHalf<int64_t><<<std::min<uint32_t>(40, tokens * heads), nullptr, stream>>>(WRITE_ARGS);
+                                                                                      ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:322:8: note: expanded from macro 'WRITE_ARGS'
+      (GM_ADDR)v.mutable_data_ptr(), (GM_ADDR)slots.const_data_ptr(), (GM_ADDR)formats.mutable_data_ptr(),    \
+       ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:337:87: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+    ScatterHalf<int64_t><<<std::min<uint32_t>(40, tokens * heads), nullptr, stream>>>(WRITE_ARGS);
+                                                                                      ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:322:39: note: expanded from macro 'WRITE_ARGS'
+      (GM_ADDR)v.mutable_data_ptr(), (GM_ADDR)slots.const_data_ptr(), (GM_ADDR)formats.mutable_data_ptr(),    \
+                                      ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:337:87: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+    ScatterHalf<int64_t><<<std::min<uint32_t>(40, tokens * heads), nullptr, stream>>>(WRITE_ARGS);
+                                                                                      ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:322:72: note: expanded from macro 'WRITE_ARGS'
+      (GM_ADDR)v.mutable_data_ptr(), (GM_ADDR)slots.const_data_ptr(), (GM_ADDR)formats.mutable_data_ptr(),    \
+                                                                       ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:337:87: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+    ScatterHalf<int64_t><<<std::min<uint32_t>(40, tokens * heads), nullptr, stream>>>(WRITE_ARGS);
+                                                                                      ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:323:8: note: expanded from macro 'WRITE_ARGS'
+      (GM_ADDR)offsets.const_data_ptr(), (GM_ADDR)status.mutable_data_ptr(), tokens, pages, heads, k.numel(), \
+       ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:337:87: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+    ScatterHalf<int64_t><<<std::min<uint32_t>(40, tokens * heads), nullptr, stream>>>(WRITE_ARGS);
+                                                                                      ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:323:43: note: expanded from macro 'WRITE_ARGS'
+      (GM_ADDR)offsets.const_data_ptr(), (GM_ADDR)status.mutable_data_ptr(), tokens, pages, heads, k.numel(), \
+                                          ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:339:95: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      SealPages<int64_t><<<std::min<int64_t>(40, closing.numel() * heads), nullptr, stream>>>(SEAL_ARGS);
+                                                                                              ^~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:326:4: note: expanded from macro 'SEAL_ARGS'
+  (GM_ADDR) k.mutable_data_ptr(), (GM_ADDR)v.mutable_data_ptr(), (GM_ADDR)closing.const_data_ptr(),                 \
+   ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:339:95: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      SealPages<int64_t><<<std::min<int64_t>(40, closing.numel() * heads), nullptr, stream>>>(SEAL_ARGS);
+                                                                                              ^~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:326:36: note: expanded from macro 'SEAL_ARGS'
+  (GM_ADDR) k.mutable_data_ptr(), (GM_ADDR)v.mutable_data_ptr(), (GM_ADDR)closing.const_data_ptr(),                 \
+                                   ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:339:95: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      SealPages<int64_t><<<std::min<int64_t>(40, closing.numel() * heads), nullptr, stream>>>(SEAL_ARGS);
+                                                                                              ^~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:326:67: note: expanded from macro 'SEAL_ARGS'
+  (GM_ADDR) k.mutable_data_ptr(), (GM_ADDR)v.mutable_data_ptr(), (GM_ADDR)closing.const_data_ptr(),                 \
+                                                                  ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:339:95: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      SealPages<int64_t><<<std::min<int64_t>(40, closing.numel() * heads), nullptr, stream>>>(SEAL_ARGS);
+                                                                                              ^~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:327:8: note: expanded from macro 'SEAL_ARGS'
+      (GM_ADDR)formats.mutable_data_ptr(), (GM_ADDR)offsets.const_data_ptr(), (GM_ADDR)sk.mutable_data_ptr(),       \
+       ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:339:95: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      SealPages<int64_t><<<std::min<int64_t>(40, closing.numel() * heads), nullptr, stream>>>(SEAL_ARGS);
+                                                                                              ^~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:327:45: note: expanded from macro 'SEAL_ARGS'
+      (GM_ADDR)formats.mutable_data_ptr(), (GM_ADDR)offsets.const_data_ptr(), (GM_ADDR)sk.mutable_data_ptr(),       \
+                                            ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:339:95: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      SealPages<int64_t><<<std::min<int64_t>(40, closing.numel() * heads), nullptr, stream>>>(SEAL_ARGS);
+                                                                                              ^~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:327:80: note: expanded from macro 'SEAL_ARGS'
+      (GM_ADDR)formats.mutable_data_ptr(), (GM_ADDR)offsets.const_data_ptr(), (GM_ADDR)sk.mutable_data_ptr(),       \
+                                                                               ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:339:95: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      SealPages<int64_t><<<std::min<int64_t>(40, closing.numel() * heads), nullptr, stream>>>(SEAL_ARGS);
+                                                                                              ^~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:328:8: note: expanded from macro 'SEAL_ARGS'
+      (GM_ADDR)sv.mutable_data_ptr(), (GM_ADDR)errors.mutable_data_ptr(), closing.numel(), pages, heads, k.numel(), \
+       ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:339:95: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      SealPages<int64_t><<<std::min<int64_t>(40, closing.numel() * heads), nullptr, stream>>>(SEAL_ARGS);
+                                                                                              ^~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:328:40: note: expanded from macro 'SEAL_ARGS'
+      (GM_ADDR)sv.mutable_data_ptr(), (GM_ADDR)errors.mutable_data_ptr(), closing.numel(), pages, heads, k.numel(), \
+                                       ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:368:8: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)q.const_data_ptr(), (GM_ADDR)k.const_data_ptr(), (GM_ADDR)v.const_data_ptr(),
+       ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:368:37: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)q.const_data_ptr(), (GM_ADDR)k.const_data_ptr(), (GM_ADDR)v.const_data_ptr(),
+                                    ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:368:66: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)q.const_data_ptr(), (GM_ADDR)k.const_data_ptr(), (GM_ADDR)v.const_data_ptr(),
+                                                                 ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:369:8: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)formats.const_data_ptr(), (GM_ADDR)offsets.const_data_ptr(), (GM_ADDR)sk.const_data_ptr(),
+       ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:369:43: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)formats.const_data_ptr(), (GM_ADDR)offsets.const_data_ptr(), (GM_ADDR)sk.const_data_ptr(),
+                                          ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:369:78: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)formats.const_data_ptr(), (GM_ADDR)offsets.const_data_ptr(), (GM_ADDR)sk.const_data_ptr(),
+                                                                             ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:370:8: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)sv.const_data_ptr(), (GM_ADDR)lengths.const_data_ptr(), (GM_ADDR)tables.const_data_ptr(),
+       ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:370:38: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)sv.const_data_ptr(), (GM_ADDR)lengths.const_data_ptr(), (GM_ADDR)tables.const_data_ptr(),
+                                     ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:370:73: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)sv.const_data_ptr(), (GM_ADDR)lengths.const_data_ptr(), (GM_ADDR)tables.const_data_ptr(),
+                                                                        ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:371:8: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)partials.mutable_data_ptr(), q.size(0), q.size(1), formats.size(1), formats.size(0), tables.size(1),
+       ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:374:8: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)partials.const_data_ptr(), (GM_ADDR)sv.const_data_ptr(), (GM_ADDR)sv.const_data_ptr(),
+       ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:374:44: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)partials.const_data_ptr(), (GM_ADDR)sv.const_data_ptr(), (GM_ADDR)sv.const_data_ptr(),
+                                           ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:374:74: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)partials.const_data_ptr(), (GM_ADDR)sv.const_data_ptr(), (GM_ADDR)sv.const_data_ptr(),
+                                                                         ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:375:8: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)out.mutable_data_ptr(), (GM_ADDR)lse.mutable_data_ptr(), (GM_ADDR)status.mutable_data_ptr(),
+       ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:375:41: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)out.mutable_data_ptr(), (GM_ADDR)lse.mutable_data_ptr(), (GM_ADDR)status.mutable_data_ptr(),
+                                        ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:375:74: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)out.mutable_data_ptr(), (GM_ADDR)lse.mutable_data_ptr(), (GM_ADDR)status.mutable_data_ptr(),
+                                                                         ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_cube.asc:494:8: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)q.const_data_ptr(), (GM_ADDR)k.const_data_ptr(), (GM_ADDR)v.const_data_ptr(),
+       ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_cube.asc:494:37: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)q.const_data_ptr(), (GM_ADDR)k.const_data_ptr(), (GM_ADDR)v.const_data_ptr(),
+                                    ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_cube.asc:494:66: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)q.const_data_ptr(), (GM_ADDR)k.const_data_ptr(), (GM_ADDR)v.const_data_ptr(),
+                                                                 ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_cube.asc:495:8: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)formats.const_data_ptr(), (GM_ADDR)offsets.const_data_ptr(), (GM_ADDR)sk.const_data_ptr(),
+       ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_cube.asc:495:43: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)formats.const_data_ptr(), (GM_ADDR)offsets.const_data_ptr(), (GM_ADDR)sk.const_data_ptr(),
+                                          ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_cube.asc:495:78: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)formats.const_data_ptr(), (GM_ADDR)offsets.const_data_ptr(), (GM_ADDR)sk.const_data_ptr(),
+                                                                             ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_cube.asc:496:8: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)sv.const_data_ptr(), (GM_ADDR)lengths.const_data_ptr(), (GM_ADDR)tables.const_data_ptr(),
+       ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_cube.asc:496:38: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)sv.const_data_ptr(), (GM_ADDR)lengths.const_data_ptr(), (GM_ADDR)tables.const_data_ptr(),
+                                     ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_cube.asc:496:73: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)sv.const_data_ptr(), (GM_ADDR)lengths.const_data_ptr(), (GM_ADDR)tables.const_data_ptr(),
+                                                                        ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_cube.asc:497:8: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)partials.mutable_data_ptr(), (GM_ADDR)diagnostics.mutable_data_ptr(), (GM_ADDR)scratch.mutable_data_ptr(),
+       ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_cube.asc:497:46: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)partials.mutable_data_ptr(), (GM_ADDR)diagnostics.mutable_data_ptr(), (GM_ADDR)scratch.mutable_data_ptr(),
+                                             ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_cube.asc:497:87: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)partials.mutable_data_ptr(), (GM_ADDR)diagnostics.mutable_data_ptr(), (GM_ADDR)scratch.mutable_data_ptr(),
+                                                                                      ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_cube.asc:500:17: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      routes ? (GM_ADDR)routes->mutable_data_ptr() : (GM_ADDR)scratch.mutable_data_ptr());
+                ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_cube.asc:500:55: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      routes ? (GM_ADDR)routes->mutable_data_ptr() : (GM_ADDR)scratch.mutable_data_ptr());
+                                                      ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_cube.asc:524:8: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)partials.const_data_ptr(), (GM_ADDR)sv.const_data_ptr(), (GM_ADDR)sv.const_data_ptr(),
+       ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_cube.asc:524:44: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)partials.const_data_ptr(), (GM_ADDR)sv.const_data_ptr(), (GM_ADDR)sv.const_data_ptr(),
+                                           ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_cube.asc:524:74: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)partials.const_data_ptr(), (GM_ADDR)sv.const_data_ptr(), (GM_ADDR)sv.const_data_ptr(),
+                                                                         ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_cube.asc:525:8: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)out.mutable_data_ptr(), (GM_ADDR)lse.mutable_data_ptr(), (GM_ADDR)status.mutable_data_ptr(),
+       ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_cube.asc:525:41: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)out.mutable_data_ptr(), (GM_ADDR)lse.mutable_data_ptr(), (GM_ADDR)status.mutable_data_ptr(),
+                                        ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_cube.asc:525:74: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)out.mutable_data_ptr(), (GM_ADDR)lse.mutable_data_ptr(), (GM_ADDR)status.mutable_data_ptr(),
+                                                                         ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+72 warnings generated.
+WRITER HEAD TILE CHECKS PASSED 8
+/plugin/vllm_ascend/ops/pspkv_decode.py:55: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  output = torch.empty_like(query, memory_format=torch.contiguous_format)
+VERIFIED 2 MixedPolicy(mode=<PrecisionPolicy.FP16: 0>, max_nmse=1e-05) cases 172 max_abs 0.0001220703125
+VERIFIED 2 MixedPolicy(mode=<PrecisionPolicy.INT8: 1>, max_nmse=1e-05) cases 172 max_abs 0.002044677734375
+VERIFIED 2 MixedPolicy(mode=<PrecisionPolicy.ADAPTIVE: 2>, max_nmse=0) cases 172 max_abs 0.0001220703125
+VERIFIED 2 MixedPolicy(mode=<PrecisionPolicy.ADAPTIVE: 2>, max_nmse=0.0001) cases 172 max_abs 0.002044677734375
+MIXED CUBE VERIFICATION PASSED 688 {'writer_graph_seal_and_new_fp16_tail': True, 'int8_pv': False, 'components': 1, 'optimization': 'none'} {'writer_graph_seal_and_new_fp16_tail': True, 'int8_pv': True, 'components': 1, 'optimization': 'none'} {'scratch_guard_bytes': 64, 'scratch_bytes': 2097152, 'replays': 5, 'guards_unchanged': True}
+WRITER HEAD TILE CHECKS PASSED 8
+/plugin/vllm_ascend/ops/pspkv_decode.py:55: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  output = torch.empty_like(query, memory_format=torch.contiguous_format)
+VERIFIED 1 MixedPolicy(mode=<PrecisionPolicy.FP16: 0>, max_nmse=1e-05) cases 172 max_abs 6.103515625e-05
+VERIFIED 1 MixedPolicy(mode=<PrecisionPolicy.INT8: 1>, max_nmse=1e-05) cases 172 max_abs 0.002685546875
+VERIFIED 1 MixedPolicy(mode=<PrecisionPolicy.ADAPTIVE: 2>, max_nmse=0) cases 172 max_abs 6.103515625e-05
+VERIFIED 1 MixedPolicy(mode=<PrecisionPolicy.ADAPTIVE: 2>, max_nmse=0.0001) cases 172 max_abs 0.002685546875
+VERIFIED 2 MixedPolicy(mode=<PrecisionPolicy.FP16: 0>, max_nmse=1e-05) cases 172 max_abs 0.0001220703125
+VERIFIED 2 MixedPolicy(mode=<PrecisionPolicy.INT8: 1>, max_nmse=1e-05) cases 172 max_abs 0.002044677734375
+VERIFIED 2 MixedPolicy(mode=<PrecisionPolicy.ADAPTIVE: 2>, max_nmse=0) cases 172 max_abs 0.0001220703125
+VERIFIED 2 MixedPolicy(mode=<PrecisionPolicy.ADAPTIVE: 2>, max_nmse=0.0001) cases 172 max_abs 0.002044677734375
+VERIFIED 7 MixedPolicy(mode=<PrecisionPolicy.FP16: 0>, max_nmse=1e-05) cases 172 max_abs 0.0001220703125
+VERIFIED 7 MixedPolicy(mode=<PrecisionPolicy.INT8: 1>, max_nmse=1e-05) cases 172 max_abs 0.00201416015625
+VERIFIED 7 MixedPolicy(mode=<PrecisionPolicy.ADAPTIVE: 2>, max_nmse=0) cases 172 max_abs 0.0001220703125
+VERIFIED 7 MixedPolicy(mode=<PrecisionPolicy.ADAPTIVE: 2>, max_nmse=0.0001) cases 172 max_abs 0.00201416015625
+VERIFIED 8 MixedPolicy(mode=<PrecisionPolicy.FP16: 0>, max_nmse=1e-05) cases 172 max_abs 0.000244140625
+VERIFIED 8 MixedPolicy(mode=<PrecisionPolicy.INT8: 1>, max_nmse=1e-05) cases 172 max_abs 0.001953125
+VERIFIED 8 MixedPolicy(mode=<PrecisionPolicy.ADAPTIVE: 2>, max_nmse=0) cases 172 max_abs 0.000244140625
+VERIFIED 8 MixedPolicy(mode=<PrecisionPolicy.ADAPTIVE: 2>, max_nmse=0.0001) cases 172 max_abs 0.001953125
+MIXED CUBE VERIFICATION PASSED 2752 {'writer_graph_seal_and_new_fp16_tail': True, 'int8_pv': False, 'components': 1, 'optimization': 'none'} {'writer_graph_seal_and_new_fp16_tail': True, 'int8_pv': True, 'components': 1, 'optimization': 'none'} {'scratch_guard_bytes': 64, 'scratch_bytes': 2097152, 'replays': 5, 'guards_unchanged': True}
+/plugin/benchmarks/bench_pspkv_mixed_cube.py:45: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  value = torch.randn_like(key) * 0.5
+MIXED PERFORMANCE {"batch": 1, "input_tokens": 512, "group": 2, "kv_heads": 8, "splits": 8, "kv_nmse": 4.5e-05, "q_nmse": 0.0001, "int8_pv": true, "int8_pair": true, "p_nmse": 0.0001, "optimizations": "stream,stream_resident,dual,dual_resident", "synthetic_mixture": false, "writer_seconds": 0.0018345974385738373, "cache_statistics": {"fp16_page_heads": 0, "int8_page_heads": 32, "valid_kv_payload_bytes": 1048576, "active_page_span_bytes": 1048576, "arena_reserved_bytes": 2097152, "metadata_reserved_bytes": 35072}, "diagnostics": {"same_cube_fp16": {"int8_qk_tiles": 0, "query_fallback_tiles": 0, "fp16_page_tiles": 32, "max_observed_query_nmse": 0.0, "status_nonzero": false, "int8_pv_tiles": 0, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false}, "selected_int8_fp16_math": {"int8_qk_tiles": 0, "query_fallback_tiles": 0, "fp16_page_tiles": 0, "max_observed_query_nmse": 0.0, "status_nonzero": false, "int8_pv_tiles": 0, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false}, "selected_int8_native_qk": {"int8_qk_tiles": 32, "query_fallback_tiles": 0, "fp16_page_tiles": 0, "max_observed_query_nmse": 9.794046491151676e-05, "status_nonzero": false, "int8_pv_tiles": 0, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false}, "selected_int8_native_qk_pv": {"int8_qk_tiles": 32, "query_fallback_tiles": 0, "fp16_page_tiles": 0, "max_observed_query_nmse": 9.794046491151676e-05, "status_nonzero": false, "int8_pv_tiles": 3, "probability_fallback_tiles": 29, "max_observed_probability_nmse": 0.0005555010284297168, "budget_violation": false}, "selected_int8_pair_qk": {"int8_qk_tiles": 32, "query_fallback_tiles": 0, "fp16_page_tiles": 0, "max_observed_query_nmse": 6.0512710398086256e-09, "status_nonzero": false, "int8_pv_tiles": 0, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false}, "selected_int8_pair_qk_pv": {"int8_qk_tiles": 32, "query_fallback_tiles": 0, "fp16_page_tiles": 0, "max_observed_query_nmse": 6.0512710398086256e-09, "status_nonzero": false, "int8_pv_tiles": 32, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 2.9664120049233134e-08, "budget_violation": false}, "same_cube_fp16_stream": {"int8_qk_tiles": 0, "query_fallback_tiles": 0, "fp16_page_tiles": 32, "max_observed_query_nmse": 0.0, "status_nonzero": false, "int8_pv_tiles": 0, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false, "max_query_nmse_upper_bound": 0.0, "max_probability_nmse_upper_bound": 0.0, "query_certificate_tiles": 0, "probability_certificate_tiles": 0, "query_single_tiles": 0, "probability_single_tiles": 0, "query_pair_tiles": 0, "probability_pair_tiles": 0}, "selected_int8_pair_qk_pv_stream": {"int8_qk_tiles": 32, "query_fallback_tiles": 0, "fp16_page_tiles": 0, "max_observed_query_nmse": 0.0, "status_nonzero": false, "int8_pv_tiles": 32, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false, "max_query_nmse_upper_bound": 4.594812253344571e-06, "max_probability_nmse_upper_bound": 5.25875429957523e-06, "query_certificate_tiles": 32, "probability_certificate_tiles": 32, "query_single_tiles": 0, "probability_single_tiles": 0, "query_pair_tiles": 32, "probability_pair_tiles": 32}, "same_cube_fp16_stream_resident": {"int8_qk_tiles": 0, "query_fallback_tiles": 0, "fp16_page_tiles": 32, "max_observed_query_nmse": 0.0, "status_nonzero": false, "int8_pv_tiles": 0, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false, "max_query_nmse_upper_bound": 0.0, "max_probability_nmse_upper_bound": 0.0, "query_certificate_tiles": 0, "probability_certificate_tiles": 0, "query_single_tiles": 0, "probability_single_tiles": 0, "query_pair_tiles": 0, "probability_pair_tiles": 0}, "selected_int8_pair_qk_pv_stream_resident": {"int8_qk_tiles": 32, "query_fallback_tiles": 0, "fp16_page_tiles": 0, "max_observed_query_nmse": 0.0, "status_nonzero": false, "int8_pv_tiles": 32, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false, "max_query_nmse_upper_bound": 4.594812253344571e-06, "max_probability_nmse_upper_bound": 5.25875429957523e-06, "query_certificate_tiles": 32, "probability_certificate_tiles": 32, "query_single_tiles": 0, "probability_single_tiles": 0, "query_pair_tiles": 32, "probability_pair_tiles": 32}, "same_cube_fp16_dual": {"int8_qk_tiles": 0, "query_fallback_tiles": 0, "fp16_page_tiles": 32, "max_observed_query_nmse": 0.0, "status_nonzero": false, "int8_pv_tiles": 0, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false, "max_query_nmse_upper_bound": 0.0, "max_probability_nmse_upper_bound": 0.0, "query_certificate_tiles": 0, "probability_certificate_tiles": 0, "query_single_tiles": 0, "probability_single_tiles": 0, "query_pair_tiles": 0, "probability_pair_tiles": 0}, "selected_int8_pair_qk_pv_dual": {"int8_qk_tiles": 32, "query_fallback_tiles": 0, "fp16_page_tiles": 0, "max_observed_query_nmse": 0.0, "status_nonzero": false, "int8_pv_tiles": 32, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false, "max_query_nmse_upper_bound": 4.594812253344571e-06, "max_probability_nmse_upper_bound": 5.25875429957523e-06, "query_certificate_tiles": 32, "probability_certificate_tiles": 32, "query_single_tiles": 0, "probability_single_tiles": 0, "query_pair_tiles": 32, "probability_pair_tiles": 32}, "same_cube_fp16_dual_resident": {"int8_qk_tiles": 0, "query_fallback_tiles": 0, "fp16_page_tiles": 32, "max_observed_query_nmse": 0.0, "status_nonzero": false, "int8_pv_tiles": 0, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false, "max_query_nmse_upper_bound": 0.0, "max_probability_nmse_upper_bound": 0.0, "query_certificate_tiles": 0, "probability_certificate_tiles": 0, "query_single_tiles": 0, "probability_single_tiles": 0, "query_pair_tiles": 0, "probability_pair_tiles": 0}, "selected_int8_pair_qk_pv_dual_resident": {"int8_qk_tiles": 32, "query_fallback_tiles": 0, "fp16_page_tiles": 0, "max_observed_query_nmse": 0.0, "status_nonzero": false, "int8_pv_tiles": 32, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false, "max_query_nmse_upper_bound": 4.594812253344571e-06, "max_probability_nmse_upper_bound": 5.25875429957523e-06, "query_certificate_tiles": 32, "probability_certificate_tiles": 32, "query_single_tiles": 0, "probability_single_tiles": 0, "query_pair_tiles": 32, "probability_pair_tiles": 32}}, "max_abs_vs_fp16_reference": {"same_cube_fp16": 6.103515625e-05, "selected_int8_fp16_math": 0.0001220703125, "selected_int8_native_qk": 0.00115966796875, "selected_int8_native_qk_pv": 0.001129150390625, "selected_int8_pair_qk": 6.103515625e-05, "selected_int8_pair_qk_pv": 0.0001220703125, "same_cube_fp16_stream": 6.103515625e-05, "selected_int8_pair_qk_pv_stream": 0.0001220703125, "same_cube_fp16_stream_resident": 6.103515625e-05, "selected_int8_pair_qk_pv_stream_resident": 0.0001220703125, "same_cube_fp16_dual": 6.103515625e-05, "selected_int8_pair_qk_pv_dual": 0.0001220703125, "same_cube_fp16_dual_resident": 6.103515625e-05, "selected_int8_pair_qk_pv_dual_resident": 0.0001220703125, "selected_vector": 6.103515625e-05, "stock_fia_fp16": 0.0}, "ms": {"same_cube_fp16": 0.043794140219688416, "selected_int8_fp16_math": 0.0453609973192215, "selected_int8_native_qk": 0.046686455607414246, "selected_int8_native_qk_pv": 0.04930943250656128, "selected_int8_pair_qk": 0.0447247177362442, "selected_int8_pair_qk_pv": 0.046785175800323486, "same_cube_fp16_stream": 0.03949068486690521, "selected_int8_pair_qk_pv_stream": 0.04272647202014923, "same_cube_fp16_stream_resident": 0.03843456506729126, "selected_int8_pair_qk_pv_stream_resident": 0.04502050578594208, "same_cube_fp16_dual": 0.0396285206079483, "selected_int8_pair_qk_pv_dual": 0.04340633749961853, "same_cube_fp16_dual_resident": 0.04239976406097412, "selected_int8_pair_qk_pv_dual_resident": 0.0461135059595108, "selected_vector": 0.0322781503200531, "stock_fia_fp16": 0.027873367071151733}, "samples_ms": {"same_cube_fp16": [0.055353716015815735, 0.043794140219688416, 0.04330761730670929, 0.04392936825752258, 0.04313848912715912], "selected_int8_fp16_math": [0.05107223987579346, 0.04479847848415375, 0.0453609973192215, 0.04540681838989258, 0.0448174774646759], "selected_int8_native_qk": [0.051803141832351685, 0.0466860830783844, 0.046686455607414246, 0.04676692187786102, 0.04621446132659912], "selected_int8_native_qk_pv": [0.05510449409484863, 0.04906952381134033, 0.04930943250656128, 0.049373507499694824, 0.04927739500999451], "selected_int8_pair_qk": [0.050421059131622314, 0.04570670425891876, 0.04452317953109741, 0.04462487995624542, 0.0447247177362442], "selected_int8_pair_qk_pv": [0.05173347890377045, 0.04694834351539612, 0.04633665084838867, 0.046785175800323486, 0.04643835127353668], "same_cube_fp16_stream": [0.04444047808647156, 0.03956258296966553, 0.038821250200271606, 0.03873296082019806, 0.03949068486690521], "selected_int8_pair_qk_pv_stream": [0.04783757030963898, 0.04279017448425293, 0.04260130226612091, 0.04272647202014923, 0.042588263750076294], "same_cube_fp16_stream_resident": [0.04336647689342499, 0.038532912731170654, 0.03820247948169708, 0.03843456506729126, 0.037942081689834595], "selected_int8_pair_qk_pv_stream_resident": [0.05021281540393829, 0.04496127367019653, 0.04502050578594208, 0.0451892614364624, 0.044791027903556824], "same_cube_fp16_dual": [0.04446730017662048, 0.03986954689025879, 0.03943033516407013, 0.0396285206079483, 0.039173662662506104], "selected_int8_pair_qk_pv_dual": [0.04944838583469391, 0.04340633749961853, 0.043114274740219116, 0.043920427560806274, 0.042613595724105835], "same_cube_fp16_dual_resident": [0.04753507673740387, 0.042729079723358154, 0.04239976406097412, 0.04215165972709656, 0.041769444942474365], "selected_int8_pair_qk_pv_dual_resident": [0.05113966763019562, 0.0461135059595108, 0.045865029096603394, 0.04621259868144989, 0.04565790295600891], "selected_vector": [0.03733523190021515, 0.0322781503200531, 0.0324789434671402, 0.032163411378860474, 0.031720101833343506], "stock_fia_fp16": [0.032954663038253784, 0.027873367071151733, 0.028042495250701904, 0.027645379304885864, 0.027636438608169556]}, "native_qk_reduction_vs_fp16_math_pct": -2.922021927483276, "native_qk_reduction_vs_same_cube_fp16_pct": -6.604343350998221, "native_qk_reduction_vs_stock_fp16_pct": -67.49485445457219}
+MIXED PERFORMANCE {"batch": 1, "input_tokens": 32768, "group": 2, "kv_heads": 8, "splits": 8, "kv_nmse": 4.5e-05, "q_nmse": 0.0001, "int8_pv": true, "int8_pair": true, "p_nmse": 0.0001, "optimizations": "stream,stream_resident,dual,dual_resident", "synthetic_mixture": false, "writer_seconds": 0.0021469704806804657, "cache_statistics": {"fp16_page_heads": 7, "int8_page_heads": 2041, "valid_kv_payload_bytes": 67338240, "active_page_span_bytes": 67338240, "arena_reserved_bytes": 134217728, "metadata_reserved_bytes": 2244608}, "diagnostics": {"same_cube_fp16": {"int8_qk_tiles": 0, "query_fallback_tiles": 0, "fp16_page_tiles": 2048, "max_observed_query_nmse": 0.0, "status_nonzero": false, "int8_pv_tiles": 0, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false}, "selected_int8_fp16_math": {"int8_qk_tiles": 0, "query_fallback_tiles": 0, "fp16_page_tiles": 7, "max_observed_query_nmse": 0.0, "status_nonzero": false, "int8_pv_tiles": 0, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false}, "selected_int8_native_qk": {"int8_qk_tiles": 2021, "query_fallback_tiles": 20, "fp16_page_tiles": 7, "max_observed_query_nmse": 0.00012685124238487333, "status_nonzero": false, "int8_pv_tiles": 0, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false}, "selected_int8_native_qk_pv": {"int8_qk_tiles": 2021, "query_fallback_tiles": 20, "fp16_page_tiles": 7, "max_observed_query_nmse": 0.00012685124238487333, "status_nonzero": false, "int8_pv_tiles": 203, "probability_fallback_tiles": 1838, "max_observed_probability_nmse": 0.0007195192738436162, "budget_violation": false}, "selected_int8_pair_qk": {"int8_qk_tiles": 2041, "query_fallback_tiles": 0, "fp16_page_tiles": 7, "max_observed_query_nmse": 8.349083202574548e-09, "status_nonzero": false, "int8_pv_tiles": 0, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false}, "selected_int8_pair_qk_pv": {"int8_qk_tiles": 2041, "query_fallback_tiles": 0, "fp16_page_tiles": 7, "max_observed_query_nmse": 8.349083202574548e-09, "status_nonzero": false, "int8_pv_tiles": 2041, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 4.4322163716969953e-08, "budget_violation": false}, "same_cube_fp16_stream": {"int8_qk_tiles": 0, "query_fallback_tiles": 0, "fp16_page_tiles": 2048, "max_observed_query_nmse": 0.0, "status_nonzero": false, "int8_pv_tiles": 0, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false, "max_query_nmse_upper_bound": 0.0, "max_probability_nmse_upper_bound": 0.0, "query_certificate_tiles": 0, "probability_certificate_tiles": 0, "query_single_tiles": 0, "probability_single_tiles": 0, "query_pair_tiles": 0, "probability_pair_tiles": 0}, "selected_int8_pair_qk_pv_stream": {"int8_qk_tiles": 2041, "query_fallback_tiles": 0, "fp16_page_tiles": 7, "max_observed_query_nmse": 0.0, "status_nonzero": false, "int8_pv_tiles": 2041, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false, "max_query_nmse_upper_bound": 5.3720750656793825e-06, "max_probability_nmse_upper_bound": 5.356038400350371e-06, "query_certificate_tiles": 2041, "probability_certificate_tiles": 2041, "query_single_tiles": 0, "probability_single_tiles": 0, "query_pair_tiles": 2041, "probability_pair_tiles": 2041}, "same_cube_fp16_stream_resident": {"int8_qk_tiles": 0, "query_fallback_tiles": 0, "fp16_page_tiles": 2048, "max_observed_query_nmse": 0.0, "status_nonzero": false, "int8_pv_tiles": 0, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false, "max_query_nmse_upper_bound": 0.0, "max_probability_nmse_upper_bound": 0.0, "query_certificate_tiles": 0, "probability_certificate_tiles": 0, "query_single_tiles": 0, "probability_single_tiles": 0, "query_pair_tiles": 0, "probability_pair_tiles": 0}, "selected_int8_pair_qk_pv_stream_resident": {"int8_qk_tiles": 2041, "query_fallback_tiles": 0, "fp16_page_tiles": 7, "max_observed_query_nmse": 0.0, "status_nonzero": false, "int8_pv_tiles": 2041, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false, "max_query_nmse_upper_bound": 5.3720750656793825e-06, "max_probability_nmse_upper_bound": 5.356038400350371e-06, "query_certificate_tiles": 2041, "probability_certificate_tiles": 2041, "query_single_tiles": 0, "probability_single_tiles": 0, "query_pair_tiles": 2041, "probability_pair_tiles": 2041}, "same_cube_fp16_dual": {"int8_qk_tiles": 0, "query_fallback_tiles": 0, "fp16_page_tiles": 2048, "max_observed_query_nmse": 0.0, "status_nonzero": false, "int8_pv_tiles": 0, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false, "max_query_nmse_upper_bound": 0.0, "max_probability_nmse_upper_bound": 0.0, "query_certificate_tiles": 0, "probability_certificate_tiles": 0, "query_single_tiles": 0, "probability_single_tiles": 0, "query_pair_tiles": 0, "probability_pair_tiles": 0}, "selected_int8_pair_qk_pv_dual": {"int8_qk_tiles": 2041, "query_fallback_tiles": 0, "fp16_page_tiles": 7, "max_observed_query_nmse": 0.0, "status_nonzero": false, "int8_pv_tiles": 2041, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false, "max_query_nmse_upper_bound": 5.3720750656793825e-06, "max_probability_nmse_upper_bound": 5.356038400350371e-06, "query_certificate_tiles": 2041, "probability_certificate_tiles": 2041, "query_single_tiles": 0, "probability_single_tiles": 0, "query_pair_tiles": 2041, "probability_pair_tiles": 2041}, "same_cube_fp16_dual_resident": {"int8_qk_tiles": 0, "query_fallback_tiles": 0, "fp16_page_tiles": 2048, "max_observed_query_nmse": 0.0, "status_nonzero": false, "int8_pv_tiles": 0, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false, "max_query_nmse_upper_bound": 0.0, "max_probability_nmse_upper_bound": 0.0, "query_certificate_tiles": 0, "probability_certificate_tiles": 0, "query_single_tiles": 0, "probability_single_tiles": 0, "query_pair_tiles": 0, "probability_pair_tiles": 0}, "selected_int8_pair_qk_pv_dual_resident": {"int8_qk_tiles": 2041, "query_fallback_tiles": 0, "fp16_page_tiles": 7, "max_observed_query_nmse": 0.0, "status_nonzero": false, "int8_pv_tiles": 2041, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false, "max_query_nmse_upper_bound": 5.3720750656793825e-06, "max_probability_nmse_upper_bound": 5.356038400350371e-06, "query_certificate_tiles": 2041, "probability_certificate_tiles": 2041, "query_single_tiles": 0, "probability_single_tiles": 0, "query_pair_tiles": 2041, "probability_pair_tiles": 2041}}, "max_abs_vs_fp16_reference": {"same_cube_fp16": 7.62939453125e-06, "selected_int8_fp16_math": 1.52587890625e-05, "selected_int8_native_qk": 0.00014495849609375, "selected_int8_native_qk_pv": 0.000133514404296875, "selected_int8_pair_qk": 7.62939453125e-06, "selected_int8_pair_qk_pv": 7.62939453125e-06, "same_cube_fp16_stream": 7.62939453125e-06, "selected_int8_pair_qk_pv_stream": 7.62939453125e-06, "same_cube_fp16_stream_resident": 7.62939453125e-06, "selected_int8_pair_qk_pv_stream_resident": 7.62939453125e-06, "same_cube_fp16_dual": 7.62939453125e-06, "selected_int8_pair_qk_pv_dual": 7.62939453125e-06, "same_cube_fp16_dual_resident": 7.62939453125e-06, "selected_int8_pair_qk_pv_dual_resident": 7.62939453125e-06, "selected_vector": 7.62939453125e-06, "stock_fia_fp16": 0.0}, "ms": {"same_cube_fp16": 0.716187059879303, "selected_int8_fp16_math": 0.8106142282485962, "selected_int8_native_qk": 0.785025954246521, "selected_int8_native_qk_pv": 1.019883155822754, "selected_int8_pair_qk": 0.8109502494335175, "selected_int8_pair_qk_pv": 0.8775763213634491, "same_cube_fp16_stream": 0.44071152806282043, "selected_int8_pair_qk_pv_stream": 0.6333310157060623, "same_cube_fp16_stream_resident": 0.41647106409072876, "selected_int8_pair_qk_pv_stream_resident": 0.6407413631677628, "same_cube_fp16_dual": 0.4086703062057495, "selected_int8_pair_qk_pv_dual": 0.5145516246557236, "same_cube_fp16_dual_resident": 0.40987394750118256, "selected_int8_pair_qk_pv_dual_resident": 0.5256544798612595, "selected_vector": 0.42873285710811615, "stock_fia_fp16": 0.11559166014194489}, "samples_ms": {"same_cube_fp16": [0.7259204983711243, 0.7164645940065384, 0.7155433297157288, 0.716187059879303, 0.7157552987337112], "selected_int8_fp16_math": [0.8151445537805557, 0.8069410920143127, 0.8106142282485962, 0.810961052775383, 0.8092854171991348], "selected_int8_native_qk": [0.7911980152130127, 0.7823746651411057, 0.7887929677963257, 0.7849540561437607, 0.785025954246521], "selected_int8_native_qk_pv": [1.0271966457366943, 1.019059494137764, 1.0188911110162735, 1.019883155822754, 1.0201461613178253], "selected_int8_pair_qk": [0.817958265542984, 0.8109502494335175, 0.809834897518158, 0.8103225380182266, 0.8123252540826797], "selected_int8_pair_qk_pv": [0.8854154497385025, 0.8789699524641037, 0.8775763213634491, 0.876852497458458, 0.8769340813159943], "same_cube_fp16_stream": [0.44960007071495056, 0.4422556608915329, 0.44071152806282043, 0.4406176507472992, 0.4398297518491745], "selected_int8_pair_qk_pv_stream": [0.6403647363185883, 0.6332244724035263, 0.6333310157060623, 0.6336215883493423, 0.6326701492071152], "same_cube_fp16_stream_resident": [0.42253099381923676, 0.41597336530685425, 0.41647106409072876, 0.41673630475997925, 0.4161052405834198], "selected_int8_pair_qk_pv_stream_resident": [0.6472267210483551, 0.6405293941497803, 0.640401616692543, 0.6410185247659683, 0.6407413631677628], "same_cube_fp16_dual": [0.4160545766353607, 0.4080723971128464, 0.4086703062057495, 0.4099741578102112, 0.4084832966327667], "selected_int8_pair_qk_pv_dual": [0.5206692963838577, 0.5138911306858063, 0.5148891359567642, 0.5144622176885605, 0.5145516246557236], "same_cube_fp16_dual_resident": [0.4155244678258896, 0.4092033952474594, 0.40987394750118256, 0.4103131592273712, 0.40986649692058563], "selected_int8_pair_qk_pv_dual_resident": [0.5311764776706696, 0.5247771739959717, 0.5253501236438751, 0.5259733647108078, 0.5256544798612595], "selected_vector": [0.4332736134529114, 0.42830556631088257, 0.4287436604499817, 0.42873285710811615, 0.42868293821811676], "stock_fia_fp16": [0.12094154953956604, 0.1155368983745575, 0.11666826903820038, 0.11559166014194489, 0.1148223876953125]}, "native_qk_reduction_vs_fp16_math_pct": 3.1566524630786352, "native_qk_reduction_vs_same_cube_fp16_pct": -9.611859557867364, "native_qk_reduction_vs_stock_fp16_pct": -579.1371914569966}
+MIXED PERFORMANCE {"batch": 1, "input_tokens": 131072, "group": 2, "kv_heads": 8, "splits": 8, "kv_nmse": 4.5e-05, "q_nmse": 0.0001, "int8_pv": true, "int8_pair": true, "p_nmse": 0.0001, "optimizations": "stream,stream_resident,dual,dual_resident", "synthetic_mixture": false, "writer_seconds": 0.00838245078921318, "cache_statistics": {"fp16_page_heads": 17, "int8_page_heads": 8175, "valid_kv_payload_bytes": 268992512, "active_page_span_bytes": 268992512, "arena_reserved_bytes": 536870912, "metadata_reserved_bytes": 8978432}, "diagnostics": {"same_cube_fp16": {"int8_qk_tiles": 0, "query_fallback_tiles": 0, "fp16_page_tiles": 8192, "max_observed_query_nmse": 0.0, "status_nonzero": false, "int8_pv_tiles": 0, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false}, "selected_int8_fp16_math": {"int8_qk_tiles": 0, "query_fallback_tiles": 0, "fp16_page_tiles": 17, "max_observed_query_nmse": 0.0, "status_nonzero": false, "int8_pv_tiles": 0, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false}, "selected_int8_native_qk": {"int8_qk_tiles": 8075, "query_fallback_tiles": 100, "fp16_page_tiles": 17, "max_observed_query_nmse": 0.00013438805763144046, "status_nonzero": false, "int8_pv_tiles": 0, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false}, "selected_int8_native_qk_pv": {"int8_qk_tiles": 8075, "query_fallback_tiles": 100, "fp16_page_tiles": 17, "max_observed_query_nmse": 0.00013438805763144046, "status_nonzero": false, "int8_pv_tiles": 746, "probability_fallback_tiles": 7429, "max_observed_probability_nmse": 0.0007930397987365723, "budget_violation": false}, "selected_int8_pair_qk": {"int8_qk_tiles": 8175, "query_fallback_tiles": 0, "fp16_page_tiles": 17, "max_observed_query_nmse": 8.591318767514622e-09, "status_nonzero": false, "int8_pv_tiles": 0, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false}, "selected_int8_pair_qk_pv": {"int8_qk_tiles": 8175, "query_fallback_tiles": 0, "fp16_page_tiles": 17, "max_observed_query_nmse": 8.591318767514622e-09, "status_nonzero": false, "int8_pv_tiles": 8175, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 4.4322163716969953e-08, "budget_violation": false}, "same_cube_fp16_stream": {"int8_qk_tiles": 0, "query_fallback_tiles": 0, "fp16_page_tiles": 8192, "max_observed_query_nmse": 0.0, "status_nonzero": false, "int8_pv_tiles": 0, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false, "max_query_nmse_upper_bound": 0.0, "max_probability_nmse_upper_bound": 0.0, "query_certificate_tiles": 0, "probability_certificate_tiles": 0, "query_single_tiles": 0, "probability_single_tiles": 0, "query_pair_tiles": 0, "probability_pair_tiles": 0}, "selected_int8_pair_qk_pv_stream": {"int8_qk_tiles": 8175, "query_fallback_tiles": 0, "fp16_page_tiles": 17, "max_observed_query_nmse": 0.0, "status_nonzero": false, "int8_pv_tiles": 8175, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false, "max_query_nmse_upper_bound": 5.772693839389831e-06, "max_probability_nmse_upper_bound": 5.666736342391232e-06, "query_certificate_tiles": 8175, "probability_certificate_tiles": 8175, "query_single_tiles": 0, "probability_single_tiles": 0, "query_pair_tiles": 8175, "probability_pair_tiles": 8175}, "same_cube_fp16_stream_resident": {"int8_qk_tiles": 0, "query_fallback_tiles": 0, "fp16_page_tiles": 8192, "max_observed_query_nmse": 0.0, "status_nonzero": false, "int8_pv_tiles": 0, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false, "max_query_nmse_upper_bound": 0.0, "max_probability_nmse_upper_bound": 0.0, "query_certificate_tiles": 0, "probability_certificate_tiles": 0, "query_single_tiles": 0, "probability_single_tiles": 0, "query_pair_tiles": 0, "probability_pair_tiles": 0}, "selected_int8_pair_qk_pv_stream_resident": {"int8_qk_tiles": 8175, "query_fallback_tiles": 0, "fp16_page_tiles": 17, "max_observed_query_nmse": 0.0, "status_nonzero": false, "int8_pv_tiles": 8175, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false, "max_query_nmse_upper_bound": 5.772693839389831e-06, "max_probability_nmse_upper_bound": 5.666736342391232e-06, "query_certificate_tiles": 8175, "probability_certificate_tiles": 8175, "query_single_tiles": 0, "probability_single_tiles": 0, "query_pair_tiles": 8175, "probability_pair_tiles": 8175}, "same_cube_fp16_dual": {"int8_qk_tiles": 0, "query_fallback_tiles": 0, "fp16_page_tiles": 8192, "max_observed_query_nmse": 0.0, "status_nonzero": false, "int8_pv_tiles": 0, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false, "max_query_nmse_upper_bound": 0.0, "max_probability_nmse_upper_bound": 0.0, "query_certificate_tiles": 0, "probability_certificate_tiles": 0, "query_single_tiles": 0, "probability_single_tiles": 0, "query_pair_tiles": 0, "probability_pair_tiles": 0}, "selected_int8_pair_qk_pv_dual": {"int8_qk_tiles": 8175, "query_fallback_tiles": 0, "fp16_page_tiles": 17, "max_observed_query_nmse": 0.0, "status_nonzero": false, "int8_pv_tiles": 8175, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false, "max_query_nmse_upper_bound": 5.772693839389831e-06, "max_probability_nmse_upper_bound": 5.666736342391232e-06, "query_certificate_tiles": 8175, "probability_certificate_tiles": 8175, "query_single_tiles": 0, "probability_single_tiles": 0, "query_pair_tiles": 8175, "probability_pair_tiles": 8175}, "same_cube_fp16_dual_resident": {"int8_qk_tiles": 0, "query_fallback_tiles": 0, "fp16_page_tiles": 8192, "max_observed_query_nmse": 0.0, "status_nonzero": false, "int8_pv_tiles": 0, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false, "max_query_nmse_upper_bound": 0.0, "max_probability_nmse_upper_bound": 0.0, "query_certificate_tiles": 0, "probability_certificate_tiles": 0, "query_single_tiles": 0, "probability_single_tiles": 0, "query_pair_tiles": 0, "probability_pair_tiles": 0}, "selected_int8_pair_qk_pv_dual_resident": {"int8_qk_tiles": 8175, "query_fallback_tiles": 0, "fp16_page_tiles": 17, "max_observed_query_nmse": 0.0, "status_nonzero": false, "int8_pv_tiles": 8175, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false, "max_query_nmse_upper_bound": 5.772693839389831e-06, "max_probability_nmse_upper_bound": 5.666736342391232e-06, "query_certificate_tiles": 8175, "probability_certificate_tiles": 8175, "query_single_tiles": 0, "probability_single_tiles": 0, "query_pair_tiles": 8175, "probability_pair_tiles": 8175}}, "max_abs_vs_fp16_reference": {"same_cube_fp16": 3.814697265625e-06, "selected_int8_fp16_math": 3.814697265625e-06, "selected_int8_native_qk": 6.29425048828125e-05, "selected_int8_native_qk_pv": 6.67572021484375e-05, "selected_int8_pair_qk": 3.814697265625e-06, "selected_int8_pair_qk_pv": 3.814697265625e-06, "same_cube_fp16_stream": 3.814697265625e-06, "selected_int8_pair_qk_pv_stream": 3.814697265625e-06, "same_cube_fp16_stream_resident": 3.814697265625e-06, "selected_int8_pair_qk_pv_stream_resident": 3.814697265625e-06, "same_cube_fp16_dual": 3.814697265625e-06, "selected_int8_pair_qk_pv_dual": 3.814697265625e-06, "same_cube_fp16_dual_resident": 3.814697265625e-06, "selected_int8_pair_qk_pv_dual_resident": 3.814697265625e-06, "selected_vector": 3.814697265625e-06, "stock_fia_fp16": 0.0}, "ms": {"same_cube_fp16": 2.9571741819381714, "selected_int8_fp16_math": 3.3313188701868057, "selected_int8_native_qk": 3.191997855901718, "selected_int8_native_qk_pv": 4.18425127863884, "selected_int8_pair_qk": 3.285779058933258, "selected_int8_pair_qk_pv": 3.672853484749794, "same_cube_fp16_stream": 1.861260086297989, "selected_int8_pair_qk_pv_stream": 2.517159655690193, "same_cube_fp16_stream_resident": 1.6543496400117874, "selected_int8_pair_qk_pv_stream_resident": 2.5531072169542313, "same_cube_fp16_dual": 1.7509948462247849, "selected_int8_pair_qk_pv_dual": 2.0790372043848038, "same_cube_fp16_dual_resident": 1.6202565282583237, "selected_int8_pair_qk_pv_dual_resident": 2.135718986392021, "selected_vector": 1.8301401287317276, "stock_fia_fp16": 0.6145864725112915}, "samples_ms": {"same_cube_fp16": [2.9571741819381714, 2.944336086511612, 2.999623119831085, 2.9470812529325485, 2.9976926743984222], "selected_int8_fp16_math": [3.3091407269239426, 3.3313188701868057, 3.341587260365486, 3.3040985465049744, 3.3413533121347427], "selected_int8_native_qk": [3.191997855901718, 3.1992077827453613, 3.1858552247285843, 3.1887363642454147, 3.2068196684122086], "selected_int8_native_qk_pv": [4.1702743619680405, 4.18425127863884, 4.163949191570282, 4.203291982412338, 4.202786833047867], "selected_int8_pair_qk": [3.285779058933258, 3.3120889216661453, 3.2804884016513824, 3.3186376094818115, 3.282604366540909], "selected_int8_pair_qk_pv": [3.672853484749794, 3.7260599434375763, 3.661118447780609, 3.7366051226854324, 3.662107139825821], "same_cube_fp16_stream": [1.861260086297989, 1.8773887306451797, 1.847396045923233, 1.874738559126854, 1.8453516066074371], "selected_int8_pair_qk_pv_stream": [2.517159655690193, 2.5362078100442886, 2.51009464263916, 2.5319725275039673, 2.5086577981710434], "same_cube_fp16_stream_resident": [1.6543496400117874, 1.667247712612152, 1.6444727778434753, 1.660463958978653, 1.6442440450191498], "selected_int8_pair_qk_pv_stream_resident": [2.5531072169542313, 2.5910791009664536, 2.5464192032814026, 2.587893232703209, 2.546462044119835], "same_cube_fp16_dual": [1.7509948462247849, 1.7575312405824661, 1.745331659913063, 1.751960813999176, 1.7447028309106827], "selected_int8_pair_qk_pv_dual": [2.0790372043848038, 2.0965322852134705, 2.0727988332509995, 2.0887594670057297, 2.071227505803108], "same_cube_fp16_dual_resident": [1.6202565282583237, 1.6436748206615448, 1.614021509885788, 1.6419962048530579, 1.613154262304306], "selected_int8_pair_qk_pv_dual_resident": [2.135718986392021, 2.138832211494446, 2.127886563539505, 2.1368108689785004, 2.12765634059906], "selected_vector": [1.840398833155632, 1.833028718829155, 1.829836517572403, 1.8301401287317276, 1.8290668725967407], "stock_fia_fp16": [0.6203074008226395, 0.616387277841568, 0.6145864725112915, 0.612863153219223, 0.6130646914243698]}, "native_qk_reduction_vs_fp16_math_pct": 4.182157869422898, "native_qk_reduction_vs_same_cube_fp16_pct": -7.940813070728225, "native_qk_reduction_vs_stock_fp16_pct": -419.3732694536444}
+MIXED PERFORMANCE {"batch": 8, "input_tokens": 512, "group": 2, "kv_heads": 8, "splits": 8, "kv_nmse": 4.5e-05, "q_nmse": 0.0001, "int8_pv": true, "int8_pair": true, "p_nmse": 0.0001, "optimizations": "stream,stream_resident,dual,dual_resident", "synthetic_mixture": false, "writer_seconds": 0.0003665909171104431, "cache_statistics": {"fp16_page_heads": 1, "int8_page_heads": 255, "valid_kv_payload_bytes": 8421376, "active_page_span_bytes": 8421376, "arena_reserved_bytes": 16777216, "metadata_reserved_bytes": 280576}, "diagnostics": {"same_cube_fp16": {"int8_qk_tiles": 0, "query_fallback_tiles": 0, "fp16_page_tiles": 256, "max_observed_query_nmse": 0.0, "status_nonzero": false, "int8_pv_tiles": 0, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false}, "selected_int8_fp16_math": {"int8_qk_tiles": 0, "query_fallback_tiles": 0, "fp16_page_tiles": 1, "max_observed_query_nmse": 0.0, "status_nonzero": false, "int8_pv_tiles": 0, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false}, "selected_int8_native_qk": {"int8_qk_tiles": 252, "query_fallback_tiles": 3, "fp16_page_tiles": 1, "max_observed_query_nmse": 0.00012187314860057086, "status_nonzero": false, "int8_pv_tiles": 0, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false}, "selected_int8_native_qk_pv": {"int8_qk_tiles": 252, "query_fallback_tiles": 3, "fp16_page_tiles": 1, "max_observed_query_nmse": 0.00012187314860057086, "status_nonzero": false, "int8_pv_tiles": 19, "probability_fallback_tiles": 236, "max_observed_probability_nmse": 0.0006686445558443666, "budget_violation": false}, "selected_int8_pair_qk": {"int8_qk_tiles": 255, "query_fallback_tiles": 0, "fp16_page_tiles": 1, "max_observed_query_nmse": 6.6969296774743725e-09, "status_nonzero": false, "int8_pv_tiles": 0, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false}, "selected_int8_pair_qk_pv": {"int8_qk_tiles": 255, "query_fallback_tiles": 0, "fp16_page_tiles": 1, "max_observed_query_nmse": 6.6969296774743725e-09, "status_nonzero": false, "int8_pv_tiles": 255, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 4.186175672771242e-08, "budget_violation": false}, "same_cube_fp16_stream": {"int8_qk_tiles": 0, "query_fallback_tiles": 0, "fp16_page_tiles": 256, "max_observed_query_nmse": 0.0, "status_nonzero": false, "int8_pv_tiles": 0, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false, "max_query_nmse_upper_bound": 0.0, "max_probability_nmse_upper_bound": 0.0, "query_certificate_tiles": 0, "probability_certificate_tiles": 0, "query_single_tiles": 0, "probability_single_tiles": 0, "query_pair_tiles": 0, "probability_pair_tiles": 0}, "selected_int8_pair_qk_pv_stream": {"int8_qk_tiles": 255, "query_fallback_tiles": 0, "fp16_page_tiles": 1, "max_observed_query_nmse": 0.0, "status_nonzero": false, "int8_pv_tiles": 255, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false, "max_query_nmse_upper_bound": 5.113458882988198e-06, "max_probability_nmse_upper_bound": 5.567007974605076e-06, "query_certificate_tiles": 255, "probability_certificate_tiles": 255, "query_single_tiles": 0, "probability_single_tiles": 0, "query_pair_tiles": 255, "probability_pair_tiles": 255}, "same_cube_fp16_stream_resident": {"int8_qk_tiles": 0, "query_fallback_tiles": 0, "fp16_page_tiles": 256, "max_observed_query_nmse": 0.0, "status_nonzero": false, "int8_pv_tiles": 0, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false, "max_query_nmse_upper_bound": 0.0, "max_probability_nmse_upper_bound": 0.0, "query_certificate_tiles": 0, "probability_certificate_tiles": 0, "query_single_tiles": 0, "probability_single_tiles": 0, "query_pair_tiles": 0, "probability_pair_tiles": 0}, "selected_int8_pair_qk_pv_stream_resident": {"int8_qk_tiles": 255, "query_fallback_tiles": 0, "fp16_page_tiles": 1, "max_observed_query_nmse": 0.0, "status_nonzero": false, "int8_pv_tiles": 255, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false, "max_query_nmse_upper_bound": 5.113458882988198e-06, "max_probability_nmse_upper_bound": 5.567007974605076e-06, "query_certificate_tiles": 255, "probability_certificate_tiles": 255, "query_single_tiles": 0, "probability_single_tiles": 0, "query_pair_tiles": 255, "probability_pair_tiles": 255}, "same_cube_fp16_dual": {"int8_qk_tiles": 0, "query_fallback_tiles": 0, "fp16_page_tiles": 256, "max_observed_query_nmse": 0.0, "status_nonzero": false, "int8_pv_tiles": 0, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false, "max_query_nmse_upper_bound": 0.0, "max_probability_nmse_upper_bound": 0.0, "query_certificate_tiles": 0, "probability_certificate_tiles": 0, "query_single_tiles": 0, "probability_single_tiles": 0, "query_pair_tiles": 0, "probability_pair_tiles": 0}, "selected_int8_pair_qk_pv_dual": {"int8_qk_tiles": 255, "query_fallback_tiles": 0, "fp16_page_tiles": 1, "max_observed_query_nmse": 0.0, "status_nonzero": false, "int8_pv_tiles": 255, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false, "max_query_nmse_upper_bound": 5.113458882988198e-06, "max_probability_nmse_upper_bound": 5.567007974605076e-06, "query_certificate_tiles": 255, "probability_certificate_tiles": 255, "query_single_tiles": 0, "probability_single_tiles": 0, "query_pair_tiles": 255, "probability_pair_tiles": 255}, "same_cube_fp16_dual_resident": {"int8_qk_tiles": 0, "query_fallback_tiles": 0, "fp16_page_tiles": 256, "max_observed_query_nmse": 0.0, "status_nonzero": false, "int8_pv_tiles": 0, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false, "max_query_nmse_upper_bound": 0.0, "max_probability_nmse_upper_bound": 0.0, "query_certificate_tiles": 0, "probability_certificate_tiles": 0, "query_single_tiles": 0, "probability_single_tiles": 0, "query_pair_tiles": 0, "probability_pair_tiles": 0}, "selected_int8_pair_qk_pv_dual_resident": {"int8_qk_tiles": 255, "query_fallback_tiles": 0, "fp16_page_tiles": 1, "max_observed_query_nmse": 0.0, "status_nonzero": false, "int8_pv_tiles": 255, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false, "max_query_nmse_upper_bound": 5.113458882988198e-06, "max_probability_nmse_upper_bound": 5.567007974605076e-06, "query_certificate_tiles": 255, "probability_certificate_tiles": 255, "query_single_tiles": 0, "probability_single_tiles": 0, "query_pair_tiles": 255, "probability_pair_tiles": 255}}, "max_abs_vs_fp16_reference": {"same_cube_fp16": 0.0001220703125, "selected_int8_fp16_math": 0.0001220703125, "selected_int8_native_qk": 0.00146484375, "selected_int8_native_qk_pv": 0.00146484375, "selected_int8_pair_qk": 0.0001220703125, "selected_int8_pair_qk_pv": 0.0001220703125, "same_cube_fp16_stream": 0.0001220703125, "selected_int8_pair_qk_pv_stream": 0.0001220703125, "same_cube_fp16_stream_resident": 0.0001220703125, "selected_int8_pair_qk_pv_stream_resident": 0.0001220703125, "same_cube_fp16_dual": 0.0001220703125, "selected_int8_pair_qk_pv_dual": 0.0001220703125, "same_cube_fp16_dual_resident": 0.0001220703125, "selected_int8_pair_qk_pv_dual_resident": 0.0001220703125, "selected_vector": 0.0001220703125, "stock_fia_fp16": 0.0}, "ms": {"same_cube_fp16": 0.1406583935022354, "selected_int8_fp16_math": 0.15132762491703033, "selected_int8_native_qk": 0.15208683907985687, "selected_int8_native_qk_pv": 0.17402581870555878, "selected_int8_pair_qk": 0.15106350183486938, "selected_int8_pair_qk_pv": 0.16264654695987701, "same_cube_fp16_stream": 0.12744329869747162, "selected_int8_pair_qk_pv_stream": 0.14850161969661713, "same_cube_fp16_stream_resident": 0.13040825724601746, "selected_int8_pair_qk_pv_stream_resident": 0.15302561223506927, "same_cube_fp16_dual": 0.12544132769107819, "selected_int8_pair_qk_pv_dual": 0.14246106147766113, "same_cube_fp16_dual_resident": 0.12628324329853058, "selected_int8_pair_qk_pv_dual_resident": 0.14466755092144012, "selected_vector": 0.08589476346969604, "stock_fia_fp16": 0.042058899998664856}, "samples_ms": {"same_cube_fp16": [0.14967955648899078, 0.14080852270126343, 0.14015249907970428, 0.14022663235664368, 0.1406583935022354], "selected_int8_fp16_math": [0.1576147973537445, 0.15137158334255219, 0.151105597615242, 0.1510877162218094, 0.15132762491703033], "selected_int8_native_qk": [0.1584075391292572, 0.15216432511806488, 0.151737779378891, 0.15208683907985687, 0.15178173780441284], "selected_int8_native_qk_pv": [0.1799318939447403, 0.17402581870555878, 0.17392411828041077, 0.17403773963451385, 0.17365552484989166], "selected_int8_pair_qk": [0.15762262046337128, 0.15094093978405, 0.1516386866569519, 0.15106350183486938, 0.15066154301166534], "selected_int8_pair_qk_pv": [0.1684475690126419, 0.16288943588733673, 0.16264654695987701, 0.16222447156906128, 0.16183555126190186], "same_cube_fp16_stream": [0.13286620378494263, 0.12710429728031158, 0.12744329869747162, 0.1274552196264267, 0.12712031602859497], "selected_int8_pair_qk_pv_stream": [0.1536015421152115, 0.1481916755437851, 0.1487232744693756, 0.14769770205020905, 0.14850161969661713], "same_cube_fp16_stream_resident": [0.13623833656311035, 0.13040825724601746, 0.1310158520936966, 0.13010837137699127, 0.13024918735027313], "selected_int8_pair_qk_pv_stream_resident": [0.15883371233940125, 0.15384890139102936, 0.15302561223506927, 0.1529902219772339, 0.15297755599021912], "same_cube_fp16_dual": [0.13017244637012482, 0.12544132769107819, 0.12497790157794952, 0.12487024068832397, 0.12555234134197235], "selected_int8_pair_qk_pv_dual": [0.14728829264640808, 0.14246106147766113, 0.14213435351848602, 0.14194026589393616, 0.14279745519161224], "same_cube_fp16_dual_resident": [0.13206452131271362, 0.12628324329853058, 0.12592822313308716, 0.12631528079509735, 0.12599118053913116], "selected_int8_pair_qk_pv_dual_resident": [0.1499522477388382, 0.14461912214756012, 0.14443732798099518, 0.14466755092144012, 0.14468245208263397], "selected_vector": [0.09158290922641754, 0.08589252829551697, 0.08605420589447021, 0.08589476346969604, 0.08548982441425323], "stock_fia_fp16": [0.0473611056804657, 0.04187971353530884, 0.04207417368888855, 0.04116222262382507, 0.042058899998664856]}, "native_qk_reduction_vs_fp16_math_pct": -0.5017022921246506, "native_qk_reduction_vs_same_cube_fp16_pct": -8.124965238878424, "native_qk_reduction_vs_stock_fp16_pct": -261.60441448702846}
+MIXED PERFORMANCE {"batch": 8, "input_tokens": 32768, "group": 2, "kv_heads": 8, "splits": 8, "kv_nmse": 4.5e-05, "q_nmse": 0.0001, "int8_pv": true, "int8_pair": true, "p_nmse": 0.0001, "optimizations": "stream,stream_resident,dual,dual_resident", "synthetic_mixture": false, "writer_seconds": 0.01662781462073326, "cache_statistics": {"fp16_page_heads": 39, "int8_page_heads": 16345, "valid_kv_payload_bytes": 538148864, "active_page_span_bytes": 538148864, "arena_reserved_bytes": 1073741824, "metadata_reserved_bytes": 17956864}, "diagnostics": {"same_cube_fp16": {"int8_qk_tiles": 0, "query_fallback_tiles": 0, "fp16_page_tiles": 16384, "max_observed_query_nmse": 0.0, "status_nonzero": false, "int8_pv_tiles": 0, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false}, "selected_int8_fp16_math": {"int8_qk_tiles": 0, "query_fallback_tiles": 0, "fp16_page_tiles": 39, "max_observed_query_nmse": 0.0, "status_nonzero": false, "int8_pv_tiles": 0, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false}, "selected_int8_native_qk": {"int8_qk_tiles": 16169, "query_fallback_tiles": 176, "fp16_page_tiles": 39, "max_observed_query_nmse": 0.000170146522577852, "status_nonzero": false, "int8_pv_tiles": 0, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false}, "selected_int8_native_qk_pv": {"int8_qk_tiles": 16169, "query_fallback_tiles": 176, "fp16_page_tiles": 39, "max_observed_query_nmse": 0.000170146522577852, "status_nonzero": false, "int8_pv_tiles": 1567, "probability_fallback_tiles": 14778, "max_observed_probability_nmse": 0.0007968823774717748, "budget_violation": false}, "selected_int8_pair_qk": {"int8_qk_tiles": 16345, "query_fallback_tiles": 0, "fp16_page_tiles": 39, "max_observed_query_nmse": 1.1187583304206328e-08, "status_nonzero": false, "int8_pv_tiles": 0, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false}, "selected_int8_pair_qk_pv": {"int8_qk_tiles": 16345, "query_fallback_tiles": 0, "fp16_page_tiles": 39, "max_observed_query_nmse": 1.1187583304206328e-08, "status_nonzero": false, "int8_pv_tiles": 16345, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 4.4322163716969953e-08, "budget_violation": false}, "same_cube_fp16_stream": {"int8_qk_tiles": 0, "query_fallback_tiles": 0, "fp16_page_tiles": 16384, "max_observed_query_nmse": 0.0, "status_nonzero": false, "int8_pv_tiles": 0, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false, "max_query_nmse_upper_bound": 0.0, "max_probability_nmse_upper_bound": 0.0, "query_certificate_tiles": 0, "probability_certificate_tiles": 0, "query_single_tiles": 0, "probability_single_tiles": 0, "query_pair_tiles": 0, "probability_pair_tiles": 0}, "selected_int8_pair_qk_pv_stream": {"int8_qk_tiles": 16345, "query_fallback_tiles": 0, "fp16_page_tiles": 39, "max_observed_query_nmse": 0.0, "status_nonzero": false, "int8_pv_tiles": 16345, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false, "max_query_nmse_upper_bound": 5.639489245368168e-06, "max_probability_nmse_upper_bound": 5.4888141676201485e-06, "query_certificate_tiles": 16345, "probability_certificate_tiles": 16345, "query_single_tiles": 0, "probability_single_tiles": 0, "query_pair_tiles": 16345, "probability_pair_tiles": 16345}, "same_cube_fp16_stream_resident": {"int8_qk_tiles": 0, "query_fallback_tiles": 0, "fp16_page_tiles": 16384, "max_observed_query_nmse": 0.0, "status_nonzero": false, "int8_pv_tiles": 0, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false, "max_query_nmse_upper_bound": 0.0, "max_probability_nmse_upper_bound": 0.0, "query_certificate_tiles": 0, "probability_certificate_tiles": 0, "query_single_tiles": 0, "probability_single_tiles": 0, "query_pair_tiles": 0, "probability_pair_tiles": 0}, "selected_int8_pair_qk_pv_stream_resident": {"int8_qk_tiles": 16345, "query_fallback_tiles": 0, "fp16_page_tiles": 39, "max_observed_query_nmse": 0.0, "status_nonzero": false, "int8_pv_tiles": 16345, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false, "max_query_nmse_upper_bound": 5.639489245368168e-06, "max_probability_nmse_upper_bound": 5.4888141676201485e-06, "query_certificate_tiles": 16345, "probability_certificate_tiles": 16345, "query_single_tiles": 0, "probability_single_tiles": 0, "query_pair_tiles": 16345, "probability_pair_tiles": 16345}, "same_cube_fp16_dual": {"int8_qk_tiles": 0, "query_fallback_tiles": 0, "fp16_page_tiles": 16384, "max_observed_query_nmse": 0.0, "status_nonzero": false, "int8_pv_tiles": 0, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false, "max_query_nmse_upper_bound": 0.0, "max_probability_nmse_upper_bound": 0.0, "query_certificate_tiles": 0, "probability_certificate_tiles": 0, "query_single_tiles": 0, "probability_single_tiles": 0, "query_pair_tiles": 0, "probability_pair_tiles": 0}, "selected_int8_pair_qk_pv_dual": {"int8_qk_tiles": 16345, "query_fallback_tiles": 0, "fp16_page_tiles": 39, "max_observed_query_nmse": 0.0, "status_nonzero": false, "int8_pv_tiles": 16345, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false, "max_query_nmse_upper_bound": 5.639489245368168e-06, "max_probability_nmse_upper_bound": 5.4888141676201485e-06, "query_certificate_tiles": 16345, "probability_certificate_tiles": 16345, "query_single_tiles": 0, "probability_single_tiles": 0, "query_pair_tiles": 16345, "probability_pair_tiles": 16345}, "same_cube_fp16_dual_resident": {"int8_qk_tiles": 0, "query_fallback_tiles": 0, "fp16_page_tiles": 16384, "max_observed_query_nmse": 0.0, "status_nonzero": false, "int8_pv_tiles": 0, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false, "max_query_nmse_upper_bound": 0.0, "max_probability_nmse_upper_bound": 0.0, "query_certificate_tiles": 0, "probability_certificate_tiles": 0, "query_single_tiles": 0, "probability_single_tiles": 0, "query_pair_tiles": 0, "probability_pair_tiles": 0}, "selected_int8_pair_qk_pv_dual_resident": {"int8_qk_tiles": 16345, "query_fallback_tiles": 0, "fp16_page_tiles": 39, "max_observed_query_nmse": 0.0, "status_nonzero": false, "int8_pv_tiles": 16345, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false, "max_query_nmse_upper_bound": 5.639489245368168e-06, "max_probability_nmse_upper_bound": 5.4888141676201485e-06, "query_certificate_tiles": 16345, "probability_certificate_tiles": 16345, "query_single_tiles": 0, "probability_single_tiles": 0, "query_pair_tiles": 16345, "probability_pair_tiles": 16345}}, "max_abs_vs_fp16_reference": {"same_cube_fp16": 7.62939453125e-06, "selected_int8_fp16_math": 1.52587890625e-05, "selected_int8_native_qk": 0.000148773193359375, "selected_int8_native_qk_pv": 0.000152587890625, "selected_int8_pair_qk": 7.62939453125e-06, "selected_int8_pair_qk_pv": 7.62939453125e-06, "same_cube_fp16_stream": 7.62939453125e-06, "selected_int8_pair_qk_pv_stream": 7.62939453125e-06, "same_cube_fp16_stream_resident": 7.62939453125e-06, "selected_int8_pair_qk_pv_stream_resident": 7.62939453125e-06, "same_cube_fp16_dual": 7.62939453125e-06, "selected_int8_pair_qk_pv_dual": 7.62939453125e-06, "same_cube_fp16_dual_resident": 7.62939453125e-06, "selected_int8_pair_qk_pv_dual_resident": 7.62939453125e-06, "selected_vector": 7.62939453125e-06, "stock_fia_fp16": 0.0}, "ms": {"same_cube_fp16": 5.009518191218376, "selected_int8_fp16_math": 5.617374926805496, "selected_int8_native_qk": 5.440429225564003, "selected_int8_native_qk_pv": 7.0056721568107605, "selected_int8_pair_qk": 5.580782517790794, "selected_int8_pair_qk_pv": 6.130499392747879, "same_cube_fp16_stream": 3.14960815012455, "selected_int8_pair_qk_pv_stream": 4.267898201942444, "same_cube_fp16_stream_resident": 2.8082504868507385, "selected_int8_pair_qk_pv_stream_resident": 4.224725440144539, "same_cube_fp16_dual": 2.9339607805013657, "selected_int8_pair_qk_pv_dual": 3.5126816481351852, "same_cube_fp16_dual_resident": 2.757798135280609, "selected_int8_pair_qk_pv_dual_resident": 3.577236458659172, "selected_vector": 3.048032894730568, "stock_fia_fp16": 1.117599755525589}, "samples_ms": {"same_cube_fp16": [5.016975104808807, 5.010158196091652, 5.008954182267189, 5.009518191218376, 5.008077621459961], "selected_int8_fp16_math": [5.624860525131226, 5.614838004112244, 5.621279403567314, 5.617374926805496, 5.616492405533791], "selected_int8_native_qk": [5.446110665798187, 5.436784029006958, 5.442776530981064, 5.440429225564003, 5.43588325381279], "selected_int8_native_qk_pv": [7.017034292221069, 7.004213333129883, 7.0056721568107605, 7.004975154995918, 7.007278501987457], "selected_int8_pair_qk": [5.592538043856621, 5.579942837357521, 5.579975247383118, 5.580782517790794, 5.589960888028145], "selected_int8_pair_qk_pv": [6.133780255913734, 6.127471104264259, 6.130088120698929, 6.130499392747879, 6.1343565583229065], "same_cube_fp16_stream": [3.1585168093442917, 3.153131902217865, 3.14960815012455, 3.1488820910453796, 3.1444475054740906], "selected_int8_pair_qk_pv_stream": [4.276624321937561, 4.268670454621315, 4.267898201942444, 4.266180470585823, 4.264958202838898], "same_cube_fp16_stream_resident": [2.8107088059186935, 2.8082504868507385, 2.8069354593753815, 2.8047043830156326, 2.808653935790062], "selected_int8_pair_qk_pv_stream_resident": [4.240893945097923, 4.223585873842239, 4.224645718932152, 4.224725440144539, 4.2294759303331375], "same_cube_fp16_dual": [2.9407013207674026, 2.9326949268579483, 2.933848276734352, 2.9339607805013657, 2.934274822473526], "selected_int8_pair_qk_pv_dual": [3.52107509970665, 3.5126816481351852, 3.5099025815725327, 3.5131536424160004, 3.510204330086708], "same_cube_fp16_dual_resident": [2.7623720467090607, 2.7581732720136642, 2.757798135280609, 2.757638692855835, 2.7572020888328552], "selected_int8_pair_qk_pv_dual_resident": [3.585762530565262, 3.5786591470241547, 3.576890379190445, 3.577236458659172, 3.577202185988426], "selected_vector": [3.054613247513771, 3.0480559915304184, 3.047557547688484, 3.048032894730568, 3.046601265668869], "stock_fia_fp16": [1.12166628241539, 1.1195864528417587, 1.115434244275093, 1.117599755525589, 1.1153094470500946]}, "native_qk_reduction_vs_fp16_math_pct": 3.149971357566461, "native_qk_reduction_vs_same_cube_fp16_pct": -8.601845884121317, "native_qk_reduction_vs_stock_fp16_pct": -386.7958496470373}
+MIXED PERFORMANCE {"batch": 8, "input_tokens": 131072, "group": 2, "kv_heads": 8, "splits": 8, "kv_nmse": 4.5e-05, "q_nmse": 0.0001, "int8_pv": true, "int8_pair": true, "p_nmse": 0.0001, "optimizations": "stream,stream_resident,dual,dual_resident", "synthetic_mixture": false, "writer_seconds": 0.0668097585439682, "cache_statistics": {"fp16_page_heads": 142, "int8_page_heads": 65394, "valid_kv_payload_bytes": 2152136704, "active_page_span_bytes": 2152136704, "arena_reserved_bytes": 4294967296, "metadata_reserved_bytes": 71827456}, "diagnostics": {"same_cube_fp16": {"int8_qk_tiles": 0, "query_fallback_tiles": 0, "fp16_page_tiles": 65536, "max_observed_query_nmse": 0.0, "status_nonzero": false, "int8_pv_tiles": 0, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false}, "selected_int8_fp16_math": {"int8_qk_tiles": 0, "query_fallback_tiles": 0, "fp16_page_tiles": 142, "max_observed_query_nmse": 0.0, "status_nonzero": false, "int8_pv_tiles": 0, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false}, "selected_int8_native_qk": {"int8_qk_tiles": 64626, "query_fallback_tiles": 768, "fp16_page_tiles": 142, "max_observed_query_nmse": 0.00017861086234916002, "status_nonzero": false, "int8_pv_tiles": 0, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false}, "selected_int8_native_qk_pv": {"int8_qk_tiles": 64626, "query_fallback_tiles": 768, "fp16_page_tiles": 142, "max_observed_query_nmse": 0.00017861086234916002, "status_nonzero": false, "int8_pv_tiles": 6301, "probability_fallback_tiles": 59093, "max_observed_probability_nmse": 0.0007930397987365723, "budget_violation": false}, "selected_int8_pair_qk": {"int8_qk_tiles": 65394, "query_fallback_tiles": 0, "fp16_page_tiles": 142, "max_observed_query_nmse": 1.0256418825349556e-08, "status_nonzero": false, "int8_pv_tiles": 0, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false}, "selected_int8_pair_qk_pv": {"int8_qk_tiles": 65394, "query_fallback_tiles": 0, "fp16_page_tiles": 142, "max_observed_query_nmse": 1.0256418825349556e-08, "status_nonzero": false, "int8_pv_tiles": 65394, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 4.4322163716969953e-08, "budget_violation": false}, "same_cube_fp16_stream": {"int8_qk_tiles": 0, "query_fallback_tiles": 0, "fp16_page_tiles": 65536, "max_observed_query_nmse": 0.0, "status_nonzero": false, "int8_pv_tiles": 0, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false, "max_query_nmse_upper_bound": 0.0, "max_probability_nmse_upper_bound": 0.0, "query_certificate_tiles": 0, "probability_certificate_tiles": 0, "query_single_tiles": 0, "probability_single_tiles": 0, "query_pair_tiles": 0, "probability_pair_tiles": 0}, "selected_int8_pair_qk_pv_stream": {"int8_qk_tiles": 65394, "query_fallback_tiles": 0, "fp16_page_tiles": 142, "max_observed_query_nmse": 0.0, "status_nonzero": false, "int8_pv_tiles": 65394, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false, "max_query_nmse_upper_bound": 5.869563210580964e-06, "max_probability_nmse_upper_bound": 5.721110028389376e-06, "query_certificate_tiles": 65394, "probability_certificate_tiles": 65394, "query_single_tiles": 0, "probability_single_tiles": 0, "query_pair_tiles": 65394, "probability_pair_tiles": 65394}, "same_cube_fp16_stream_resident": {"int8_qk_tiles": 0, "query_fallback_tiles": 0, "fp16_page_tiles": 65536, "max_observed_query_nmse": 0.0, "status_nonzero": false, "int8_pv_tiles": 0, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false, "max_query_nmse_upper_bound": 0.0, "max_probability_nmse_upper_bound": 0.0, "query_certificate_tiles": 0, "probability_certificate_tiles": 0, "query_single_tiles": 0, "probability_single_tiles": 0, "query_pair_tiles": 0, "probability_pair_tiles": 0}, "selected_int8_pair_qk_pv_stream_resident": {"int8_qk_tiles": 65394, "query_fallback_tiles": 0, "fp16_page_tiles": 142, "max_observed_query_nmse": 0.0, "status_nonzero": false, "int8_pv_tiles": 65394, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false, "max_query_nmse_upper_bound": 5.869563210580964e-06, "max_probability_nmse_upper_bound": 5.721110028389376e-06, "query_certificate_tiles": 65394, "probability_certificate_tiles": 65394, "query_single_tiles": 0, "probability_single_tiles": 0, "query_pair_tiles": 65394, "probability_pair_tiles": 65394}, "same_cube_fp16_dual": {"int8_qk_tiles": 0, "query_fallback_tiles": 0, "fp16_page_tiles": 65536, "max_observed_query_nmse": 0.0, "status_nonzero": false, "int8_pv_tiles": 0, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false, "max_query_nmse_upper_bound": 0.0, "max_probability_nmse_upper_bound": 0.0, "query_certificate_tiles": 0, "probability_certificate_tiles": 0, "query_single_tiles": 0, "probability_single_tiles": 0, "query_pair_tiles": 0, "probability_pair_tiles": 0}, "selected_int8_pair_qk_pv_dual": {"int8_qk_tiles": 65394, "query_fallback_tiles": 0, "fp16_page_tiles": 142, "max_observed_query_nmse": 0.0, "status_nonzero": false, "int8_pv_tiles": 65394, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false, "max_query_nmse_upper_bound": 5.869563210580964e-06, "max_probability_nmse_upper_bound": 5.721110028389376e-06, "query_certificate_tiles": 65394, "probability_certificate_tiles": 65394, "query_single_tiles": 0, "probability_single_tiles": 0, "query_pair_tiles": 65394, "probability_pair_tiles": 65394}, "same_cube_fp16_dual_resident": {"int8_qk_tiles": 0, "query_fallback_tiles": 0, "fp16_page_tiles": 65536, "max_observed_query_nmse": 0.0, "status_nonzero": false, "int8_pv_tiles": 0, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false, "max_query_nmse_upper_bound": 0.0, "max_probability_nmse_upper_bound": 0.0, "query_certificate_tiles": 0, "probability_certificate_tiles": 0, "query_single_tiles": 0, "probability_single_tiles": 0, "query_pair_tiles": 0, "probability_pair_tiles": 0}, "selected_int8_pair_qk_pv_dual_resident": {"int8_qk_tiles": 65394, "query_fallback_tiles": 0, "fp16_page_tiles": 142, "max_observed_query_nmse": 0.0, "status_nonzero": false, "int8_pv_tiles": 65394, "probability_fallback_tiles": 0, "max_observed_probability_nmse": 0.0, "budget_violation": false, "max_query_nmse_upper_bound": 5.869563210580964e-06, "max_probability_nmse_upper_bound": 5.721110028389376e-06, "query_certificate_tiles": 65394, "probability_certificate_tiles": 65394, "query_single_tiles": 0, "probability_single_tiles": 0, "query_pair_tiles": 65394, "probability_pair_tiles": 65394}}, "max_abs_vs_fp16_reference": {"same_cube_fp16": 7.62939453125e-06, "selected_int8_fp16_math": 7.62939453125e-06, "selected_int8_native_qk": 9.1552734375e-05, "selected_int8_native_qk_pv": 8.96453857421875e-05, "selected_int8_pair_qk": 3.814697265625e-06, "selected_int8_pair_qk_pv": 7.62939453125e-06, "same_cube_fp16_stream": 7.62939453125e-06, "selected_int8_pair_qk_pv_stream": 7.62939453125e-06, "same_cube_fp16_stream_resident": 7.62939453125e-06, "selected_int8_pair_qk_pv_stream_resident": 7.62939453125e-06, "same_cube_fp16_dual": 7.62939453125e-06, "selected_int8_pair_qk_pv_dual": 7.62939453125e-06, "same_cube_fp16_dual_resident": 7.62939453125e-06, "selected_int8_pair_qk_pv_dual_resident": 7.62939453125e-06, "selected_vector": 7.62939453125e-06, "stock_fia_fp16": 0.0}, "ms": {"same_cube_fp16": 20.833415538072586, "selected_int8_fp16_math": 23.200690001249313, "selected_int8_native_qk": 22.207489609718323, "selected_int8_native_qk_pv": 28.766633570194244, "selected_int8_pair_qk": 22.081296518445015, "selected_int8_pair_qk_pv": 24.75418709218502, "same_cube_fp16_stream": 12.469226866960526, "selected_int8_pair_qk_pv_stream": 16.74426719546318, "same_cube_fp16_stream_resident": 11.293210834264755, "selected_int8_pair_qk_pv_stream_resident": 16.75887182354927, "same_cube_fp16_dual": 11.803735047578812, "selected_int8_pair_qk_pv_dual": 13.760670647025108, "same_cube_fp16_dual_resident": 10.988910868763924, "selected_int8_pair_qk_pv_dual_resident": 14.084095135331154, "selected_vector": 12.268054112792015, "stock_fia_fp16": 4.5227136462926865}, "samples_ms": {"same_cube_fp16": [20.851916074752808, 20.833415538072586, 20.83284892141819, 20.827528089284897, 20.841022208333015], "selected_int8_fp16_math": [23.222750052809715, 23.200077190995216, 23.200690001249313, 23.200123757123947, 23.220959305763245], "selected_int8_native_qk": [22.218007594347, 22.199025750160217, 22.21279703080654, 22.204796969890594, 22.207489609718323], "selected_int8_native_qk_pv": [28.77938337624073, 28.764907643198967, 28.766633570194244, 28.76991666853428, 28.75736504793167], "selected_int8_pair_qk": [22.099194675683975, 22.081296518445015, 22.079915180802345, 22.08094410598278, 22.09104299545288], "selected_int8_pair_qk_pv": [24.76932182908058, 24.75418709218502, 24.75038506090641, 24.73902441561222, 24.75796304643154], "same_cube_fp16_stream": [12.488528713583946, 12.47231587767601, 12.469226866960526, 12.463023886084557, 12.457059696316719], "selected_int8_pair_qk_pv_stream": [16.76192693412304, 16.74426719546318, 16.746925562620163, 16.742879897356033, 16.739699244499207], "same_cube_fp16_stream_resident": [11.300420016050339, 11.301283165812492, 11.293210834264755, 11.285796016454697, 11.287378147244453], "selected_int8_pair_qk_pv_stream_resident": [16.77739880979061, 16.756058484315872, 16.759705543518066, 16.754886507987976, 16.75887182354927], "same_cube_fp16_dual": [11.818263307213783, 11.798366904258728, 11.803735047578812, 11.798502504825592, 11.804015934467316], "selected_int8_pair_qk_pv_dual": [13.774077221751213, 13.764552772045135, 13.758831843733788, 13.756697997450829, 13.760670647025108], "same_cube_fp16_dual_resident": [11.015916988253593, 10.997188836336136, 10.98531261086464, 10.988910868763924, 10.988502204418182], "selected_int8_pair_qk_pv_dual_resident": [14.092700555920601, 14.085635915398598, 14.081163331866264, 14.080052450299263, 14.084095135331154], "selected_vector": [12.277106940746307, 12.269692495465279, 12.268054112792015, 12.264734506607056, 12.265657261013985], "stock_fia_fp16": [4.530797153711319, 4.513905197381973, 4.523490741848946, 4.519764706492424, 4.5227136462926865]}, "native_qk_reduction_vs_fp16_math_pct": 4.280908850027776, "native_qk_reduction_vs_same_cube_fp16_pct": -6.595529519077892, "native_qk_reduction_vs_stock_fp16_pct": -391.0213501560512}
+B | Input | FP16 Cube | Selected KV / FP16 QK | Selected KV / INT8 QK | Stock FP16 | INT8 QK tile count
+1 | 512 | 0.0438 | 0.0454 | 0.0467 | 0.0279 | 32
+INT8 QK+PV 1 512 0.0493 ms vs FP16 Cube -12.59% {'int8_qk_tiles': 32, 'query_fallback_tiles': 0, 'fp16_page_tiles': 0, 'max_observed_query_nmse': 9.794046491151676e-05, 'status_nonzero': False, 'int8_pv_tiles': 3, 'probability_fallback_tiles': 29, 'max_observed_probability_nmse': 0.0005555010284297168, 'budget_violation': False}
+selected_int8_pair_qk 1 512 0.0447 ms vs FP16 Cube -2.12% {'int8_qk_tiles': 32, 'query_fallback_tiles': 0, 'fp16_page_tiles': 0, 'max_observed_query_nmse': 6.0512710398086256e-09, 'status_nonzero': False, 'int8_pv_tiles': 0, 'probability_fallback_tiles': 0, 'max_observed_probability_nmse': 0.0, 'budget_violation': False}
+selected_int8_pair_qk_pv 1 512 0.0468 ms vs FP16 Cube -6.83% {'int8_qk_tiles': 32, 'query_fallback_tiles': 0, 'fp16_page_tiles': 0, 'max_observed_query_nmse': 6.0512710398086256e-09, 'status_nonzero': False, 'int8_pv_tiles': 32, 'probability_fallback_tiles': 0, 'max_observed_probability_nmse': 2.9664120049233134e-08, 'budget_violation': False}
+1 | 32768 | 0.7162 | 0.8106 | 0.7850 | 0.1156 | 2021
+INT8 QK+PV 1 32768 1.0199 ms vs FP16 Cube -42.40% {'int8_qk_tiles': 2021, 'query_fallback_tiles': 20, 'fp16_page_tiles': 7, 'max_observed_query_nmse': 0.00012685124238487333, 'status_nonzero': False, 'int8_pv_tiles': 203, 'probability_fallback_tiles': 1838, 'max_observed_probability_nmse': 0.0007195192738436162, 'budget_violation': False}
+selected_int8_pair_qk 1 32768 0.8110 ms vs FP16 Cube -13.23% {'int8_qk_tiles': 2041, 'query_fallback_tiles': 0, 'fp16_page_tiles': 7, 'max_observed_query_nmse': 8.349083202574548e-09, 'status_nonzero': False, 'int8_pv_tiles': 0, 'probability_fallback_tiles': 0, 'max_observed_probability_nmse': 0.0, 'budget_violation': False}
+selected_int8_pair_qk_pv 1 32768 0.8776 ms vs FP16 Cube -22.53% {'int8_qk_tiles': 2041, 'query_fallback_tiles': 0, 'fp16_page_tiles': 7, 'max_observed_query_nmse': 8.349083202574548e-09, 'status_nonzero': False, 'int8_pv_tiles': 2041, 'probability_fallback_tiles': 0, 'max_observed_probability_nmse': 4.4322163716969953e-08, 'budget_violation': False}
+1 | 131072 | 2.9572 | 3.3313 | 3.1920 | 0.6146 | 8075
+INT8 QK+PV 1 131072 4.1843 ms vs FP16 Cube -41.49% {'int8_qk_tiles': 8075, 'query_fallback_tiles': 100, 'fp16_page_tiles': 17, 'max_observed_query_nmse': 0.00013438805763144046, 'status_nonzero': False, 'int8_pv_tiles': 746, 'probability_fallback_tiles': 7429, 'max_observed_probability_nmse': 0.0007930397987365723, 'budget_violation': False}
+selected_int8_pair_qk 1 131072 3.2858 ms vs FP16 Cube -11.11% {'int8_qk_tiles': 8175, 'query_fallback_tiles': 0, 'fp16_page_tiles': 17, 'max_observed_query_nmse': 8.591318767514622e-09, 'status_nonzero': False, 'int8_pv_tiles': 0, 'probability_fallback_tiles': 0, 'max_observed_probability_nmse': 0.0, 'budget_violation': False}
+selected_int8_pair_qk_pv 1 131072 3.6729 ms vs FP16 Cube -24.20% {'int8_qk_tiles': 8175, 'query_fallback_tiles': 0, 'fp16_page_tiles': 17, 'max_observed_query_nmse': 8.591318767514622e-09, 'status_nonzero': False, 'int8_pv_tiles': 8175, 'probability_fallback_tiles': 0, 'max_observed_probability_nmse': 4.4322163716969953e-08, 'budget_violation': False}
+8 | 512 | 0.1407 | 0.1513 | 0.1521 | 0.0421 | 252
+INT8 QK+PV 8 512 0.1740 ms vs FP16 Cube -23.72% {'int8_qk_tiles': 252, 'query_fallback_tiles': 3, 'fp16_page_tiles': 1, 'max_observed_query_nmse': 0.00012187314860057086, 'status_nonzero': False, 'int8_pv_tiles': 19, 'probability_fallback_tiles': 236, 'max_observed_probability_nmse': 0.0006686445558443666, 'budget_violation': False}
+selected_int8_pair_qk 8 512 0.1511 ms vs FP16 Cube -7.40% {'int8_qk_tiles': 255, 'query_fallback_tiles': 0, 'fp16_page_tiles': 1, 'max_observed_query_nmse': 6.6969296774743725e-09, 'status_nonzero': False, 'int8_pv_tiles': 0, 'probability_fallback_tiles': 0, 'max_observed_probability_nmse': 0.0, 'budget_violation': False}
+selected_int8_pair_qk_pv 8 512 0.1626 ms vs FP16 Cube -15.63% {'int8_qk_tiles': 255, 'query_fallback_tiles': 0, 'fp16_page_tiles': 1, 'max_observed_query_nmse': 6.6969296774743725e-09, 'status_nonzero': False, 'int8_pv_tiles': 255, 'probability_fallback_tiles': 0, 'max_observed_probability_nmse': 4.186175672771242e-08, 'budget_violation': False}
+8 | 32768 | 5.0095 | 5.6174 | 5.4404 | 1.1176 | 16169
+INT8 QK+PV 8 32768 7.0057 ms vs FP16 Cube -39.85% {'int8_qk_tiles': 16169, 'query_fallback_tiles': 176, 'fp16_page_tiles': 39, 'max_observed_query_nmse': 0.000170146522577852, 'status_nonzero': False, 'int8_pv_tiles': 1567, 'probability_fallback_tiles': 14778, 'max_observed_probability_nmse': 0.0007968823774717748, 'budget_violation': False}
+selected_int8_pair_qk 8 32768 5.5808 ms vs FP16 Cube -11.40% {'int8_qk_tiles': 16345, 'query_fallback_tiles': 0, 'fp16_page_tiles': 39, 'max_observed_query_nmse': 1.1187583304206328e-08, 'status_nonzero': False, 'int8_pv_tiles': 0, 'probability_fallback_tiles': 0, 'max_observed_probability_nmse': 0.0, 'budget_violation': False}
+selected_int8_pair_qk_pv 8 32768 6.1305 ms vs FP16 Cube -22.38% {'int8_qk_tiles': 16345, 'query_fallback_tiles': 0, 'fp16_page_tiles': 39, 'max_observed_query_nmse': 1.1187583304206328e-08, 'status_nonzero': False, 'int8_pv_tiles': 16345, 'probability_fallback_tiles': 0, 'max_observed_probability_nmse': 4.4322163716969953e-08, 'budget_violation': False}
+8 | 131072 | 20.8334 | 23.2007 | 22.2075 | 4.5227 | 64626
+INT8 QK+PV 8 131072 28.7666 ms vs FP16 Cube -38.08% {'int8_qk_tiles': 64626, 'query_fallback_tiles': 768, 'fp16_page_tiles': 142, 'max_observed_query_nmse': 0.00017861086234916002, 'status_nonzero': False, 'int8_pv_tiles': 6301, 'probability_fallback_tiles': 59093, 'max_observed_probability_nmse': 0.0007930397987365723, 'budget_violation': False}
+selected_int8_pair_qk 8 131072 22.0813 ms vs FP16 Cube -5.99% {'int8_qk_tiles': 65394, 'query_fallback_tiles': 0, 'fp16_page_tiles': 142, 'max_observed_query_nmse': 1.0256418825349556e-08, 'status_nonzero': False, 'int8_pv_tiles': 0, 'probability_fallback_tiles': 0, 'max_observed_probability_nmse': 0.0, 'budget_violation': False}
+selected_int8_pair_qk_pv 8 131072 24.7542 ms vs FP16 Cube -18.82% {'int8_qk_tiles': 65394, 'query_fallback_tiles': 0, 'fp16_page_tiles': 142, 'max_observed_query_nmse': 1.0256418825349556e-08, 'status_nonzero': False, 'int8_pv_tiles': 65394, 'probability_fallback_tiles': 0, 'max_observed_probability_nmse': 4.4322163716969953e-08, 'budget_violation': False}
+{"torch": "2.10.0+cpu", "torch-npu": "2.10.0", "vllm": "0.20.2+empty", "vllm-ascend": "0.20.2rc1"}

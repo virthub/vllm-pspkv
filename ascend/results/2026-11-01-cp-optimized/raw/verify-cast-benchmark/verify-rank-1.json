@@ -1,0 +1,107 @@
+{
+  "passed": true,
+  "rank": 1,
+  "world": 2,
+  "input": 8192,
+  "cases": [
+    {
+      "mode": "fp32",
+      "ring_max_abs_error": 1.2665987014770508e-07,
+      "decode_max_abs_error": 1.30385160446167e-07,
+      "kv_sent_bytes": 33554432,
+      "profile_ms": {
+        "kv_pack": 0.0020200000144541264,
+        "prefill_tile_cast": 0.029899999732151628,
+        "prefill_fp32_attention": 335.5192573219538,
+        "kv_ring_communication": 2413.511474609375,
+        "decode_fused_cast_cube": 0.42372000217437744,
+        "decode_fp32_stats_allgather": 5.009960174560547,
+        "decode_native_global_softmax_merge": 0.007319999858736992
+      }
+    },
+    {
+      "mode": "fp16",
+      "ring_max_abs_error": 1.1920928955078125e-07,
+      "decode_max_abs_error": 1.0803341865539551e-07,
+      "kv_sent_bytes": 16777216,
+      "profile_ms": {
+        "kv_pack": 0.00015999999595806003,
+        "prefill_tile_cast": 0.08116000052541494,
+        "prefill_fp32_attention": 0.9562600031495094,
+        "kv_ring_communication": 8.989640235900879,
+        "decode_fused_cast_cube": 0.16784000396728516,
+        "decode_fp32_stats_allgather": 0.30518001317977905,
+        "decode_native_global_softmax_merge": 0.056040000170469284
+      }
+    }
+  ],
+  "cast_checks": [
+    {
+      "start": 0,
+      "count": 1,
+      "bit_exact": true
+    },
+    {
+      "start": 0,
+      "count": 63,
+      "bit_exact": true
+    },
+    {
+      "start": 1,
+      "count": 64,
+      "bit_exact": true
+    },
+    {
+      "start": 7,
+      "count": 65,
+      "bit_exact": true
+    },
+    {
+      "start": 0,
+      "count": 257,
+      "bit_exact": true
+    },
+    {
+      "start": 252,
+      "count": 5,
+      "bit_exact": true
+    }
+  ],
+  "cast_benchmark": {
+    "shape": [
+      2,
+      8,
+      8,
+      1152,
+      128
+    ],
+    "tile_count": 1024,
+    "round_ms_per_tile": {
+      "torch": [
+        0.07583950161933899,
+        0.07603150010108947,
+        0.07194550037384033,
+        0.07483500242233276,
+        0.07013099789619445,
+        0.07426999807357788
+      ],
+      "copy": [
+        0.06647700071334839,
+        0.06815699934959411,
+        0.06772850155830383,
+        0.09308099746704102,
+        0.06886399984359741,
+        0.06670100092887879
+      ],
+      "fused": [
+        0.02379249930381775,
+        0.023535500466823577,
+        0.02371000051498413,
+        0.023640500009059907,
+        0.025368499755859374,
+        0.02358800023794174
+      ]
+    },
+    "scope": "warm Cast stage only; identical output values; includes enqueue gaps"
+  }
+}

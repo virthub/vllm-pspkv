@@ -1,0 +1,2370 @@
+{
+  "kind": "diagnostic_stage_isolation_not_end_to_end_shares",
+  "records": [
+    {
+      "batch": 1,
+      "input_tokens": 32768,
+      "variant": "same_cube_fp16_deep_trace",
+      "actors": [
+        {
+          "role": "aiv0",
+          "stage": "job_init",
+          "count": 40,
+          "total_us": 25.0,
+          "per_call_us": 0.625,
+          "fraction_of_actor_span_pct": 0.35390613276859356
+        },
+        {
+          "role": "aiv0",
+          "stage": "wait_score",
+          "count": 2048,
+          "total_us": 142.34,
+          "per_call_us": 0.069501953125,
+          "fraction_of_actor_span_pct": 2.014999957531264
+        },
+        {
+          "role": "aiv0",
+          "stage": "relay",
+          "count": 2048,
+          "total_us": 412.1600000000001,
+          "per_call_us": 0.20125000000000004,
+          "fraction_of_actor_span_pct": 5.834638067276142
+        },
+        {
+          "role": "aiv0",
+          "stage": "score_restore",
+          "count": 2048,
+          "total_us": 354.4200000000001,
+          "per_call_us": 0.17305664062500004,
+          "fraction_of_actor_span_pct": 5.017256463033798
+        },
+        {
+          "role": "aiv0",
+          "stage": "softmax",
+          "count": 2048,
+          "total_us": 707.48,
+          "per_call_us": 0.34544921875,
+          "fraction_of_actor_span_pct": 10.015260432444983
+        },
+        {
+          "role": "aiv0",
+          "stage": "p_encode",
+          "count": 2048,
+          "total_us": 23.120000000000005,
+          "per_call_us": 0.011289062500000002,
+          "fraction_of_actor_span_pct": 0.3272923915843954
+        },
+        {
+          "role": "aiv0",
+          "stage": "p_publish",
+          "count": 2048,
+          "total_us": 804.9199999999998,
+          "per_call_us": 0.3930273437499999,
+          "fraction_of_actor_span_pct": 11.39464497552385
+        },
+        {
+          "role": "aiv0",
+          "stage": "wait_pv",
+          "count": 2048,
+          "total_us": 2972.96,
+          "per_call_us": 1.451640625,
+          "fraction_of_actor_span_pct": 42.085951059028716
+        },
+        {
+          "role": "aiv0",
+          "stage": "pv_restore",
+          "count": 2048,
+          "total_us": 426.74,
+          "per_call_us": 0.208369140625,
+          "fraction_of_actor_span_pct": 6.0410361239067845
+        },
+        {
+          "role": "aiv0",
+          "stage": "partial_write",
+          "count": 40,
+          "total_us": 36.6,
+          "per_call_us": 0.915,
+          "fraction_of_actor_span_pct": 0.518118578373221
+        },
+        {
+          "role": "aiv0",
+          "stage": "timer_read_overhead",
+          "count": 20,
+          "total_us": 0.0,
+          "per_call_us": 0.0,
+          "fraction_of_actor_span_pct": 0.0
+        },
+        {
+          "role": "aiv1",
+          "stage": "job_init",
+          "count": 40,
+          "total_us": 69.12,
+          "per_call_us": 1.7280000000000002,
+          "fraction_of_actor_span_pct": 0.9774059713396062
+        },
+        {
+          "role": "aiv1",
+          "stage": "wait_score",
+          "count": 2048,
+          "total_us": 3696.66,
+          "per_call_us": 1.805009765625,
+          "fraction_of_actor_span_pct": 52.27340217031639
+        },
+        {
+          "role": "aiv1",
+          "stage": "relay",
+          "count": 2048,
+          "total_us": 835.3,
+          "per_call_us": 0.407861328125,
+          "fraction_of_actor_span_pct": 11.811736224826
+        },
+        {
+          "role": "aiv1",
+          "stage": "wait_pv",
+          "count": 2048,
+          "total_us": 807.72,
+          "per_call_us": 0.39439453125,
+          "fraction_of_actor_span_pct": 11.421735404664739
+        },
+        {
+          "role": "aiv1",
+          "stage": "q_prepare",
+          "count": 2048,
+          "total_us": 901.7799999999999,
+          "per_call_us": 0.44032226562499993,
+          "fraction_of_actor_span_pct": 12.751810718093605
+        },
+        {
+          "role": "aiv1",
+          "stage": "timer_read_overhead",
+          "count": 20,
+          "total_us": 0.0,
+          "per_call_us": 0.0,
+          "fraction_of_actor_span_pct": 0.0
+        },
+        {
+          "role": "aic",
+          "stage": "job_init",
+          "count": 40,
+          "total_us": 110.32,
+          "per_call_us": 2.758,
+          "fraction_of_actor_span_pct": 1.5683197143133343
+        },
+        {
+          "role": "aic",
+          "stage": "wait_q",
+          "count": 2048,
+          "total_us": 2195.42,
+          "per_call_us": 1.071982421875,
+          "fraction_of_actor_span_pct": 31.210301551829044
+        },
+        {
+          "role": "aic",
+          "stage": "qk_and_prefetch",
+          "count": 2048,
+          "total_us": 2338.9399999999996,
+          "per_call_us": 1.1420605468749998,
+          "fraction_of_actor_span_pct": 33.25059565442376
+        },
+        {
+          "role": "aic",
+          "stage": "wait_p",
+          "count": 2048,
+          "total_us": 78.64,
+          "per_call_us": 0.0383984375,
+          "fraction_of_actor_span_pct": 1.1179537920014557
+        },
+        {
+          "role": "aic",
+          "stage": "pv",
+          "count": 2048,
+          "total_us": 1886.4199999999998,
+          "per_call_us": 0.9211035156249999,
+          "fraction_of_actor_span_pct": 26.817527877764316
+        },
+        {
+          "role": "aic",
+          "stage": "timer_read_overhead",
+          "count": 20,
+          "total_us": 0.02,
+          "per_call_us": 0.001,
+          "fraction_of_actor_span_pct": 0.0002843219206514384
+        }
+      ],
+      "q_i_plus_2_pv_i_overlap": {
+        "samples": 120,
+        "nonzero": 86,
+        "mean_query_duration_fraction_pct": 29.472476962608543,
+        "scope": "Instrumented first-job first-eight-page samples only; not uninstrumented utilization"
+      }
+    },
+    {
+      "batch": 1,
+      "input_tokens": 32768,
+      "variant": "selected_int8_pair_qk_pv_deep_trace",
+      "actors": [
+        {
+          "role": "aiv0",
+          "stage": "job_init",
+          "count": 40,
+          "total_us": 28.14,
+          "per_call_us": 0.7035,
+          "fraction_of_actor_span_pct": 0.34323603026917315
+        },
+        {
+          "role": "aiv0",
+          "stage": "wait_score",
+          "count": 2048,
+          "total_us": 131.04000000000002,
+          "per_call_us": 0.06398437500000001,
+          "fraction_of_actor_span_pct": 1.5983528573728663
+        },
+        {
+          "role": "aiv0",
+          "stage": "relay",
+          "count": 2048,
+          "total_us": 698.9200000000001,
+          "per_call_us": 0.34126953125000004,
+          "fraction_of_actor_span_pct": 8.525036470352896
+        },
+        {
+          "role": "aiv0",
+          "stage": "score_restore",
+          "count": 2048,
+          "total_us": 624.98,
+          "per_call_us": 0.305166015625,
+          "fraction_of_actor_span_pct": 7.623157576319397
+        },
+        {
+          "role": "aiv0",
+          "stage": "softmax",
+          "count": 2048,
+          "total_us": 664.26,
+          "per_call_us": 0.324345703125,
+          "fraction_of_actor_span_pct": 8.102273115373167
+        },
+        {
+          "role": "aiv0",
+          "stage": "p_encode",
+          "count": 2048,
+          "total_us": 1249.32,
+          "per_call_us": 0.61001953125,
+          "fraction_of_actor_span_pct": 15.238508789477022
+        },
+        {
+          "role": "aiv0",
+          "stage": "p_publish",
+          "count": 2048,
+          "total_us": 785.8200000000002,
+          "per_call_us": 0.3837011718750001,
+          "fraction_of_actor_span_pct": 9.584994218412284
+        },
+        {
+          "role": "aiv0",
+          "stage": "wait_pv",
+          "count": 2048,
+          "total_us": 2066.72,
+          "per_call_us": 1.009140625,
+          "fraction_of_actor_span_pct": 25.208698240152998
+        },
+        {
+          "role": "aiv0",
+          "stage": "pv_restore",
+          "count": 2048,
+          "total_us": 754.66,
+          "per_call_us": 0.368486328125,
+          "fraction_of_actor_span_pct": 9.204921911973496
+        },
+        {
+          "role": "aiv0",
+          "stage": "partial_write",
+          "count": 40,
+          "total_us": 36.86,
+          "per_call_us": 0.9215,
+          "fraction_of_actor_span_pct": 0.4495977283483199
+        },
+        {
+          "role": "aiv0",
+          "stage": "timer_read_overhead",
+          "count": 20,
+          "total_us": 0.04,
+          "per_call_us": 0.002,
+          "fraction_of_actor_span_pct": 0.00048789769761076494
+        },
+        {
+          "role": "aiv1",
+          "stage": "job_init",
+          "count": 40,
+          "total_us": 70.36,
+          "per_call_us": 1.759,
+          "fraction_of_actor_span_pct": 0.8565925731135119
+        },
+        {
+          "role": "aiv1",
+          "stage": "wait_score",
+          "count": 2048,
+          "total_us": 3003.36,
+          "per_call_us": 1.466484375,
+          "fraction_of_actor_span_pct": 36.56418235341383
+        },
+        {
+          "role": "aiv1",
+          "stage": "relay",
+          "count": 2048,
+          "total_us": 1241.12,
+          "per_call_us": 0.606015625,
+          "fraction_of_actor_span_pct": 15.109922887189336
+        },
+        {
+          "role": "aiv1",
+          "stage": "wait_pv",
+          "count": 2048,
+          "total_us": 197.93999999999997,
+          "per_call_us": 0.09665039062499999,
+          "fraction_of_actor_span_pct": 2.4098057692167214
+        },
+        {
+          "role": "aiv1",
+          "stage": "q_prepare",
+          "count": 2048,
+          "total_us": 2944.0400000000004,
+          "per_call_us": 1.4375195312500002,
+          "fraction_of_actor_span_pct": 35.84199543702535
+        },
+        {
+          "role": "aiv1",
+          "stage": "timer_read_overhead",
+          "count": 20,
+          "total_us": 0.02,
+          "per_call_us": 0.001,
+          "fraction_of_actor_span_pct": 0.0002434885085598385
+        },
+        {
+          "role": "aic",
+          "stage": "job_init",
+          "count": 40,
+          "total_us": 59.62,
+          "per_call_us": 1.4905,
+          "fraction_of_actor_span_pct": 0.72879739872381
+        },
+        {
+          "role": "aic",
+          "stage": "wait_q",
+          "count": 2048,
+          "total_us": 3170.4,
+          "per_call_us": 1.548046875,
+          "fraction_of_actor_span_pct": 38.75510353763782
+        },
+        {
+          "role": "aic",
+          "stage": "qk_and_prefetch",
+          "count": 2048,
+          "total_us": 1947.7999999999997,
+          "per_call_us": 0.9510742187499999,
+          "fraction_of_actor_span_pct": 23.809989487323662
+        },
+        {
+          "role": "aic",
+          "stage": "wait_p",
+          "count": 2048,
+          "total_us": 820.38,
+          "per_call_us": 0.400576171875,
+          "fraction_of_actor_span_pct": 10.028359778011392
+        },
+        {
+          "role": "aic",
+          "stage": "pv",
+          "count": 2048,
+          "total_us": 1759.38,
+          "per_call_us": 0.859072265625,
+          "fraction_of_actor_span_pct": 21.506735447277705
+        },
+        {
+          "role": "aic",
+          "stage": "timer_read_overhead",
+          "count": 20,
+          "total_us": 0.0,
+          "per_call_us": 0.0,
+          "fraction_of_actor_span_pct": 0.0
+        }
+      ],
+      "q_i_plus_2_pv_i_overlap": {
+        "samples": 120,
+        "nonzero": 120,
+        "mean_query_duration_fraction_pct": 61.56855804545502,
+        "scope": "Instrumented first-job first-eight-page samples only; not uninstrumented utilization"
+      }
+    },
+    {
+      "batch": 1,
+      "input_tokens": 32768,
+      "variant": "same_cube_fp16_vscale_trace",
+      "actors": [
+        {
+          "role": "aiv0",
+          "stage": "job_init",
+          "count": 40,
+          "total_us": 26.000000000000004,
+          "per_call_us": 0.6500000000000001,
+          "fraction_of_actor_span_pct": 0.39125396897055065
+        },
+        {
+          "role": "aiv0",
+          "stage": "wait_score",
+          "count": 2048,
+          "total_us": 112.71999999999998,
+          "per_call_us": 0.05503906249999999,
+          "fraction_of_actor_span_pct": 1.6962364377830945
+        },
+        {
+          "role": "aiv0",
+          "stage": "relay",
+          "count": 2048,
+          "total_us": 389.92,
+          "per_call_us": 0.190390625,
+          "fraction_of_actor_span_pct": 5.867605676192196
+        },
+        {
+          "role": "aiv0",
+          "stage": "score_restore",
+          "count": 2048,
+          "total_us": 337.92,
+          "per_call_us": 0.165,
+          "fraction_of_actor_span_pct": 5.085097738251094
+        },
+        {
+          "role": "aiv0",
+          "stage": "softmax",
+          "count": 2048,
+          "total_us": 705.0600000000001,
+          "per_call_us": 0.34426757812500003,
+          "fraction_of_actor_span_pct": 10.609904744706785
+        },
+        {
+          "role": "aiv0",
+          "stage": "p_encode",
+          "count": 2048,
+          "total_us": 31.619999999999997,
+          "per_call_us": 0.015439453124999999,
+          "fraction_of_actor_span_pct": 0.4758250191864926
+        },
+        {
+          "role": "aiv0",
+          "stage": "p_publish",
+          "count": 2048,
+          "total_us": 816.98,
+          "per_call_us": 0.398916015625,
+          "fraction_of_actor_span_pct": 12.294102598829248
+        },
+        {
+          "role": "aiv0",
+          "stage": "wait_pv",
+          "count": 2048,
+          "total_us": 2646.9,
+          "per_call_us": 1.292431640625,
+          "fraction_of_actor_span_pct": 39.83115886415963
+        },
+        {
+          "role": "aiv0",
+          "stage": "pv_restore",
+          "count": 2048,
+          "total_us": 415.5,
+          "per_call_us": 0.202880859375,
+          "fraction_of_actor_span_pct": 6.252539388740915
+        },
+        {
+          "role": "aiv0",
+          "stage": "partial_write",
+          "count": 40,
+          "total_us": 36.98,
+          "per_call_us": 0.9244999999999999,
+          "fraction_of_actor_span_pct": 0.5564835297127292
+        },
+        {
+          "role": "aiv0",
+          "stage": "timer_read_overhead",
+          "count": 20,
+          "total_us": 0.0,
+          "per_call_us": 0.0,
+          "fraction_of_actor_span_pct": 0.0
+        },
+        {
+          "role": "aiv1",
+          "stage": "job_init",
+          "count": 40,
+          "total_us": 38.639999999999986,
+          "per_call_us": 0.9659999999999996,
+          "fraction_of_actor_span_pct": 0.583254086854141
+        },
+        {
+          "role": "aiv1",
+          "stage": "wait_score",
+          "count": 2048,
+          "total_us": 3619.08,
+          "per_call_us": 1.76712890625,
+          "fraction_of_actor_span_pct": 54.62844722184486
+        },
+        {
+          "role": "aiv1",
+          "stage": "relay",
+          "count": 2048,
+          "total_us": 835.84,
+          "per_call_us": 0.408125,
+          "fraction_of_actor_span_pct": 12.616643270087096
+        },
+        {
+          "role": "aiv1",
+          "stage": "wait_pv",
+          "count": 2048,
+          "total_us": 664.46,
+          "per_call_us": 0.324443359375,
+          "fraction_of_actor_span_pct": 10.029736297906384
+        },
+        {
+          "role": "aiv1",
+          "stage": "q_prepare",
+          "count": 2048,
+          "total_us": 699.0999999999999,
+          "per_call_us": 0.34135742187499996,
+          "fraction_of_actor_span_pct": 10.552612114899846
+        },
+        {
+          "role": "aiv1",
+          "stage": "timer_read_overhead",
+          "count": 20,
+          "total_us": 0.0,
+          "per_call_us": 0.0,
+          "fraction_of_actor_span_pct": 0.0
+        },
+        {
+          "role": "aic",
+          "stage": "job_init",
+          "count": 40,
+          "total_us": 45.38,
+          "per_call_us": 1.1345,
+          "fraction_of_actor_span_pct": 0.6884645026610109
+        },
+        {
+          "role": "aic",
+          "stage": "wait_q",
+          "count": 2048,
+          "total_us": 2140.84,
+          "per_call_us": 1.04533203125,
+          "fraction_of_actor_span_pct": 32.478897000370175
+        },
+        {
+          "role": "aic",
+          "stage": "qk_and_prefetch",
+          "count": 2048,
+          "total_us": 2008.42,
+          "per_call_us": 0.980673828125,
+          "fraction_of_actor_span_pct": 30.469939983129738
+        },
+        {
+          "role": "aic",
+          "stage": "wait_p",
+          "count": 2048,
+          "total_us": 80.54,
+          "per_call_us": 0.039326171875,
+          "fraction_of_actor_span_pct": 1.2218803667765057
+        },
+        {
+          "role": "aic",
+          "stage": "pv",
+          "count": 2048,
+          "total_us": 1900.3199999999997,
+          "per_call_us": 0.9278906249999999,
+          "fraction_of_actor_span_pct": 28.829944109668844
+        },
+        {
+          "role": "aic",
+          "stage": "timer_read_overhead",
+          "count": 20,
+          "total_us": 0.0,
+          "per_call_us": 0.0,
+          "fraction_of_actor_span_pct": 0.0
+        }
+      ],
+      "q_i_plus_2_pv_i_overlap": {
+        "samples": 120,
+        "nonzero": 94,
+        "mean_query_duration_fraction_pct": 51.57295303542333,
+        "scope": "Instrumented first-job first-eight-page samples only; not uninstrumented utilization"
+      }
+    },
+    {
+      "batch": 1,
+      "input_tokens": 32768,
+      "variant": "selected_int8_pair_qk_pv_vscale_trace",
+      "actors": [
+        {
+          "role": "aiv0",
+          "stage": "job_init",
+          "count": 40,
+          "total_us": 18.040000000000003,
+          "per_call_us": 0.45100000000000007,
+          "fraction_of_actor_span_pct": 0.22341497970193175
+        },
+        {
+          "role": "aiv0",
+          "stage": "wait_score",
+          "count": 2048,
+          "total_us": 108.47999999999999,
+          "per_call_us": 0.052968749999999995,
+          "fraction_of_actor_span_pct": 1.3434621395823476
+        },
+        {
+          "role": "aiv0",
+          "stage": "relay",
+          "count": 2048,
+          "total_us": 589.5199999999999,
+          "per_call_us": 0.28785156249999994,
+          "fraction_of_actor_span_pct": 7.300864680370442
+        },
+        {
+          "role": "aiv0",
+          "stage": "score_restore",
+          "count": 2048,
+          "total_us": 633.66,
+          "per_call_us": 0.309404296875,
+          "fraction_of_actor_span_pct": 7.847513084142243
+        },
+        {
+          "role": "aiv0",
+          "stage": "softmax",
+          "count": 2048,
+          "total_us": 660.14,
+          "per_call_us": 0.322333984375,
+          "fraction_of_actor_span_pct": 8.17545258871581
+        },
+        {
+          "role": "aiv0",
+          "stage": "p_encode",
+          "count": 2048,
+          "total_us": 1269.3000000000002,
+          "per_call_us": 0.6197753906250001,
+          "fraction_of_actor_span_pct": 15.719547324593236
+        },
+        {
+          "role": "aiv0",
+          "stage": "p_publish",
+          "count": 2048,
+          "total_us": 795.1400000000001,
+          "per_call_us": 0.38825195312500005,
+          "fraction_of_actor_span_pct": 9.847349609766853
+        },
+        {
+          "role": "aiv0",
+          "stage": "wait_pv",
+          "count": 2048,
+          "total_us": 2069.24,
+          "per_call_us": 1.01037109375,
+          "fraction_of_actor_span_pct": 25.62634216177523
+        },
+        {
+          "role": "aiv0",
+          "stage": "pv_restore",
+          "count": 2048,
+          "total_us": 775.02,
+          "per_call_us": 0.378427734375,
+          "fraction_of_actor_span_pct": 9.598175031518355
+        },
+        {
+          "role": "aiv0",
+          "stage": "partial_write",
+          "count": 40,
+          "total_us": 35.39999999999999,
+          "per_call_us": 0.8849999999999998,
+          "fraction_of_actor_span_pct": 0.43840855218671737
+        },
+        {
+          "role": "aiv0",
+          "stage": "timer_read_overhead",
+          "count": 20,
+          "total_us": 0.0,
+          "per_call_us": 0.0,
+          "fraction_of_actor_span_pct": 0.0
+        },
+        {
+          "role": "aiv1",
+          "stage": "job_init",
+          "count": 40,
+          "total_us": 30.16,
+          "per_call_us": 0.754,
+          "fraction_of_actor_span_pct": 0.37460719653215085
+        },
+        {
+          "role": "aiv1",
+          "stage": "wait_score",
+          "count": 2048,
+          "total_us": 3619.48,
+          "per_call_us": 1.76732421875,
+          "fraction_of_actor_span_pct": 44.956341369502304
+        },
+        {
+          "role": "aiv1",
+          "stage": "relay",
+          "count": 2048,
+          "total_us": 898.2,
+          "per_call_us": 0.43857421875,
+          "fraction_of_actor_span_pct": 11.156239520065581
+        },
+        {
+          "role": "aiv1",
+          "stage": "wait_pv",
+          "count": 2048,
+          "total_us": 198.72,
+          "per_call_us": 0.09703125,
+          "fraction_of_actor_span_pct": 2.4682341543391586
+        },
+        {
+          "role": "aiv1",
+          "stage": "q_prepare",
+          "count": 2048,
+          "total_us": 2550.24,
+          "per_call_us": 1.245234375,
+          "fraction_of_actor_span_pct": 31.67567164735253
+        },
+        {
+          "role": "aiv1",
+          "stage": "timer_read_overhead",
+          "count": 20,
+          "total_us": 0.02,
+          "per_call_us": 0.001,
+          "fraction_of_actor_span_pct": 0.0002484132602998348
+        },
+        {
+          "role": "aic",
+          "stage": "job_init",
+          "count": 40,
+          "total_us": 26.38,
+          "per_call_us": 0.6595,
+          "fraction_of_actor_span_pct": 0.32907867949383257
+        },
+        {
+          "role": "aic",
+          "stage": "wait_q",
+          "count": 2048,
+          "total_us": 3014.4600000000005,
+          "per_call_us": 1.4719042968750002,
+          "fraction_of_actor_span_pct": 37.604037762963564
+        },
+        {
+          "role": "aic",
+          "stage": "qk_and_prefetch",
+          "count": 2048,
+          "total_us": 1922.12,
+          "per_call_us": 0.93853515625,
+          "fraction_of_actor_span_pct": 23.977585725120754
+        },
+        {
+          "role": "aic",
+          "stage": "wait_p",
+          "count": 2048,
+          "total_us": 859.74,
+          "per_call_us": 0.419794921875,
+          "fraction_of_actor_span_pct": 10.724871262624246
+        },
+        {
+          "role": "aic",
+          "stage": "pv",
+          "count": 2048,
+          "total_us": 1771.1599999999999,
+          "per_call_us": 0.8648242187499999,
+          "fraction_of_actor_span_pct": 22.094427368168937
+        },
+        {
+          "role": "aic",
+          "stage": "timer_read_overhead",
+          "count": 20,
+          "total_us": 0.0,
+          "per_call_us": 0.0,
+          "fraction_of_actor_span_pct": 0.0
+        }
+      ],
+      "q_i_plus_2_pv_i_overlap": {
+        "samples": 120,
+        "nonzero": 120,
+        "mean_query_duration_fraction_pct": 65.2865037439063,
+        "scope": "Instrumented first-job first-eight-page samples only; not uninstrumented utilization"
+      }
+    },
+    {
+      "batch": 1,
+      "input_tokens": 32768,
+      "variant": "same_cube_fp16_vscale_warm_trace",
+      "actors": [
+        {
+          "role": "aiv0",
+          "stage": "job_init",
+          "count": 40,
+          "total_us": 30.740000000000002,
+          "per_call_us": 0.7685000000000001,
+          "fraction_of_actor_span_pct": 0.4579829679203342
+        },
+        {
+          "role": "aiv0",
+          "stage": "wait_score",
+          "count": 2048,
+          "total_us": 125.91999999999999,
+          "per_call_us": 0.061484374999999994,
+          "fraction_of_actor_span_pct": 1.8760317280588312
+        },
+        {
+          "role": "aiv0",
+          "stage": "relay",
+          "count": 2048,
+          "total_us": 419.02,
+          "per_call_us": 0.204599609375,
+          "fraction_of_actor_span_pct": 6.2428114254384655
+        },
+        {
+          "role": "aiv0",
+          "stage": "score_restore",
+          "count": 2048,
+          "total_us": 339.20000000000005,
+          "per_call_us": 0.16562500000000002,
+          "fraction_of_actor_span_pct": 5.053605163258862
+        },
+        {
+          "role": "aiv0",
+          "stage": "softmax",
+          "count": 2048,
+          "total_us": 699.4200000000001,
+          "per_call_us": 0.34151367187500004,
+          "fraction_of_actor_span_pct": 10.420378901198443
+        },
+        {
+          "role": "aiv0",
+          "stage": "p_encode",
+          "count": 2048,
+          "total_us": 15.14,
+          "per_call_us": 0.007392578125,
+          "fraction_of_actor_span_pct": 0.22556480593083475
+        },
+        {
+          "role": "aiv0",
+          "stage": "p_publish",
+          "count": 2048,
+          "total_us": 814.06,
+          "per_call_us": 0.397490234375,
+          "fraction_of_actor_span_pct": 12.128354419818715
+        },
+        {
+          "role": "aiv0",
+          "stage": "wait_pv",
+          "count": 2048,
+          "total_us": 2665.04,
+          "per_call_us": 1.3012890625,
+          "fraction_of_actor_span_pct": 39.705365283877924
+        },
+        {
+          "role": "aiv0",
+          "stage": "pv_restore",
+          "count": 2048,
+          "total_us": 398.50000000000006,
+          "per_call_us": 0.19458007812500003,
+          "fraction_of_actor_span_pct": 5.93709215082151
+        },
+        {
+          "role": "aiv0",
+          "stage": "partial_write",
+          "count": 40,
+          "total_us": 35.78000000000001,
+          "per_call_us": 0.8945000000000002,
+          "fraction_of_actor_span_pct": 0.5330719125630957
+        },
+        {
+          "role": "aiv0",
+          "stage": "timer_read_overhead",
+          "count": 20,
+          "total_us": 1.4000000000000001,
+          "per_call_us": 0.07,
+          "fraction_of_actor_span_pct": 0.020858040178544823
+        },
+        {
+          "role": "aiv1",
+          "stage": "job_init",
+          "count": 40,
+          "total_us": 49.08,
+          "per_call_us": 1.2269999999999999,
+          "fraction_of_actor_span_pct": 0.7320281714509014
+        },
+        {
+          "role": "aiv1",
+          "stage": "wait_score",
+          "count": 2048,
+          "total_us": 3654.1199999999994,
+          "per_call_us": 1.7842382812499997,
+          "fraction_of_actor_span_pct": 54.50119767445328
+        },
+        {
+          "role": "aiv1",
+          "stage": "relay",
+          "count": 2048,
+          "total_us": 832.58,
+          "per_call_us": 0.406533203125,
+          "fraction_of_actor_span_pct": 12.417930215700721
+        },
+        {
+          "role": "aiv1",
+          "stage": "wait_pv",
+          "count": 2048,
+          "total_us": 484.67999999999995,
+          "per_call_us": 0.23666015624999998,
+          "fraction_of_actor_span_pct": 7.229001918068924
+        },
+        {
+          "role": "aiv1",
+          "stage": "q_prepare",
+          "count": 2048,
+          "total_us": 898.6600000000001,
+          "per_call_us": 0.43879882812500004,
+          "fraction_of_actor_span_pct": 13.40351337726298
+        },
+        {
+          "role": "aiv1",
+          "stage": "timer_read_overhead",
+          "count": 20,
+          "total_us": 0.0,
+          "per_call_us": 0.0,
+          "fraction_of_actor_span_pct": 0.0
+        },
+        {
+          "role": "aic",
+          "stage": "job_init",
+          "count": 40,
+          "total_us": 68.15999999999998,
+          "per_call_us": 1.7039999999999995,
+          "fraction_of_actor_span_pct": 1.0188767242874137
+        },
+        {
+          "role": "aic",
+          "stage": "wait_q",
+          "count": 2048,
+          "total_us": 2217.8199999999997,
+          "per_call_us": 1.0829199218749999,
+          "fraction_of_actor_span_pct": 33.152658108261626
+        },
+        {
+          "role": "aic",
+          "stage": "qk_and_prefetch",
+          "count": 2048,
+          "total_us": 2005.08,
+          "per_call_us": 0.97904296875,
+          "fraction_of_actor_span_pct": 29.972554905138033
+        },
+        {
+          "role": "aic",
+          "stage": "wait_p",
+          "count": 2048,
+          "total_us": 77.19999999999999,
+          "per_call_us": 0.037695312499999994,
+          "fraction_of_actor_span_pct": 1.1540094353724817
+        },
+        {
+          "role": "aic",
+          "stage": "pv",
+          "count": 2048,
+          "total_us": 1902.2800000000002,
+          "per_call_us": 0.9288476562500001,
+          "fraction_of_actor_span_pct": 28.43586876580784
+        },
+        {
+          "role": "aic",
+          "stage": "timer_read_overhead",
+          "count": 20,
+          "total_us": 0.02,
+          "per_call_us": 0.001,
+          "fraction_of_actor_span_pct": 0.0002989661749669642
+        }
+      ],
+      "q_i_plus_2_pv_i_overlap": {
+        "samples": 120,
+        "nonzero": 118,
+        "mean_query_duration_fraction_pct": 71.67722573114953,
+        "scope": "Instrumented first-job first-eight-page samples only; not uninstrumented utilization"
+      }
+    },
+    {
+      "batch": 1,
+      "input_tokens": 32768,
+      "variant": "selected_int8_pair_qk_pv_vscale_warm_trace",
+      "actors": [
+        {
+          "role": "aiv0",
+          "stage": "job_init",
+          "count": 40,
+          "total_us": 31.499999999999993,
+          "per_call_us": 0.7874999999999999,
+          "fraction_of_actor_span_pct": 0.38766177187273854
+        },
+        {
+          "role": "aiv0",
+          "stage": "wait_score",
+          "count": 2048,
+          "total_us": 139.22,
+          "per_call_us": 0.067978515625,
+          "fraction_of_actor_span_pct": 1.713341964448339
+        },
+        {
+          "role": "aiv0",
+          "stage": "relay",
+          "count": 2048,
+          "total_us": 605.8999999999999,
+          "per_call_us": 0.29584960937499993,
+          "fraction_of_actor_span_pct": 7.456643415164835
+        },
+        {
+          "role": "aiv0",
+          "stage": "score_restore",
+          "count": 2048,
+          "total_us": 631.9399999999999,
+          "per_call_us": 0.30856445312499997,
+          "fraction_of_actor_span_pct": 7.777110479912967
+        },
+        {
+          "role": "aiv0",
+          "stage": "softmax",
+          "count": 2048,
+          "total_us": 655.64,
+          "per_call_us": 0.32013671875,
+          "fraction_of_actor_span_pct": 8.068779813036267
+        },
+        {
+          "role": "aiv0",
+          "stage": "p_encode",
+          "count": 2048,
+          "total_us": 1259.0000000000002,
+          "per_call_us": 0.6147460937500001,
+          "fraction_of_actor_span_pct": 15.494164151992955
+        },
+        {
+          "role": "aiv0",
+          "stage": "p_publish",
+          "count": 2048,
+          "total_us": 789.0600000000002,
+          "per_call_us": 0.3852832031250001,
+          "fraction_of_actor_span_pct": 9.710742784568357
+        },
+        {
+          "role": "aiv0",
+          "stage": "wait_pv",
+          "count": 2048,
+          "total_us": 2049.9199999999996,
+          "per_call_us": 1.0009374999999998,
+          "fraction_of_actor_span_pct": 25.22779744118617
+        },
+        {
+          "role": "aiv0",
+          "stage": "pv_restore",
+          "count": 2048,
+          "total_us": 763.7000000000002,
+          "per_call_us": 0.3729003906250001,
+          "fraction_of_actor_span_pct": 9.39864429140351
+        },
+        {
+          "role": "aiv0",
+          "stage": "partial_write",
+          "count": 40,
+          "total_us": 35.64000000000001,
+          "per_call_us": 0.8910000000000002,
+          "fraction_of_actor_span_pct": 0.4386116047474416
+        },
+        {
+          "role": "aiv0",
+          "stage": "timer_read_overhead",
+          "count": 20,
+          "total_us": 1.7000000000000004,
+          "per_call_us": 0.08500000000000002,
+          "fraction_of_actor_span_pct": 0.020921428958211297
+        },
+        {
+          "role": "aiv1",
+          "stage": "job_init",
+          "count": 40,
+          "total_us": 57.26,
+          "per_call_us": 1.4315,
+          "fraction_of_actor_span_pct": 0.7055999447941363
+        },
+        {
+          "role": "aiv1",
+          "stage": "wait_score",
+          "count": 2048,
+          "total_us": 3446.5,
+          "per_call_us": 1.682861328125,
+          "fraction_of_actor_span_pct": 42.470314525549966
+        },
+        {
+          "role": "aiv1",
+          "stage": "relay",
+          "count": 2048,
+          "total_us": 898.0200000000001,
+          "per_call_us": 0.43848632812500005,
+          "fraction_of_actor_span_pct": 11.066064659867804
+        },
+        {
+          "role": "aiv1",
+          "stage": "wait_pv",
+          "count": 2048,
+          "total_us": 197.38000000000002,
+          "per_call_us": 0.09637695312500001,
+          "fraction_of_actor_span_pct": 2.4322619123902665
+        },
+        {
+          "role": "aiv1",
+          "stage": "q_prepare",
+          "count": 2048,
+          "total_us": 2733.6,
+          "per_call_us": 1.334765625,
+          "fraction_of_actor_span_pct": 33.685435017276475
+        },
+        {
+          "role": "aiv1",
+          "stage": "timer_read_overhead",
+          "count": 20,
+          "total_us": 0.0,
+          "per_call_us": 0.0,
+          "fraction_of_actor_span_pct": 0.0
+        },
+        {
+          "role": "aic",
+          "stage": "job_init",
+          "count": 40,
+          "total_us": 46.16,
+          "per_call_us": 1.154,
+          "fraction_of_actor_span_pct": 0.5702017694042775
+        },
+        {
+          "role": "aic",
+          "stage": "wait_q",
+          "count": 2048,
+          "total_us": 3108.5,
+          "per_call_us": 1.517822265625,
+          "fraction_of_actor_span_pct": 38.39844454491327
+        },
+        {
+          "role": "aic",
+          "stage": "qk_and_prefetch",
+          "count": 2048,
+          "total_us": 1905.46,
+          "per_call_us": 0.930400390625,
+          "fraction_of_actor_span_pct": 23.53762269343749
+        },
+        {
+          "role": "aic",
+          "stage": "wait_p",
+          "count": 2048,
+          "total_us": 863.1800000000001,
+          "per_call_us": 0.42147460937500003,
+          "fraction_of_actor_span_pct": 10.662624855164303
+        },
+        {
+          "role": "aic",
+          "stage": "pv",
+          "count": 2048,
+          "total_us": 1746.14,
+          "per_call_us": 0.852607421875,
+          "fraction_of_actor_span_pct": 21.56958660371718
+        },
+        {
+          "role": "aic",
+          "stage": "timer_read_overhead",
+          "count": 20,
+          "total_us": 0.0,
+          "per_call_us": 0.0,
+          "fraction_of_actor_span_pct": 0.0
+        }
+      ],
+      "q_i_plus_2_pv_i_overlap": {
+        "samples": 120,
+        "nonzero": 120,
+        "mean_query_duration_fraction_pct": 65.50743352385406,
+        "scope": "Instrumented first-job first-eight-page samples only; not uninstrumented utilization"
+      }
+    },
+    {
+      "batch": 8,
+      "input_tokens": 32768,
+      "variant": "same_cube_fp16_deep_trace",
+      "actors": [
+        {
+          "role": "aiv0",
+          "stage": "job_init",
+          "count": 320,
+          "total_us": 129.24,
+          "per_call_us": 0.40387500000000004,
+          "fraction_of_actor_span_pct": 0.22969891029870101
+        },
+        {
+          "role": "aiv0",
+          "stage": "wait_score",
+          "count": 16384,
+          "total_us": 536.6200000000001,
+          "per_call_us": 0.03275268554687501,
+          "fraction_of_actor_span_pct": 0.9537374593352598
+        },
+        {
+          "role": "aiv0",
+          "stage": "relay",
+          "count": 16384,
+          "total_us": 3319.459999999999,
+          "per_call_us": 0.20260375976562495,
+          "fraction_of_actor_span_pct": 5.899693166048636
+        },
+        {
+          "role": "aiv0",
+          "stage": "score_restore",
+          "count": 16384,
+          "total_us": 2803.6600000000003,
+          "per_call_us": 0.17112182617187502,
+          "fraction_of_actor_span_pct": 4.982959198762428
+        },
+        {
+          "role": "aiv0",
+          "stage": "softmax",
+          "count": 16384,
+          "total_us": 5662.9400000000005,
+          "per_call_us": 0.34563842773437503,
+          "fraction_of_actor_span_pct": 10.064772106831677
+        },
+        {
+          "role": "aiv0",
+          "stage": "p_encode",
+          "count": 16384,
+          "total_us": 109.97999999999999,
+          "per_call_us": 0.006712646484374999,
+          "fraction_of_actor_span_pct": 0.1954680141956912
+        },
+        {
+          "role": "aiv0",
+          "stage": "p_publish",
+          "count": 16384,
+          "total_us": 6438.759999999999,
+          "per_call_us": 0.39299072265624996,
+          "fraction_of_actor_span_pct": 11.443640944559453
+        },
+        {
+          "role": "aiv0",
+          "stage": "wait_pv",
+          "count": 16384,
+          "total_us": 24262.199999999997,
+          "per_call_us": 1.4808471679687498,
+          "fraction_of_actor_span_pct": 43.12133164228677
+        },
+        {
+          "role": "aiv0",
+          "stage": "pv_restore",
+          "count": 16384,
+          "total_us": 3646.8799999999997,
+          "per_call_us": 0.22258789062499998,
+          "fraction_of_actor_span_pct": 6.481618399799803
+        },
+        {
+          "role": "aiv0",
+          "stage": "partial_write",
+          "count": 320,
+          "total_us": 278.81999999999994,
+          "per_call_us": 0.8713124999999998,
+          "fraction_of_actor_span_pct": 0.495548206201515
+        },
+        {
+          "role": "aiv0",
+          "stage": "timer_read_overhead",
+          "count": 20,
+          "total_us": 0.04,
+          "per_call_us": 0.002,
+          "fraction_of_actor_span_pct": 7.109220374456856e-05
+        },
+        {
+          "role": "aiv1",
+          "stage": "job_init",
+          "count": 320,
+          "total_us": 210.26000000000005,
+          "per_call_us": 0.6570625000000001,
+          "fraction_of_actor_span_pct": 0.3736292324270228
+        },
+        {
+          "role": "aiv1",
+          "stage": "wait_score",
+          "count": 16384,
+          "total_us": 29471.84,
+          "per_call_us": 1.798818359375,
+          "fraction_of_actor_span_pct": 52.37106894992878
+        },
+        {
+          "role": "aiv1",
+          "stage": "relay",
+          "count": 16384,
+          "total_us": 6670.500000000001,
+          "per_call_us": 0.40713500976562506,
+          "fraction_of_actor_span_pct": 11.85339006422741
+        },
+        {
+          "role": "aiv1",
+          "stage": "wait_pv",
+          "count": 16384,
+          "total_us": 6882.299999999999,
+          "per_call_us": 0.42006225585937496,
+          "fraction_of_actor_span_pct": 12.229755856237505
+        },
+        {
+          "role": "aiv1",
+          "stage": "q_prepare",
+          "count": 16384,
+          "total_us": 7014.820000000001,
+          "per_call_us": 0.42815063476562504,
+          "fraction_of_actor_span_pct": 12.465242139321449
+        },
+        {
+          "role": "aiv1",
+          "stage": "timer_read_overhead",
+          "count": 20,
+          "total_us": 0.02,
+          "per_call_us": 0.001,
+          "fraction_of_actor_span_pct": 3.553973484514627e-05
+        },
+        {
+          "role": "aic",
+          "stage": "job_init",
+          "count": 320,
+          "total_us": 342.52000000000004,
+          "per_call_us": 1.070375,
+          "fraction_of_actor_span_pct": 0.6096289045118806
+        },
+        {
+          "role": "aic",
+          "stage": "wait_q",
+          "count": 16384,
+          "total_us": 17816.999999999996,
+          "per_call_us": 1.0874633789062498,
+          "fraction_of_actor_span_pct": 31.71131084809112
+        },
+        {
+          "role": "aic",
+          "stage": "qk_and_prefetch",
+          "count": 16384,
+          "total_us": 19164.6,
+          "per_call_us": 1.16971435546875,
+          "fraction_of_actor_span_pct": 34.109815787131794
+        },
+        {
+          "role": "aic",
+          "stage": "wait_p",
+          "count": 16384,
+          "total_us": 632.98,
+          "per_call_us": 0.038634033203125,
+          "fraction_of_actor_span_pct": 1.1265996262347602
+        },
+        {
+          "role": "aic",
+          "stage": "pv",
+          "count": 16384,
+          "total_us": 15101.800000000001,
+          "per_call_us": 0.9217407226562501,
+          "fraction_of_actor_span_pct": 26.878704280501914
+        },
+        {
+          "role": "aic",
+          "stage": "timer_read_overhead",
+          "count": 20,
+          "total_us": 0.0,
+          "per_call_us": 0.0,
+          "fraction_of_actor_span_pct": 0.0
+        }
+      ],
+      "q_i_plus_2_pv_i_overlap": {
+        "samples": 120,
+        "nonzero": 51,
+        "mean_query_duration_fraction_pct": 11.428966791845433,
+        "scope": "Instrumented first-job first-eight-page samples only; not uninstrumented utilization"
+      }
+    },
+    {
+      "batch": 8,
+      "input_tokens": 32768,
+      "variant": "selected_int8_pair_qk_pv_deep_trace",
+      "actors": [
+        {
+          "role": "aiv0",
+          "stage": "job_init",
+          "count": 320,
+          "total_us": 129.78000000000003,
+          "per_call_us": 0.4055625000000001,
+          "fraction_of_actor_span_pct": 0.1984295049292409
+        },
+        {
+          "role": "aiv0",
+          "stage": "wait_score",
+          "count": 16384,
+          "total_us": 757.98,
+          "per_call_us": 0.046263427734375,
+          "fraction_of_actor_span_pct": 1.158927385932085
+        },
+        {
+          "role": "aiv0",
+          "stage": "relay",
+          "count": 16384,
+          "total_us": 5832.06,
+          "per_call_us": 0.355960693359375,
+          "fraction_of_actor_span_pct": 8.917034816748563
+        },
+        {
+          "role": "aiv0",
+          "stage": "score_restore",
+          "count": 16384,
+          "total_us": 5070.18,
+          "per_call_us": 0.309459228515625,
+          "fraction_of_actor_span_pct": 7.752144454477874
+        },
+        {
+          "role": "aiv0",
+          "stage": "softmax",
+          "count": 16384,
+          "total_us": 5309.58,
+          "per_call_us": 0.324071044921875,
+          "fraction_of_actor_span_pct": 8.118179463570648
+        },
+        {
+          "role": "aiv0",
+          "stage": "p_encode",
+          "count": 16384,
+          "total_us": 9984.18,
+          "per_call_us": 0.609385986328125,
+          "fraction_of_actor_span_pct": 15.265494641119034
+        },
+        {
+          "role": "aiv0",
+          "stage": "p_publish",
+          "count": 16384,
+          "total_us": 6305.639999999999,
+          "per_call_us": 0.38486572265624996,
+          "fraction_of_actor_span_pct": 9.641123620450134
+        },
+        {
+          "role": "aiv0",
+          "stage": "wait_pv",
+          "count": 16384,
+          "total_us": 16465.3,
+          "per_call_us": 1.004962158203125,
+          "fraction_of_actor_span_pct": 25.174921617440514
+        },
+        {
+          "role": "aiv0",
+          "stage": "pv_restore",
+          "count": 16384,
+          "total_us": 6227.58,
+          "per_call_us": 0.380101318359375,
+          "fraction_of_actor_span_pct": 9.521772355580536
+        },
+        {
+          "role": "aiv0",
+          "stage": "partial_write",
+          "count": 320,
+          "total_us": 282.56000000000006,
+          "per_call_us": 0.8830000000000002,
+          "fraction_of_actor_span_pct": 0.4320252805733265
+        },
+        {
+          "role": "aiv0",
+          "stage": "timer_read_overhead",
+          "count": 20,
+          "total_us": 0.02,
+          "per_call_us": 0.001,
+          "fraction_of_actor_span_pct": 3.0579365838995355e-05
+        },
+        {
+          "role": "aiv1",
+          "stage": "job_init",
+          "count": 320,
+          "total_us": 208.4,
+          "per_call_us": 0.65125,
+          "fraction_of_actor_span_pct": 0.31859295652734904
+        },
+        {
+          "role": "aiv1",
+          "stage": "wait_score",
+          "count": 16384,
+          "total_us": 23346.119999999995,
+          "per_call_us": 1.4249340820312497,
+          "fraction_of_actor_span_pct": 35.69054411824507
+        },
+        {
+          "role": "aiv1",
+          "stage": "relay",
+          "count": 16384,
+          "total_us": 9971.699999999999,
+          "per_call_us": 0.6086242675781249,
+          "fraction_of_actor_span_pct": 15.244306068156266
+        },
+        {
+          "role": "aiv1",
+          "stage": "wait_pv",
+          "count": 16384,
+          "total_us": 1593.5799999999997,
+          "per_call_us": 0.09726440429687498,
+          "fraction_of_actor_span_pct": 2.4361965626816353
+        },
+        {
+          "role": "aiv1",
+          "stage": "q_prepare",
+          "count": 16384,
+          "total_us": 24309.060000000005,
+          "per_call_us": 1.4837072753906253,
+          "fraction_of_actor_span_pct": 37.162645373324
+        },
+        {
+          "role": "aiv1",
+          "stage": "timer_read_overhead",
+          "count": 20,
+          "total_us": 0.02,
+          "per_call_us": 0.001,
+          "fraction_of_actor_span_pct": 3.05751397818953e-05
+        },
+        {
+          "role": "aic",
+          "stage": "job_init",
+          "count": 320,
+          "total_us": 298.58,
+          "per_call_us": 0.9330624999999999,
+          "fraction_of_actor_span_pct": 0.4568177346503703
+        },
+        {
+          "role": "aic",
+          "stage": "wait_q",
+          "count": 16384,
+          "total_us": 25739.94,
+          "per_call_us": 1.571041259765625,
+          "fraction_of_actor_span_pct": 39.381274970984165
+        },
+        {
+          "role": "aic",
+          "stage": "qk_and_prefetch",
+          "count": 16384,
+          "total_us": 15832.3,
+          "per_call_us": 0.966326904296875,
+          "fraction_of_actor_span_pct": 24.222906491744446
+        },
+        {
+          "role": "aic",
+          "stage": "wait_p",
+          "count": 16384,
+          "total_us": 6384.2,
+          "per_call_us": 0.38966064453125,
+          "fraction_of_actor_span_pct": 9.767619336710073
+        },
+        {
+          "role": "aic",
+          "stage": "pv",
+          "count": 16384,
+          "total_us": 13980.400000000001,
+          "per_call_us": 0.8532958984375001,
+          "fraction_of_actor_span_pct": 21.38955943970138
+        },
+        {
+          "role": "aic",
+          "stage": "timer_read_overhead",
+          "count": 20,
+          "total_us": 0.0,
+          "per_call_us": 0.0,
+          "fraction_of_actor_span_pct": 0.0
+        }
+      ],
+      "q_i_plus_2_pv_i_overlap": {
+        "samples": 120,
+        "nonzero": 120,
+        "mean_query_duration_fraction_pct": 58.0909376864063,
+        "scope": "Instrumented first-job first-eight-page samples only; not uninstrumented utilization"
+      }
+    },
+    {
+      "batch": 8,
+      "input_tokens": 32768,
+      "variant": "same_cube_fp16_vscale_trace",
+      "actors": [
+        {
+          "role": "aiv0",
+          "stage": "job_init",
+          "count": 320,
+          "total_us": 121.60000000000002,
+          "per_call_us": 0.38000000000000006,
+          "fraction_of_actor_span_pct": 0.2185550348897232
+        },
+        {
+          "role": "aiv0",
+          "stage": "wait_score",
+          "count": 16384,
+          "total_us": 524.72,
+          "per_call_us": 0.0320263671875,
+          "fraction_of_actor_span_pct": 0.9430937327905883
+        },
+        {
+          "role": "aiv0",
+          "stage": "relay",
+          "count": 16384,
+          "total_us": 3237.18,
+          "per_call_us": 0.197581787109375,
+          "fraction_of_actor_span_pct": 5.818272926351266
+        },
+        {
+          "role": "aiv0",
+          "stage": "score_restore",
+          "count": 16384,
+          "total_us": 2770.2400000000002,
+          "per_call_us": 0.16908203125000001,
+          "fraction_of_actor_span_pct": 4.979028781685088
+        },
+        {
+          "role": "aiv0",
+          "stage": "softmax",
+          "count": 16384,
+          "total_us": 5636.1,
+          "per_call_us": 0.344000244140625,
+          "fraction_of_actor_span_pct": 10.129918027483296
+        },
+        {
+          "role": "aiv0",
+          "stage": "p_encode",
+          "count": 16384,
+          "total_us": 131.62,
+          "per_call_us": 0.008033447265625,
+          "fraction_of_actor_span_pct": 0.23656425733705067
+        },
+        {
+          "role": "aiv0",
+          "stage": "p_publish",
+          "count": 16384,
+          "total_us": 6561.62,
+          "per_call_us": 0.400489501953125,
+          "fraction_of_actor_span_pct": 11.793380658166983
+        },
+        {
+          "role": "aiv0",
+          "stage": "wait_pv",
+          "count": 16384,
+          "total_us": 23797.139999999992,
+          "per_call_us": 1.4524621582031245,
+          "fraction_of_actor_span_pct": 42.771256274470595
+        },
+        {
+          "role": "aiv0",
+          "stage": "pv_restore",
+          "count": 16384,
+          "total_us": 3669.0399999999995,
+          "per_call_us": 0.22394042968749997,
+          "fraction_of_actor_span_pct": 6.594466819175902
+        },
+        {
+          "role": "aiv0",
+          "stage": "partial_write",
+          "count": 320,
+          "total_us": 281.3,
+          "per_call_us": 0.8790625000000001,
+          "fraction_of_actor_span_pct": 0.5055882509414401
+        },
+        {
+          "role": "aiv0",
+          "stage": "timer_read_overhead",
+          "count": 20,
+          "total_us": 0.0,
+          "per_call_us": 0.0,
+          "fraction_of_actor_span_pct": 0.0
+        },
+        {
+          "role": "aiv1",
+          "stage": "job_init",
+          "count": 320,
+          "total_us": 199.66,
+          "per_call_us": 0.6239375,
+          "fraction_of_actor_span_pct": 0.3589656553685196
+        },
+        {
+          "role": "aiv1",
+          "stage": "wait_score",
+          "count": 16384,
+          "total_us": 29416.000000000004,
+          "per_call_us": 1.7954101562500002,
+          "fraction_of_actor_span_pct": 52.886575770411575
+        },
+        {
+          "role": "aiv1",
+          "stage": "relay",
+          "count": 16384,
+          "total_us": 6659.76,
+          "per_call_us": 0.4064794921875,
+          "fraction_of_actor_span_pct": 11.973480481804328
+        },
+        {
+          "role": "aiv1",
+          "stage": "wait_pv",
+          "count": 16384,
+          "total_us": 7783.580000000001,
+          "per_call_us": 0.47507202148437505,
+          "fraction_of_actor_span_pct": 13.99397924378094
+        },
+        {
+          "role": "aiv1",
+          "stage": "q_prepare",
+          "count": 16384,
+          "total_us": 5548.02,
+          "per_call_us": 0.338624267578125,
+          "fraction_of_actor_span_pct": 9.974700166771783
+        },
+        {
+          "role": "aiv1",
+          "stage": "timer_read_overhead",
+          "count": 20,
+          "total_us": 0.0,
+          "per_call_us": 0.0,
+          "fraction_of_actor_span_pct": 0.0
+        },
+        {
+          "role": "aic",
+          "stage": "job_init",
+          "count": 320,
+          "total_us": 305.76,
+          "per_call_us": 0.9555,
+          "fraction_of_actor_span_pct": 0.5504141247036501
+        },
+        {
+          "role": "aic",
+          "stage": "wait_q",
+          "count": 16384,
+          "total_us": 17574.48,
+          "per_call_us": 1.0726611328125,
+          "fraction_of_actor_span_pct": 31.636715156730133
+        },
+        {
+          "role": "aic",
+          "stage": "qk_and_prefetch",
+          "count": 16384,
+          "total_us": 18896.18,
+          "per_call_us": 1.153331298828125,
+          "fraction_of_actor_span_pct": 34.01597453866634
+        },
+        {
+          "role": "aic",
+          "stage": "wait_p",
+          "count": 16384,
+          "total_us": 631.5600000000001,
+          "per_call_us": 0.038547363281250004,
+          "fraction_of_actor_span_pct": 1.1369032724942352
+        },
+        {
+          "role": "aic",
+          "stage": "pv",
+          "count": 16384,
+          "total_us": 15020.279999999999,
+          "per_call_us": 0.9167651367187499,
+          "fraction_of_actor_span_pct": 27.03876984891334
+        },
+        {
+          "role": "aic",
+          "stage": "timer_read_overhead",
+          "count": 20,
+          "total_us": 0.04,
+          "per_call_us": 0.002,
+          "fraction_of_actor_span_pct": 7.200603410565805e-05
+        }
+      ],
+      "q_i_plus_2_pv_i_overlap": {
+        "samples": 120,
+        "nonzero": 50,
+        "mean_query_duration_fraction_pct": 13.97071006765279,
+        "scope": "Instrumented first-job first-eight-page samples only; not uninstrumented utilization"
+      }
+    },
+    {
+      "batch": 8,
+      "input_tokens": 32768,
+      "variant": "selected_int8_pair_qk_pv_vscale_trace",
+      "actors": [
+        {
+          "role": "aiv0",
+          "stage": "job_init",
+          "count": 320,
+          "total_us": 119.41999999999997,
+          "per_call_us": 0.3731874999999999,
+          "fraction_of_actor_span_pct": 0.17833100576178487
+        },
+        {
+          "role": "aiv0",
+          "stage": "wait_score",
+          "count": 16384,
+          "total_us": 687.1,
+          "per_call_us": 0.041937255859375,
+          "fraction_of_actor_span_pct": 1.026052872709114
+        },
+        {
+          "role": "aiv0",
+          "stage": "relay",
+          "count": 16384,
+          "total_us": 7181.800000000001,
+          "per_call_us": 0.43834228515625007,
+          "fraction_of_actor_span_pct": 10.724649281359797
+        },
+        {
+          "role": "aiv0",
+          "stage": "score_restore",
+          "count": 16384,
+          "total_us": 5155.7,
+          "per_call_us": 0.314678955078125,
+          "fraction_of_actor_span_pct": 7.699055153291194
+        },
+        {
+          "role": "aiv0",
+          "stage": "softmax",
+          "count": 16384,
+          "total_us": 5280.080000000001,
+          "per_call_us": 0.32227050781250005,
+          "fraction_of_actor_span_pct": 7.884792973561257
+        },
+        {
+          "role": "aiv0",
+          "stage": "p_encode",
+          "count": 16384,
+          "total_us": 10118.24,
+          "per_call_us": 0.617568359375,
+          "fraction_of_actor_span_pct": 15.109662667385049
+        },
+        {
+          "role": "aiv0",
+          "stage": "p_publish",
+          "count": 16384,
+          "total_us": 6495.64,
+          "per_call_us": 0.39646240234375,
+          "fraction_of_actor_span_pct": 9.70000011946475
+        },
+        {
+          "role": "aiv0",
+          "stage": "wait_pv",
+          "count": 16384,
+          "total_us": 16495.3,
+          "per_call_us": 1.006793212890625,
+          "fraction_of_actor_span_pct": 24.632586160964415
+        },
+        {
+          "role": "aiv0",
+          "stage": "pv_restore",
+          "count": 16384,
+          "total_us": 6290.919999999999,
+          "per_call_us": 0.38396728515624995,
+          "fraction_of_actor_span_pct": 9.394289823873118
+        },
+        {
+          "role": "aiv0",
+          "stage": "partial_write",
+          "count": 320,
+          "total_us": 275.44,
+          "per_call_us": 0.86075,
+          "fraction_of_actor_span_pct": 0.41131713470964687
+        },
+        {
+          "role": "aiv0",
+          "stage": "timer_read_overhead",
+          "count": 20,
+          "total_us": 0.02,
+          "per_call_us": 0.001,
+          "fraction_of_actor_span_pct": 2.9866187533375464e-05
+        },
+        {
+          "role": "aiv1",
+          "stage": "job_init",
+          "count": 320,
+          "total_us": 191.22000000000003,
+          "per_call_us": 0.5975625000000001,
+          "fraction_of_actor_span_pct": 0.2856410477030409
+        },
+        {
+          "role": "aiv1",
+          "stage": "wait_score",
+          "count": 16384,
+          "total_us": 29352.060000000005,
+          "per_call_us": 1.7915075683593753,
+          "fraction_of_actor_span_pct": 43.84558712813784
+        },
+        {
+          "role": "aiv1",
+          "stage": "relay",
+          "count": 16384,
+          "total_us": 7210.42,
+          "per_call_us": 0.440089111328125,
+          "fraction_of_actor_span_pct": 10.770797631936826
+        },
+        {
+          "role": "aiv1",
+          "stage": "wait_pv",
+          "count": 16384,
+          "total_us": 1625.5,
+          "per_call_us": 0.099212646484375,
+          "fraction_of_actor_span_pct": 2.4281430971723297
+        },
+        {
+          "role": "aiv1",
+          "stage": "q_prepare",
+          "count": 16384,
+          "total_us": 22600.579999999998,
+          "per_call_us": 1.3794299316406249,
+          "fraction_of_actor_span_pct": 33.76034593607568
+        },
+        {
+          "role": "aiv1",
+          "stage": "timer_read_overhead",
+          "count": 20,
+          "total_us": 0.0,
+          "per_call_us": 0.0,
+          "fraction_of_actor_span_pct": 0.0
+        },
+        {
+          "role": "aic",
+          "stage": "job_init",
+          "count": 320,
+          "total_us": 270.38,
+          "per_call_us": 0.8449375,
+          "fraction_of_actor_span_pct": 0.4042441600040188
+        },
+        {
+          "role": "aic",
+          "stage": "wait_q",
+          "count": 16384,
+          "total_us": 26854.88,
+          "per_call_us": 1.639091796875,
+          "fraction_of_actor_span_pct": 40.15063395076827
+        },
+        {
+          "role": "aic",
+          "stage": "qk_and_prefetch",
+          "count": 16384,
+          "total_us": 16218.94,
+          "per_call_us": 0.989925537109375,
+          "fraction_of_actor_span_pct": 24.248878528203196
+        },
+        {
+          "role": "aic",
+          "stage": "wait_p",
+          "count": 16384,
+          "total_us": 6320.0599999999995,
+          "per_call_us": 0.38574584960937497,
+          "fraction_of_actor_span_pct": 9.44909884560618
+        },
+        {
+          "role": "aic",
+          "stage": "pv",
+          "count": 16384,
+          "total_us": 14052.419999999998,
+          "per_call_us": 0.8576916503906249,
+          "fraction_of_actor_span_pct": 21.00972231275861
+        },
+        {
+          "role": "aic",
+          "stage": "timer_read_overhead",
+          "count": 20,
+          "total_us": 0.0,
+          "per_call_us": 0.0,
+          "fraction_of_actor_span_pct": 0.0
+        }
+      ],
+      "q_i_plus_2_pv_i_overlap": {
+        "samples": 120,
+        "nonzero": 120,
+        "mean_query_duration_fraction_pct": 62.31332711721879,
+        "scope": "Instrumented first-job first-eight-page samples only; not uninstrumented utilization"
+      }
+    },
+    {
+      "batch": 8,
+      "input_tokens": 32768,
+      "variant": "same_cube_fp16_vscale_warm_trace",
+      "actors": [
+        {
+          "role": "aiv0",
+          "stage": "job_init",
+          "count": 320,
+          "total_us": 130.07999999999998,
+          "per_call_us": 0.4065,
+          "fraction_of_actor_span_pct": 0.23090260766579612
+        },
+        {
+          "role": "aiv0",
+          "stage": "wait_score",
+          "count": 16384,
+          "total_us": 532.3000000000001,
+          "per_call_us": 0.032489013671875004,
+          "fraction_of_actor_span_pct": 0.9448759075991952
+        },
+        {
+          "role": "aiv0",
+          "stage": "relay",
+          "count": 16384,
+          "total_us": 3468.94,
+          "per_call_us": 0.211727294921875,
+          "fraction_of_actor_span_pct": 6.157651382504512
+        },
+        {
+          "role": "aiv0",
+          "stage": "score_restore",
+          "count": 16384,
+          "total_us": 2822.4599999999996,
+          "per_call_us": 0.17226928710937497,
+          "fraction_of_actor_span_pct": 5.010096663840736
+        },
+        {
+          "role": "aiv0",
+          "stage": "softmax",
+          "count": 16384,
+          "total_us": 5595.56,
+          "per_call_us": 0.34152587890625,
+          "fraction_of_actor_span_pct": 9.932575302509397
+        },
+        {
+          "role": "aiv0",
+          "stage": "p_encode",
+          "count": 16384,
+          "total_us": 118.70000000000002,
+          "per_call_us": 0.007244873046875001,
+          "fraction_of_actor_span_pct": 0.2107021796581335
+        },
+        {
+          "role": "aiv0",
+          "stage": "p_publish",
+          "count": 16384,
+          "total_us": 6568.06,
+          "per_call_us": 0.400882568359375,
+          "fraction_of_actor_span_pct": 11.658842107206405
+        },
+        {
+          "role": "aiv0",
+          "stage": "wait_pv",
+          "count": 16384,
+          "total_us": 24041.939999999995,
+          "per_call_us": 1.4674035644531247,
+          "fraction_of_actor_span_pct": 42.676404054002234
+        },
+        {
+          "role": "aiv0",
+          "stage": "pv_restore",
+          "count": 16384,
+          "total_us": 3646.3199999999997,
+          "per_call_us": 0.22255371093749998,
+          "fraction_of_actor_span_pct": 6.472515347355057
+        },
+        {
+          "role": "aiv0",
+          "stage": "partial_write",
+          "count": 320,
+          "total_us": 275.67999999999995,
+          "per_call_us": 0.8614999999999998,
+          "fraction_of_actor_span_pct": 0.4893544809448545
+        },
+        {
+          "role": "aiv0",
+          "stage": "timer_read_overhead",
+          "count": 20,
+          "total_us": 2.0000000000000004,
+          "per_call_us": 0.10000000000000002,
+          "fraction_of_actor_span_pct": 0.003550163094492562
+        },
+        {
+          "role": "aiv1",
+          "stage": "job_init",
+          "count": 320,
+          "total_us": 199.16,
+          "per_call_us": 0.622375,
+          "fraction_of_actor_span_pct": 0.353612113292236
+        },
+        {
+          "role": "aiv1",
+          "stage": "wait_score",
+          "count": 16384,
+          "total_us": 29745.299999999996,
+          "per_call_us": 1.8155090332031247,
+          "fraction_of_actor_span_pct": 52.81330786057214
+        },
+        {
+          "role": "aiv1",
+          "stage": "relay",
+          "count": 16384,
+          "total_us": 6563.699999999998,
+          "per_call_us": 0.4006164550781249,
+          "fraction_of_actor_span_pct": 11.653965796426235
+        },
+        {
+          "role": "aiv1",
+          "stage": "wait_pv",
+          "count": 16384,
+          "total_us": 6894.159999999999,
+          "per_call_us": 0.42078613281249994,
+          "fraction_of_actor_span_pct": 12.240703389108262
+        },
+        {
+          "role": "aiv1",
+          "stage": "q_prepare",
+          "count": 16384,
+          "total_us": 6881.28,
+          "per_call_us": 0.42,
+          "fraction_of_actor_span_pct": 12.217834720604529
+        },
+        {
+          "role": "aiv1",
+          "stage": "timer_read_overhead",
+          "count": 20,
+          "total_us": 0.02,
+          "per_call_us": 0.001,
+          "fraction_of_actor_span_pct": 3.551035481946536e-05
+        },
+        {
+          "role": "aic",
+          "stage": "job_init",
+          "count": 320,
+          "total_us": 361.8999999999999,
+          "per_call_us": 1.1309374999999997,
+          "fraction_of_actor_span_pct": 0.6429297271945594
+        },
+        {
+          "role": "aic",
+          "stage": "wait_q",
+          "count": 16384,
+          "total_us": 18093.52,
+          "per_call_us": 1.1043408203125,
+          "fraction_of_actor_span_pct": 32.143857080932044
+        },
+        {
+          "role": "aic",
+          "stage": "qk_and_prefetch",
+          "count": 16384,
+          "total_us": 18869.34,
+          "per_call_us": 1.151693115234375,
+          "fraction_of_actor_span_pct": 33.52213213191874
+        },
+        {
+          "role": "aic",
+          "stage": "wait_p",
+          "count": 16384,
+          "total_us": 638.36,
+          "per_call_us": 0.03896240234375,
+          "fraction_of_actor_span_pct": 1.1340719001158304
+        },
+        {
+          "role": "aic",
+          "stage": "pv",
+          "count": 16384,
+          "total_us": 15214.140000000003,
+          "per_call_us": 0.9285974121093752,
+          "fraction_of_actor_span_pct": 27.028524121856417
+        },
+        {
+          "role": "aic",
+          "stage": "timer_read_overhead",
+          "count": 20,
+          "total_us": 0.04,
+          "per_call_us": 0.002,
+          "fraction_of_actor_span_pct": 7.1061589079255e-05
+        }
+      ],
+      "q_i_plus_2_pv_i_overlap": {
+        "samples": 120,
+        "nonzero": 82,
+        "mean_query_duration_fraction_pct": 21.87127847891578,
+        "scope": "Instrumented first-job first-eight-page samples only; not uninstrumented utilization"
+      }
+    },
+    {
+      "batch": 8,
+      "input_tokens": 32768,
+      "variant": "selected_int8_pair_qk_pv_vscale_warm_trace",
+      "actors": [
+        {
+          "role": "aiv0",
+          "stage": "job_init",
+          "count": 320,
+          "total_us": 125.44000000000001,
+          "per_call_us": 0.392,
+          "fraction_of_actor_span_pct": 0.1927812163720186
+        },
+        {
+          "role": "aiv0",
+          "stage": "wait_score",
+          "count": 16384,
+          "total_us": 739.4000000000002,
+          "per_call_us": 0.04512939453125001,
+          "fraction_of_actor_span_pct": 1.1363395359173354
+        },
+        {
+          "role": "aiv0",
+          "stage": "relay",
+          "count": 16384,
+          "total_us": 5019.9,
+          "per_call_us": 0.306390380859375,
+          "fraction_of_actor_span_pct": 7.71478338700491
+        },
+        {
+          "role": "aiv0",
+          "stage": "score_restore",
+          "count": 16384,
+          "total_us": 5146.079999999999,
+          "per_call_us": 0.31409179687499994,
+          "fraction_of_actor_span_pct": 7.908701865016877
+        },
+        {
+          "role": "aiv0",
+          "stage": "softmax",
+          "count": 16384,
+          "total_us": 5237.159999999999,
+          "per_call_us": 0.31965087890624994,
+          "fraction_of_actor_span_pct": 8.048677257133933
+        },
+        {
+          "role": "aiv0",
+          "stage": "p_encode",
+          "count": 16384,
+          "total_us": 10103.300000000001,
+          "per_call_us": 0.6166564941406251,
+          "fraction_of_actor_span_pct": 15.527156117437942
+        },
+        {
+          "role": "aiv0",
+          "stage": "p_publish",
+          "count": 16384,
+          "total_us": 6466.5199999999995,
+          "per_call_us": 0.39468505859374997,
+          "fraction_of_actor_span_pct": 9.938006945902307
+        },
+        {
+          "role": "aiv0",
+          "stage": "wait_pv",
+          "count": 16384,
+          "total_us": 16523.52,
+          "per_call_us": 1.008515625,
+          "fraction_of_actor_span_pct": 25.39400736884069
+        },
+        {
+          "role": "aiv0",
+          "stage": "pv_restore",
+          "count": 16384,
+          "total_us": 6321.699999999999,
+          "per_call_us": 0.38584594726562493,
+          "fraction_of_actor_span_pct": 9.715441769284036
+        },
+        {
+          "role": "aiv0",
+          "stage": "partial_write",
+          "count": 320,
+          "total_us": 281.36,
+          "per_call_us": 0.8792500000000001,
+          "fraction_of_actor_span_pct": 0.432405317589534
+        },
+        {
+          "role": "aiv0",
+          "stage": "timer_read_overhead",
+          "count": 20,
+          "total_us": 1.0200000000000002,
+          "per_call_us": 0.05100000000000001,
+          "fraction_of_actor_span_pct": 0.0015675768550658402
+        },
+        {
+          "role": "aiv1",
+          "stage": "job_init",
+          "count": 320,
+          "total_us": 198.17999999999998,
+          "per_call_us": 0.6193124999999999,
+          "fraction_of_actor_span_pct": 0.30465439604395084
+        },
+        {
+          "role": "aiv1",
+          "stage": "wait_score",
+          "count": 16384,
+          "total_us": 26180.219999999998,
+          "per_call_us": 1.5979138183593748,
+          "fraction_of_actor_span_pct": 40.24583263900375
+        },
+        {
+          "role": "aiv1",
+          "stage": "relay",
+          "count": 16384,
+          "total_us": 7159.74,
+          "per_call_us": 0.436995849609375,
+          "fraction_of_actor_span_pct": 11.006389471852442
+        },
+        {
+          "role": "aiv1",
+          "stage": "wait_pv",
+          "count": 16384,
+          "total_us": 1591.28,
+          "per_call_us": 0.0971240234375,
+          "fraction_of_actor_span_pct": 2.4462127729176415
+        },
+        {
+          "role": "aiv1",
+          "stage": "q_prepare",
+          "count": 16384,
+          "total_us": 23922.08000000001,
+          "per_call_us": 1.4600878906250006,
+          "fraction_of_actor_span_pct": 36.77448195839681
+        },
+        {
+          "role": "aiv1",
+          "stage": "timer_read_overhead",
+          "count": 20,
+          "total_us": 0.02,
+          "per_call_us": 0.001,
+          "fraction_of_actor_span_pct": 3.074522111655575e-05
+        },
+        {
+          "role": "aic",
+          "stage": "job_init",
+          "count": 320,
+          "total_us": 312.16,
+          "per_call_us": 0.9755,
+          "fraction_of_actor_span_pct": 0.4801053721785582
+        },
+        {
+          "role": "aic",
+          "stage": "wait_q",
+          "count": 16384,
+          "total_us": 25132.640000000003,
+          "per_call_us": 1.5339746093750002,
+          "fraction_of_actor_span_pct": 38.65426538002857
+        },
+        {
+          "role": "aic",
+          "stage": "qk_and_prefetch",
+          "count": 16384,
+          "total_us": 15933.079999999998,
+          "per_call_us": 0.9724780273437499,
+          "fraction_of_actor_span_pct": 24.505245077366542
+        },
+        {
+          "role": "aic",
+          "stage": "wait_p",
+          "count": 16384,
+          "total_us": 6499.68,
+          "per_call_us": 0.396708984375,
+          "fraction_of_actor_span_pct": 9.996576388523613
+        },
+        {
+          "role": "aic",
+          "stage": "pv",
+          "count": 16384,
+          "total_us": 14024.66,
+          "per_call_us": 0.855997314453125,
+          "fraction_of_actor_span_pct": 21.570074990318226
+        },
+        {
+          "role": "aic",
+          "stage": "timer_read_overhead",
+          "count": 20,
+          "total_us": 0.0,
+          "per_call_us": 0.0,
+          "fraction_of_actor_span_pct": 0.0
+        }
+      ],
+      "q_i_plus_2_pv_i_overlap": {
+        "samples": 120,
+        "nonzero": 120,
+        "mean_query_duration_fraction_pct": 59.52361597777717,
+        "scope": "Instrumented first-job first-eight-page samples only; not uninstrumented utilization"
+      }
+    }
+  ],
+  "warning": "Instrumentation adds PIPE_ALL barriers. Actor totals overlap; do not add percentages across actors."
+}

@@ -1,0 +1,20 @@
+{
+  "model": "/models/Qwen3-1.7B",
+  "mode": "adaptive_1e-4",
+  "dataset": "humaneval",
+  "limit": 1,
+  "max_tokens": 384,
+  "samples": [
+    {
+      "id": "HumanEval/98",
+      "prompt": "\ndef count_upper(s):\n    \"\"\"\n    Given a string s, count the number of uppercase vowels in even indices.\n    \n    For example:\n    count_upper('aBCdEf') returns 1\n    count_upper('abcdefg') returns 0\n    count_upper('dBBE') returns 0\n    \"\"\"\n",
+      "output": "    # Initialize a counter\n    count = 0\n    # Iterate over the string with indices\n    for i in range(len(s)):\n        # Check if the character is uppercase and the index is even\n        if s[i].isupper() and i % 2 == 0:\n            count += 1\n    return count\n",
+      "error": "",
+      "finish_reason": "stop",
+      "n_tokens": 71,
+      "seconds": 10.931256532669067,
+      "correct": false,
+      "stderr": "Traceback (most recent call last):\n  File \"/tmp/tmp96u5o1oj.py\", line 36, in <module>\n    check(count_upper)\n  File \"/tmp/tmp96u5o1oj.py\", line 23, in check\n    assert candidate('aBCdEf')  == 1\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+    }
+  ]
+}

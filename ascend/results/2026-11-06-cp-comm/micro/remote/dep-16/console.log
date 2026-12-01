@@ -1,0 +1,51 @@
+=== container CANN version ===
+Version=9.0.0
+version_dir=cann
+required_package_runtime_version="9.0"
+/usr/local/Ascend/cann-9.0.0
+=== driver version ===
+Version=25.3.rc1
+ascendhal_version=7.35.23
+aicpu_version=1.0
+tdt_version=1.0
+log_version=1.0
+prof_version=2.0
+dvppkernels_version=1.1
+tsfw_version=1.0
+UserName=HwHiAiUser
+UserGroup=HwHiAiUser
+Firmware_Install_Type=full
+Firmware_Install_Path_Param=/usr/local/Ascend
+Driver_Install_Type=full
+Driver_Install_Path_Param=/usr/local/Ascend
+Driver_Install_For_All=yes
+Driver_Install_Mode=normal
+=== HCCL/ASCEND/PYTORCH env ===
+ASCEND_AICPU_PATH=/usr/local/Ascend/cann-9.0.0
+ASCEND_DOCKER_RUNTIME=True
+ASCEND_HOME_PATH=/usr/local/Ascend/cann-9.0.0
+ASCEND_OPP_PATH=/usr/local/Ascend/cann-9.0.0/opp
+ASCEND_TOOLKIT_HOME=/usr/local/Ascend/cann-9.0.0
+ASCEND_TOOLKIT_LATEST_HOME=/usr/local/Ascend/ascend-toolkit/latest
+ASCEND_VISIBLE_DEVICES=1,6
+HCCL_CONNECT_TIMEOUT=120
+HCCL_EXEC_TIMEOUT=300
+[launcher] start rank 0 (port 54747)
+[launcher] start rank 1 (port 54747)
+[rank 1] pipeline dependency test ready (world=2)
+[rank 0] pipeline dependency test ready (world=2)
+[rank 1] isolated gather median=0.1480 ms
+[rank 0] isolated gather median=0.1484 ms
+[rank 0] matmul median=0.5000 ms
+[rank 1] matmul median=0.5024 ms
+[rank 1] dependent gather median=0.0220 ms (host enqueue 0.0514 + call 0.0928 ms)
+[rank 0] dependent gather median=0.0404 ms (host enqueue 0.0534 + call 0.0952 ms)
+[rank 1] chain prealloc: gather/call median=0.0222 ms, gather sum/step=0.9234 ms, step total median=17.2587 ms
+[rank 0] chain prealloc: gather/call median=0.0278 ms, gather sum/step=1.2636 ms, step total median=17.2583 ms
+[rank 1] chain fresh-out: gather/call median=0.0222 ms, step total median=17.3382 ms, host alloc/call median=0.0199 ms[rank 0] chain fresh-out: gather/call median=0.0271 ms, step total median=17.3355 ms, host alloc/call median=0.0196 ms
+
+[rank 0] wrote /results/rank-0.json
+[rank 1] wrote /results/rank-1.json
+[launcher] wrote /results/summary.json
+[launcher] torch=2.10.0+cpu torch_npu=2.10.0 device=Ascend910B3 variant=dep-16 correctness=False
+[launcher] done

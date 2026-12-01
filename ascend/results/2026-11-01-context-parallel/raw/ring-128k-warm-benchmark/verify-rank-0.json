@@ -1,0 +1,63 @@
+{
+  "passed": true,
+  "rank": 0,
+  "world": 2,
+  "input": 131072,
+  "cases": [
+    {
+      "mode": "fp32",
+      "ring_max_abs_error": 1.210719347000122e-07,
+      "decode_max_abs_error": 1.210719347000122e-07,
+      "kv_sent_bytes": 536870912,
+      "profile_ms": {
+        "kv_pack": 0.00015999999595806003,
+        "prefill_tile_cast": 0.368279998365324,
+        "prefill_fp32_attention": 36.990559965372086,
+        "kv_ring_communication": 2586.160888671875,
+        "decode_fused_cast_cube": 1.2598799467086792,
+        "decode_fp32_stats_allgather": 2.621040105819702,
+        "decode_native_global_softmax_merge": 0.0968799963593483
+      }
+    },
+    {
+      "mode": "fp16",
+      "ring_max_abs_error": 1.1548399925231934e-07,
+      "decode_max_abs_error": 8.754432201385498e-08,
+      "kv_sent_bytes": 268435456,
+      "profile_ms": {
+        "kv_pack": 0.00015999999595806003,
+        "prefill_tile_cast": 3.0410200003534555,
+        "prefill_fp32_attention": 15.34254003316164,
+        "kv_ring_communication": 22.032699584960938,
+        "decode_fused_cast_cube": 0.7192599773406982,
+        "decode_fp32_stats_allgather": 0.020800000056624413,
+        "decode_native_global_softmax_merge": 0.0064199999906122684
+      }
+    }
+  ],
+  "ring_benchmark": {
+    "max_rank_round_ms": {
+      "fp32": [
+        29.673967361450195,
+        29.12505340576172,
+        29.067583084106445,
+        29.03742027282715,
+        29.041126251220703,
+        29.032672882080078
+      ],
+      "fp16": [
+        14.910481452941895,
+        14.762413024902344,
+        14.750365257263184,
+        14.814116477966309,
+        14.846365928649902,
+        14.98295783996582
+      ]
+    },
+    "payload_sent_per_rank": {
+      "fp32": 536870912,
+      "fp16": 268435456
+    },
+    "scope": "warm ring communication only; host/device sync included; no model"
+  }
+}

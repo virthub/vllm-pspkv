@@ -1,0 +1,42 @@
+{
+  "complete": true,
+  "model": "/root/.cache/modelscope/hub/models/Qwen/Qwen3-4B-Instruct-2507",
+  "world_size": 2,
+  "shape": [
+    1024,
+    16,
+    8
+  ],
+  "modes": {
+    "fp16": {
+      "ttft_seconds": 0.7013848423957825,
+      "prefill_seconds": 0.6995809283107519,
+      "decode_seconds": 1.0576946511864662,
+      "total_seconds": 1.7590794935822487,
+      "ring_kv_sent_bytes_all_ranks": 1207959552,
+      "kv_bytes_all_ranks": 1509949440
+    }
+  },
+  "quality": {},
+  "rank0_quality_vs_single_card": [
+    {
+      "mode": "fp16",
+      "round": 0,
+      "single_card_reference_tokens_equal": true,
+      "last_logits_max_abs_diff_vs_single_fp32": 0.011690616607666016
+    },
+    {
+      "mode": "fp16",
+      "round": 1,
+      "single_card_reference_tokens_equal": true,
+      "last_logits_max_abs_diff_vs_single_fp32": 0.011690616607666016
+    }
+  ],
+  "startup_cumulative_seconds": {
+    "python_imports_complete_ns": 12.464411992,
+    "hccl_ready_ns": 15.721911277,
+    "model_loaded_ns": 21.931283121,
+    "warmup_complete_ns": 26.254430585
+  },
+  "cold_wall_seconds_through_summary": 38.524875083
+}

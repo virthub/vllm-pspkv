@@ -1,0 +1,564 @@
+{
+  "runs": {
+    "prefill": {
+      "name": "npuprof-out1",
+      "stage_ms": 460.13975,
+      "computing_ms": 401.69492799999983,
+      "communication_ms": 51.458724000000004,
+      "free_ms": 6.968963999999879,
+      "bubble_ms": 0.0,
+      "timing": {
+        "mode": "fp16",
+        "rank": 0,
+        "world_size": 2,
+        "input_tokens": 2048,
+        "output_tokens": 1,
+        "batch": 8,
+        "ttft_seconds": 0.4566068835556507,
+        "prefill_seconds": 0.4551537297666073,
+        "decode_seconds": 0.0009684078395366669,
+        "total_seconds": 0.4575752913951874,
+        "kv_sent_bytes": 939524096,
+        "kv_received_bytes": 939524096,
+        "collective_tensor_bytes": 0,
+        "local_kv_bytes": 1056964608,
+        "token_ids": [
+          [
+            279
+          ],
+          [
+            279
+          ],
+          [
+            279
+          ],
+          [
+            279
+          ],
+          [
+            279
+          ],
+          [
+            279
+          ],
+          [
+            279
+          ],
+          [
+            279
+          ]
+        ],
+        "first_token_ids": [
+          [
+            279
+          ],
+          [
+            279
+          ],
+          [
+            279
+          ],
+          [
+            279
+          ],
+          [
+            279
+          ],
+          [
+            279
+          ],
+          [
+            279
+          ],
+          [
+            279
+          ]
+        ],
+        "profile_ms": {},
+        "profile_host_range_ms": {},
+        "profile_opportunities": {},
+        "profile_counts": {},
+        "prefill_includes_kv_cast_and_ring": true,
+        "round": 0,
+        "profiled_wall_seconds": 8.117949604988098,
+        "ascend_profile_tag": "fp16-out1"
+      },
+      "core_ms": {
+        "AI_CORE": 158.646248,
+        "AI_VECTOR_CORE": 210.91822400000004,
+        "AI_CPU": 16.875192,
+        "MIX_AIV": 32.130455999999995
+      },
+      "core_counts": {
+        "AI_CORE": 533,
+        "AI_VECTOR_CORE": 5262,
+        "AI_CPU": 28,
+        "MIX_AIV": 449
+      },
+      "engine_ms": {
+        "AI_VECTOR_CORE": 210.9182239999998,
+        "COMMUNICATION": 51.476024,
+        "MIX_AIV": 32.130455999999995,
+        "AI_CORE": 158.64624799999993,
+        "AI_CPU": 16.875192
+      },
+      "engine_counts": {
+        "AI_VECTOR_CORE": 5262,
+        "COMMUNICATION": 32,
+        "MIX_AIV": 449,
+        "AI_CORE": 533,
+        "AI_CPU": 28
+      },
+      "op_ms": {
+        "MatMulV2": 102.267876,
+        "BatchMatMulV2": 56.378372000000006,
+        "Mul": 53.472728000000004,
+        "MaskedFill": 34.337972,
+        "Exp": 29.053824,
+        "Sub": 25.149056,
+        "batch_send_recvAicpuKernel": 16.875192,
+        "ReduceSum": 15.425664000000001,
+        "Transpose": 14.235608000000001,
+        "ReduceMax": 12.708532,
+        "Add": 11.487335999999999,
+        "Slice": 5.306492,
+        "Greater": 5.279728,
+        "AsStrided": 4.137532,
+        "ReduceMean": 3.9962600000000004,
+        "Pows": 3.838788,
+        "_Z10CpCastTilePhS_jjjj": 3.7543919999999997,
+        "ViewCopy": 2.923196,
+        "RealDiv": 2.8741,
+        "IsFinite": 2.36502,
+        "SelectV2": 2.13922,
+        "Swish": 1.908984,
+        "ConcatD": 1.759728,
+        "ZerosLike": 1.613664,
+        "Maximum": 1.1584919999999999,
+        "Fill": 0.96038,
+        "Tile": 0.886856,
+        "Cast": 0.8320839999999999,
+        "Neg": 0.769856,
+        "Rsqrt": 0.5166280000000001,
+        "GatherV2": 0.05896,
+        "Cos": 0.02442,
+        "Sin": 0.023420000000000003,
+        "ArgMaxV2": 0.02278,
+        "BroadcastTo": 0.01166,
+        "Index": 0.0114,
+        "OnesLike": 0.00392
+      }
+    },
+    "prefill_plus_16": {
+      "name": "npuprof-out17",
+      "stage_ms": 1445.8465,
+      "computing_ms": 804.429747999998,
+      "communication_ms": 104.91931999999998,
+      "free_ms": 536.4798000000112,
+      "bubble_ms": 0.0,
+      "timing": {
+        "mode": "fp16",
+        "rank": 0,
+        "world_size": 2,
+        "input_tokens": 2048,
+        "output_tokens": 17,
+        "batch": 8,
+        "ttft_seconds": 0.45753615349531174,
+        "prefill_seconds": 0.45582811906933784,
+        "decode_seconds": 0.9857302792370319,
+        "total_seconds": 1.4432664327323437,
+        "kv_sent_bytes": 939524096,
+        "kv_received_bytes": 939524096,
+        "collective_tensor_bytes": 33030144,
+        "local_kv_bytes": 1056964608,
+        "token_ids": [
+          [
+            279,
+            4231,
+            315,
+            220,
+            17,
+            15,
+            1154,
+            714,
+            566,
+            572,
+            537,
+            2952,
+            311,
+            1281,
+            279,
+            5871,
+            54613
+          ],
+          [
+            279,
+            4231,
+            315,
+            220,
+            17,
+            15,
+            1154,
+            714,
+            566,
+            572,
+            537,
+            2952,
+            311,
+            1281,
+            279,
+            5871,
+            54613
+          ],
+          [
+            279,
+            4231,
+            315,
+            220,
+            17,
+            15,
+            1154,
+            714,
+            566,
+            572,
+            537,
+            2952,
+            311,
+            1281,
+            279,
+            5871,
+            54613
+          ],
+          [
+            279,
+            4231,
+            315,
+            220,
+            17,
+            15,
+            1154,
+            714,
+            566,
+            572,
+            537,
+            2952,
+            311,
+            1281,
+            279,
+            5871,
+            54613
+          ],
+          [
+            279,
+            4231,
+            315,
+            220,
+            17,
+            15,
+            1154,
+            714,
+            566,
+            572,
+            537,
+            2952,
+            311,
+            1281,
+            279,
+            5871,
+            54613
+          ],
+          [
+            279,
+            4231,
+            315,
+            220,
+            17,
+            15,
+            1154,
+            714,
+            566,
+            572,
+            537,
+            2952,
+            311,
+            1281,
+            279,
+            5871,
+            54613
+          ],
+          [
+            279,
+            4231,
+            315,
+            220,
+            17,
+            15,
+            1154,
+            714,
+            566,
+            572,
+            537,
+            2952,
+            311,
+            1281,
+            279,
+            5871,
+            54613
+          ],
+          [
+            279,
+            4231,
+            315,
+            220,
+            17,
+            15,
+            1154,
+            714,
+            566,
+            572,
+            537,
+            2952,
+            311,
+            1281,
+            279,
+            5871,
+            54613
+          ]
+        ],
+        "first_token_ids": [
+          [
+            279
+          ],
+          [
+            279
+          ],
+          [
+            279
+          ],
+          [
+            279
+          ],
+          [
+            279
+          ],
+          [
+            279
+          ],
+          [
+            279
+          ],
+          [
+            279
+          ]
+        ],
+        "profile_ms": {},
+        "profile_host_range_ms": {},
+        "profile_opportunities": {},
+        "profile_counts": {},
+        "prefill_includes_kv_cast_and_ring": true,
+        "round": 0,
+        "profiled_wall_seconds": 22.071970988065004,
+        "ascend_profile_tag": "fp16-out17"
+      },
+      "core_ms": {
+        "MIX_AIC": 245.333452,
+        "AI_CORE": 218.75070799999997,
+        "AI_VECTOR_CORE": 299.09802399999995,
+        "AI_CPU": 16.744272000000002,
+        "MIX_AIV": 41.247564
+      },
+      "core_counts": {
+        "MIX_AIC": 448,
+        "AI_CORE": 3685,
+        "AI_VECTOR_CORE": 24143,
+        "AI_CPU": 28,
+        "MIX_AIV": 2257
+      },
+      "engine_ms": {
+        "AI_VECTOR_CORE": 299.098023999998,
+        "COMMUNICATION": 104.93689999999998,
+        "MIX_AIV": 41.247563999999905,
+        "AI_CORE": 218.75070800000063,
+        "AI_CPU": 16.744272,
+        "MIX_AIC": 245.33345200000008
+      },
+      "engine_counts": {
+        "AI_VECTOR_CORE": 24143,
+        "COMMUNICATION": 496,
+        "MIX_AIV": 2257,
+        "AI_CORE": 3685,
+        "AI_CPU": 28,
+        "MIX_AIC": 448
+      },
+      "op_ms": {
+        "_Z22PspkvFp32CubeAttentionIDhEvPhS0_S0_S0_S0_S0_jjjjjfN7AscendC6tiling11TCubeTilingES3_": 245.333452,
+        "MatMulV2": 162.41945199999998,
+        "Mul": 88.886944,
+        "BatchMatMulV2": 56.331256,
+        "MaskedFill": 34.75302,
+        "Exp": 29.346428,
+        "Sub": 25.182779999999998,
+        "Add": 19.479968,
+        "Pows": 17.563727999999998,
+        "batch_send_recvAicpuKernel": 16.744272000000002,
+        "ReduceSum": 15.440896,
+        "Transpose": 14.093152,
+        "ReduceMean": 13.108132,
+        "ReduceMax": 12.698536,
+        "Slice": 10.227504000000001,
+        "_Z18MergeF32CubeSplitsILb0EEvPhS0_S0_jjj": 6.399471999999999,
+        "ConcatD": 5.97166,
+        "Greater": 5.639712,
+        "_Z18MergeF32CubeSplitsILb1EEvPhS0_S0_jjj": 4.7205,
+        "AsStrided": 4.118336,
+        "Swish": 3.79114,
+        "_Z10CpCastTilePhS_jjjj": 3.759496,
+        "RealDiv": 2.8713640000000002,
+        "ViewCopy": 2.8343719999999997,
+        "Rsqrt": 2.76058,
+        "Neg": 2.489696,
+        "SelectV2": 2.174112,
+        "IsFinite": 2.158528,
+        "_Z25PspkvFp32CubeInitCountersPh": 2.0789239999999998,
+        "_Z10WriteF32KVIDhEvPhS0_S0_S0_S0_jjj": 1.72424,
+        "ZerosLike": 1.617796,
+        "Fill": 1.017196,
+        "Maximum": 0.968152,
+        "Tile": 0.8854120000000001,
+        "Cast": 0.876592,
+        "ArgMaxV2": 0.39638799999999996,
+        "GatherV2": 0.123104,
+        "Cos": 0.067108,
+        "Sin": 0.064136,
+        "BroadcastTo": 0.040184,
+        "Index": 0.01238,
+        "OnesLike": 0.00392
+      }
+    }
+  },
+  "decode_per_step": {
+    "stage_ms": 61.606671875,
+    "computing_ms": 25.170926249999884,
+    "communication_ms": 3.341287249999999,
+    "free_ms": 33.094427250000706,
+    "core_ms": {
+      "AI_CPU": -0.00818249999999976,
+      "MIX_AIV": 0.5698192500000001,
+      "AI_CORE": 3.7565287499999975,
+      "AI_VECTOR_CORE": 5.511237499999995,
+      "MIX_AIC": 15.33334075
+    },
+    "engine_ms": {
+      "COMMUNICATION": 3.3413047499999986,
+      "AI_CPU": -0.008182499999999981,
+      "MIX_AIV": 0.5698192499999943,
+      "AI_CORE": 3.7565287500000437,
+      "AI_VECTOR_CORE": 5.511237499999888,
+      "MIX_AIC": 15.333340750000005
+    },
+    "op_ms": {
+      "MaskedFill": 0.025940499999999922,
+      "Exp": 0.018287750000000047,
+      "Transpose": -0.008903500000000064,
+      "Swish": 0.11763475,
+      "ArgMaxV2": 0.023350499999999996,
+      "_Z10WriteF32KVIDhEvPhS0_S0_S0_S0_jjj": 0.107765,
+      "BroadcastTo": 0.0017827499999999998,
+      "Cast": 0.0027817500000000064,
+      "Greater": 0.02249899999999999,
+      "ConcatD": 0.26324575,
+      "Fill": 0.0035509999999999986,
+      "IsFinite": -0.012905749999999994,
+      "ReduceMean": 0.5694919999999999,
+      "Mul": 2.2133884999999998,
+      "_Z18MergeF32CubeSplitsILb1EEvPhS0_S0_jjj": 0.29503125,
+      "Sin": 0.0025447499999999997,
+      "Sub": 0.0021077499999997418,
+      "Add": 0.4995395,
+      "AsStrided": -0.0011997499999999994,
+      "_Z18MergeF32CubeSplitsILb0EEvPhS0_S0_jjj": 0.39996699999999996,
+      "ZerosLike": 0.00025825000000000153,
+      "RealDiv": -0.00017099999999997673,
+      "Index": 6.125e-05,
+      "Maximum": -0.01189624999999999,
+      "_Z25PspkvFp32CubeInitCountersPh": 0.12993274999999999,
+      "batch_send_recvAicpuKernel": -0.00818249999999976,
+      "SelectV2": 0.002180750000000009,
+      "_Z10CpCastTilePhS_jjjj": 0.0003190000000000137,
+      "Tile": -9.024999999999311e-05,
+      "OnesLike": 0.0,
+      "Cos": 0.0026680000000000002,
+      "GatherV2": 0.004009,
+      "ViewCopy": -0.005551500000000015,
+      "Slice": 0.30756325000000007,
+      "ReduceMax": -0.0006247499999999517,
+      "Pows": 0.8578087499999998,
+      "_Z22PspkvFp32CubeAttentionIDhEvPhS0_S0_S0_S0_S0_jjjjjfN7AscendC6tiling11TCubeTilingES3_": 15.33334075,
+      "MatMulV2": 3.7594734999999986,
+      "ReduceSum": 0.0009519999999999529,
+      "Neg": 0.10749,
+      "Rsqrt": 0.140247,
+      "BatchMatMulV2": -0.0029447500000001625
+    },
+    "stage_ms_unprofiled_ref": 57.87580645161291,
+    "profiler_overhead_ms": 3.730865423387094,
+    "free_ms_normalized": 29.363561826613612
+  },
+  "shares": {
+    "prefill": {
+      "computing": 87.29846269530069,
+      "communication": 11.183281600861479,
+      "free": 1.5145320524905486,
+      "cores": {
+        "AI_VECTOR_CORE": 45.837862084290705,
+        "AI_CORE": 34.47784026483259,
+        "MIX_AIV": 6.982760346177438,
+        "AI_CPU": 3.6674058261647677
+      },
+      "engines": {
+        "AI_VECTOR_CORE": 45.83786208429066,
+        "AI_CORE": 34.47784026483257,
+        "COMMUNICATION": 11.187041328205183,
+        "MIX_AIV": 6.982760346177438,
+        "AI_CPU": 3.6674058261647677
+      }
+    },
+    "prefill_plus_16": {
+      "computing": 55.63728570079866,
+      "communication": 7.256601582533138,
+      "free": 37.10489322345153,
+      "cores": {
+        "AI_VECTOR_CORE": 20.68670664555331,
+        "MIX_AIC": 16.96815339664342,
+        "AI_CORE": 15.12959418582816,
+        "MIX_AIV": 2.8528314727739073,
+        "AI_CPU": 1.158094721673428
+      },
+      "engines": {
+        "AI_VECTOR_CORE": 20.686706645553176,
+        "MIX_AIC": 16.968153396643423,
+        "AI_CORE": 15.129594185828207,
+        "COMMUNICATION": 7.257817479241398,
+        "MIX_AIV": 2.852831472773901,
+        "AI_CPU": 1.1580947216734279
+      }
+    },
+    "decode_per_step": {
+      "computing": 43.49127518602103,
+      "communication": 5.773202059471056,
+      "free": 50.73546897556068,
+      "cores": {
+        "MIX_AIC": 26.493524133991023,
+        "AI_VECTOR_CORE": 9.522523897110043,
+        "AI_CORE": 6.490671975587321,
+        "MIX_AIV": 0.9845551793328318,
+        "AI_CPU": -0.014138031937128585
+      }
+    }
+  },
+  "notes": {
+    "unprofiled_decode_step_ms": 57.87580645161291,
+    "profiler_overhead_ms": 3.730865423387094,
+    "engine_shares_can_exceed_100": "AI CPU / mixed kernels overlap other engines"
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "platform": "Linux-4.19.90-52.22.v2207.ky10.aarch64-aarch64-with-glibc2.35",
+  "python": "3.11.15 (main, May 13 2026, 07:56:17) [GCC 11.4.0]",
+  "executable": "/workspace/pspkv-native-build/.venv/bin/python",
+  "hardware": "Ascend 910B3, 64 GiB per device",
+  "cann": "9.0.0",
+  "packages": {
+    "torch": "2.10.0+cpu",
+    "torch-npu": "2.10.0",
+    "vllm": "0.20.2+empty",
+    "vllm-ascend": "0.20.2rc1"
+  },
+  "source_sha256": {
+    "csrc/attention/pspkv_decode/mixed_cube.asc": "ad1ef3b4f8652b1f6149f476e472eec55b4b2adc0c9f5d6b48e7a7bd932bd97c",
+    "csrc/attention/pspkv_decode/mixed_cube_worker.h": "574354e6e95b25cb0706a2e4d61ac0fccf385a665dedf3a82f4398940b3e793e",
+    "csrc/attention/pspkv_decode/mixed_cube_vector.h": "ef579eee218a667d39e3742e87c851da7c6f4045ac69e1b2e1a7257117e695b6",
+    "csrc/attention/pspkv_decode/mixed_kv.asc": "a65cc4ac6508364b811447ba3ff2a4cbaf342cb7a20c2b5598a2282d7d76ed23",
+    "csrc/attention/pspkv_decode/mixed_attention.asc": "60c518ad2f83da3ffe7c5ec1432e956688b3c8065207da5dec7b12b0f2248e35",
+    "csrc/attention/pspkv_decode/build.py": "d975a9c9040aedd96fe4de6ba162ae9de57c35c7c84c832577ccd980e1032984",
+    "csrc/attention/pspkv_decode/MIXED_CUBE.zh-CN.md": "54f4e25e8486cd9b7e4d7f41508819be6f59fa81f1e9d922c1a5549d37b81ef0",
+    "csrc/attention/pspkv_decode/MIXED_CUBE_REPORT.zh-CN.md": "cfe1b1c161e9cee4b314da8ae8865c8004bf498c52030c7465d7c55d16d11edc",
+    "vllm_ascend/ops/pspkv_mixed.py": "12298a7803510b002973219428e437389a6971d4aac0bff89406ccc5f728ebbb",
+    "vllm_ascend/attention/pspkv_mixed.py": "66f028076e043d458aa2e1b4639154578ba27dbd2dad79ff298d33919e910fc2",
+    "benchmarks/bench_pspkv_cube_graph.py": "4d088057c0700600b9707f66868613d4ddefecb7dc729c4616ef15c7b7f85d40",
+    "benchmarks/bench_pspkv_mixed_cube.py": "6d108058844e129747076d2e6218b3ac35f56e9bd8d80407ec59483a34fef422",
+    "benchmarks/bench_pspkv_mixed_cube_vllm.py": "b67dcc91a41f5f4f4ed127d28dc091448e7efab7eae9855ff56ab43a8547c29c",
+    "benchmarks/verify_pspkv_mixed_cube.py": "29868035daf3999c6eb0399a194c7d79b34d69de6f468f2ffb5bdf78686b0991",
+    "benchmarks/verify_pspkv_mixed.py": "88b8b76d6a5603884aa8b72823da39585d89e67a69229568076feb5ef2b958ae",
+    "benchmarks/run_pspkv_mixed_cube.sh": "928a31a0bf2a11ced665f80e8e6483dc9931fa2d741def753d0ac62ae3e9109f",
+    "benchmarks/run_pspkv_mixed_cube_matrix.sh": "8c122d504d0fcf565b0acd3c526aba175935b000f1481315fc386abd8a5f57bd",
+    "benchmarks/summarize_pspkv_mixed_cube.py": "e51344b43f31b56abab02aaef86249536589b3f6dd6cab8089f74098832d125d"
+  },
+  "library_sha256": {
+    "libpspkv-mmad.so": "db0e83f11bd56a48278ae5d26d33956c5efb7be4c82519f8f059c00fc2f5b0af",
+    "libpspkv-mixed-cube.so": "d6ab1b9d223e9509131cedab309218d7a56de456e3f649bd65f2dcee6de0a71e",
+    "libpspkv-meta.so": "5ad050a03c5c85c508bd09eb313501cfe90eb3352e85674a9e64af98bf87c8d8",
+    "libpspkv-mmad2.so": "1f37ab80f461c69d7a36f19b0bf3cc8f6ad147e6087a9217bb857188efa0bdf7",
+    "libpspkv-mmad-control.so": "54ddf4feaaaa14906042a74eee28c5617979770b538350c1f38cd9e2d96f5620",
+    "libpspkv-mixed-cube-scratch-fixed.so": "cf7772aa5ce6619cd8cae1e776baf5bb9bb1e922fa59e1c3a6338e5dd169202b",
+    "libpspkv-mixed-cube-sealer-fixed.so": "c92423c8b3f79e06b9965713da567dab3705461a443bd1b9c1f7058535db57b8",
+    "libpspkv-mixed-cube-deqscale-fixed.so": "81dd78bc9bc7e86b5dbc5e24b54a9e7625fd78d807e79fbab6e657d97980e270",
+    "libpspkv-mixed-cube-int8pv.so": "3dd1d4764f7a55d1ea44d01f96cc526f54aa8c8e3efe0a3f7d1440bd14bbaa1a",
+    "libpspkv-mixed-cube-int8pv-routing.so": "5bb41d4766c333e46a17857682f35806aa7341bccdc38f3094785ad2e6a73e65",
+    "libpspkv-mixed-cube-pair.so": "678ff6ece5077ae5301521d1e7ac5f36edf89466760612ac6ea64b1eb2adf5ad",
+    "libpspkv-mixed-cube-pair-fixed.so": "d6ab1b9d223e9509131cedab309218d7a56de456e3f649bd65f2dcee6de0a71e",
+    "libpspkv-mixed-cube-initial-invalid.so": "bc9e76ccdc705ea24a8dac939d58bd43bc59a76c69d655b9d7b575efd112912d"
+  },
+  "families": {
+    "matched-cube-g*": "archived libpspkv-mmad-control.so; physical NPU3",
+    "final-mixed-kernel-g*": "libpspkv-mixed-cube-deqscale-fixed.so; physical NPU2",
+    "final-model-*": "libpspkv-mixed-cube-deqscale-fixed.so; physical NPU3",
+    "pv-*": "libpspkv-mixed-cube-int8pv-routing.so; physical NPU2",
+    "pair-*": "libpspkv-mixed-cube-pair.so; dynamic residual scale; physical NPU3",
+    "fixed-pair-kernel-g2,fixed-profile-kernel": "libpspkv-mixed-cube-pair-fixed.so; fixed residual scale; physical NPU2/3",
+    "fixed-model-*": "libpspkv-mixed-cube-pair-fixed.so; B1 physical NPU3, B8 physical NPU2",
+    "fixed-quality-*": "libpspkv-mixed-cube-pair-fixed.so; physical NPU2",
+    "verify-pair-fixed-final": "576 checks; libpspkv-mixed-cube-pair-fixed.so",
+    "default-library": "libpspkv-mixed-cube.so is a copy of the tested pair-fixed library",
+    "initial-invalid": "libpspkv-mixed-cube-initial-invalid.so is retained only for audit; do not use"
+  },
+  "scope": "Source hashes are delivery state. Historical libraries and source snapshots are retained separately. Native model controls do not load any custom library."
+}

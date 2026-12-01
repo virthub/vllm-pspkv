@@ -1,0 +1,21 @@
+Traceback (most recent call last):
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/torch/_ops.py", line 1442, in load_library
+    ctypes.CDLL(path)
+  File "/usr/local/python3.11.15/lib/python3.11/ctypes/__init__.py", line 376, in __init__
+    self._handle = _dlopen(self._name, mode)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+OSError: /assets/libpspkv-ordered.so: cannot open shared object file: No such file or directory
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/plugin/benchmarks/bench_pspkv_cube_graph.py", line 302, in <module>
+    main()
+  File "/plugin/benchmarks/bench_pspkv_cube_graph.py", line 283, in main
+    api.load_decode_extension(args.library)
+  File "/plugin/vllm_ascend/ops/pspkv_decode.py", line 34, in load_decode_extension
+    torch.ops.load_library(str(library))
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/torch/_ops.py", line 1444, in load_library
+    raise OSError(f"Could not load this library: {path}") from e
+OSError: Could not load this library: /assets/libpspkv-ordered.so
+[ERROR] 2026-11-23-04:55:05 (PID:1, Device:0, RankID:-1) ERR99999 UNKNOWN applicaiton exception

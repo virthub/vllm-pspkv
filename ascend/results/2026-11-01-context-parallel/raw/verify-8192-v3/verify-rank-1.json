@@ -1,0 +1,38 @@
+{
+  "passed": true,
+  "rank": 1,
+  "world": 2,
+  "input": 8192,
+  "cases": [
+    {
+      "mode": "fp32",
+      "ring_max_abs_error": 1.2665987014770508e-07,
+      "decode_max_abs_error": 1.30385160446167e-07,
+      "kv_sent_bytes": 33554432,
+      "profile_ms": {
+        "kv_pack": 0.01600000075995922,
+        "prefill_tile_cast": 0.04422000019985717,
+        "prefill_fp32_attention": 321.9173206984997,
+        "kv_ring_communication": 2462.90185546875,
+        "decode_fused_cast_cube": 0.7444599866867065,
+        "decode_fp32_stats_allgather": 4.860919952392578,
+        "decode_native_global_softmax_merge": 0.007720000110566616
+      }
+    },
+    {
+      "mode": "fp16",
+      "ring_max_abs_error": 1.1920928955078125e-07,
+      "decode_max_abs_error": 1.0803341865539551e-07,
+      "kv_sent_bytes": 16777216,
+      "profile_ms": {
+        "kv_pack": 0.00015999999595806003,
+        "prefill_tile_cast": 37.024558963254094,
+        "prefill_fp32_attention": 1.6451999992132187,
+        "kv_ring_communication": 14.264080047607422,
+        "decode_fused_cast_cube": 0.16906000673770905,
+        "decode_fp32_stats_allgather": 0.257779985666275,
+        "decode_native_global_softmax_merge": 0.07727999985218048
+      }
+    }
+  ]
+}

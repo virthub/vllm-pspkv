@@ -1,0 +1,132 @@
+=== container CANN version ===
+Version=9.0.0
+version_dir=cann
+required_package_runtime_version="9.0"
+/usr/local/Ascend/cann-9.0.0
+=== driver version ===
+Version=25.3.rc1
+ascendhal_version=7.35.23
+aicpu_version=1.0
+tdt_version=1.0
+log_version=1.0
+prof_version=2.0
+dvppkernels_version=1.1
+tsfw_version=1.0
+UserName=HwHiAiUser
+UserGroup=HwHiAiUser
+Firmware_Install_Type=full
+Firmware_Install_Path_Param=/usr/local/Ascend
+Driver_Install_Type=full
+Driver_Install_Path_Param=/usr/local/Ascend
+Driver_Install_For_All=yes
+Driver_Install_Mode=normal
+=== HCCL/ASCEND/PYTORCH env ===
+ASCEND_AICPU_PATH=/usr/local/Ascend/cann-9.0.0
+ASCEND_DOCKER_RUNTIME=True
+ASCEND_HOME_PATH=/usr/local/Ascend/cann-9.0.0
+ASCEND_OPP_PATH=/usr/local/Ascend/cann-9.0.0/opp
+ASCEND_TOOLKIT_HOME=/usr/local/Ascend/cann-9.0.0
+ASCEND_TOOLKIT_LATEST_HOME=/usr/local/Ascend/ascend-toolkit/latest
+ASCEND_VISIBLE_DEVICES=1,6
+HCCL_BUFFSIZE=512
+HCCL_CONNECT_TIMEOUT=120
+HCCL_EXEC_TIMEOUT=300
+[launcher] start rank 0 (port 60901)
+[launcher] start rank 1 (port 60901)
+[rank 0] torch=2.10.0+cpu torch_npu=2.10.0 device=Ascend910B3 variant=buf512-16
+[rank 1] torch=2.10.0+cpu torch_npu=2.10.0 device=Ascend910B3 variant=buf512-16
+[rank 1] process group ready (world=2)
+[rank 1] == correctness ==
+[rank 0] process group ready (world=2)
+[rank 0] == correctness ==
+/bench/bench.py:167: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  pattern = (torch.arange(numel, device="npu", dtype=torch.float32) % 32) / 8.0
+/bench/bench.py:167: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  pattern = (torch.arange(numel, device="npu", dtype=torch.float32) % 32) / 8.0
+[rank 0]   0.6B  float32  bit_exact=True async_matches=True max_abs_diff=0
+[rank 1]   0.6B  float32  bit_exact=True async_matches=True max_abs_diff=0
+[rank 0]   0.6B  float16  bit_exact=True async_matches=True max_abs_diff=0
+[rank 1]   0.6B  float16  bit_exact=True async_matches=True max_abs_diff=0
+[rank 0]   4B    float32  bit_exact=True async_matches=True max_abs_diff=0
+[rank 1]   4B    float32  bit_exact=True async_matches=True max_abs_diff=0
+[rank 0]   4B    float16  bit_exact=True async_matches=True max_abs_diff=0
+[rank 1]   4B    float16  bit_exact=True async_matches=True max_abs_diff=0
+[rank 0] == all_gather_into_tensor decode payloads ==
+[rank 1] == all_gather_into_tensor decode payloads ==
+[rank 0]   0.6B /fp32 bytes= 73728 dev med=0.1584 p90=0.2264 mean=0.1723 ms | host med=0.1627 ms | 868x dev/call=0.1415 ms
+[rank 1]   0.6B /fp32 bytes= 73728 dev med=0.1435 p90=0.2134 mean=0.1605 ms | host med=0.1595 ms | 868x dev/call=0.1414 ms
+[rank 1]   0.6B /fp16 bytes= 36864 dev med=0.1662 p90=0.1939 mean=0.1701 ms | host med=0.1595 ms | 868x dev/call=0.1060 ms
+[rank 0]   0.6B /fp16 bytes= 36864 dev med=0.1495 p90=0.2012 mean=0.1610 ms | host med=0.1675 ms | 868x dev/call=0.1059 ms
+[rank 1]   4B   /fp32 bytes=147456 dev med=0.1687 p90=0.1830 mean=0.1704 ms | host med=0.1562 ms | 868x dev/call=0.1061 ms[rank 0]   4B   /fp32 bytes=147456 dev med=0.1482 p90=0.1624 mean=0.1495 ms | host med=0.1679 ms | 868x dev/call=0.1060 ms
+
+[rank 0]   4B   /fp16 bytes= 73728 dev med=0.1473 p90=0.2204 mean=0.3001 ms | host med=0.1652 ms | 868x dev/call=0.1109 ms
+[rank 0] == payload amplification (1..28 layers in one gather) ==
+[rank 1]   4B   /fp16 bytes= 73728 dev med=0.1651 p90=0.2136 mean=0.3113 ms | host med=0.1536 ms | 868x dev/call=0.1106 ms
+[rank 1] == payload amplification (1..28 layers in one gather) ==
+[rank 0]   0.6B layers= 1 bytes=    73728 dev med=0.1681 ms bw=0.44 GB/s
+[rank 1]   0.6B layers= 1 bytes=    73728 dev med=0.1534 ms bw=0.48 GB/s
+[rank 0]   0.6B layers= 2 bytes=   147456 dev med=0.1684 ms bw=0.88 GB/s
+[rank 1]   0.6B layers= 2 bytes=   147456 dev med=0.1516 ms bw=0.97 GB/s
+[rank 0]   0.6B layers= 4 bytes=   294912 dev med=0.1726 ms bw=1.71 GB/s
+[rank 1]   0.6B layers= 4 bytes=   294912 dev med=0.1550 ms bw=1.90 GB/s
+[rank 0]   0.6B layers= 7 bytes=   516096 dev med=0.1726 ms bw=2.99 GB/s
+[rank 1]   0.6B layers= 7 bytes=   516096 dev med=0.1535 ms bw=3.36 GB/s
+[rank 0]   0.6B layers=14 bytes=  1032192 dev med=0.1735 ms bw=5.95 GB/s
+[rank 1]   0.6B layers=14 bytes=  1032192 dev med=0.1709 ms bw=6.04 GB/s
+[rank 0]   0.6B layers=28 bytes=  2064384 dev med=0.1704 ms bw=12.11 GB/s
+[rank 0]   fit 0.6B: t[ms] = 0.1703 + n / 1189.33 GB/s
+[rank 1]   0.6B layers=28 bytes=  2064384 dev med=0.1704 ms bw=12.12 GB/s
+[rank 1]   fit 0.6B: t[ms] = 0.1520 + n / 96.58 GB/s
+[rank 0]   4B   layers= 1 bytes=   147456 dev med=0.1697 ms bw=0.87 GB/s
+[rank 1]   4B   layers= 1 bytes=   147456 dev med=0.1507 ms bw=0.98 GB/s
+[rank 0]   4B   layers= 2 bytes=   294912 dev med=0.1671 ms bw=1.76 GB/s
+[rank 1]   4B   layers= 2 bytes=   294912 dev med=0.1493 ms bw=1.97 GB/s
+[rank 0]   4B   layers= 4 bytes=   589824 dev med=0.1652 ms bw=3.57 GB/s
+[rank 1]   4B   layers= 4 bytes=   589824 dev med=0.1537 ms bw=3.84 GB/s
+[rank 0]   4B   layers= 7 bytes=  1032192 dev med=0.1680 ms bw=6.14 GB/s
+[rank 1]   4B   layers= 7 bytes=  1032192 dev med=0.1670 ms bw=6.18 GB/s
+[rank 0]   4B   layers=14 bytes=  2064384 dev med=0.1691 ms bw=12.21 GB/s
+[rank 1]   4B   layers=14 bytes=  2064384 dev med=0.1692 ms bw=12.20 GB/s
+[rank 0]   4B   layers=28 bytes=  4128768 dev med=0.2385 ms bw=17.31 GB/s
+[rank 0]   fit 4B: t[ms] = 0.1561 + n / 58.50 GB/s
+[rank 0] == P2P ring isend/irecv (fp16, both directions) ==
+[rank 1]   4B   layers=28 bytes=  4128768 dev med=0.2386 ms bw=17.31 GB/s
+[rank 1]   fit 4B: t[ms] = 0.1416 + n / 46.23 GB/s
+[rank 1] == P2P ring isend/irecv (fp16, both directions) ==
+[rank 0]   2 MiB one-way: dev med=0.2182 p90=0.3622 ms host med=0.2635 ms bw(uni)=9.61 GB/s
+[rank 1]   2 MiB one-way: dev med=0.2185 p90=0.3613 ms host med=0.2449 ms bw(uni)=9.60 GB/s
+[rank 0]   4 MiB one-way: dev med=0.2643 p90=0.2875 ms host med=0.2638 ms bw(uni)=15.87 GB/s
+[rank 1]   4 MiB one-way: dev med=0.2645 p90=0.2882 ms host med=0.2469 ms bw(uni)=15.86 GB/s
+[rank 0]   8 MiB one-way: dev med=0.4513 p90=0.4517 ms host med=0.2642 ms bw(uni)=18.59 GB/s
+[rank 1]   8 MiB one-way: dev med=0.4514 p90=0.4521 ms host med=0.2458 ms bw(uni)=18.58 GB/s
+[rank 1]   ring payload matches peer ramp: True
+[rank 0]   ring payload matches peer ramp: True
+[rank 1] == async overlap: all_gather(async_op=True) + matmul ==
+[rank 0] == async overlap: all_gather(async_op=True) + matmul ==
+[rank 0]   matmul chosen n=4096 k=4096 median=0.5144 ms; all_gather median=0.1631 ms
+[rank 1]   matmul chosen n=4096 k=4096 median=0.5017 ms; all_gather median=0.1589 ms
+[rank 0]   sum(comm+mm)=0.6775 ms | sequential=0.5589 | overlap same-stream=0.5995 | overlap sep-stream=0.5956 | efficiency same=47.84% sep=50.26%
+[rank 1]   sum(comm+mm)=0.6607 ms | sequential=0.5642 | overlap same-stream=0.6000 | overlap sep-stream=0.6116 | efficiency same=38.17% sep=30.86%
+[rank 0]   async enqueue host=0.0542 ms, wait host=0.0058 ms, pipelined 100 iters dev/iter=0.5173 ms
+[rank 1]   async enqueue host=0.0535 ms, wait host=0.0060 ms, pipelined 100 iters dev/iter=0.5273 ms
+[rank 0] wrote /results/rank-0.json
+[rank 1] wrote /results/rank-1.json
+[launcher] wrote /results/summary.json
+[launcher] torch=2.10.0+cpu torch_npu=2.10.0 device=Ascend910B3 variant=buf512-16 correctness=True
+[launcher] rank 0 all_gather 0.6B/fp32  bytes= 73728 dev_med=0.1584 ms host_med=0.1627 ms 868/call=0.1415 ms
+[launcher] rank 0 all_gather 0.6B/fp16  bytes= 36864 dev_med=0.1495 ms host_med=0.1675 ms 868/call=0.1059 ms
+[launcher] rank 0 all_gather 4B/fp32    bytes=147456 dev_med=0.1482 ms host_med=0.1679 ms 868/call=0.1060 ms
+[launcher] rank 0 all_gather 4B/fp16    bytes= 73728 dev_med=0.1473 ms host_med=0.1652 ms 868/call=0.1109 ms
+[launcher] rank 0 ring 2MiB dev_med=0.2182 ms bw(uni)=9.61 GB/s
+[launcher] rank 0 ring 4MiB dev_med=0.2643 ms bw(uni)=15.87 GB/s
+[launcher] rank 0 ring 8MiB dev_med=0.4513 ms bw(uni)=18.59 GB/s
+[launcher] rank 0 overlap: comm=0.1631 ms mm=0.5144 ms sum=0.6775 ms seq=0.5589 ms overlap_same=0.5995 ms overlap_sep=0.5956 ms
+[launcher] rank 1 all_gather 0.6B/fp32  bytes= 73728 dev_med=0.1435 ms host_med=0.1595 ms 868/call=0.1414 ms
+[launcher] rank 1 all_gather 0.6B/fp16  bytes= 36864 dev_med=0.1662 ms host_med=0.1595 ms 868/call=0.1060 ms
+[launcher] rank 1 all_gather 4B/fp32    bytes=147456 dev_med=0.1687 ms host_med=0.1562 ms 868/call=0.1061 ms
+[launcher] rank 1 all_gather 4B/fp16    bytes= 73728 dev_med=0.1651 ms host_med=0.1536 ms 868/call=0.1106 ms
+[launcher] rank 1 ring 2MiB dev_med=0.2185 ms bw(uni)=9.60 GB/s
+[launcher] rank 1 ring 4MiB dev_med=0.2645 ms bw(uni)=15.86 GB/s
+[launcher] rank 1 ring 8MiB dev_med=0.4514 ms bw(uni)=18.58 GB/s
+[launcher] rank 1 overlap: comm=0.1589 ms mm=0.5017 ms sum=0.6607 ms seq=0.5642 ms overlap_same=0.6000 ms overlap_sep=0.6116 ms
+[launcher] done

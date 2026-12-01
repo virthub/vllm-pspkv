@@ -1,0 +1,442 @@
+{
+  "complete": true,
+  "startup": {
+    "python_imports_complete_ns": 1793935434771719198,
+    "hccl_ready_ns": 1793935438600405355,
+    "model_loaded_ns": 1793935443182436055,
+    "warmup_complete_ns": 1793935459086220321
+  },
+  "rank": 1,
+  "world_size": 2,
+  "compute_dtype": "float32",
+  "allow_hf32": false,
+  "model": "/root/.cache/modelscope/hub/models/Qwen/Qwen3-4B-Instruct-2507",
+  "prompt_sha256": "9b0c4abc73eb0d26f4be86cc744c9d5a96f42b18944c2a614a923942d26e33fd",
+  "arguments": {
+    "model": "/root/.cache/modelscope/hub/models/Qwen/Qwen3-4B-Instruct-2507",
+    "library": "/cpassets/libcp-fp32-cube-v2.so",
+    "text": "/run32/text.txt",
+    "input": 8192,
+    "outputs": 16,
+    "batch": 8,
+    "modes": "fp16",
+    "rounds": 2,
+    "query_tile": 256,
+    "kv_tile": 4096,
+    "splits": 4,
+    "profile": false,
+    "profile_level": "all",
+    "profile_stride": 1,
+    "fused_cast": true,
+    "cache_lengths": true,
+    "fused_writer": true,
+    "ring_overlap": false,
+    "stats_fp16": false,
+    "reuse_buffers": false,
+    "writer_library": "/cpassets/libcp-writer.so",
+    "cast_library": "/cpassets/libcp-cast.so",
+    "warmup_input": 8192,
+    "reference": false,
+    "progress_every": 16,
+    "output_dir": "/results"
+  },
+  "library_sha256": "174a17aa6ba2a45e85296ce6594d178b2612e2dbf4b542dd97bbec225d25dab2",
+  "cast_library_sha256": "52d5e25ceb1661e5676dc5d22c1f9b8a3c36b3a29e4e01ebb16a24e7a1361305",
+  "writer_library_sha256": "818a3c1f84d55e207f01c606b4714bfd4c7402f328de9b16a1b967d0c56c1b82",
+  "cases": [
+    {
+      "mode": "fp16",
+      "rank": 1,
+      "world_size": 2,
+      "input_tokens": 8192,
+      "output_tokens": 16,
+      "batch": 8,
+      "ttft_seconds": 14.887938175350428,
+      "prefill_seconds": 14.886176876723766,
+      "decode_seconds": 1.021015577018261,
+      "total_seconds": 15.908953752368689,
+      "kv_sent_bytes": 4831838208,
+      "kv_received_bytes": 4831838208,
+      "collective_tensor_bytes": 79626240,
+      "local_kv_bytes": 4982833152,
+      "token_ids": [
+        [
+          715,
+          330,
+          43630,
+          1446,
+          330,
+          572,
+          5880,
+          438,
+          279,
+          2086,
+          3175,
+          504,
+          11778,
+          2157,
+          5379,
+          304
+        ],
+        [
+          715,
+          330,
+          43630,
+          1446,
+          330,
+          572,
+          5880,
+          438,
+          279,
+          2086,
+          3175,
+          504,
+          11778,
+          2157,
+          5379,
+          304
+        ],
+        [
+          715,
+          330,
+          43630,
+          1446,
+          330,
+          572,
+          5880,
+          438,
+          279,
+          2086,
+          3175,
+          504,
+          11778,
+          2157,
+          5379,
+          304
+        ],
+        [
+          715,
+          330,
+          43630,
+          1446,
+          330,
+          572,
+          5880,
+          438,
+          279,
+          2086,
+          3175,
+          504,
+          11778,
+          2157,
+          5379,
+          304
+        ],
+        [
+          715,
+          330,
+          43630,
+          1446,
+          330,
+          572,
+          5880,
+          438,
+          279,
+          2086,
+          3175,
+          504,
+          11778,
+          2157,
+          5379,
+          304
+        ],
+        [
+          715,
+          330,
+          43630,
+          1446,
+          330,
+          572,
+          5880,
+          438,
+          279,
+          2086,
+          3175,
+          504,
+          11778,
+          2157,
+          5379,
+          304
+        ],
+        [
+          715,
+          330,
+          43630,
+          1446,
+          330,
+          572,
+          5880,
+          438,
+          279,
+          2086,
+          3175,
+          504,
+          11778,
+          2157,
+          5379,
+          304
+        ],
+        [
+          715,
+          330,
+          43630,
+          1446,
+          330,
+          572,
+          5880,
+          438,
+          279,
+          2086,
+          3175,
+          504,
+          11778,
+          2157,
+          5379,
+          304
+        ]
+      ],
+      "first_token_ids": [
+        [
+          715
+        ],
+        [
+          715
+        ],
+        [
+          715
+        ],
+        [
+          715
+        ],
+        [
+          715
+        ],
+        [
+          715
+        ],
+        [
+          715
+        ],
+        [
+          715
+        ]
+      ],
+      "profile_ms": {},
+      "profile_host_range_ms": {},
+      "profile_opportunities": {},
+      "profile_counts": {},
+      "prefill_includes_kv_cast_and_ring": true,
+      "round": 0
+    },
+    {
+      "mode": "fp16",
+      "rank": 1,
+      "world_size": 2,
+      "input_tokens": 8192,
+      "output_tokens": 16,
+      "batch": 8,
+      "ttft_seconds": 14.887678246945143,
+      "prefill_seconds": 14.886211827397346,
+      "decode_seconds": 1.057160597294569,
+      "total_seconds": 15.944838844239712,
+      "kv_sent_bytes": 4831838208,
+      "kv_received_bytes": 4831838208,
+      "collective_tensor_bytes": 79626240,
+      "local_kv_bytes": 4982833152,
+      "token_ids": [
+        [
+          715,
+          330,
+          43630,
+          1446,
+          330,
+          572,
+          5880,
+          438,
+          279,
+          2086,
+          3175,
+          504,
+          11778,
+          2157,
+          5379,
+          304
+        ],
+        [
+          715,
+          330,
+          43630,
+          1446,
+          330,
+          572,
+          5880,
+          438,
+          279,
+          2086,
+          3175,
+          504,
+          11778,
+          2157,
+          5379,
+          304
+        ],
+        [
+          715,
+          330,
+          43630,
+          1446,
+          330,
+          572,
+          5880,
+          438,
+          279,
+          2086,
+          3175,
+          504,
+          11778,
+          2157,
+          5379,
+          304
+        ],
+        [
+          715,
+          330,
+          43630,
+          1446,
+          330,
+          572,
+          5880,
+          438,
+          279,
+          2086,
+          3175,
+          504,
+          11778,
+          2157,
+          5379,
+          304
+        ],
+        [
+          715,
+          330,
+          43630,
+          1446,
+          330,
+          572,
+          5880,
+          438,
+          279,
+          2086,
+          3175,
+          504,
+          11778,
+          2157,
+          5379,
+          304
+        ],
+        [
+          715,
+          330,
+          43630,
+          1446,
+          330,
+          572,
+          5880,
+          438,
+          279,
+          2086,
+          3175,
+          504,
+          11778,
+          2157,
+          5379,
+          304
+        ],
+        [
+          715,
+          330,
+          43630,
+          1446,
+          330,
+          572,
+          5880,
+          438,
+          279,
+          2086,
+          3175,
+          504,
+          11778,
+          2157,
+          5379,
+          304
+        ],
+        [
+          715,
+          330,
+          43630,
+          1446,
+          330,
+          572,
+          5880,
+          438,
+          279,
+          2086,
+          3175,
+          504,
+          11778,
+          2157,
+          5379,
+          304
+        ]
+      ],
+      "first_token_ids": [
+        [
+          715
+        ],
+        [
+          715
+        ],
+        [
+          715
+        ],
+        [
+          715
+        ],
+        [
+          715
+        ],
+        [
+          715
+        ],
+        [
+          715
+        ],
+        [
+          715
+        ]
+      ],
+      "profile_ms": {},
+      "profile_host_range_ms": {},
+      "profile_opportunities": {},
+      "profile_counts": {},
+      "prefill_includes_kv_cast_and_ring": true,
+      "round": 1
+    }
+  ],
+  "timing_scope": "request excludes startup/model loading; worker main wall excludes Python imports",
+  "caveats": [
+    "prefill: bounded FP32 GM Cast tiles; decode: native fused Cast/Cube",
+    "no ring communication/compute overlap yet"
+  ],
+  "worker_main_wall_seconds": 56.18612588196993
+}

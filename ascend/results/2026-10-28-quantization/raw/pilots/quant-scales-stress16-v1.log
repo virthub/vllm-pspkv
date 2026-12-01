@@ -1,0 +1,20 @@
+can not use command: npu-smi info
+/quant/check_quant_scales_npu.py:129: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  output = torch.empty_like(query)
+{'code': 1, 'group': 128, 'independent': False, 'decode_steps': 259, 'scale_growths': 64, 'byte_exact': True, 'padded_row_isolation': True}
+{'code': 1, 'group': 128, 'independent': True, 'decode_steps': 259, 'scale_growths': 64, 'byte_exact': True, 'padded_row_isolation': True}
+Traceback (most recent call last):
+  File "/quant/check_quant_scales_npu.py", line 307, in <module>
+    main()
+  File "/quant/check_quant_scales_npu.py", line 281, in main
+    check()
+  File "/quant/check_quant_scales_npu.py", line 176, in check
+    torch.testing.assert_close(
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/torch/testing/_comparison.py", line 1600, in assert_close
+    raise error_metas[0].to_error(msg)
+AssertionError: Tensor-likes are not close!
+
+Mismatched elements: 4 / 7168 (0.1%)
+Greatest absolute difference: 0.3125 at index (1, 22, 52) (up to 0.02 allowed)
+Greatest relative difference: 0.11328125 at index (0, 23, 3) (up to 0.02 allowed)
+[ERROR] 2026-10-28-07:57:53 (PID:364, Device:0, RankID:-1) ERR99999 UNKNOWN applicaiton exception

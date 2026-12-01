@@ -1,0 +1,194 @@
+[rank 1] torch=2.10.0+cpu torch_npu=2.10.0 device=Ascend910B3 variant=algo-ring-16
+[rank 1] process group ready (world=2)
+[rank 1] == correctness ==
+/bench/bench.py:167: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  pattern = (torch.arange(numel, device="npu", dtype=torch.float32) % 32) / 8.0
+Traceback (most recent call last):
+  File "/bench/bench.py", line 606, in main
+    results[name] = fn(world, rank)
+                    ^^^^^^^^^^^^^^^
+  File "/bench/bench.py", line 170, in test_correctness
+    dist.all_gather_into_tensor(out.flatten(0, 1), mine)
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/torch/distributed/c10d_logger.py", line 83, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/torch/distributed/distributed_c10d.py", line 4125, in all_gather_into_tensor
+    work = group._allgather_base(output_tensor, input_tensor, opts)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: [1] is setting up HCCL communicator and retrieving hcclUniqueId from [0] via c10d key-value store by key '0', but store->get('0') got error: Failed to recv, got 0 bytes. Connection was likely closed. Did the remote server shutdown or crash?
+Exception raised from recvBytes at /pytorch/torch/csrc/distributed/c10d/Utils.hpp:682 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0xc8 (0xfffe56605978 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libc10.so)
+frame #1: <unknown function> + 0x65dee84 (0xfffe5c8aee84 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #2: c10d::TCPStore::doWait(c10::ArrayRef<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::chrono::duration<long, std::ratio<1l, 1000l> >) + 0x1fc (0xfffe5c8b16dc in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #3: c10d::TCPStore::doGet(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) + 0x28 (0xfffe5c8b1d68 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #4: c10d::TCPStore::get(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) + 0xe8 (0xfffe5c8b1ed8 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #5: c10d::PrefixStore::get(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) + 0x324 (0xfffe5c8508b4 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #6: c10d_npu::ProcessGroupHCCL::broadcastMasterID(HcclRootInfoDef*, bool, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, int) + 0x250 (0xfffe49985000 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #7: c10d_npu::ProcessGroupHCCL::createHCCLCommOrigin(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::vector<c10::Device, std::allocator<c10::Device> > const&, c10d_npu::HcclCommType, HcclCommConfigDef*, std::vector<std::shared_ptr<c10d_npu::HCCLComm>, std::allocator<std::shared_ptr<c10d_npu::HCCLComm> > >&, std::vector<c10_npu::NPUStream, std::allocator<c10_npu::NPUStream> >&, int) + 0xac (0xfffe499855ec in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #8: c10d_npu::ProcessGroupHCCL::createHCCLComm(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::vector<c10::Device, std::allocator<c10::Device> > const&, c10d_npu::HcclCommType, HcclCommConfigDef*, int) + 0xbc4 (0xfffe49987fe8 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #9: <unknown function> + 0x3939c64 (0xfffe499c9c64 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #10: c10d_npu::ProcessGroupHCCL::_allgather_base(at::Tensor&, at::Tensor&, c10d::AllgatherOptions const&) + 0x1bc (0xfffe499cb4ac in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #11: <unknown function> + 0x6576fe0 (0xfffe5c846fe0 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #12: <unknown function> + 0x657b9e4 (0xfffe5c84b9e4 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #13: <unknown function> + 0xa5e0f4 (0xfffe46aee0f4 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #14: <unknown function> + 0x659b350 (0xfffe5c86b350 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #15: <unknown function> + 0x11a0618 (0xfffe61b70618 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_python.so)
+frame #16: <unknown function> + 0x5c7064 (0xfffe60f97064 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_python.so)
+<omitting python frames>
+frame #28: <unknown function> + 0x27400 (0xfffe62e27400 in /lib/aarch64-linux-gnu/libc.so.6)
+frame #29: __libc_start_main + 0x98 (0xfffe62e274d8 in /lib/aarch64-linux-gnu/libc.so.6)
+frame #30: _start + 0x30 (0xaaadd05a08b0 in /usr/local/python3.11.15/bin/python)
+. This may indicate a possible application crash on rank 0 or a network set up issue.
+[ERROR] 2026-11-06-03:32:51 (PID:86, Device:1, RankID:1) ERR02005 DIST internal error
+[rank 1] == all_gather_into_tensor decode payloads ==
+Traceback (most recent call last):
+  File "/bench/bench.py", line 606, in main
+    results[name] = fn(world, rank)
+                    ^^^^^^^^^^^^^^^
+  File "/bench/bench.py", line 220, in test_payloads
+    dev, host = run_per_call(fn, warmup=200, iters=500)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/bench/bench.py", line 90, in run_per_call
+    fn()
+  File "/bench/bench.py", line 133, in fn
+    dist.all_gather_into_tensor(out2d, inp)
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/torch/distributed/c10d_logger.py", line 83, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/torch/distributed/distributed_c10d.py", line 4125, in all_gather_into_tensor
+    work = group._allgather_base(output_tensor, input_tensor, opts)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: [1] is setting up HCCL communicator and retrieving hcclUniqueId from [0] via c10d key-value store by key '1', but store->get('1') got error: Failed to recv, got 0 bytes. Connection was likely closed. Did the remote server shutdown or crash?
+Exception raised from recvBytes at /pytorch/torch/csrc/distributed/c10d/Utils.hpp:682 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0xc8 (0xfffe56605978 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libc10.so)
+frame #1: <unknown function> + 0x65dee84 (0xfffe5c8aee84 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #2: c10d::TCPStore::doWait(c10::ArrayRef<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::chrono::duration<long, std::ratio<1l, 1000l> >) + 0x1fc (0xfffe5c8b16dc in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #3: c10d::TCPStore::doGet(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) + 0x28 (0xfffe5c8b1d68 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #4: c10d::TCPStore::get(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) + 0xe8 (0xfffe5c8b1ed8 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #5: c10d::PrefixStore::get(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) + 0x324 (0xfffe5c8508b4 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #6: c10d_npu::ProcessGroupHCCL::broadcastMasterID(HcclRootInfoDef*, bool, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, int) + 0x250 (0xfffe49985000 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #7: c10d_npu::ProcessGroupHCCL::createHCCLCommOrigin(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::vector<c10::Device, std::allocator<c10::Device> > const&, c10d_npu::HcclCommType, HcclCommConfigDef*, std::vector<std::shared_ptr<c10d_npu::HCCLComm>, std::allocator<std::shared_ptr<c10d_npu::HCCLComm> > >&, std::vector<c10_npu::NPUStream, std::allocator<c10_npu::NPUStream> >&, int) + 0xac (0xfffe499855ec in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #8: c10d_npu::ProcessGroupHCCL::createHCCLComm(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::vector<c10::Device, std::allocator<c10::Device> > const&, c10d_npu::HcclCommType, HcclCommConfigDef*, int) + 0xbc4 (0xfffe49987fe8 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #9: <unknown function> + 0x3939c64 (0xfffe499c9c64 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #10: c10d_npu::ProcessGroupHCCL::_allgather_base(at::Tensor&, at::Tensor&, c10d::AllgatherOptions const&) + 0x1bc (0xfffe499cb4ac in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #11: <unknown function> + 0x6576fe0 (0xfffe5c846fe0 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #12: <unknown function> + 0x657b9e4 (0xfffe5c84b9e4 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #13: <unknown function> + 0xa5e0f4 (0xfffe46aee0f4 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #14: <unknown function> + 0x659b350 (0xfffe5c86b350 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #15: <unknown function> + 0x11a0618 (0xfffe61b70618 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_python.so)
+frame #16: <unknown function> + 0x5c7064 (0xfffe60f97064 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_python.so)
+<omitting python frames>
+frame #28: <unknown function> + 0x27400 (0xfffe62e27400 in /lib/aarch64-linux-gnu/libc.so.6)
+frame #29: __libc_start_main + 0x98 (0xfffe62e274d8 in /lib/aarch64-linux-gnu/libc.so.6)
+frame #30: _start + 0x30 (0xaaadd05a08b0 in /usr/local/python3.11.15/bin/python)
+. This may indicate a possible application crash on rank 0 or a network set up issue.
+[ERROR] 2026-11-06-03:32:51 (PID:86, Device:1, RankID:1) ERR02005 DIST internal error
+[rank 1] == payload amplification (1..28 layers in one gather) ==
+Traceback (most recent call last):
+  File "/bench/bench.py", line 606, in main
+    results[name] = fn(world, rank)
+                    ^^^^^^^^^^^^^^^
+  File "/bench/bench.py", line 258, in test_amplification
+    dev, host = run_per_call(fn, warmup=50, iters=200)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/bench/bench.py", line 90, in run_per_call
+    fn()
+  File "/bench/bench.py", line 133, in fn
+    dist.all_gather_into_tensor(out2d, inp)
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/torch/distributed/c10d_logger.py", line 83, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/torch/distributed/distributed_c10d.py", line 4125, in all_gather_into_tensor
+    work = group._allgather_base(output_tensor, input_tensor, opts)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: [1] is setting up HCCL communicator and retrieving hcclUniqueId from [0] via c10d key-value store by key '2', but store->get('2') got error: Broken pipe
+Exception raised from sendBytes at /pytorch/torch/csrc/distributed/c10d/Utils.hpp:653 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0xc8 (0xfffe56605978 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libc10.so)
+frame #1: <unknown function> + 0x65de17c (0xfffe5c8ae17c in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #2: <unknown function> + 0x65e01b4 (0xfffe5c8b01b4 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #3: <unknown function> + 0x65e0318 (0xfffe5c8b0318 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #4: c10d::TCPStore::doWait(c10::ArrayRef<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::chrono::duration<long, std::ratio<1l, 1000l> >) + 0xa8 (0xfffe5c8b1588 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #5: c10d::TCPStore::doGet(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) + 0x28 (0xfffe5c8b1d68 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #6: c10d::TCPStore::get(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) + 0xe8 (0xfffe5c8b1ed8 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #7: c10d::PrefixStore::get(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) + 0x324 (0xfffe5c8508b4 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #8: c10d_npu::ProcessGroupHCCL::broadcastMasterID(HcclRootInfoDef*, bool, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, int) + 0x250 (0xfffe49985000 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #9: c10d_npu::ProcessGroupHCCL::createHCCLCommOrigin(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::vector<c10::Device, std::allocator<c10::Device> > const&, c10d_npu::HcclCommType, HcclCommConfigDef*, std::vector<std::shared_ptr<c10d_npu::HCCLComm>, std::allocator<std::shared_ptr<c10d_npu::HCCLComm> > >&, std::vector<c10_npu::NPUStream, std::allocator<c10_npu::NPUStream> >&, int) + 0xac (0xfffe499855ec in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #10: c10d_npu::ProcessGroupHCCL::createHCCLComm(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::vector<c10::Device, std::allocator<c10::Device> > const&, c10d_npu::HcclCommType, HcclCommConfigDef*, int) + 0xbc4 (0xfffe49987fe8 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #11: <unknown function> + 0x3939c64 (0xfffe499c9c64 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #12: c10d_npu::ProcessGroupHCCL::_allgather_base(at::Tensor&, at::Tensor&, c10d::AllgatherOptions const&) + 0x1bc (0xfffe499cb4ac in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #13: <unknown function> + 0x6576fe0 (0xfffe5c846fe0 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #14: <unknown function> + 0x657b9e4 (0xfffe5c84b9e4 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #15: <unknown function> + 0xa5e0f4 (0xfffe46aee0f4 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #16: <unknown function> + 0x659b350 (0xfffe5c86b350 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #17: <unknown function> + 0x11a0618 (0xfffe61b70618 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_python.so)
+frame #18: <unknown function> + 0x5c7064 (0xfffe60f97064 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_python.so)
+<omitting python frames>
+frame #30: <unknown function> + 0x27400 (0xfffe62e27400 in /lib/aarch64-linux-gnu/libc.so.6)
+frame #31: __libc_start_main + 0x98 (0xfffe62e274d8 in /lib/aarch64-linux-gnu/libc.so.6)
+frame #32: _start + 0x30 (0xaaadd05a08b0 in /usr/local/python3.11.15/bin/python)
+. This may indicate a possible application crash on rank 0 or a network set up issue.
+[ERROR] 2026-11-06-03:32:51 (PID:86, Device:1, RankID:1) ERR02005 DIST internal error
+[rank 1] == P2P ring isend/irecv (fp16, both directions) ==
+Traceback (most recent call last):
+  File "/bench/bench.py", line 606, in main
+    results[name] = fn(world, rank)
+                    ^^^^^^^^^^^^^^^
+  File "/bench/bench.py", line 333, in test_ring
+    dev, host = run_per_call(fn, warmup=30, iters=200)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/bench/bench.py", line 90, in run_per_call
+    fn()
+  File "/bench/bench.py", line 314, in fn
+    requests = dist.batch_isend_irecv(
+               ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/distributed/distributed_c10d.py", line 77, in _batch_isend_irecv
+    p2p_op.op(p2p_op.tensor, group=p2p_op.group, tag=p2p_op.tag, **peer_kwarg(p2p_op))
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/torch/distributed/distributed_c10d.py", line 2491, in isend
+    return group.send([tensor], group_dst, tag)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: [1] is setting up HCCL communicator and retrieving hcclUniqueId from [0] via c10d key-value store by key '3', but store->get('3') got error: Broken pipe
+Exception raised from sendBytes at /pytorch/torch/csrc/distributed/c10d/Utils.hpp:653 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0xc8 (0xfffe56605978 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libc10.so)
+frame #1: <unknown function> + 0x65de17c (0xfffe5c8ae17c in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #2: <unknown function> + 0x65e01b4 (0xfffe5c8b01b4 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #3: <unknown function> + 0x65e0318 (0xfffe5c8b0318 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #4: c10d::TCPStore::doWait(c10::ArrayRef<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::chrono::duration<long, std::ratio<1l, 1000l> >) + 0xa8 (0xfffe5c8b1588 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #5: c10d::TCPStore::doGet(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) + 0x28 (0xfffe5c8b1d68 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #6: c10d::TCPStore::get(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) + 0xe8 (0xfffe5c8b1ed8 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #7: c10d::PrefixStore::get(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) + 0x324 (0xfffe5c8508b4 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #8: c10d_npu::ProcessGroupHCCL::broadcastMasterID(HcclRootInfoDef*, bool, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, int) + 0x250 (0xfffe49985000 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #9: c10d_npu::ProcessGroupHCCL::createHCCLCommOrigin(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::vector<c10::Device, std::allocator<c10::Device> > const&, c10d_npu::HcclCommType, HcclCommConfigDef*, std::vector<std::shared_ptr<c10d_npu::HCCLComm>, std::allocator<std::shared_ptr<c10d_npu::HCCLComm> > >&, std::vector<c10_npu::NPUStream, std::allocator<c10_npu::NPUStream> >&, int) + 0xac (0xfffe499855ec in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #10: c10d_npu::ProcessGroupHCCL::createHCCLComm(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::vector<c10::Device, std::allocator<c10::Device> > const&, c10d_npu::HcclCommType, HcclCommConfigDef*, int) + 0xbc4 (0xfffe49987fe8 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #11: <unknown function> + 0x39356a8 (0xfffe499c56a8 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #12: c10d_npu::ProcessGroupHCCL::send(std::vector<at::Tensor, std::allocator<at::Tensor> >&, int, int) + 0x74 (0xfffe499c6eb8 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #13: <unknown function> + 0x65798b8 (0xfffe5c8498b8 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #14: <unknown function> + 0x657b760 (0xfffe5c84b760 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #15: <unknown function> + 0xa5e0f4 (0xfffe46aee0f4 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #16: <unknown function> + 0x658ecc8 (0xfffe5c85ecc8 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #17: <unknown function> + 0x6593f28 (0xfffe5c863f28 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #18: <unknown function> + 0x11a658c (0xfffe61b7658c in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_python.so)
+frame #19: <unknown function> + 0x5c7064 (0xfffe60f97064 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_python.so)
+<omitting python frames>
+frame #32: <unknown function> + 0x27400 (0xfffe62e27400 in /lib/aarch64-linux-gnu/libc.so.6)
+frame #33: __libc_start_main + 0x98 (0xfffe62e274d8 in /lib/aarch64-linux-gnu/libc.so.6)
+frame #34: _start + 0x30 (0xaaadd05a08b0 in /usr/local/python3.11.15/bin/python)
+. This may indicate a possible application crash on rank 0 or a network set up issue.
+[ERROR] 2026-11-06-03:32:51 (PID:86, Device:1, RankID:1) ERR02005 DIST internal error
+[rank 1] == async overlap: all_gather(async_op=True) + matmul ==
+[rank 1]   matmul chosen n=4096 k=4096 median=0.5167 ms; all_gather median=0.0552 ms
+Traceback (most recent call last):
+  File "/bench/bench.py", line 606, in main
+    results[name] = fn(world, rank)
+                    ^^^^^^^^^^^^^^^
+  File "/bench/bench.py", line 430, in test_async
+    dev_same, host_same = run_per_call(overlap_same_fn, warmup=30, iters=100)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/bench/bench.py", line 90, in run_per_call
+    fn()
+  File "/bench/bench.py", line 427, in overlap_same_fn
+    work.wait()
+    ^^^^^^^^^
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/torch/distributed/distributed_c10d.py", line 2622, in __getattribute__
+    raise ValueError(f"Illegal to call {name} on IllegalWork object")
+ValueError: Illegal to call wait on IllegalWork object
+[rank 1] wrote /results/rank-1.json

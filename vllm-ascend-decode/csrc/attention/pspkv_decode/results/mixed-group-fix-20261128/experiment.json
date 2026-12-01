@@ -1,0 +1,95 @@
+{
+  "remote": "/root/zhang/pspkv-group-fix-20261128",
+  "model": "Qwen3-1.7B",
+  "model_dtype": "float16",
+  "primary_card": 3,
+  "quality_card": 4,
+  "previous_preset": "group2",
+  "new_preset": "group2_direct_exchange",
+  "accepted_revision": 3,
+  "library_sha256": {
+    "libpspkv-mixed-cube-previous.so": "d88f1e5baf89e4d50a0ef816a383441b6790897bc09ccf585eb44e2920b1a5b5",
+    "libpspkv-mixed-cube.so": "2b2013e016ddbf226698ae521805a2e91aa9a955c4b4869bf96e4fe59b139c37"
+  },
+  "fixed": {
+    "kv_nmse": 5e-05,
+    "q_nmse": 0.0001,
+    "p_nmse": 0.0001,
+    "prefill_writer": "direct",
+    "prefill_engine": "native",
+    "graph": true,
+    "output_tokens": 32
+  },
+  "shapes": [
+    {
+      "batch": 1,
+      "input": 512,
+      "splits": 8,
+      "rounds": 3
+    },
+    {
+      "batch": 1,
+      "input": 32768,
+      "splits": 5,
+      "rounds": 3
+    },
+    {
+      "batch": 8,
+      "input": 512,
+      "splits": 1,
+      "rounds": 5
+    },
+    {
+      "batch": 8,
+      "input": 32768,
+      "splits": 8,
+      "rounds": 3
+    }
+  ],
+  "quality_inputs": {
+    "natural": 4096,
+    "arithmetic": 4096,
+    "retrieval": 32768
+  },
+  "quality_output_tokens": 192,
+  "quality_rounds": 2,
+  "quality_nll_gate": {
+    "absolute_mean_delta": 0.0001,
+    "mean_absolute_token_delta": 0.001,
+    "reference": "matched previous INT8",
+    "generated_suffix_positions": 191
+  },
+  "old_scratch_bytes": 6291456,
+  "new_scratch_bytes": 6291456,
+  "limitations": [
+    "No native FP16 prefill change.",
+    "Original Q/P codec and error guards retained; rejected reciprocal variants removed.",
+    "No direct L0C-to-UB support on 910B3.",
+    "QK rectangular publication writes additional unused cross blocks.",
+    "Operator screen gains are not full-model gains.",
+    "Quality finishes before same-card formal performance begins.",
+    "Natural text: new and old INT8 generated tokens/NLL match, but both differ from native FP16 continuation; not evidence of native-equivalent quality."
+  ],
+  "quality_completed": true,
+  "quality_gate_passed": true,
+  "natural_first_divergent_generated_token_vs_native": 19,
+  "short_audit": {
+    "batch": 1,
+    "input": 512,
+    "output": 32,
+    "rounds": 5,
+    "order": [
+      "optimized_int8",
+      "previous_int8"
+    ],
+    "reason": "The first short-input archived INT8 control was unusually slow; preserve main samples and reverse-check separately."
+  },
+  "outcome": {
+    "correctness_passed": true,
+    "quality_gate_passed": true,
+    "long_performance_gate_passed": true,
+    "default_changed": false,
+    "recommended_long_preset": "group2_direct_exchange",
+    "scope": "Qwen3-1.7B, B1/B8, 32K input, 32 output, fixed 5/8 splits"
+  }
+}

@@ -1,0 +1,43 @@
+New isolated CP test: cards=4,7 worker=experiment.py output=/root/zhang/pspkv-cp-comm-20261106/results/06b-control-comm
+[W1106 03:16:12.357318545 ProcessGroupHCCL.cpp:1152] Warning: The watchdog timeout 300000ms(which is set by init_process_group) is less than or equal to HCCL execution timeout 300000ms! The plog may not be recorded. (function ProcessGroupHCCL)
+/usr/local/python3.11.15/lib/python3.11/site-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+  return func(*args, **kwargs)
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:  30%|██▉       | 92/311 [00:00<00:00, 905.53it/s]Loading weights:   4%|▍         | 12/311 [00:00<00:03, 91.79it/s]Loading weights:  96%|█████████▌| 298/311 [00:00<00:00, 1568.34it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 1505.82it/s]
+Loading weights:  66%|██████▌   | 206/311 [00:00<00:00, 1056.59it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 1143.67it/s]
+/cp/experiment.py:237: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  out = torch.empty_like(query)
+{"event": "first_token", "mode": "fp32", "rank": 0, "ttft_seconds": 1.2967645823955536}
+{"event": "decode_progress", "mode": "fp32", "rank": 0, "output_tokens": 17}
+/cp/experiment.py:129: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  torch.empty_like(current) for _ in range(min(2, self.world - 1))
+{"event": "first_token", "mode": "fp16", "rank": 0, "ttft_seconds": 1.001191459596157}{"event": "first_token", "mode": "fp16", "rank": 1, "ttft_seconds": 1.001102589070797}
+
+{"event": "warmup_complete", "rank": 0}{"event": "warmup_complete", "rank": 1}
+
+{"event": "first_token", "mode": "fp16", "rank": 0, "ttft_seconds": 0.4554458446800709}
+{"event": "first_token", "mode": "fp16", "rank": 1, "ttft_seconds": 0.45562175288796425}
+{"event": "decode_progress", "mode": "fp16", "rank": 0, "output_tokens": 17}
+{"event": "decode_progress", "mode": "fp16", "rank": 1, "output_tokens": 17}
+{"mode": "fp16", "rank": 1, "world_size": 2, "input_tokens": 2048, "output_tokens": 32, "batch": 8, "ttft_seconds": 0.45562175288796425, "prefill_seconds": 0.4538929797708988, "decode_seconds": 1.6459252424538136, "total_seconds": 2.101546995341778, "kv_sent_bytes": 939524096, "kv_received_bytes": 939524096, "collective_tensor_bytes": 63995904, "local_kv_bytes": 1056964608, "first_token_ids": [[279], [279], [279], [279], [279], [279], [279], [279]], "profile_ms": {"prefill.kv_ring_communication": 50.16287982463837, "decode.decode_fp32_stats_allgather": 39.00311944633722}, "profile_host_range_ms": {"prefill.kv_ring_communication": 7.318954914808273, "decode.decode_fp32_stats_allgather": 24.561718106269836}, "profile_opportunities": {"prefill.kv_ring_communication": 28, "decode.decode_fp32_stats_allgather": 868}, "profile_counts": {"decode.decode_fp32_stats_allgather": 109, "prefill.kv_ring_communication": 28}, "prefill_includes_kv_cast_and_ring": true, "round": 0}
+{"mode": "fp16", "rank": 0, "world_size": 2, "input_tokens": 2048, "output_tokens": 32, "batch": 8, "ttft_seconds": 0.4554458446800709, "prefill_seconds": 0.45375658199191093, "decode_seconds": 1.6459930390119553, "total_seconds": 2.101438883692026, "kv_sent_bytes": 939524096, "kv_received_bytes": 939524096, "collective_tensor_bytes": 63995904, "local_kv_bytes": 1056964608, "first_token_ids": [[279], [279], [279], [279], [279], [279], [279], [279]], "profile_ms": {"prefill.kv_ring_communication": 53.6767600774765, "decode.decode_fp32_stats_allgather": 76.59979998320341}, "profile_host_range_ms": {"prefill.kv_ring_communication": 9.067755192518234, "decode.decode_fp32_stats_allgather": 19.261319190263748}, "profile_opportunities": {"prefill.kv_ring_communication": 28, "decode.decode_fp32_stats_allgather": 868}, "profile_counts": {"prefill.kv_ring_communication": 28, "decode.decode_fp32_stats_allgather": 109}, "prefill_includes_kv_cast_and_ring": true, "round": 0, "single_card_reference_tokens_equal": true, "last_logits_max_abs_diff_vs_single_fp32": 0.009143352508544922}
+{"event": "first_token", "mode": "fp16", "rank": 0, "ttft_seconds": 0.4552369713783264}
+{"event": "first_token", "mode": "fp16", "rank": 1, "ttft_seconds": 0.45545322448015213}
+{"event": "decode_progress", "mode": "fp16", "rank": 0, "output_tokens": 17}
+{"event": "decode_progress", "mode": "fp16", "rank": 1, "output_tokens": 17}
+{"mode": "fp16", "rank": 1, "world_size": 2, "input_tokens": 2048, "output_tokens": 32, "batch": 8, "ttft_seconds": 0.45545322448015213, "prefill_seconds": 0.45407482236623764, "decode_seconds": 1.6479665897786617, "total_seconds": 2.103419814258814, "kv_sent_bytes": 939524096, "kv_received_bytes": 939524096, "collective_tensor_bytes": 63995904, "local_kv_bytes": 1056964608, "first_token_ids": [[279], [279], [279], [279], [279], [279], [279], [279]], "profile_ms": {"prefill.kv_ring_communication": 50.26131999492645, "decode.decode_fp32_stats_allgather": 3.5442199986428022}, "profile_host_range_ms": {"prefill.kv_ring_communication": 7.095001637935638, "decode.decode_fp32_stats_allgather": 19.263889640569687}, "profile_opportunities": {"prefill.kv_ring_communication": 28, "decode.decode_fp32_stats_allgather": 868}, "profile_counts": {"decode.decode_fp32_stats_allgather": 109, "prefill.kv_ring_communication": 28}, "prefill_includes_kv_cast_and_ring": true, "round": 1}
+{"mode": "fp16", "rank": 0, "world_size": 2, "input_tokens": 2048, "output_tokens": 32, "batch": 8, "ttft_seconds": 0.4552369713783264, "prefill_seconds": 0.45393386110663414, "decode_seconds": 1.6481523253023624, "total_seconds": 2.103389296680689, "kv_sent_bytes": 939524096, "kv_received_bytes": 939524096, "collective_tensor_bytes": 63995904, "local_kv_bytes": 1056964608, "first_token_ids": [[279], [279], [279], [279], [279], [279], [279], [279]], "profile_ms": {"prefill.kv_ring_communication": 53.38706028461456, "decode.decode_fp32_stats_allgather": 101.24742004089057}, "profile_host_range_ms": {"prefill.kv_ring_communication": 7.26066529750824, "decode.decode_fp32_stats_allgather": 19.061941653490067}, "profile_opportunities": {"prefill.kv_ring_communication": 28, "decode.decode_fp32_stats_allgather": 868}, "profile_counts": {"prefill.kv_ring_communication": 28, "decode.decode_fp32_stats_allgather": 109}, "prefill_includes_kv_cast_and_ring": true, "round": 1, "single_card_reference_tokens_equal": true, "last_logits_max_abs_diff_vs_single_fp32": 0.009143352508544922}
+
+CONTEXT PARALLEL: FP32 compute; FP16 KV storage/transport
+Model: /root/.cache/modelscope/hub/models/Qwen/Qwen3-0___6B
+CP=2 input/output/batch=(2048, 32, 8)
+Request times exclude loading; cold wall includes launch/loading/summary.
+Prefill includes KV Cast and ring; timings use the slowest-total rank.
+Metric          | FP32 KV | FP16 KV  | Latency reduction
+ttft_seconds    | -       | 0.455537 | -                
+prefill_seconds | -       | 0.453984 | -                
+decode_seconds  | -       | 1.646946 | -                
+total_seconds   | -       | 2.102483 | -                
+Ring KV bytes sent, all ranks: {'fp16': 1879048192}
+Token equality: {}
+Cold wall: 34.768 s; <=30s: False
+Host results: /root/zhang/pspkv-cp-comm-20261106/results/06b-control-comm

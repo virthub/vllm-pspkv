@@ -1,0 +1,48 @@
+New isolated CP test: cards=4,7 worker=experiment.py output=/root/zhang/pspkv-cp-profile-20261105/06b-b8-2k-32-profile
+[W1105 15:44:12.293882890 ProcessGroupHCCL.cpp:1152] Warning: The watchdog timeout 300000ms(which is set by init_process_group) is less than or equal to HCCL execution timeout 300000ms! The plog may not be recorded. (function ProcessGroupHCCL)
+/usr/local/python3.11.15/lib/python3.11/site-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+  return func(*args, **kwargs)
+[rank1]: Traceback (most recent call last):
+[rank1]:   File "/usr/local/python3.11.15/lib/python3.11/site-packages/torch/_ops.py", line 1442, in load_library
+[rank1]:     ctypes.CDLL(path)
+[rank1]:   File "/usr/local/python3.11.15/lib/python3.11/ctypes/__init__.py", line 376, in __init__
+[rank1]:     self._handle = _dlopen(self._name, mode)
+[rank1]:                    ^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank1]: OSError: /root/zhang/pspkv-cp-opt-20261101/assets/libcp-fp32-cube-v2.so: cannot open shared object file: No such file or directory
+
+[rank1]: The above exception was the direct cause of the following exception:
+
+[rank1]: Traceback (most recent call last):
+[rank1]:   File "/cp/experiment.py", line 604, in <module>
+[rank1]:     main()
+[rank1]:   File "/cp/experiment.py", line 502, in main
+[rank1]:     torch.ops.load_library(str(args.library))
+[rank1]:   File "/usr/local/python3.11.15/lib/python3.11/site-packages/torch/_ops.py", line 1444, in load_library
+[rank1]:     raise OSError(f"Could not load this library: {path}") from e
+[rank1]: OSError: Could not load this library: /root/zhang/pspkv-cp-opt-20261101/assets/libcp-fp32-cube-v2.so
+[rank0]: Traceback (most recent call last):
+[rank0]:   File "/usr/local/python3.11.15/lib/python3.11/site-packages/torch/_ops.py", line 1442, in load_library
+[rank0]:     ctypes.CDLL(path)
+[rank0]:   File "/usr/local/python3.11.15/lib/python3.11/ctypes/__init__.py", line 376, in __init__
+[rank0]:     self._handle = _dlopen(self._name, mode)
+[rank0]:                    ^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]: OSError: /root/zhang/pspkv-cp-opt-20261101/assets/libcp-fp32-cube-v2.so: cannot open shared object file: No such file or directory
+
+[rank0]: The above exception was the direct cause of the following exception:
+
+[rank0]: Traceback (most recent call last):
+[rank0]:   File "/cp/experiment.py", line 604, in <module>
+[rank0]:     main()
+[rank0]:   File "/cp/experiment.py", line 502, in main
+[rank0]:     torch.ops.load_library(str(args.library))
+[rank0]:   File "/usr/local/python3.11.15/lib/python3.11/site-packages/torch/_ops.py", line 1444, in load_library
+[rank0]:     raise OSError(f"Could not load this library: {path}") from e
+[rank0]: OSError: Could not load this library: /root/zhang/pspkv-cp-opt-20261101/assets/libcp-fp32-cube-v2.so
+[ERROR] 2026-11-05-15:44:16 (PID:76, Device:1, RankID:-1) ERR99999 UNKNOWN applicaiton exception
+[ERROR] 2026-11-05-15:44:16 (PID:75, Device:0, RankID:-1) ERR99999 UNKNOWN applicaiton exception
+Traceback (most recent call last):
+  File "/cp/launch.py", line 107, in <module>
+    main()
+  File "/cp/launch.py", line 78, in main
+    raise RuntimeError(f"CP rank failed with exit={child.returncode}")
+RuntimeError: CP rank failed with exit=1

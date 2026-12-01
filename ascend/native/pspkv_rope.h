@@ -11,7 +11,9 @@ __global__ __vector__ void PspkvRopeScatter(
     GM_ADDR cos_sin, GM_ADDR key_cache, GM_ADDR value_cache, GM_ADDR slots,
     GM_ADDR formats, GM_ADDR offsets, uint32_t q_heads, uint32_t kv_heads,
     uint32_t dimension, uint32_t block_size, uint32_t generation,
-    uint32_t cos_float, GM_ADDR scales) {
+    uint32_t cos_float, GM_ADDR scales, bool finite_fp4, GM_ADDR centers,
+    bool channel_scaled, GM_ADDR tail_keys, GM_ADDR tail_values,
+    uint32_t tail_window = 128) {
   AscendC::GlobalTensor<bfloat16_t> q, k;
   AscendC::GlobalTensor<uint8_t> v, keys, values, codes;
   AscendC::GlobalTensor<int64_t> position, slot;
@@ -30,8 +32,11 @@ __global__ __vector__ void PspkvRopeScatter(
   byte_offsets.SetGlobalBuffer(reinterpret_cast<__gm__ int32_t*>(offsets));
   AscendC::TPipe pipe;
   AscendC::TBuf<AscendC::TPosition::VECCALC> raw_buffer, cos_raw_buffer,
-      input_buffer, cos_buffer, temp_buffer, result_buffer, encoded_buffer;
+      input_buffer, cos_buffer, temp_buffer, result_buffer, encoded_buffer,
+      center_buffer;
   pipe.InitBuffer(raw_buffer, dimension * 2);
+  pipe.InitBuffer(center_buffer, dimension * 4);
+  auto center = center_buffer.Get<float>();
   pipe.InitBuffer(cos_raw_buffer, dimension * 2);
   pipe.InitBuffer(input_buffer, dimension * 4);
   pipe.InitBuffer(cos_buffer, dimension * 4);
@@ -94,6 +99,7 @@ __global__ __vector__ void PspkvRopeScatter(
       if (is_query) {
         AscendC::DataCopy(q[head * dimension], raw, dimension);
       } else {
+        PspkvStoreTail(raw, tail_keys, head, position.GetValue(0), tail_window);
         if constexpr (Aligned) {
           const uint32_t row_bytes = code == 0   ? dimension * 2
                                      : code == 3 ? dimension / 2
@@ -106,15 +112,25 @@ __global__ __vector__ void PspkvRopeScatter(
           } else {
             AscendC::Cast(input, raw, AscendC::RoundMode::CAST_NONE, dimension);
             pipe_barrier(PIPE_V);
-            AscendC::Muls(
-                input, input,
-                1.0f / scale_table.GetValue(physical * kv_heads + head),
-                dimension);
+            if (centers != nullptr) {
+              PspkvLoadCenter(center, centers, head);
+              PspkvSubtractCenter(input, center, 1);
+            }
+            if (channel_scaled) {
+              PspkvLoadCenter(center, scales, head * 2);
+              PspkvDivideRows(input, center, 1);
+            } else
+              AscendC::Muls(
+                  input, input,
+                  1.0f / scale_table.GetValue(physical * kv_heads + head),
+                  dimension);
             pipe_barrier(PIPE_ALL);
             for (uint32_t d = 0; d < dimension; d += code == 3 ? 2 : 1) {
-              uint8_t byte = StrategyEncode(input.GetValue(d), code);
+              uint8_t byte =
+                  StrategyEncode(input.GetValue(d), code, finite_fp4);
               if (code == 3)
-                byte |= StrategyEncode(input.GetValue(d + 1), code) << 4;
+                byte |= StrategyEncode(input.GetValue(d + 1), code, finite_fp4)
+                        << 4;
               encoded.SetValue(code == 3 ? d / 2 : d, byte);
             }
             pipe_barrier(PIPE_ALL);
@@ -143,20 +159,28 @@ __global__ __vector__ void PspkvRopeScatter(
         AscendC::DataCopy(raw.ReinterpretCast<uint8_t>(),
                           v[head * dimension * 2], dimension * 2);
         pipe_barrier(PIPE_ALL);
+        PspkvStoreTail(raw, tail_values, head, position.GetValue(0),
+                       tail_window);
         if (code == 0) {
           AscendC::DataCopy(values[base], raw.ReinterpretCast<uint8_t>(),
                             row_bytes);
         } else {
           AscendC::Cast(input, raw, AscendC::RoundMode::CAST_NONE, dimension);
           pipe_barrier(PIPE_V);
-          AscendC::Muls(input, input,
-                        1.0f / scale_table.GetValue(physical * kv_heads + head),
-                        dimension);
+          if (channel_scaled) {
+            PspkvLoadCenter(center, scales, head * 2 + 1);
+            PspkvDivideRows(input, center, 1);
+          } else
+            AscendC::Muls(
+                input, input,
+                1.0f / scale_table.GetValue(physical * kv_heads + head),
+                dimension);
           pipe_barrier(PIPE_ALL);
           for (uint32_t d = 0; d < dimension; d += code == 3 ? 2 : 1) {
-            uint8_t byte = StrategyEncode(input.GetValue(d), code);
+            uint8_t byte = StrategyEncode(input.GetValue(d), code, finite_fp4);
             if (code == 3)
-              byte |= StrategyEncode(input.GetValue(d + 1), code) << 4;
+              byte |= StrategyEncode(input.GetValue(d + 1), code, finite_fp4)
+                      << 4;
             encoded.SetValue(code == 3 ? d / 2 : d, byte);
           }
           pipe_barrier(PIPE_ALL);

@@ -1,0 +1,73 @@
+{
+  "models": {
+    "/root/.cache/modelscope/hub/models/Qwen/Qwen3-0___6B": {
+      "baseline": {
+        "prefill_seconds": 7.48100458830595,
+        "ttft_seconds": 7.481631234288216,
+        "decode_seconds": 0.8005270734429359,
+        "total_seconds": 8.282158307731152,
+        "stdev_seconds": {
+          "prefill_seconds": 0,
+          "ttft_seconds": 0,
+          "decode_seconds": 0,
+          "total_seconds": 0
+        },
+        "kv_payload_bytes": 30299652096,
+        "metadata_bytes": 0
+      },
+      "int8_fused": {
+        "prefill_seconds": 7.991937179118395,
+        "ttft_seconds": 7.992570485919714,
+        "decode_seconds": 0.7901892438530922,
+        "total_seconds": 8.782759729772806,
+        "stdev_seconds": {
+          "prefill_seconds": 0,
+          "ttft_seconds": 0,
+          "decode_seconds": 0,
+          "total_seconds": 0
+        },
+        "kv_payload_bytes": 15149826048,
+        "metadata_bytes": 458752,
+        "all_tokens_equal_rounds": [
+          true
+        ],
+        "token_match_fraction": 1.0,
+        "latency_reduction_percent": {
+          "prefill_seconds": -6.829732354543894,
+          "ttft_seconds": -6.829249339233279,
+          "decode_seconds": 1.2913778849955038,
+          "total_seconds": -6.044335346432073
+        }
+      },
+      "int8_cube_dispatch": {
+        "prefill_seconds": 8.005322467535734,
+        "ttft_seconds": 8.006745789200068,
+        "decode_seconds": 0.8937316201627254,
+        "total_seconds": 8.900477409362793,
+        "stdev_seconds": {
+          "prefill_seconds": 0,
+          "ttft_seconds": 0,
+          "decode_seconds": 0,
+          "total_seconds": 0
+        },
+        "kv_payload_bytes": 15149826048,
+        "metadata_bytes": 458752,
+        "all_tokens_equal_rounds": [
+          false
+        ],
+        "token_match_fraction": 0.125,
+        "latency_reduction_percent": {
+          "prefill_seconds": -7.008656030626947,
+          "ttft_seconds": -7.0187174222816395,
+          "decode_seconds": -11.642897512376681,
+          "total_seconds": -7.465675958577833
+        }
+      }
+    }
+  },
+  "shape": {
+    "input": 16384,
+    "outputs": 16,
+    "batch": 16
+  }
+}

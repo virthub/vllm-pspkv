@@ -1,0 +1,625 @@
+--- a/csrc/attention/pspkv_decode/mixed_cube.asc
++++ b/csrc/attention/pspkv_decode/mixed_cube.asc
+@@ -15,6 +15,9 @@
+ constexpr uint32_t CONTROL_BYTES = 64;
+ constexpr uint32_t OPT_CERTIFICATE = 1, OPT_PAGE_CONTROLS = 2, OPT_PREFETCH = 4;
+ constexpr uint32_t OPT_DEFER_P_CAST = 8;
++constexpr uint32_t OPT_VALID_ROWS = 16, OPT_ADAPTIVE_COMPONENTS = 32;
++constexpr uint32_t OPT_ADAPTIVE_QUERY = 64;
++constexpr uint32_t OPT_SOFTMAX_MAX = 128;
+ #include "mixed_cube_worker.h"
+ #include "mixed_cube_vector.h"
+ 
+@@ -81,7 +84,7 @@
+   const bool inferred_pv = paired && int8_pv && probability_nmse >= 1.0e-5f;
+   if ASCEND_IS_AIC {
+     MixedCubeWorker<Optimizations>(keys, values, lengths, scratch, batch, heads, kvheads, max_pages, splits,
+-                                   int8_pv, inferred_pv, routes, tables, formats, offsets, blocks, arena_bytes);
++                                   int8_pv, inferred_pv, paired, routes, tables, formats, offsets, blocks, arena_bytes);
+     return;
+   }
+   if (GetSubBlockIdx() == 1) {
+@@ -182,7 +185,10 @@
+     float maximum_probability_error = 0.0f;
+     float maximum_query_bound = 0.0f, maximum_probability_bound = 0.0f;
+     uint32_t query_certificates = 0, probability_certificates = 0;
++    uint32_t query_single_tiles = 0, probability_single_tiles = 0;
++    uint32_t query_pair_tiles = 0, probability_pair_tiles = 0;
+     for (uint32_t tile = begin; tile < end; ++tile) {
++      bool query_single = false, probability_single = false;
+       if (optimizations & OPT_PAGE_CONTROLS) {
+         const uint64_t index = (uint64_t(seq) * kvheads + head) * max_pages + tile;
+         control_i.SetGlobalBuffer(reinterpret_cast<__gm__ int32_t*>(routes + index * CONTROL_BYTES));
+@@ -216,7 +222,9 @@
+         pipe_barrier(PIPE_V);
+         if (int8_qk) {
+           const float measured = paired ? QuantizePair(q, tile_float, qwork, qint, qhalf, qbytes, qstats, work, group,
+-                                            optimizations & OPT_CERTIFICATE ? query_nmse : -1.0f)
++                                            optimizations & OPT_CERTIFICATE ? query_nmse : -1.0f,
++                                            optimizations & (OPT_ADAPTIVE_COMPONENTS | OPT_ADAPTIVE_QUERY) ? query_nmse : -1.0f,
++                                            query_single, false)
+                                   : QuantizeQuery(q, qwork, qint, qhalf, qbytes, qstats, work, group);
+           const float qe = measured < 0.0f ? -measured : measured;
+           if (measured < 0.0f) {
+@@ -227,8 +235,10 @@
+           }
+           if (qe <= query_nmse) {
+             mode = 1;
+-            DataCopy(gqi, qbytes, group * DIM * (paired ? 2 : 1));
++            DataCopy(gqi, qbytes, group * DIM * (paired && !query_single ? 2 : 1));
+             ++quant_tiles;
++            if (paired && !query_single) ++query_pair_tiles;
++            else ++query_single_tiles;
+           } else {
+             ++rejected_tiles;
+           }
+@@ -265,9 +275,9 @@
+       CrossCoreWaitFlag<2, PIPE_MTE2>(1);
+       pipe_barrier(PIPE_ALL);
+       if (mode == 1) {
+-        DataCopy(qint, gs_i, group * MC_TILE * (paired ? 2 : 1));
++        DataCopy(qint, gs_i, group * MC_TILE * (paired && !query_single ? 2 : 1));
+         pipe_barrier(PIPE_ALL);
+-        if (paired) {
++        if (paired && !query_single) {
+           Cast(tile_float, qint, RoundMode::CAST_NONE, 2 * group * MC_TILE);
+           pipe_barrier(PIPE_ALL);
+           RestorePair(scores, tile_float, qstats, work, group);
+@@ -286,8 +296,18 @@
+       OnlineSoftmax(scores, state, work, acc, prob, group, valid, scale, !deferred_probability);
+       bool native_pv = false;
+       if (int8_pv && !error && format == 1) {
++        if ((optimizations & OPT_SOFTMAX_MAX) && paired) {
++          // exp is monotone: reuse the page maximum and the running maximum
++          // already computed by online softmax, instead of scanning P again.
++          Sub(qstats, state[64], state[128], group);
++          pipe_barrier(PIPE_V);
++          Exp(qstats, qstats, group);
++          pipe_barrier(PIPE_V);
++        }
+         const float measured = paired ? QuantizePair(scores, tile_float, qwork, qint, qhalf, qbytes, qstats, work, group,
+-                                          optimizations & OPT_CERTIFICATE ? probability_nmse : -1.0f)
++                                          optimizations & OPT_CERTIFICATE ? probability_nmse : -1.0f,
++                                          optimizations & OPT_ADAPTIVE_COMPONENTS ? probability_nmse : -1.0f,
++                                          probability_single, optimizations & OPT_SOFTMAX_MAX)
+                                 : QuantizeQuery(scores, qwork, qint, qhalf, qbytes, qstats, work, group);
+         const float pe = measured < 0.0f ? -measured : measured;
+         if (measured < 0.0f) {
+@@ -301,11 +321,15 @@
+           error |= 16;
+           native_pv = true;  // Keep the consumer schedule; merge fails closed.
+         }
+-        if (native_pv) ++pv_tiles;
++        if (native_pv) {
++          ++pv_tiles;
++          if (paired && !probability_single) ++probability_pair_tiles;
++          else ++probability_single_tiles;
++        }
+         else ++pv_rejected;
+       }
+       if (native_pv) {
+-        DataCopy(gqi, qbytes, group * MC_TILE * (paired ? 2 : 1));
++        DataCopy(gqi, qbytes, group * MC_TILE * (paired && !probability_single ? 2 : 1));
+       } else {
+         if (deferred_probability) {
+           Cast(prob, scores, RoundMode::CAST_NONE, group * MC_TILE);
+@@ -325,9 +349,9 @@
+       CrossCoreWaitFlag<2, PIPE_MTE2>(3);
+       pipe_barrier(PIPE_ALL);
+       if (native_pv) {
+-        DataCopy(qint, go_i, group * DIM * (paired ? 2 : 1));
++        DataCopy(qint, go_i, group * DIM * (paired && !probability_single ? 2 : 1));
+         pipe_barrier(PIPE_ALL);
+-        if (paired) {
++        if (paired && !probability_single) {
+           Cast(tile_float, qint, RoundMode::CAST_NONE, 2 * group * DIM);
+           pipe_barrier(PIPE_ALL);
+           RestorePair(result, tile_float, qstats, work, group);
+@@ -361,6 +385,10 @@
+       counts.SetValue(9, maximum_probability_bound);
+       counts.SetValue(10, float(static_cast<int32_t>(query_certificates)));
+       counts.SetValue(11, float(static_cast<int32_t>(probability_certificates)));
++      counts.SetValue(12, float(static_cast<int32_t>(query_single_tiles)));
++      counts.SetValue(13, float(static_cast<int32_t>(probability_single_tiles)));
++      counts.SetValue(14, float(static_cast<int32_t>(query_pair_tiles)));
++      counts.SetValue(15, float(static_cast<int32_t>(probability_pair_tiles)));
+     }
+     pipe_barrier(PIPE_ALL);
+     DataCopy(dg[uint64_t(job) * diagnostic_stride], counts, diagnostic_stride);
+@@ -406,7 +434,10 @@
+               lse.numel() == q.size(0) * q.size(1) * 8 && status.scalar_type() == at::kInt &&
+               status.numel() == lse.numel(), "Invalid mixed Cube output/workspace");
+   TORCH_CHECK(optimizations == 0 || optimizations == 1 || optimizations == 2 || optimizations == 6 ||
+-              optimizations == 8 || optimizations == 15, "Unknown mixed Cube specialization");
++              optimizations == 8 || optimizations == 15 || optimizations == 31 ||
++              optimizations == 47 || optimizations == 63 || optimizations == 79 ||
++              optimizations == 95 || optimizations == 143 || optimizations == 159 ||
++              optimizations == 223, "Unknown mixed Cube specialization");
+   const uint32_t diagnostic_stride = optimizations ? 16 : 8;
+   TORCH_CHECK(scratch.scalar_type() == at::kByte && scratch.numel() >=
+               pspkv_mixed_cube::STICKY_OFF + pspkv_mixed_cube::STICKY_BYTES && diagnostics.scalar_type() == at::kFloat &&
+@@ -441,6 +472,14 @@
+     case 6: launch(std::integral_constant<uint32_t, 6>{}); break;
+     case 8: launch(std::integral_constant<uint32_t, 8>{}); break;
+     case 15: launch(std::integral_constant<uint32_t, 15>{}); break;
++    case 31: launch(std::integral_constant<uint32_t, 31>{}); break;
++    case 47: launch(std::integral_constant<uint32_t, 47>{}); break;
++    case 63: launch(std::integral_constant<uint32_t, 63>{}); break;
++    case 79: launch(std::integral_constant<uint32_t, 79>{}); break;
++    case 95: launch(std::integral_constant<uint32_t, 95>{}); break;
++    case 143: launch(std::integral_constant<uint32_t, 143>{}); break;
++    case 159: launch(std::integral_constant<uint32_t, 159>{}); break;
++    case 223: launch(std::integral_constant<uint32_t, 223>{}); break;
+   }
+   MergeDecode<false><<<std::min<int64_t>(40, q.size(0) * q.size(1)), nullptr, stream>>>(
+       (GM_ADDR)partials.const_data_ptr(), (GM_ADDR)sv.const_data_ptr(), (GM_ADDR)sv.const_data_ptr(),
+--- a/csrc/attention/pspkv_decode/mixed_cube_worker.h
++++ b/csrc/attention/pspkv_decode/mixed_cube_worker.h
+@@ -51,7 +51,7 @@
+ template <uint32_t Optimizations>
+ __aicore__ inline void MixedCubeWorker(GM_ADDR keys, GM_ADDR values, GM_ADDR lengths,
+     GM_ADDR scratch, uint32_t batch, uint32_t heads, uint32_t kvheads,
+-    uint32_t max_pages, uint32_t splits, bool int8_pv, bool inferred_pv,
++    uint32_t max_pages, uint32_t splits, bool int8_pv, bool inferred_pv, bool paired,
+     GM_ADDR routes, GM_ADDR tables, GM_ADDR formats, GM_ADDR offsets,
+     uint32_t blocks, uint64_t arena_bytes) {
+   using namespace AscendC;
+@@ -68,6 +68,9 @@
+   pipe.InitBuffer(cb, ROWS * MC_TILE * 4);
+   constexpr bool page_controls = Optimizations & OPT_PAGE_CONTROLS;
+   constexpr bool prefetch = Optimizations & OPT_PREFETCH;
++  const uint32_t group = heads / kvheads;
++  const uint32_t half_rows = Optimizations & OPT_VALID_ROWS ? group : ROWS;
++  const uint32_t int8_rows = Optimizations & OPT_VALID_ROWS ? group * (paired ? 2 : 1) : ROWS;
+   if (prefetch) {
+     pipe.InitBuffer(next_bb, MC_TILE * DIM * 2);
+     pipe.InitBuffer(value_bb, MC_TILE * DIM * 2);
+@@ -136,7 +139,7 @@
+       const uint32_t valid = length - tile * MC_TILE < MC_TILE ? length - tile * MC_TILE : MC_TILE;
+       if (mode == 1) {
+         ki.SetGlobalBuffer(reinterpret_cast<__gm__ int8_t*>(keys + offset));
+-        DataCopy(a1.ReinterpretCast<int8_t>(), qi, Nd2NzParams(1, ROWS, DIM, 0, DIM, ROWS, 1, 0));
++        DataCopy(a1.ReinterpretCast<int8_t>(), qi, Nd2NzParams(1, int8_rows, DIM, 0, DIM, ROWS, 1, 0));
+         if (!prefetch)
+           DataCopy(b1.ReinterpretCast<int8_t>(), ki, Nd2NzParams(1, MC_TILE, DIM, 0, DIM, MC_TILE, 1, 0));
+         CubeFence<HardEvent::MTE2_MTE1>();
+@@ -149,10 +152,10 @@
+              MmadParams(ROWS, MC_TILE, DIM, 0, false, true));
+         CubeFence<HardEvent::M_FIX>();
+         Fixpipe<int32_t, int32_t, CFG_ROW_MAJOR>(scores_i, c.ReinterpretCast<int32_t>(),
+-                                               FixpipeParamsV220(MC_TILE, ROWS, ROWS, MC_TILE, false));
++                                               FixpipeParamsV220(MC_TILE, int8_rows, ROWS, MC_TILE, false));
+       } else {
+         kh.SetGlobalBuffer(reinterpret_cast<__gm__ half*>(mode == 0 ? keys + offset : bridge + KH_OFF));
+-        DataCopy(a1, qh, Nd2NzParams(1, ROWS, DIM, 0, DIM, ROWS, 1, 0));
++        DataCopy(a1, qh, Nd2NzParams(1, half_rows, DIM, 0, DIM, ROWS, 1, 0));
+         if (!prefetch || mode != 0)
+           DataCopy(b1, kh, Nd2NzParams(1, MC_TILE, DIM, 0, DIM, MC_TILE, 1, 0));
+         CubeFence<HardEvent::MTE2_MTE1>();
+@@ -161,7 +164,7 @@
+         CubeFence<HardEvent::MTE1_M>();
+         Mmad(c, a2, b2, MmadParams(ROWS, MC_TILE, DIM, 0, false, true));
+         CubeFence<HardEvent::M_FIX>();
+-        Fixpipe<float, float, CFG_ROW_MAJOR>(scores, c, FixpipeParamsV220(MC_TILE, ROWS, ROWS, MC_TILE, false));
++        Fixpipe<float, float, CFG_ROW_MAJOR>(scores, c, FixpipeParamsV220(MC_TILE, half_rows, ROWS, MC_TILE, false));
+       }
+       CrossCoreSetFlag<2, PIPE_FIX>(1);
+       bool prefetched_v = false;
+@@ -202,7 +205,7 @@
+       }
+       if (native_pv) {
+         vi.SetGlobalBuffer(reinterpret_cast<__gm__ int8_t*>(values + offset));
+-        DataCopy(a1.ReinterpretCast<int8_t>(), qi, Nd2NzParams(1, ROWS, MC_TILE, 0, MC_TILE, ROWS, 1, 0));
++        DataCopy(a1.ReinterpretCast<int8_t>(), qi, Nd2NzParams(1, int8_rows, MC_TILE, 0, MC_TILE, ROWS, 1, 0));
+         if (!prefetched_v)
+           DataCopy(value_l1.ReinterpretCast<int8_t>(), vi,
+                    Nd2NzParams(1, MC_TILE, DIM, 0, DIM, MC_TILE, 1, 0));
+@@ -223,11 +226,11 @@
+              MmadParams(ROWS, DIM, MC_TILE, 0, false, true));
+         CubeFence<HardEvent::M_FIX>();
+         Fixpipe<int32_t, int32_t, CFG_ROW_MAJOR>(result_i, c.ReinterpretCast<int32_t>(),
+-                                               FixpipeParamsV220(DIM, ROWS, ROWS, DIM, false));
++                                               FixpipeParamsV220(DIM, int8_rows, ROWS, DIM, false));
+       } else {
+         vh.SetGlobalBuffer(reinterpret_cast<__gm__ half*>(
+             mode == 0 && valid == MC_TILE ? values + offset : bridge + VH_OFF));
+-        DataCopy(a1, ph, Nd2NzParams(1, ROWS, MC_TILE, 0, MC_TILE, ROWS, 1, 0));
++        DataCopy(a1, ph, Nd2NzParams(1, half_rows, MC_TILE, 0, MC_TILE, ROWS, 1, 0));
+         if (!prefetched_v)
+           DataCopy(value_l1, vh, Nd2NzParams(1, MC_TILE, DIM, 0, DIM, MC_TILE, 1, 0));
+         CubeFence<HardEvent::MTE2_MTE1>();
+@@ -239,7 +242,7 @@
+         CubeFence<HardEvent::FIX_M>();
+         Mmad(c, a2, b2, MmadParams(ROWS, DIM, MC_TILE, 0, false, true));
+         CubeFence<HardEvent::M_FIX>();
+-        Fixpipe<float, float, CFG_ROW_MAJOR>(result, c, FixpipeParamsV220(DIM, ROWS, ROWS, DIM, false));
++        Fixpipe<float, float, CFG_ROW_MAJOR>(result, c, FixpipeParamsV220(DIM, half_rows, ROWS, DIM, false));
+       }
+       CrossCoreSetFlag<2, PIPE_FIX>(3);
+       CubeFence<HardEvent::FIX_MTE2>();
+--- a/csrc/attention/pspkv_decode/mixed_cube_vector.h
++++ b/csrc/attention/pspkv_decode/mixed_cube_vector.h
+@@ -65,16 +65,28 @@
+ // Exploit otherwise padded M rows: [high GQA rows, residual GQA rows] fit
+ // the same fixed 16-row Mmad for every supported GQA group (<= 8).
+ // KV still has ONE INT8 component; only the small Q/P operand is expanded.
++__aicore__ inline float MaximumMeasuredNmse(LocalTensor<float> stats, uint32_t group) {
++  float maximum = 0.0f;
++  for (uint32_t h = 0; h < group; ++h) {
++    const float error = stats.GetValue(64 + h) / (stats.GetValue(96 + h) + 1.0e-20f);
++    maximum = error >= 0 && error < 1.0e30f ? (error > maximum ? error : maximum) : 1.0e30f;
++  }
++  return maximum;
++}
++
+ __aicore__ inline float QuantizePair(LocalTensor<float> source, LocalTensor<float> residual,
+     LocalTensor<float> work, LocalTensor<int32_t> integers, LocalTensor<half> halfq,
+     LocalTensor<int8_t> bytes, LocalTensor<float> stats, LocalTensor<float> broadcast, uint32_t group,
+-    float certificate_budget = -1.0f) {
+-  Abs(work, source, group * DIM);
+-  pipe_barrier(PIPE_V);
+-  Max(work, work, work[64], 64, group, {1, 1, 1, 16, 16, 16});
+-  pipe_barrier(PIPE_V);
+-  WholeReduceMax(stats, work, 64, group, 1, 1, 16, ReduceOrder::ORDER_ONLY_VALUE);
+-  pipe_barrier(PIPE_V);
++    float certificate_budget, float single_budget, bool& single_component, bool supplied_max) {
++  single_component = false;
++  if (!supplied_max) {
++    Abs(work, source, group * DIM);
++    pipe_barrier(PIPE_V);
++    Max(work, work, work[64], 64, group, {1, 1, 1, 16, 16, 16});
++    pipe_barrier(PIPE_V);
++    WholeReduceMax(stats, work, 64, group, 1, 1, 16, ReduceOrder::ORDER_ONLY_VALUE);
++    pipe_barrier(PIPE_V);
++  }
+   Muls(stats[32], stats, 1.0f / 127.0f, group);
+   pipe_barrier(PIPE_V);
+   // Q/P scales are FP32, independent of the FP16-derived KV scale floor.
+@@ -99,6 +111,34 @@
+   Cast(bytes, halfq, RoundMode::CAST_TRUNC, group * DIM);
+   Sub(residual, work, residual, group * DIM);
+   pipe_barrier(PIPE_V);
++  if (single_budget >= 0.0f) {
++    // Measure the ACTUAL high-component reconstruction. Keep normalized
++    // residuals intact so a rejection can continue encoding without repeating
++    // max/div/round. A successful decision omits low encoding and restoration.
++    Cast(work, halfq, RoundMode::CAST_NONE, group * DIM);
++    pipe_barrier(PIPE_V);
++    for (uint32_t d = 0; d < DIM; d += 64)
++      Mul(work[d], work[d], broadcast, 64, group, {1, 1, 0, 16, 16, 1});
++    pipe_barrier(PIPE_V);
++    Sub(work, work, source, group * DIM);
++    pipe_barrier(PIPE_V);
++    Mul(work, work, work, group * DIM);
++    pipe_barrier(PIPE_V);
++    Add(work, work, work[64], 64, group, {1, 1, 1, 16, 16, 16});
++    pipe_barrier(PIPE_V);
++    WholeReduceSum(stats[64], work, 64, group, 1, 1, 16);
++    Mul(work, source, source, group * DIM);
++    pipe_barrier(PIPE_V);
++    Add(work, work, work[64], 64, group, {1, 1, 1, 16, 16, 16});
++    pipe_barrier(PIPE_V);
++    WholeReduceSum(stats[96], work, 64, group, 1, 1, 16);
++    pipe_barrier(PIPE_ALL);
++    const float measured = MaximumMeasuredNmse(stats, group);
++    if (measured <= single_budget) {
++      single_component = true;
++      return measured;
++    }
++  }
+   // Fixed power-of-two residual scale removes the second max reduction/div.
+   Muls(residual, residual, 128.0f, group * DIM);
+   pipe_barrier(PIPE_V);
+@@ -149,18 +189,15 @@
+   Add(work, work, work[64], 64, group, {1, 1, 1, 16, 16, 16});
+   pipe_barrier(PIPE_V);
+   WholeReduceSum(stats[64], work, 64, group, 1, 1, 16);
+-  Mul(work, source, source, group * DIM);
+-  pipe_barrier(PIPE_V);
+-  Add(work, work, work[64], 64, group, {1, 1, 1, 16, 16, 16});
+-  pipe_barrier(PIPE_V);
+-  WholeReduceSum(stats[96], work, 64, group, 1, 1, 16);
+-  pipe_barrier(PIPE_ALL);
+-  float maximum = 0.0f;
+-  for (uint32_t h = 0; h < group; ++h) {
+-    const float error = stats.GetValue(64 + h) / (stats.GetValue(96 + h) + 1.0e-20f);
+-    maximum = error >= 0 && error < 1.0e30f ? (error > maximum ? error : maximum) : 1.0e30f;
+-  }
+-  return maximum;
++  if (single_budget < 0.0f) {
++    Mul(work, source, source, group * DIM);
++    pipe_barrier(PIPE_V);
++    Add(work, work, work[64], 64, group, {1, 1, 1, 16, 16, 16});
++    pipe_barrier(PIPE_V);
++    WholeReduceSum(stats[96], work, 64, group, 1, 1, 16);
++  }
++  pipe_barrier(PIPE_ALL);
++  return MaximumMeasuredNmse(stats, group);
+ }
+ 
+ __aicore__ inline void RestorePair(LocalTensor<float> output, LocalTensor<float> matrix,
+--- a/vllm_ascend/ops/pspkv_mixed.py
++++ b/vllm_ascend/ops/pspkv_mixed.py
+@@ -20,7 +20,24 @@
+ MIXED_CUBE_STICKY_OFFSET = 20 * 92_224
+ MIXED_CUBE_STICKY_BYTES = 20 * 32
+ MIXED_CONTROL_BYTES = 64
+-CUBE_OPTIMIZATIONS = MappingProxyType({"none": 0, "certificate": 1, "controls": 2, "pipeline": 6, "cast": 8, "all": 15})
++CUBE_OPTIMIZATIONS = MappingProxyType(
++    {
++        "none": 0,
++        "certificate": 1,
++        "controls": 2,
++        "pipeline": 6,
++        "cast": 8,
++        "all": 15,
++        "rows": 31,
++        "adaptive": 47,
++        "rows_adaptive": 63,
++        "query": 79,
++        "rows_query": 95,
++        "pmax": 143,
++        "rows_pmax": 159,
++        "codec": 223,
++    }
++)
+ 
+ 
+ class PrecisionPolicy(IntEnum):
+@@ -162,6 +179,12 @@
+             raise ValueError("Unknown mixed Cube optimization")
+         if self.optimization != "none" and self.int8_components == 1 and self.int8_pv:
+             raise ValueError("Single-component Cube optimizations do not support INT8 PV")
++        if (
++            self.optimization in ("adaptive", "rows_adaptive", "query", "rows_query", "codec")
++            and self.int8_qk
++            and self.int8_components != 2
++        ):
++            raise ValueError("Adaptive components require an explicit paired INT8 engine")
+ 
+     @property
+     def optimization_flags(self):
+@@ -294,6 +317,10 @@
+             max_probability_nmse_upper_bound=float(data[..., 9].max()),
+             query_certificate_tiles=int(data[..., 10].sum()),
+             probability_certificate_tiles=int(data[..., 11].sum()),
++            query_single_tiles=int(data[..., 12].sum()),
++            probability_single_tiles=int(data[..., 13].sum()),
++            query_pair_tiles=int(data[..., 14].sum()),
++            probability_pair_tiles=int(data[..., 15].sum()),
+         )
+     return result
+ 
+--- a/benchmarks/bench_pspkv_mixed_cube.py
++++ b/benchmarks/bench_pspkv_mixed_cube.py
+@@ -215,7 +215,7 @@
+     parser.add_argument("--int8-pair", action="store_true")
+     parser.add_argument("--p-nmse", type=float, default=1e-5)
+     parser.add_argument(
+-        "--optimizations", default="", help="Optional comma-separated certificate,controls,pipeline,all"
++        "--optimizations", default="", help="Comma-separated presets, including rows,adaptive,rows_adaptive"
+     )
+     args = parser.parse_args()
+     torch.npu.set_device(0)
+--- a/benchmarks/bench_pspkv_mixed_cube_vllm.py
++++ b/benchmarks/bench_pspkv_mixed_cube_vllm.py
+@@ -159,7 +159,24 @@
+     parser.add_argument("--p-nmse", type=float, default=REFERENCE_COMPUTE_NMSE)
+     parser.add_argument("--graph", action="store_true")
+     parser.add_argument(
+-        "--cube-optimization", choices=("none", "certificate", "controls", "pipeline", "cast", "all"), default="none"
++        "--cube-optimization",
++        choices=(
++            "none",
++            "certificate",
++            "controls",
++            "pipeline",
++            "cast",
++            "all",
++            "rows",
++            "adaptive",
++            "rows_adaptive",
++            "query",
++            "rows_query",
++            "pmax",
++            "rows_pmax",
++            "codec",
++        ),
++        default="none",
+     )
+     parser.add_argument("--input", type=int, default=512)
+     parser.add_argument("--output-tokens", type=int, default=32)
+--- a/benchmarks/verify_pspkv_mixed_cube.py
++++ b/benchmarks/verify_pspkv_mixed_cube.py
+@@ -92,6 +92,15 @@
+                 api.MixedComputePolicy(True, 1e-4, False, 1e-4, 1, name)
+                 for name in ("certificate", "controls", "pipeline", "cast", "all")
+             ) + (api.MixedComputePolicy(True, 0, False, 0, 1, "all"),)
++            compute_modes += tuple(
++                api.MixedComputePolicy(True, 1e-4, True, 1e-4, 2, name)
++                for name in ("rows", "adaptive", "rows_adaptive", "query", "rows_query", "pmax", "rows_pmax", "codec")
++            ) + (
++                api.MixedComputePolicy(True, 1e-5, True, 1e-5, 2, "rows_adaptive"),
++                api.MixedComputePolicy(True, 0, True, 0, 2, "rows_adaptive"),
++                api.MixedComputePolicy(True, 0, True, 0, 2, "rows_query"),
++                api.MixedComputePolicy(True, 0, True, 0, 2, "codec"),
++            )
+         for compute in compute_modes:
+             current_ws = (
+                 api.make_mixed_cube_workspace(q, heads, splits, policy=compute, max_pages=table.shape[1])
+@@ -117,13 +126,44 @@
+             if compute.optimization_flags:
+                 assert diag["max_query_nmse_upper_bound"] <= compute.max_query_nmse
+                 assert diag["max_probability_nmse_upper_bound"] <= compute.max_probability_nmse
+-                # Optimization must preserve the existing quantized bytes and
+-                # arithmetic, including all strict-budget fallback decisions.
+-                baseline = api.mixed_cube_decode(q, lg, table, packed, ws, replace(compute, optimization="none")).cpu()
+-                torch.testing.assert_close(output, baseline, atol=0, rtol=0)
+-                baseline_diag = api.cube_diagnostics(ws)
+-                for name in ("int8_qk_tiles", "query_fallback_tiles", "int8_pv_tiles", "probability_fallback_tiles"):
+-                    assert diag[name] == baseline_diag[name], name
++                if compute.optimization in ("adaptive", "rows_adaptive", "query", "rows_query", "codec"):
++                    assert diag["query_single_tiles"] + diag["query_pair_tiles"] == diag["int8_qk_tiles"]
++                    assert diag["probability_single_tiles"] + diag["probability_pair_tiles"] == diag["int8_pv_tiles"]
++                    if min(compute.max_query_nmse, compute.max_probability_nmse) >= 1e-5:
++                        assert diag["max_observed_query_nmse"] <= compute.max_query_nmse
++                        assert diag["max_observed_probability_nmse"] <= compute.max_probability_nmse
++                    # This mode intentionally selects high-only operands at
++                    # the SAME error budget. Row transfer must not change it.
++                    if compute.optimization.startswith("rows_"):
++                        baseline_compute = replace(compute, optimization=compute.optimization.removeprefix("rows_"))
++                        baseline_ws = api.make_mixed_cube_workspace(
++                            q, heads, splits, policy=baseline_compute, max_pages=table.shape[1]
++                        )
++                        baseline = api.mixed_cube_decode(q, lg, table, packed, baseline_ws, baseline_compute).cpu()
++                        torch.testing.assert_close(output, baseline, atol=0, rtol=0)
++                    if compute.optimization == "codec":
++                        baseline_compute = replace(compute, optimization="rows_query")
++                        baseline_ws = api.make_mixed_cube_workspace(
++                            q, heads, splits, policy=baseline_compute, max_pages=table.shape[1]
++                        )
++                        baseline = api.mixed_cube_decode(q, lg, table, packed, baseline_ws, baseline_compute).cpu()
++                        torch.testing.assert_close(output, baseline, atol=0, rtol=0)
++                    if compute.optimization in ("query", "rows_query", "codec"):
++                        assert diag["probability_single_tiles"] == 0, "Q-only must preserve the paired P codec"
++                else:
++                    # Transfer/control optimizations preserve the arithmetic.
++                    baseline = api.mixed_cube_decode(
++                        q, lg, table, packed, ws, replace(compute, optimization="none")
++                    ).cpu()
++                    torch.testing.assert_close(output, baseline, atol=0, rtol=0)
++                    baseline_diag = api.cube_diagnostics(ws)
++                    for name in (
++                        "int8_qk_tiles",
++                        "query_fallback_tiles",
++                        "int8_pv_tiles",
++                        "probability_fallback_tiles",
++                    ):
++                        assert diag[name] == baseline_diag[name], name
+             if not compute.int8_qk or policy.mode == api.PrecisionPolicy.FP16:
+                 assert diag["int8_qk_tiles"] == 0
+             if compute.max_query_nmse == 0:
+@@ -314,6 +354,29 @@
+     return records
+ 
+ 
++def verify_adaptive_exact(api):
++    """High-only Q/P may pass a zero budget only for exact reconstruction."""
++    cache = api.make_mixed_cache(1, 2, torch.device("npu:0"))
++    key = torch.ones(128, 2, 128, dtype=torch.float16, device="npu")
++    slots = torch.arange(128, dtype=torch.int32, device="npu")
++    status = torch.empty(128, 2, 8, dtype=torch.int32, device="npu")
++    api.mixed_write(key, key, slots, slots[-1:], cache, status, api.MixedPolicy(api.PrecisionPolicy.INT8))
++    q = torch.zeros(1, 4, 128, dtype=torch.float16, device="npu")
++    compute = api.MixedComputePolicy(True, 0, True, 0, 2, "rows_adaptive")
++    ws = api.make_mixed_cube_workspace(q, 2, 1, policy=compute, max_pages=1)
++    lengths = torch.tensor([128], dtype=torch.int32, device="npu")
++    table = torch.zeros(1, 1, dtype=torch.int32, device="npu")
++    graph = capture(lambda: api.mixed_cube_decode(q, lengths, table, cache, ws, compute))
++    graph.replay()
++    torch.npu.synchronize()
++    torch.testing.assert_close(ws.decode.output.cpu(), torch.ones_like(q.cpu()), atol=0.001, rtol=0)
++    diag = api.cube_diagnostics(ws)
++    assert diag["query_single_tiles"] == 2 and diag["probability_single_tiles"] == 2
++    assert diag["query_pair_tiles"] == 0 and diag["probability_pair_tiles"] == 0
++    assert not diag["status_nonzero"] and not diag["budget_violation"]
++    return dict(zero_budget_exact_high_only=True, graph=True, **diag)
++
++
+ def main():
+     parser = argparse.ArgumentParser()
+     parser.add_argument("--library", required=True)
+@@ -343,6 +406,7 @@
+     replay_pair = verify_writer_replay(api, True, 2) if args.int8_pair else None
+     replay_optimized = verify_writer_replay(api, True, 2, "all") if args.optimized else None
+     scratch = verify_scratch_bounds(api)
++    adaptive_exact = verify_adaptive_exact(api) if args.optimized else None
+     args.output.parent.mkdir(parents=True, exist_ok=True)
+     args.output.write_text(
+         json.dumps(
+@@ -354,6 +418,7 @@
+                 writer_graph_optimized=replay_optimized,
+                 scratch_bounds=scratch,
+                 writer_head_tiles=writer_heads,
++                adaptive_exact=adaptive_exact,
+             ),
+             indent=2,
+         )
+--- a/benchmarks/run_pspkv_mixed_opt.sh
++++ b/benchmarks/run_pspkv_mixed_opt.sh
+@@ -8,6 +8,7 @@
+ PREVIOUS=/root/zhang/pspkv-mixed-int8-cube-20261123/assets/libpspkv-mixed-cube-pair-fixed.so
+ PHASE=all
+ OPT=all
++PREVIOUS_OPT=none
+ ROUNDS=3
+ OUT=32
+ SHAPES=1x512,1x32768,8x512,8x32768
+@@ -21,6 +22,7 @@
+     --previous-library) PREVIOUS=$2; shift 2 ;;
+     --phase) PHASE=$2; shift 2 ;;
+     --optimization) OPT=$2; shift 2 ;;
++    --previous-optimization) PREVIOUS_OPT=$2; shift 2 ;;
+     --rounds) ROUNDS=$2; shift 2 ;;
+     --output-tokens) OUT=$2; shift 2 ;;
+     --shapes) SHAPES=$2; shift 2 ;;
+@@ -32,7 +34,8 @@
+ done
+ [[ $CARD =~ ^[0-9]+$ && $ROUNDS =~ ^[1-9][0-9]*$ && $OUT =~ ^[1-9][0-9]*$ && -f $PREVIOUS ]] || exit 2
+ case "$PHASE" in all|build|verify|kernel|model|summary) ;; *) exit 2 ;; esac
+-case "$OPT" in all|certificate|controls|pipeline|cast) ;; *) exit 2 ;; esac
++case "$OPT" in all|certificate|controls|pipeline|cast|rows|adaptive|rows_adaptive|query|rows_query|pmax|rows_pmax|codec) ;; *) exit 2 ;; esac
++case "$PREVIOUS_OPT" in none|all|certificate|controls|pipeline|cast|rows|adaptive|rows_adaptive|query|rows_query|pmax|rows_pmax|codec) ;; *) exit 2 ;; esac
+ mkdir -p "$RUN/assets" "$RUN/results"
+ if [[ -f $RUN/assets/libpspkv-mixed-cube-previous.so ]]; then
+   cmp -s "$PREVIOUS" "$RUN/assets/libpspkv-mixed-cube-previous.so" || { echo 'Previous library changed'; exit 2; }
+@@ -82,9 +85,9 @@
+     for variant in "${MODEL_VARIANTS[@]}"; do
+       file="$RUN/results/model-$variant-$shape.json"
+       [[ ! -f $file ]] || { echo "Results preserved: $file"; exit 2; }
+-      engine=cube_int8_pair_pv; policy=adaptive; optimization=none
++      engine=cube_int8_pair_pv; policy=adaptive; optimization=$PREVIOUS_OPT
+       library=/assets/libpspkv-mixed-cube-previous.so
+-      if [[ $variant == native ]]; then engine=native; policy=fp16; fi
++      if [[ $variant == native ]]; then engine=native; policy=fp16; optimization=none; fi
+       if [[ $variant == *_fp16 ]]; then engine=cube_fp16; policy=fp16; fi
+       if [[ $variant == optimized_* ]]; then
+         library=/assets/libpspkv-mixed-cube.so; optimization=$OPT
+--- a/tests/ut/ops/test_pspkv_mixed.py
++++ b/tests/ut/ops/test_pspkv_mixed.py
+@@ -102,6 +102,35 @@
+         self.assertEqual(audit["query_certificate_tiles"], 1)
+         self.assertEqual(audit["probability_certificate_tiles"], 1)
+ 
++    def test_row_and_adaptive_presets_preserve_component_audits(self):
++        q = torch.empty(1, 2, 128, dtype=torch.float16)
++        for name, flags in (
++            ("rows", 31),
++            ("adaptive", 47),
++            ("rows_adaptive", 63),
++            ("query", 79),
++            ("rows_query", 95),
++            ("pmax", 143),
++            ("rows_pmax", 159),
++            ("codec", 223),
++        ):
++            with self.subTest(name=name):
++                policy = self.api.MixedComputePolicy(int8_components=2, optimization=name)
++                self.assertEqual(policy.optimization_flags, flags)
++                ws = self.api.make_mixed_cube_workspace(q, 1, 4, policy=policy, max_pages=2)
++                ws.diagnostics.zero_()
++                ws.diagnostics[0, 0, 0, 12:16] = torch.tensor([1, 2, 3, 4])
++                audit = self.api.cube_diagnostics(ws)
++                self.assertEqual(audit["query_single_tiles"], 1)
++                self.assertEqual(audit["probability_single_tiles"], 2)
++                self.assertEqual(audit["query_pair_tiles"], 3)
++                self.assertEqual(audit["probability_pair_tiles"], 4)
++        for name in ("adaptive", "rows_adaptive", "query", "rows_query", "codec"):
++            with self.assertRaisesRegex(ValueError, "paired INT8"):
++                self.api.MixedComputePolicy(optimization=name)
++            # Matched FP16 controls use the same row/transfer preset.
++            self.api.MixedComputePolicy(int8_qk=False, optimization=name)
++
+     def test_reconstruction_l1_certificate_bounds_nmse(self):
+         # Independent FP64 norms validate the certificate across dense/sparse
+         # distributions, cancellation, zeros, tails and a wide dynamic range.

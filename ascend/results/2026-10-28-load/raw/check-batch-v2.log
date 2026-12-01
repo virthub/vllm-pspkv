@@ -1,0 +1,14 @@
+can not use command: npu-smi info
+Traceback (most recent call last):
+  File "/load/check_batch_writer_npu.py", line 115, in <module>
+    main()
+  File "/load/check_batch_writer_npu.py", line 76, in main
+    torch.testing.assert_close(actual.cpu(), expected.cpu(), atol=0, rtol=0)
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/torch/testing/_comparison.py", line 1600, in assert_close
+    raise error_metas[0].to_error(msg)
+AssertionError: Tensor-likes are not equal!
+
+Mismatched elements: 2 / 12 (16.7%)
+Greatest absolute difference: 0.8461506366729736 at index (0, 1)
+Greatest relative difference: 0.8461506366729736 at index (0, 1)
+[ERROR] 2026-10-28-04:00:27 (PID:1, Device:0, RankID:-1) ERR99999 UNKNOWN applicaiton exception

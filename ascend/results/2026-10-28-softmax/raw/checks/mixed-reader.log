@@ -1,0 +1,16 @@
+can not use command: npu-smi info
+/experiment/checks-source/ascend/check_cube_mixed_npu.py:64: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  source[:, heads : heads + kv_heads].copy_(key)
+Traceback (most recent call last):
+  File "/experiment/checks-source/ascend/check_cube_mixed_npu.py", line 168, in <module>
+    main()
+  File "/experiment/checks-source/ascend/check_cube_mixed_npu.py", line 140, in main
+    torch.testing.assert_close(actual, expected, atol=2e-2, rtol=2e-2)
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/torch/testing/_comparison.py", line 1600, in assert_close
+    raise error_metas[0].to_error(msg)
+AssertionError: Tensor-likes are not close!
+
+Mismatched elements: 2124 / 7168 (29.6%)
+Greatest absolute difference: nan at index (1, 21, 0) (up to 0.02 allowed)
+Greatest relative difference: nan at index (1, 21, 0) (up to 0.02 allowed)
+[ERROR] 2026-10-28-06:24:35 (PID:75, Device:0, RankID:-1) ERR99999 UNKNOWN applicaiton exception

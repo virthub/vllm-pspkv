@@ -1,0 +1,70 @@
+{
+  "passed": true,
+  "rank": 1,
+  "world": 2,
+  "input": 8192,
+  "cases": [
+    {
+      "mode": "fp32",
+      "ring_max_abs_error": 1.2665987014770508e-07,
+      "decode_max_abs_error": 1.30385160446167e-07,
+      "kv_sent_bytes": 33554432,
+      "profile_ms": {
+        "kv_pack": 0.013460000045597553,
+        "prefill_tile_cast": 0.04012000001966953,
+        "prefill_fp32_attention": 324.8683797121048,
+        "kv_ring_communication": 2380.21240234375,
+        "decode_fused_cast_cube": 0.3677000105381012,
+        "decode_fp32_stats_allgather": 3.298640012741089,
+        "decode_native_global_softmax_merge": 0.08523999899625778
+      }
+    },
+    {
+      "mode": "fp16",
+      "ring_max_abs_error": 1.1920928955078125e-07,
+      "decode_max_abs_error": 1.0803341865539551e-07,
+      "kv_sent_bytes": 16777216,
+      "profile_ms": {
+        "kv_pack": 0.00015999999595806003,
+        "prefill_tile_cast": 0.0953399995341897,
+        "prefill_fp32_attention": 0.9563400000333786,
+        "kv_ring_communication": 0.9405199885368347,
+        "decode_fused_cast_cube": 0.16179999709129333,
+        "decode_fp32_stats_allgather": 0.21977999806404114,
+        "decode_native_global_softmax_merge": 0.07998000085353851
+      }
+    }
+  ],
+  "cast_checks": [
+    {
+      "start": 0,
+      "count": 1,
+      "bit_exact": true
+    },
+    {
+      "start": 0,
+      "count": 63,
+      "bit_exact": true
+    },
+    {
+      "start": 1,
+      "count": 64,
+      "bit_exact": true
+    },
+    {
+      "start": 7,
+      "count": 65,
+      "bit_exact": true
+    },
+    {
+      "start": 0,
+      "count": 257,
+      "bit_exact": true
+    },
+    {
+      "start": 252,
+      "count": 5,
+      "bit_exact": true
+    }
+  ]
+}

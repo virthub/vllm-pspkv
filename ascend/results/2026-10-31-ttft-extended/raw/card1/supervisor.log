@@ -1,0 +1,451 @@
+Physical NPU: 1
+Host output directory: /root/zhang/pspkv-fp32-run-20261029/ttft-card1-20261031-0634/benchmark
+NPU initialization probe
+tensor([1.])
+
+[smoke] running; log=/results/smoke.log
+{'event': 'first_token', 'mode': 'fp32_torch', 'round': 0, 'input_tokens': 135, 'batch': 1, 'ttft_seconds': 0.27155405655503273, 'first_token_ids': [[6798]]}
+{'mode': 'fp32_torch', 'round': 0, 'output_tokens': 8, 'decode_seconds': 0.4027567282319069, 'total_seconds': 0.6743107847869396, 'last_token_ids': [[15]]}
+{'mode': 'fp32_torch', 'round': 0, 'output_tokens': 16, 'decode_seconds': 0.8559462875127792, 'total_seconds': 1.127500344067812, 'last_token_ids': [[330]]}
+{'mode': 'fp32_torch', 'splits': 4, 'prefill_query_tile': 64, 'value_layout': 'original', 'input_tokens': 135, 'requested_input_tokens': 135, 'batch': 1, 'output_tokens': 16, 'round': 0, 'warmup': False, 'prompt_token_sha256': '30723303430f9ae412eb4374a702a0e8e22739c89c188556d0d86e56f0e821ac', 'prefill_seconds': 0.2714594341814518, 'prefill_compute_seconds': 0.27145667374134064, 'cache_conversion_seconds': 2.7604401111602783e-06, 'decode_seconds': 0.8613506071269512, 'total_seconds': 1.132904663681984, 'decode_tokens_per_second': 17.414511438069034, 'cache_bytes': 75497472, 'peak_allocated_bytes': 16380168192, 'quality_only': False, 'ttft_seconds': 0.27155405655503273, 'first_token_transfer_seconds': 9.462237358093262e-05, 'first_token_ids': [[6798]], 'decode_checkpoints': [{'output_tokens': 8, 'decode_seconds': 0.4027567282319069, 'total_seconds': 0.6743107847869396, 'last_token_ids': [[15]]}, {'output_tokens': 16, 'decode_seconds': 0.8559462875127792, 'total_seconds': 1.127500344067812, 'last_token_ids': [[330]]}]}
+{'event': 'first_token', 'mode': 'fp32_cube', 'round': 0, 'input_tokens': 135, 'batch': 1, 'ttft_seconds': 0.11475014314055443, 'first_token_ids': [[6798]]}
+{'mode': 'fp32_cube', 'round': 0, 'output_tokens': 8, 'decode_seconds': 0.37396200746297836, 'total_seconds': 0.4887121506035328, 'last_token_ids': [[15]]}
+{'mode': 'fp32_cube', 'round': 0, 'output_tokens': 16, 'decode_seconds': 0.8024859838187695, 'total_seconds': 0.9172361269593239, 'last_token_ids': [[330]]}
+{'mode': 'fp32_cube', 'splits': 4, 'prefill_query_tile': 64, 'value_layout': 'original', 'input_tokens': 135, 'requested_input_tokens': 135, 'batch': 1, 'output_tokens': 16, 'round': 0, 'warmup': False, 'prompt_token_sha256': '30723303430f9ae412eb4374a702a0e8e22739c89c188556d0d86e56f0e821ac', 'prefill_seconds': 0.11465414240956306, 'prefill_compute_seconds': 0.11465082317590714, 'cache_conversion_seconds': 3.3192336559295654e-06, 'decode_seconds': 0.8027392849326134, 'total_seconds': 0.9174894280731678, 'decode_tokens_per_second': 18.68601709365599, 'cache_bytes': 75497472, 'peak_allocated_bytes': 16514312192, 'quality_only': False, 'ttft_seconds': 0.11475014314055443, 'first_token_transfer_seconds': 9.600073099136353e-05, 'first_token_ids': [[6798]], 'decode_checkpoints': [{'output_tokens': 8, 'decode_seconds': 0.37396200746297836, 'total_seconds': 0.4887121506035328, 'last_token_ids': [[15]]}, {'output_tokens': 16, 'decode_seconds': 0.8024859838187695, 'total_seconds': 0.9172361269593239, 'last_token_ids': [[330]]}]}
+{'event': 'first_token', 'mode': 'fp16_cube', 'round': 0, 'input_tokens': 135, 'batch': 1, 'ttft_seconds': 0.11630351096391678, 'first_token_ids': [[6798]]}
+{'mode': 'fp16_cube', 'round': 0, 'output_tokens': 8, 'decode_seconds': 0.3653458058834076, 'total_seconds': 0.48164931684732437, 'last_token_ids': [[15]]}
+{'mode': 'fp16_cube', 'round': 0, 'output_tokens': 16, 'decode_seconds': 0.8044289797544479, 'total_seconds': 0.9207324907183647, 'last_token_ids': [[330]]}
+{'mode': 'fp16_cube', 'splits': 4, 'prefill_query_tile': 64, 'value_layout': 'original', 'input_tokens': 135, 'requested_input_tokens': 135, 'batch': 1, 'output_tokens': 16, 'round': 0, 'warmup': False, 'prompt_token_sha256': '30723303430f9ae412eb4374a702a0e8e22739c89c188556d0d86e56f0e821ac', 'prefill_seconds': 0.11623279750347137, 'prefill_compute_seconds': 0.11316442862153053, 'cache_conversion_seconds': 0.0030683688819408417, 'decode_seconds': 0.8046582005918026, 'total_seconds': 0.9209617115557194, 'decode_tokens_per_second': 18.641455451479818, 'cache_bytes': 37748736, 'peak_allocated_bytes': 16514312192, 'quality_only': False, 'ttft_seconds': 0.11630351096391678, 'first_token_transfer_seconds': 7.071346044540405e-05, 'first_token_ids': [[6798]], 'decode_checkpoints': [{'output_tokens': 8, 'decode_seconds': 0.3653458058834076, 'total_seconds': 0.48164931684732437, 'last_token_ids': [[15]]}, {'output_tokens': 16, 'decode_seconds': 0.8044289797544479, 'total_seconds': 0.9207324907183647, 'last_token_ids': [[330]]}]}
+
+Times: seconds. Positive delta = FP16 latency reduction.
+Each FP32 metric uses the fastest measured FP32 control for that metric.
+TTFT includes KV conversion and first CPU token; excludes model loading/HTTP.
+Input is pre-tokenized and already on NPU when the timed request starts.
+
+TOTAL METRICS
+Case  | Input | B | Out | ttft32 | ttft16 | delta% | total32 | total16 | delta%
+------+-------+---+-----+--------+--------+--------+---------+---------+-------
+smoke | 135   | 1 | 8   | 0.115  | 0.116  | -1.35  | 0.489   | 0.482   | +1.45 
+smoke | 135   | 1 | 16  | 0.115  | 0.116  | -1.35  | 0.917   | 0.921   | -0.38 
+
+PREFILL / DECODE
+Case  | Input | B | Out | prefill32 | prefill16 | delta% | decode32 | decode16 | delta%
+------+-------+---+-----+-----------+-----------+--------+----------+----------+-------
+smoke | 135   | 1 | 8   | 0.115     | 0.113     | +1.30  | 0.374    | 0.365    | +2.30 
+smoke | 135   | 1 | 16  | 0.115     | 0.113     | +1.30  | 0.803    | 0.805    | -0.24 
+
+Checkpoint rows are cumulative prefixes of one generation, not independent requests.
+Prefill uses FP32 in both paths; small prefill/TTFT changes include run variation.
+Output prefix equality (all requests and FP32 controls):
+  smoke: 8 tokens: 1/1 rounds; 16 tokens: 1/1 rounds
+
+[batch-b1 tuning] running; log=/results/batch-b1-tuning.log
+[batch-b1] selected splits={'fp32_cube': 5, 'fp16_cube': 5}, kernel_ms={'fp32_cube': 0.15061399936676026, 'fp16_cube': 0.174399995803833, 'fp32_torch': 0.29552199840545657}
+
+[batch-b1] running; log=/results/batch-b1.log
+{'event': 'first_token', 'mode': 'fp16_cube', 'round': -1, 'input_tokens': 4096, 'batch': 1, 'ttft_seconds': 1.9942556656897068, 'first_token_ids': [[55980]]}
+{'mode': 'fp16_cube', 'splits': 5, 'prefill_query_tile': 64, 'value_layout': 'original', 'input_tokens': 4096, 'requested_input_tokens': 16384, 'batch': 1, 'output_tokens': 8, 'round': -1, 'warmup': True, 'prompt_token_sha256': 'a2e4377ae913bb734748518865b2f41c0bca05d6faeeb88b07b7ae0e08566335', 'prefill_seconds': 1.9941460750997066, 'prefill_compute_seconds': 1.9866660349071026, 'cache_conversion_seconds': 0.007480040192604065, 'decode_seconds': 0.3934001550078392, 'total_seconds': 2.387655820697546, 'decode_tokens_per_second': 17.793587295003768, 'cache_bytes': 2566914048, 'peak_allocated_bytes': 21645941248, 'quality_only': False, 'ttft_seconds': 1.9942556656897068, 'first_token_transfer_seconds': 0.00010959059000015259, 'first_token_ids': [[55980]], 'decode_checkpoints': []}
+{'event': 'first_token', 'mode': 'fp32_cube', 'round': -1, 'input_tokens': 4096, 'batch': 1, 'ttft_seconds': 1.6571780256927013, 'first_token_ids': [[55980]]}
+{'mode': 'fp32_cube', 'splits': 5, 'prefill_query_tile': 64, 'value_layout': 'original', 'input_tokens': 4096, 'requested_input_tokens': 16384, 'batch': 1, 'output_tokens': 8, 'round': -1, 'warmup': True, 'prompt_token_sha256': 'a2e4377ae913bb734748518865b2f41c0bca05d6faeeb88b07b7ae0e08566335', 'prefill_seconds': 1.6570603251457214, 'prefill_compute_seconds': 1.6570557653903961, 'cache_conversion_seconds': 4.559755325317383e-06, 'decode_seconds': 0.36606211587786674, 'total_seconds': 2.023240141570568, 'decode_tokens_per_second': 19.122437685781954, 'cache_bytes': 5133828096, 'peak_allocated_bytes': 21645941248, 'quality_only': False, 'ttft_seconds': 1.6571780256927013, 'first_token_transfer_seconds': 0.00011770054697990417, 'first_token_ids': [[55980]], 'decode_checkpoints': []}
+{'event': 'first_token', 'mode': 'fp32_torch', 'round': -1, 'input_tokens': 4096, 'batch': 1, 'ttft_seconds': 1.6818946301937103, 'first_token_ids': [[55980]]}
+{'mode': 'fp32_torch', 'splits': 4, 'prefill_query_tile': 64, 'value_layout': 'original', 'input_tokens': 4096, 'requested_input_tokens': 16384, 'batch': 1, 'output_tokens': 8, 'round': -1, 'warmup': True, 'prompt_token_sha256': 'a2e4377ae913bb734748518865b2f41c0bca05d6faeeb88b07b7ae0e08566335', 'prefill_seconds': 1.6817800588905811, 'prefill_compute_seconds': 1.6817726269364357, 'cache_conversion_seconds': 7.4319541454315186e-06, 'decode_seconds': 0.4090636745095253, 'total_seconds': 2.0909583047032356, 'decode_tokens_per_second': 17.112250332159476, 'cache_bytes': 5133828096, 'peak_allocated_bytes': 21511797248, 'quality_only': False, 'ttft_seconds': 1.6818946301937103, 'first_token_transfer_seconds': 0.00011457130312919617, 'first_token_ids': [[55980]], 'decode_checkpoints': []}
+{'mode': 'fp32_torch', 'prefill_tokens': 16384, 'batch': 1, 'elapsed_host_seconds': 12.639249600470066}
+{'event': 'first_token', 'mode': 'fp32_torch', 'round': 0, 'input_tokens': 16384, 'batch': 1, 'ttft_seconds': 12.798343271017075, 'first_token_ids': [[49085]]}
+{'mode': 'fp32_torch', 'round': 0, 'output_tokens': 512, 'decode_seconds': 29.768512833863497, 'total_seconds': 42.56685610488057, 'last_token_ids': [[30308]]}
+{'mode': 'fp32_torch', 'round': 0, 'output_tokens': 1024, 'decode_seconds': 59.697672724723816, 'total_seconds': 72.49601599574089, 'last_token_ids': [[151645]]}
+{'mode': 'fp32_torch', 'splits': 4, 'prefill_query_tile': 64, 'value_layout': 'original', 'input_tokens': 16384, 'requested_input_tokens': 16384, 'batch': 1, 'output_tokens': 1024, 'round': 0, 'warmup': False, 'prompt_token_sha256': '3b5b3025000817639a5acaac1e602a98e0df42ba70f5be474e9d0dabde874bfd', 'prefill_seconds': 12.798187769949436, 'prefill_compute_seconds': 12.798173576593399, 'cache_conversion_seconds': 1.4193356037139893e-05, 'decode_seconds': 59.70720775425434, 'total_seconds': 72.50555102527142, 'decode_tokens_per_second': 17.133609801525306, 'cache_bytes': 5133828096, 'peak_allocated_bytes': 21511797248, 'quality_only': False, 'ttft_seconds': 12.798343271017075, 'first_token_transfer_seconds': 0.00015550106763839722, 'first_token_ids': [[49085]], 'decode_checkpoints': [{'output_tokens': 512, 'decode_seconds': 29.768512833863497, 'total_seconds': 42.56685610488057, 'last_token_ids': [[30308]]}, {'output_tokens': 1024, 'decode_seconds': 59.697672724723816, 'total_seconds': 72.49601599574089, 'last_token_ids': [[151645]]}]}
+{'mode': 'fp32_cube', 'prefill_tokens': 16384, 'batch': 1, 'elapsed_host_seconds': 12.753376606851816}
+{'event': 'first_token', 'mode': 'fp32_cube', 'round': 0, 'input_tokens': 16384, 'batch': 1, 'ttft_seconds': 12.912352696061134, 'first_token_ids': [[49085]]}
+{'mode': 'fp32_cube', 'round': 0, 'output_tokens': 512, 'decode_seconds': 28.56854423135519, 'total_seconds': 41.480896927416325, 'last_token_ids': [[30308]]}
+{'mode': 'fp32_cube', 'round': 0, 'output_tokens': 1024, 'decode_seconds': 56.72678630426526, 'total_seconds': 69.6391390003264, 'last_token_ids': [[151645]]}
+{'mode': 'fp32_cube', 'splits': 5, 'prefill_query_tile': 64, 'value_layout': 'original', 'input_tokens': 16384, 'requested_input_tokens': 16384, 'batch': 1, 'output_tokens': 1024, 'round': 0, 'warmup': False, 'prompt_token_sha256': '3b5b3025000817639a5acaac1e602a98e0df42ba70f5be474e9d0dabde874bfd', 'prefill_seconds': 12.91218825802207, 'prefill_compute_seconds': 12.912168603390455, 'cache_conversion_seconds': 1.965463161468506e-05, 'decode_seconds': 56.731376972049475, 'total_seconds': 69.64372966811061, 'decode_tokens_per_second': 18.032349197235483, 'cache_bytes': 5133828096, 'peak_allocated_bytes': 21645941248, 'quality_only': False, 'ttft_seconds': 12.912352696061134, 'first_token_transfer_seconds': 0.00016443803906440735, 'first_token_ids': [[49085]], 'decode_checkpoints': [{'output_tokens': 512, 'decode_seconds': 28.56854423135519, 'total_seconds': 41.480896927416325, 'last_token_ids': [[30308]]}, {'output_tokens': 1024, 'decode_seconds': 56.72678630426526, 'total_seconds': 69.6391390003264, 'last_token_ids': [[151645]]}]}
+{'mode': 'fp16_cube', 'prefill_tokens': 16384, 'batch': 1, 'elapsed_host_seconds': 12.703249979764223}
+{'event': 'first_token', 'mode': 'fp16_cube', 'round': 0, 'input_tokens': 16384, 'batch': 1, 'ttft_seconds': 12.869609467685223, 'first_token_ids': [[49085]]}
+{'mode': 'fp16_cube', 'round': 0, 'output_tokens': 512, 'decode_seconds': 28.6688553057611, 'total_seconds': 41.53846477344632, 'last_token_ids': [[30936]]}
+{'mode': 'fp16_cube', 'round': 0, 'output_tokens': 1024, 'decode_seconds': 57.41918299347162, 'total_seconds': 70.28879246115685, 'last_token_ids': [[315]]}
+{'mode': 'fp16_cube', 'splits': 5, 'prefill_query_tile': 64, 'value_layout': 'original', 'input_tokens': 16384, 'requested_input_tokens': 16384, 'batch': 1, 'output_tokens': 1024, 'round': 0, 'warmup': False, 'prompt_token_sha256': '3b5b3025000817639a5acaac1e602a98e0df42ba70f5be474e9d0dabde874bfd', 'prefill_seconds': 12.869487505406141, 'prefill_compute_seconds': 12.862476494163275, 'cache_conversion_seconds': 0.007011011242866516, 'decode_seconds': 57.42378341406584, 'total_seconds': 70.29339288175106, 'decode_tokens_per_second': 17.814918125882635, 'cache_bytes': 2566914048, 'peak_allocated_bytes': 21645941248, 'quality_only': False, 'ttft_seconds': 12.869609467685223, 'first_token_transfer_seconds': 0.0001219622790813446, 'first_token_ids': [[49085]], 'decode_checkpoints': [{'output_tokens': 512, 'decode_seconds': 28.6688553057611, 'total_seconds': 41.53846477344632, 'last_token_ids': [[30936]]}, {'output_tokens': 1024, 'decode_seconds': 57.41918299347162, 'total_seconds': 70.28879246115685, 'last_token_ids': [[315]]}]}
+{'mode': 'fp16_cube', 'prefill_tokens': 16384, 'batch': 1, 'elapsed_host_seconds': 12.703005000948906}
+{'event': 'first_token', 'mode': 'fp16_cube', 'round': 1, 'input_tokens': 16384, 'batch': 1, 'ttft_seconds': 12.869888193905354, 'first_token_ids': [[49085]]}
+{'mode': 'fp16_cube', 'round': 1, 'output_tokens': 512, 'decode_seconds': 28.80604076385498, 'total_seconds': 41.675928957760334, 'last_token_ids': [[30936]]}
+{'mode': 'fp16_cube', 'round': 1, 'output_tokens': 1024, 'decode_seconds': 59.39947925880551, 'total_seconds': 72.26936745271087, 'last_token_ids': [[315]]}
+{'mode': 'fp16_cube', 'splits': 5, 'prefill_query_tile': 64, 'value_layout': 'original', 'input_tokens': 16384, 'requested_input_tokens': 16384, 'batch': 1, 'output_tokens': 1024, 'round': 1, 'warmup': False, 'prompt_token_sha256': '3b5b3025000817639a5acaac1e602a98e0df42ba70f5be474e9d0dabde874bfd', 'prefill_seconds': 12.869727872312069, 'prefill_compute_seconds': 12.861636716872454, 'cache_conversion_seconds': 0.00809115543961525, 'decode_seconds': 59.40545188263059, 'total_seconds': 72.27534007653594, 'decode_tokens_per_second': 17.220641668060644, 'cache_bytes': 2566914048, 'peak_allocated_bytes': 21645941248, 'quality_only': False, 'ttft_seconds': 12.869888193905354, 'first_token_transfer_seconds': 0.00016032159328460693, 'first_token_ids': [[49085]], 'decode_checkpoints': [{'output_tokens': 512, 'decode_seconds': 28.80604076385498, 'total_seconds': 41.675928957760334, 'last_token_ids': [[30936]]}, {'output_tokens': 1024, 'decode_seconds': 59.39947925880551, 'total_seconds': 72.26936745271087, 'last_token_ids': [[315]]}]}
+{'mode': 'fp32_cube', 'prefill_tokens': 16384, 'batch': 1, 'elapsed_host_seconds': 12.658272411674261}
+{'event': 'first_token', 'mode': 'fp32_cube', 'round': 1, 'input_tokens': 16384, 'batch': 1, 'ttft_seconds': 12.817564461380243, 'first_token_ids': [[49085]]}
+{'mode': 'fp32_cube', 'round': 1, 'output_tokens': 512, 'decode_seconds': 28.320202361792326, 'total_seconds': 41.13776682317257, 'last_token_ids': [[30308]]}
+{'mode': 'fp32_cube', 'round': 1, 'output_tokens': 1024, 'decode_seconds': 57.96065065637231, 'total_seconds': 70.77821511775255, 'last_token_ids': [[151645]]}
+{'mode': 'fp32_cube', 'splits': 5, 'prefill_query_tile': 64, 'value_layout': 'original', 'input_tokens': 16384, 'requested_input_tokens': 16384, 'batch': 1, 'output_tokens': 1024, 'round': 1, 'warmup': False, 'prompt_token_sha256': '3b5b3025000817639a5acaac1e602a98e0df42ba70f5be474e9d0dabde874bfd', 'prefill_seconds': 12.817439809441566, 'prefill_compute_seconds': 12.817428842186928, 'cache_conversion_seconds': 1.0967254638671875e-05, 'decode_seconds': 57.964699156582355, 'total_seconds': 70.7822636179626, 'decode_tokens_per_second': 17.648672638436874, 'cache_bytes': 5133828096, 'peak_allocated_bytes': 21645941248, 'quality_only': False, 'ttft_seconds': 12.817564461380243, 'first_token_transfer_seconds': 0.0001246519386768341, 'first_token_ids': [[49085]], 'decode_checkpoints': [{'output_tokens': 512, 'decode_seconds': 28.320202361792326, 'total_seconds': 41.13776682317257, 'last_token_ids': [[30308]]}, {'output_tokens': 1024, 'decode_seconds': 57.96065065637231, 'total_seconds': 70.77821511775255, 'last_token_ids': [[151645]]}]}
+{'mode': 'fp32_torch', 'prefill_tokens': 16384, 'batch': 1, 'elapsed_host_seconds': 12.607011742889881}
+{'event': 'first_token', 'mode': 'fp32_torch', 'round': 1, 'input_tokens': 16384, 'batch': 1, 'ttft_seconds': 12.766061089932919, 'first_token_ids': [[49085]]}
+{'mode': 'fp32_torch', 'round': 1, 'output_tokens': 512, 'decode_seconds': 30.74784369394183, 'total_seconds': 43.51390478387475, 'last_token_ids': [[30308]]}
+{'mode': 'fp32_torch', 'round': 1, 'output_tokens': 1024, 'decode_seconds': 61.23841842263937, 'total_seconds': 74.00447951257229, 'last_token_ids': [[151645]]}
+{'mode': 'fp32_torch', 'splits': 4, 'prefill_query_tile': 64, 'value_layout': 'original', 'input_tokens': 16384, 'requested_input_tokens': 16384, 'batch': 1, 'output_tokens': 1024, 'round': 1, 'warmup': False, 'prompt_token_sha256': '3b5b3025000817639a5acaac1e602a98e0df42ba70f5be474e9d0dabde874bfd', 'prefill_seconds': 12.765889912843704, 'prefill_compute_seconds': 12.765868000686169, 'cache_conversion_seconds': 2.191215753555298e-05, 'decode_seconds': 61.24267955124378, 'total_seconds': 74.0087406411767, 'decode_tokens_per_second': 16.7040372416106, 'cache_bytes': 5133828096, 'peak_allocated_bytes': 21511797248, 'quality_only': False, 'ttft_seconds': 12.766061089932919, 'first_token_transfer_seconds': 0.00017117708921432495, 'first_token_ids': [[49085]], 'decode_checkpoints': [{'output_tokens': 512, 'decode_seconds': 30.74784369394183, 'total_seconds': 43.51390478387475, 'last_token_ids': [[30308]]}, {'output_tokens': 1024, 'decode_seconds': 61.23841842263937, 'total_seconds': 74.00447951257229, 'last_token_ids': [[151645]]}]}
+
+Times: seconds. Positive delta = FP16 latency reduction.
+Each FP32 metric uses the fastest measured FP32 control for that metric.
+TTFT includes KV conversion and first CPU token; excludes model loading/HTTP.
+Input is pre-tokenized and already on NPU when the timed request starts.
+
+TOTAL METRICS
+Case     | Input | B | Out  | ttft32 | ttft16 | delta% | total32 | total16 | delta%
+---------+-------+---+------+--------+--------+--------+---------+---------+-------
+batch-b1 | 16384 | 1 | 512  | 12.782 | 12.870 | -0.68  | 41.309  | 41.607  | -0.72 
+batch-b1 | 16384 | 1 | 1024 | 12.782 | 12.870 | -0.68  | 70.213  | 71.284  | -1.53 
+
+PREFILL / DECODE
+Case     | Input | B | Out  | prefill32 | prefill16 | delta% | decode32 | decode16 | delta%
+---------+-------+---+------+-----------+-----------+--------+----------+----------+-------
+batch-b1 | 16384 | 1 | 512  | 12.782    | 12.862    | -0.63  | 28.444   | 28.737   | -1.03 
+batch-b1 | 16384 | 1 | 1024 | 12.782    | 12.862    | -0.63  | 57.348   | 58.415   | -1.86 
+
+Checkpoint rows are cumulative prefixes of one generation, not independent requests.
+Prefill uses FP32 in both paths; small prefill/TTFT changes include run variation.
+Output prefix equality (all requests and FP32 controls):
+  batch-b1: 512 tokens: 0/2 rounds; 1024 tokens: 0/2 rounds
+
+[batch-b2 tuning] running; log=/results/batch-b2-tuning.log
+[batch-b2] selected splits={'fp32_cube': 5, 'fp16_cube': 1}, kernel_ms={'fp32_cube': 0.3987499952316284, 'fp16_cube': 0.33766000270843505, 'fp32_torch': 0.3467200040817261}
+
+[batch-b2] running; log=/results/batch-b2.log
+{'event': 'first_token', 'mode': 'fp16_cube', 'round': -1, 'input_tokens': 4096, 'batch': 2, 'ttft_seconds': 2.8676995374262333, 'first_token_ids': [[55980], [55980]]}
+{'mode': 'fp16_cube', 'splits': 1, 'prefill_query_tile': 64, 'value_layout': 'original', 'input_tokens': 4096, 'requested_input_tokens': 16384, 'batch': 2, 'output_tokens': 8, 'round': -1, 'warmup': True, 'prompt_token_sha256': 'a2e4377ae913bb734748518865b2f41c0bca05d6faeeb88b07b7ae0e08566335', 'prefill_seconds': 2.86757168546319, 'prefill_compute_seconds': 2.8526943288743496, 'cache_conversion_seconds': 0.014877356588840485, 'decode_seconds': 0.3961417078971863, 'total_seconds': 3.2638412453234196, 'decode_tokens_per_second': 35.34088867924386, 'cache_bytes': 5133828096, 'peak_allocated_bytes': 26948147200, 'quality_only': False, 'ttft_seconds': 2.8676995374262333, 'first_token_transfer_seconds': 0.0001278519630432129, 'first_token_ids': [[55980], [55980]], 'decode_checkpoints': []}
+{'event': 'first_token', 'mode': 'fp32_cube', 'round': -1, 'input_tokens': 4096, 'batch': 2, 'ttft_seconds': 2.324044644832611, 'first_token_ids': [[55980], [55980]]}
+{'mode': 'fp32_cube', 'splits': 5, 'prefill_query_tile': 64, 'value_layout': 'original', 'input_tokens': 4096, 'requested_input_tokens': 16384, 'batch': 2, 'output_tokens': 8, 'round': -1, 'warmup': True, 'prompt_token_sha256': 'a2e4377ae913bb734748518865b2f41c0bca05d6faeeb88b07b7ae0e08566335', 'prefill_seconds': 2.323901627212763, 'prefill_compute_seconds': 2.323896586894989, 'cache_conversion_seconds': 5.04031777381897e-06, 'decode_seconds': 0.38491276651620865, 'total_seconds': 2.7089574113488197, 'decode_tokens_per_second': 36.37187752100829, 'cache_bytes': 10267656192, 'peak_allocated_bytes': 26948147200, 'quality_only': False, 'ttft_seconds': 2.324044644832611, 'first_token_transfer_seconds': 0.00014301761984825134, 'first_token_ids': [[55980], [55980]], 'decode_checkpoints': []}
+{'event': 'first_token', 'mode': 'fp32_torch', 'round': -1, 'input_tokens': 4096, 'batch': 2, 'ttft_seconds': 2.3126563876867294, 'first_token_ids': [[55980], [55980]]}
+{'mode': 'fp32_torch', 'splits': 4, 'prefill_query_tile': 64, 'value_layout': 'original', 'input_tokens': 4096, 'requested_input_tokens': 16384, 'batch': 2, 'output_tokens': 8, 'round': -1, 'warmup': True, 'prompt_token_sha256': 'a2e4377ae913bb734748518865b2f41c0bca05d6faeeb88b07b7ae0e08566335', 'prefill_seconds': 2.3125027529895306, 'prefill_compute_seconds': 2.312483035027981, 'cache_conversion_seconds': 1.971796154975891e-05, 'decode_seconds': 0.40811461582779884, 'total_seconds': 2.7207710035145283, 'decode_tokens_per_second': 34.30408874625358, 'cache_bytes': 10267656192, 'peak_allocated_bytes': 26814076928, 'quality_only': False, 'ttft_seconds': 2.3126563876867294, 'first_token_transfer_seconds': 0.0001536346971988678, 'first_token_ids': [[55980], [55980]], 'decode_checkpoints': []}
+{'mode': 'fp32_torch', 'prefill_tokens': 16384, 'batch': 2, 'elapsed_host_seconds': 19.906636498868465}
+{'event': 'first_token', 'mode': 'fp32_torch', 'round': 0, 'input_tokens': 16384, 'batch': 2, 'ttft_seconds': 20.1704436019063, 'first_token_ids': [[49085], [49085]]}
+{'mode': 'fp32_torch', 'round': 0, 'output_tokens': 512, 'decode_seconds': 30.650827150791883, 'total_seconds': 50.82127075269818, 'last_token_ids': [[30308], [30308]]}
+{'mode': 'fp32_torch', 'round': 0, 'output_tokens': 1024, 'decode_seconds': 61.17865739390254, 'total_seconds': 81.34910099580884, 'last_token_ids': [[151645], [151645]]}
+{'mode': 'fp32_torch', 'splits': 4, 'prefill_query_tile': 64, 'value_layout': 'original', 'input_tokens': 16384, 'requested_input_tokens': 16384, 'batch': 2, 'output_tokens': 1024, 'round': 0, 'warmup': False, 'prompt_token_sha256': '3b5b3025000817639a5acaac1e602a98e0df42ba70f5be474e9d0dabde874bfd', 'prefill_seconds': 20.1703234128654, 'prefill_compute_seconds': 20.170309830456972, 'cache_conversion_seconds': 1.3582408428192139e-05, 'decode_seconds': 61.18812293931842, 'total_seconds': 81.35856654122472, 'decode_tokens_per_second': 33.43786182212293, 'cache_bytes': 10267656192, 'peak_allocated_bytes': 26814076928, 'quality_only': False, 'ttft_seconds': 20.1704436019063, 'first_token_transfer_seconds': 0.00012018904089927673, 'first_token_ids': [[49085], [49085]], 'decode_checkpoints': [{'output_tokens': 512, 'decode_seconds': 30.650827150791883, 'total_seconds': 50.82127075269818, 'last_token_ids': [[30308], [30308]]}, {'output_tokens': 1024, 'decode_seconds': 61.17865739390254, 'total_seconds': 81.34910099580884, 'last_token_ids': [[151645], [151645]]}]}
+{'mode': 'fp32_cube', 'prefill_tokens': 16384, 'batch': 2, 'elapsed_host_seconds': 19.914578925818205}
+{'event': 'first_token', 'mode': 'fp32_cube', 'round': 0, 'input_tokens': 16384, 'batch': 2, 'ttft_seconds': 20.178237710148096, 'first_token_ids': [[49085], [49085]]}
+{'mode': 'fp32_cube', 'round': 0, 'output_tokens': 512, 'decode_seconds': 29.187001161277294, 'total_seconds': 49.36523887142539, 'last_token_ids': [[30308], [30308]]}
+{'mode': 'fp32_cube', 'round': 0, 'output_tokens': 1024, 'decode_seconds': 57.713564816862345, 'total_seconds': 77.89180252701044, 'last_token_ids': [[151645], [151645]]}
+{'mode': 'fp32_cube', 'splits': 5, 'prefill_query_tile': 64, 'value_layout': 'original', 'input_tokens': 16384, 'requested_input_tokens': 16384, 'batch': 2, 'output_tokens': 1024, 'round': 0, 'warmup': False, 'prompt_token_sha256': '3b5b3025000817639a5acaac1e602a98e0df42ba70f5be474e9d0dabde874bfd', 'prefill_seconds': 20.178094010800123, 'prefill_compute_seconds': 20.178045138716698, 'cache_conversion_seconds': 4.887208342552185e-05, 'decode_seconds': 57.71779280900955, 'total_seconds': 77.89603051915765, 'decode_tokens_per_second': 35.44834097815026, 'cache_bytes': 10267656192, 'peak_allocated_bytes': 26948147200, 'quality_only': False, 'ttft_seconds': 20.178237710148096, 'first_token_transfer_seconds': 0.00014369934797286987, 'first_token_ids': [[49085], [49085]], 'decode_checkpoints': [{'output_tokens': 512, 'decode_seconds': 29.187001161277294, 'total_seconds': 49.36523887142539, 'last_token_ids': [[30308], [30308]]}, {'output_tokens': 1024, 'decode_seconds': 57.713564816862345, 'total_seconds': 77.89180252701044, 'last_token_ids': [[151645], [151645]]}]}
+{'mode': 'fp16_cube', 'prefill_tokens': 16384, 'batch': 2, 'elapsed_host_seconds': 19.941968772560358}
+{'event': 'first_token', 'mode': 'fp16_cube', 'round': 0, 'input_tokens': 16384, 'batch': 2, 'ttft_seconds': 20.219438333064318, 'first_token_ids': [[49085], [49085]]}
+{'mode': 'fp16_cube', 'round': 0, 'output_tokens': 512, 'decode_seconds': 28.998052682727575, 'total_seconds': 49.21749101579189, 'last_token_ids': [[30936], [30936]]}
+{'mode': 'fp16_cube', 'round': 0, 'output_tokens': 1024, 'decode_seconds': 59.12140296027064, 'total_seconds': 79.34084129333496, 'last_token_ids': [[315], [315]]}
+{'mode': 'fp16_cube', 'splits': 1, 'prefill_query_tile': 64, 'value_layout': 'original', 'input_tokens': 16384, 'requested_input_tokens': 16384, 'batch': 2, 'output_tokens': 1024, 'round': 0, 'warmup': False, 'prompt_token_sha256': '3b5b3025000817639a5acaac1e602a98e0df42ba70f5be474e9d0dabde874bfd', 'prefill_seconds': 20.219337433576584, 'prefill_compute_seconds': 20.20613944903016, 'cache_conversion_seconds': 0.013197984546422958, 'decode_seconds': 59.12572630122304, 'total_seconds': 79.34516463428736, 'decode_tokens_per_second': 34.60422607878692, 'cache_bytes': 5133828096, 'peak_allocated_bytes': 26948147200, 'quality_only': False, 'ttft_seconds': 20.219438333064318, 'first_token_transfer_seconds': 0.00010089948773384094, 'first_token_ids': [[49085], [49085]], 'decode_checkpoints': [{'output_tokens': 512, 'decode_seconds': 28.998052682727575, 'total_seconds': 49.21749101579189, 'last_token_ids': [[30936], [30936]]}, {'output_tokens': 1024, 'decode_seconds': 59.12140296027064, 'total_seconds': 79.34084129333496, 'last_token_ids': [[315], [315]]}]}
+{'mode': 'fp16_cube', 'prefill_tokens': 16384, 'batch': 2, 'elapsed_host_seconds': 19.974566519260406}
+{'event': 'first_token', 'mode': 'fp16_cube', 'round': 1, 'input_tokens': 16384, 'batch': 2, 'ttft_seconds': 20.252479545772076, 'first_token_ids': [[49085], [49085]]}
+{'mode': 'fp16_cube', 'round': 1, 'output_tokens': 512, 'decode_seconds': 28.773654650896788, 'total_seconds': 49.02613419666886, 'last_token_ids': [[30936], [30936]]}
+{'mode': 'fp16_cube', 'round': 1, 'output_tokens': 1024, 'decode_seconds': 58.135575123131275, 'total_seconds': 78.38805466890335, 'last_token_ids': [[315], [315]]}
+{'mode': 'fp16_cube', 'splits': 1, 'prefill_query_tile': 64, 'value_layout': 'original', 'input_tokens': 16384, 'requested_input_tokens': 16384, 'batch': 2, 'output_tokens': 1024, 'round': 1, 'warmup': False, 'prompt_token_sha256': '3b5b3025000817639a5acaac1e602a98e0df42ba70f5be474e9d0dabde874bfd', 'prefill_seconds': 20.25236602500081, 'prefill_compute_seconds': 20.239098586142063, 'cache_conversion_seconds': 0.013267438858747482, 'decode_seconds': 58.13962195813656, 'total_seconds': 78.39210150390863, 'decode_tokens_per_second': 35.19114729492432, 'cache_bytes': 5133828096, 'peak_allocated_bytes': 26948147200, 'quality_only': False, 'ttft_seconds': 20.252479545772076, 'first_token_transfer_seconds': 0.00011352077126502991, 'first_token_ids': [[49085], [49085]], 'decode_checkpoints': [{'output_tokens': 512, 'decode_seconds': 28.773654650896788, 'total_seconds': 49.02613419666886, 'last_token_ids': [[30936], [30936]]}, {'output_tokens': 1024, 'decode_seconds': 58.135575123131275, 'total_seconds': 78.38805466890335, 'last_token_ids': [[315], [315]]}]}
+{'mode': 'fp32_cube', 'prefill_tokens': 16384, 'batch': 2, 'elapsed_host_seconds': 19.94604017212987}
+{'event': 'first_token', 'mode': 'fp32_cube', 'round': 1, 'input_tokens': 16384, 'batch': 2, 'ttft_seconds': 20.21025601029396, 'first_token_ids': [[49085], [49085]]}
+{'mode': 'fp32_cube', 'round': 1, 'output_tokens': 512, 'decode_seconds': 29.382550209760666, 'total_seconds': 49.59280622005463, 'last_token_ids': [[30308], [30308]]}
+{'mode': 'fp32_cube', 'round': 1, 'output_tokens': 1024, 'decode_seconds': 58.61291720345616, 'total_seconds': 78.82317321375012, 'last_token_ids': [[151645], [151645]]}
+{'mode': 'fp32_cube', 'splits': 5, 'prefill_query_tile': 64, 'value_layout': 'original', 'input_tokens': 16384, 'requested_input_tokens': 16384, 'batch': 2, 'output_tokens': 1024, 'round': 1, 'warmup': False, 'prompt_token_sha256': '3b5b3025000817639a5acaac1e602a98e0df42ba70f5be474e9d0dabde874bfd', 'prefill_seconds': 20.210122529417276, 'prefill_compute_seconds': 20.210104268044233, 'cache_conversion_seconds': 1.8261373043060303e-05, 'decode_seconds': 58.6172898337245, 'total_seconds': 78.82754584401846, 'decode_tokens_per_second': 34.90437728874438, 'cache_bytes': 10267656192, 'peak_allocated_bytes': 26948147200, 'quality_only': False, 'ttft_seconds': 20.21025601029396, 'first_token_transfer_seconds': 0.00013348087668418884, 'first_token_ids': [[49085], [49085]], 'decode_checkpoints': [{'output_tokens': 512, 'decode_seconds': 29.382550209760666, 'total_seconds': 49.59280622005463, 'last_token_ids': [[30308], [30308]]}, {'output_tokens': 1024, 'decode_seconds': 58.61291720345616, 'total_seconds': 78.82317321375012, 'last_token_ids': [[151645], [151645]]}]}
+{'mode': 'fp32_torch', 'prefill_tokens': 16384, 'batch': 2, 'elapsed_host_seconds': 19.944263197481632}
+{'event': 'first_token', 'mode': 'fp32_torch', 'round': 1, 'input_tokens': 16384, 'batch': 2, 'ttft_seconds': 20.20836854726076, 'first_token_ids': [[49085], [49085]]}
+{'mode': 'fp32_torch', 'round': 1, 'output_tokens': 512, 'decode_seconds': 30.95879941806197, 'total_seconds': 51.16716796532273, 'last_token_ids': [[30308], [30308]]}
+{'mode': 'fp32_torch', 'round': 1, 'output_tokens': 1024, 'decode_seconds': 62.886337131261826, 'total_seconds': 83.09470567852259, 'last_token_ids': [[151645], [151645]]}
+{'mode': 'fp32_torch', 'splits': 4, 'prefill_query_tile': 64, 'value_layout': 'original', 'input_tokens': 16384, 'requested_input_tokens': 16384, 'batch': 2, 'output_tokens': 1024, 'round': 1, 'warmup': False, 'prompt_token_sha256': '3b5b3025000817639a5acaac1e602a98e0df42ba70f5be474e9d0dabde874bfd', 'prefill_seconds': 20.208210956305265, 'prefill_compute_seconds': 20.208194375038147, 'cache_conversion_seconds': 1.658126711845398e-05, 'decode_seconds': 62.890712540596724, 'total_seconds': 83.09908108785748, 'decode_tokens_per_second': 32.53262552366984, 'cache_bytes': 10267656192, 'peak_allocated_bytes': 26814076928, 'quality_only': False, 'ttft_seconds': 20.20836854726076, 'first_token_transfer_seconds': 0.00015759095549583435, 'first_token_ids': [[49085], [49085]], 'decode_checkpoints': [{'output_tokens': 512, 'decode_seconds': 30.95879941806197, 'total_seconds': 51.16716796532273, 'last_token_ids': [[30308], [30308]]}, {'output_tokens': 1024, 'decode_seconds': 62.886337131261826, 'total_seconds': 83.09470567852259, 'last_token_ids': [[151645], [151645]]}]}
+
+Times: seconds. Positive delta = FP16 latency reduction.
+Each FP32 metric uses the fastest measured FP32 control for that metric.
+TTFT includes KV conversion and first CPU token; excludes model loading/HTTP.
+Input is pre-tokenized and already on NPU when the timed request starts.
+
+TOTAL METRICS
+Case     | Input | B | Out  | ttft32 | ttft16 | delta% | total32 | total16 | delta%
+---------+-------+---+------+--------+--------+--------+---------+---------+-------
+batch-b2 | 16384 | 2 | 512  | 20.189 | 20.236 | -0.23  | 49.479  | 49.122  | +0.72 
+batch-b2 | 16384 | 2 | 1024 | 20.189 | 20.236 | -0.23  | 78.362  | 78.869  | -0.65 
+
+PREFILL / DECODE
+Case     | Input | B | Out  | prefill32 | prefill16 | delta% | decode32 | decode16 | delta%
+---------+-------+---+------+-----------+-----------+--------+----------+----------+-------
+batch-b2 | 16384 | 2 | 512  | 20.189    | 20.223    | -0.17  | 29.285   | 28.886   | +1.36 
+batch-b2 | 16384 | 2 | 1024 | 20.189    | 20.223    | -0.17  | 58.168   | 58.633   | -0.80 
+
+Checkpoint rows are cumulative prefixes of one generation, not independent requests.
+Prefill uses FP32 in both paths; small prefill/TTFT changes include run variation.
+Output prefix equality (all requests and FP32 controls):
+  batch-b2: 512 tokens: 0/2 rounds; 1024 tokens: 0/2 rounds
+
+[batch-b4 tuning] running; log=/results/batch-b4-tuning.log
+[batch-b4] selected splits={'fp32_cube': 3, 'fp16_cube': 3}, kernel_ms={'fp32_cube': 0.7489359855651856, 'fp16_cube': 0.6384399890899658, 'fp32_torch': 0.6270219802856445}
+
+[batch-b4] running; log=/results/batch-b4.log
+{'event': 'first_token', 'mode': 'fp16_cube', 'round': -1, 'input_tokens': 4096, 'batch': 4, 'ttft_seconds': 4.528920095413923, 'first_token_ids': [[55980], [55980], [55980], [55980]]}
+{'mode': 'fp16_cube', 'splits': 3, 'prefill_query_tile': 64, 'value_layout': 'original', 'input_tokens': 4096, 'requested_input_tokens': 16384, 'batch': 4, 'output_tokens': 8, 'round': -1, 'warmup': True, 'prompt_token_sha256': 'a2e4377ae913bb734748518865b2f41c0bca05d6faeeb88b07b7ae0e08566335', 'prefill_seconds': 4.528792306780815, 'prefill_compute_seconds': 4.501170042902231, 'cache_conversion_seconds': 0.027622263878583908, 'decode_seconds': 0.3782746270298958, 'total_seconds': 4.907194722443819, 'decode_tokens_per_second': 74.020296364702, 'cache_bytes': 10267656192, 'peak_allocated_bytes': 37554107392, 'quality_only': False, 'ttft_seconds': 4.528920095413923, 'first_token_transfer_seconds': 0.00012778863310813904, 'first_token_ids': [[55980], [55980], [55980], [55980]], 'decode_checkpoints': []}
+{'event': 'first_token', 'mode': 'fp32_cube', 'round': -1, 'input_tokens': 4096, 'batch': 4, 'ttft_seconds': 4.191582132130861, 'first_token_ids': [[55980], [55980], [55980], [55980]]}
+{'mode': 'fp32_cube', 'splits': 3, 'prefill_query_tile': 64, 'value_layout': 'original', 'input_tokens': 4096, 'requested_input_tokens': 16384, 'batch': 4, 'output_tokens': 8, 'round': -1, 'warmup': True, 'prompt_token_sha256': 'a2e4377ae913bb734748518865b2f41c0bca05d6faeeb88b07b7ae0e08566335', 'prefill_seconds': 4.191409707069397, 'prefill_compute_seconds': 4.191397290676832, 'cache_conversion_seconds': 1.241639256477356e-05, 'decode_seconds': 0.3729463778436184, 'total_seconds': 4.56452850997448, 'decode_tokens_per_second': 75.07781725055602, 'cache_bytes': 20535312384, 'peak_allocated_bytes': 37554107392, 'quality_only': False, 'ttft_seconds': 4.191582132130861, 'first_token_transfer_seconds': 0.0001724250614643097, 'first_token_ids': [[55980], [55980], [55980], [55980]], 'decode_checkpoints': []}
+{'event': 'first_token', 'mode': 'fp32_torch', 'round': -1, 'input_tokens': 4096, 'batch': 4, 'ttft_seconds': 4.192052949219942, 'first_token_ids': [[55980], [55980], [55980], [55980]]}
+{'mode': 'fp32_torch', 'splits': 4, 'prefill_query_tile': 64, 'value_layout': 'original', 'input_tokens': 4096, 'requested_input_tokens': 16384, 'batch': 4, 'output_tokens': 8, 'round': -1, 'warmup': True, 'prompt_token_sha256': 'a2e4377ae913bb734748518865b2f41c0bca05d6faeeb88b07b7ae0e08566335', 'prefill_seconds': 4.191788859665394, 'prefill_compute_seconds': 4.191768757998943, 'cache_conversion_seconds': 2.0101666450500488e-05, 'decode_seconds': 0.4094846062362194, 'total_seconds': 4.6015375554561615, 'decode_tokens_per_second': 68.37863883910605, 'cache_bytes': 20535312384, 'peak_allocated_bytes': 37420184576, 'quality_only': False, 'ttft_seconds': 4.192052949219942, 'first_token_transfer_seconds': 0.00026408955454826355, 'first_token_ids': [[55980], [55980], [55980], [55980]], 'decode_checkpoints': []}
+{'mode': 'fp32_torch', 'prefill_tokens': 16384, 'batch': 4, 'elapsed_host_seconds': 37.898322742432356}
+{'event': 'first_token', 'mode': 'fp32_torch', 'round': 0, 'input_tokens': 16384, 'batch': 4, 'ttft_seconds': 38.41430227458477, 'first_token_ids': [[49085], [49085], [49085], [49085]]}
+{'mode': 'fp32_torch', 'round': 0, 'output_tokens': 512, 'decode_seconds': 30.654228173196316, 'total_seconds': 69.06853044778109, 'last_token_ids': [[30308], [30308], [30308], [30308]]}
+{'mode': 'fp32_torch', 'round': 0, 'output_tokens': 1024, 'decode_seconds': 64.17211969196796, 'total_seconds': 102.58642196655273, 'last_token_ids': [[151645], [151645], [151645], [151645]]}
+{'mode': 'fp32_torch', 'splits': 4, 'prefill_query_tile': 64, 'value_layout': 'original', 'input_tokens': 16384, 'requested_input_tokens': 16384, 'batch': 4, 'output_tokens': 1024, 'round': 0, 'warmup': False, 'prompt_token_sha256': '3b5b3025000817639a5acaac1e602a98e0df42ba70f5be474e9d0dabde874bfd', 'prefill_seconds': 38.414135836064816, 'prefill_compute_seconds': 38.414122603833675, 'cache_conversion_seconds': 1.3232231140136719e-05, 'decode_seconds': 64.18119307607412, 'total_seconds': 102.5954953506589, 'decode_tokens_per_second': 63.75699490580897, 'cache_bytes': 20535312384, 'peak_allocated_bytes': 37420184576, 'quality_only': False, 'ttft_seconds': 38.41430227458477, 'first_token_transfer_seconds': 0.0001664385199546814, 'first_token_ids': [[49085], [49085], [49085], [49085]], 'decode_checkpoints': [{'output_tokens': 512, 'decode_seconds': 30.654228173196316, 'total_seconds': 69.06853044778109, 'last_token_ids': [[30308], [30308], [30308], [30308]]}, {'output_tokens': 1024, 'decode_seconds': 64.17211969196796, 'total_seconds': 102.58642196655273, 'last_token_ids': [[151645], [151645], [151645], [151645]]}]}
+{'mode': 'fp32_cube', 'prefill_tokens': 16384, 'batch': 4, 'elapsed_host_seconds': 37.85577156022191}
+{'event': 'first_token', 'mode': 'fp32_cube', 'round': 0, 'input_tokens': 16384, 'batch': 4, 'ttft_seconds': 38.369398191571236, 'first_token_ids': [[49085], [49085], [49085], [49085]]}
+{'mode': 'fp32_cube', 'round': 0, 'output_tokens': 512, 'decode_seconds': 28.043572079390287, 'total_seconds': 66.41297027096152, 'last_token_ids': [[30308], [30308], [30308], [30308]]}
+{'mode': 'fp32_cube', 'round': 0, 'output_tokens': 1024, 'decode_seconds': 59.21761642023921, 'total_seconds': 97.58701461181045, 'last_token_ids': [[151645], [151645], [151645], [151645]]}
+{'mode': 'fp32_cube', 'splits': 3, 'prefill_query_tile': 64, 'value_layout': 'original', 'input_tokens': 16384, 'requested_input_tokens': 16384, 'batch': 4, 'output_tokens': 1024, 'round': 0, 'warmup': False, 'prompt_token_sha256': '3b5b3025000817639a5acaac1e602a98e0df42ba70f5be474e9d0dabde874bfd', 'prefill_seconds': 38.36927081272006, 'prefill_compute_seconds': 38.36925746500492, 'cache_conversion_seconds': 1.3347715139389038e-05, 'decode_seconds': 59.22189820930362, 'total_seconds': 97.59129640087485, 'decode_tokens_per_second': 69.09606283705976, 'cache_bytes': 20535312384, 'peak_allocated_bytes': 37554107392, 'quality_only': False, 'ttft_seconds': 38.369398191571236, 'first_token_transfer_seconds': 0.00012737885117530823, 'first_token_ids': [[49085], [49085], [49085], [49085]], 'decode_checkpoints': [{'output_tokens': 512, 'decode_seconds': 28.043572079390287, 'total_seconds': 66.41297027096152, 'last_token_ids': [[30308], [30308], [30308], [30308]]}, {'output_tokens': 1024, 'decode_seconds': 59.21761642023921, 'total_seconds': 97.58701461181045, 'last_token_ids': [[151645], [151645], [151645], [151645]]}]}
+{'mode': 'fp16_cube', 'prefill_tokens': 16384, 'batch': 4, 'elapsed_host_seconds': 38.194394920021296}
+{'event': 'first_token', 'mode': 'fp16_cube', 'round': 0, 'input_tokens': 16384, 'batch': 4, 'ttft_seconds': 38.74132664874196, 'first_token_ids': [[49085], [49085], [49085], [49085]]}
+{'mode': 'fp16_cube', 'round': 0, 'output_tokens': 512, 'decode_seconds': 28.410415809601545, 'total_seconds': 67.1517424583435, 'last_token_ids': [[30936], [30936], [30936], [30936]]}
+{'mode': 'fp16_cube', 'round': 0, 'output_tokens': 1024, 'decode_seconds': 56.7435533516109, 'total_seconds': 95.48488000035286, 'last_token_ids': [[315], [315], [315], [315]]}
+{'mode': 'fp16_cube', 'splits': 3, 'prefill_query_tile': 64, 'value_layout': 'original', 'input_tokens': 16384, 'requested_input_tokens': 16384, 'batch': 4, 'output_tokens': 1024, 'round': 0, 'warmup': False, 'prompt_token_sha256': '3b5b3025000817639a5acaac1e602a98e0df42ba70f5be474e9d0dabde874bfd', 'prefill_seconds': 38.74113616719842, 'prefill_compute_seconds': 38.71519032120705, 'cache_conversion_seconds': 0.025945845991373062, 'decode_seconds': 56.74791083112359, 'total_seconds': 95.48923747986555, 'decode_tokens_per_second': 72.10838143764278, 'cache_bytes': 10267656192, 'peak_allocated_bytes': 37554107392, 'quality_only': False, 'ttft_seconds': 38.74132664874196, 'first_token_transfer_seconds': 0.0001904815435409546, 'first_token_ids': [[49085], [49085], [49085], [49085]], 'decode_checkpoints': [{'output_tokens': 512, 'decode_seconds': 28.410415809601545, 'total_seconds': 67.1517424583435, 'last_token_ids': [[30936], [30936], [30936], [30936]]}, {'output_tokens': 1024, 'decode_seconds': 56.7435533516109, 'total_seconds': 95.48488000035286, 'last_token_ids': [[315], [315], [315], [315]]}]}
+{'mode': 'fp16_cube', 'prefill_tokens': 16384, 'batch': 4, 'elapsed_host_seconds': 37.98942416161299}
+{'event': 'first_token', 'mode': 'fp16_cube', 'round': 1, 'input_tokens': 16384, 'batch': 4, 'ttft_seconds': 38.53157698363066, 'first_token_ids': [[49085], [49085], [49085], [49085]]}
+{'mode': 'fp16_cube', 'round': 1, 'output_tokens': 512, 'decode_seconds': 27.952822897583246, 'total_seconds': 66.4843998812139, 'last_token_ids': [[30936], [30936], [30936], [30936]]}
+{'mode': 'fp16_cube', 'round': 1, 'output_tokens': 1024, 'decode_seconds': 56.00791073590517, 'total_seconds': 94.53948771953583, 'last_token_ids': [[315], [315], [315], [315]]}
+{'mode': 'fp16_cube', 'splits': 3, 'prefill_query_tile': 64, 'value_layout': 'original', 'input_tokens': 16384, 'requested_input_tokens': 16384, 'batch': 4, 'output_tokens': 1024, 'round': 1, 'warmup': False, 'prompt_token_sha256': '3b5b3025000817639a5acaac1e602a98e0df42ba70f5be474e9d0dabde874bfd', 'prefill_seconds': 38.53147629275918, 'prefill_compute_seconds': 38.50562098249793, 'cache_conversion_seconds': 0.025855310261249542, 'decode_seconds': 56.01223040744662, 'total_seconds': 94.54380739107728, 'decode_tokens_per_second': 73.05547324635698, 'cache_bytes': 10267656192, 'peak_allocated_bytes': 37554107392, 'quality_only': False, 'ttft_seconds': 38.53157698363066, 'first_token_transfer_seconds': 0.00010069087147712708, 'first_token_ids': [[49085], [49085], [49085], [49085]], 'decode_checkpoints': [{'output_tokens': 512, 'decode_seconds': 27.952822897583246, 'total_seconds': 66.4843998812139, 'last_token_ids': [[30936], [30936], [30936], [30936]]}, {'output_tokens': 1024, 'decode_seconds': 56.00791073590517, 'total_seconds': 94.53948771953583, 'last_token_ids': [[315], [315], [315], [315]]}]}
+{'mode': 'fp32_cube', 'prefill_tokens': 16384, 'batch': 4, 'elapsed_host_seconds': 38.00608818605542}
+{'event': 'first_token', 'mode': 'fp32_cube', 'round': 1, 'input_tokens': 16384, 'batch': 4, 'ttft_seconds': 38.52243193984032, 'first_token_ids': [[49085], [49085], [49085], [49085]]}
+{'mode': 'fp32_cube', 'round': 1, 'output_tokens': 512, 'decode_seconds': 27.838189851492643, 'total_seconds': 66.36062179133296, 'last_token_ids': [[30308], [30308], [30308], [30308]]}
+{'mode': 'fp32_cube', 'round': 1, 'output_tokens': 1024, 'decode_seconds': 56.61701125279069, 'total_seconds': 95.139443192631, 'last_token_ids': [[151645], [151645], [151645], [151645]]}
+{'mode': 'fp32_cube', 'splits': 3, 'prefill_query_tile': 64, 'value_layout': 'original', 'input_tokens': 16384, 'requested_input_tokens': 16384, 'batch': 4, 'output_tokens': 1024, 'round': 1, 'warmup': False, 'prompt_token_sha256': '3b5b3025000817639a5acaac1e602a98e0df42ba70f5be474e9d0dabde874bfd', 'prefill_seconds': 38.52227442711592, 'prefill_compute_seconds': 38.52225825935602, 'cache_conversion_seconds': 1.6167759895324707e-05, 'decode_seconds': 56.621110167354345, 'total_seconds': 95.14354210719466, 'decode_tokens_per_second': 72.26986521290954, 'cache_bytes': 20535312384, 'peak_allocated_bytes': 37554107392, 'quality_only': False, 'ttft_seconds': 38.52243193984032, 'first_token_transfer_seconds': 0.00015751272439956665, 'first_token_ids': [[49085], [49085], [49085], [49085]], 'decode_checkpoints': [{'output_tokens': 512, 'decode_seconds': 27.838189851492643, 'total_seconds': 66.36062179133296, 'last_token_ids': [[30308], [30308], [30308], [30308]]}, {'output_tokens': 1024, 'decode_seconds': 56.61701125279069, 'total_seconds': 95.139443192631, 'last_token_ids': [[151645], [151645], [151645], [151645]]}]}
+{'mode': 'fp32_torch', 'prefill_tokens': 16384, 'batch': 4, 'elapsed_host_seconds': 38.062940161675215}
+{'event': 'first_token', 'mode': 'fp32_torch', 'round': 1, 'input_tokens': 16384, 'batch': 4, 'ttft_seconds': 38.5815102905035, 'first_token_ids': [[49085], [49085], [49085], [49085]]}
+{'mode': 'fp32_torch', 'round': 1, 'output_tokens': 512, 'decode_seconds': 29.788965616375208, 'total_seconds': 68.37047590687871, 'last_token_ids': [[30308], [30308], [30308], [30308]]}
+{'mode': 'fp32_torch', 'round': 1, 'output_tokens': 1024, 'decode_seconds': 62.81851291283965, 'total_seconds': 101.40002320334315, 'last_token_ids': [[151645], [151645], [151645], [151645]]}
+{'mode': 'fp32_torch', 'splits': 4, 'prefill_query_tile': 64, 'value_layout': 'original', 'input_tokens': 16384, 'requested_input_tokens': 16384, 'batch': 4, 'output_tokens': 1024, 'round': 1, 'warmup': False, 'prompt_token_sha256': '3b5b3025000817639a5acaac1e602a98e0df42ba70f5be474e9d0dabde874bfd', 'prefill_seconds': 38.581368155777454, 'prefill_compute_seconds': 38.58135347813368, 'cache_conversion_seconds': 1.4677643775939941e-05, 'decode_seconds': 62.822829343378544, 'total_seconds': 101.40433963388205, 'decode_tokens_per_second': 65.13555729293641, 'cache_bytes': 20535312384, 'peak_allocated_bytes': 37420184576, 'quality_only': False, 'ttft_seconds': 38.5815102905035, 'first_token_transfer_seconds': 0.00014213472604751587, 'first_token_ids': [[49085], [49085], [49085], [49085]], 'decode_checkpoints': [{'output_tokens': 512, 'decode_seconds': 29.788965616375208, 'total_seconds': 68.37047590687871, 'last_token_ids': [[30308], [30308], [30308], [30308]]}, {'output_tokens': 1024, 'decode_seconds': 62.81851291283965, 'total_seconds': 101.40002320334315, 'last_token_ids': [[151645], [151645], [151645], [151645]]}]}
+
+Times: seconds. Positive delta = FP16 latency reduction.
+Each FP32 metric uses the fastest measured FP32 control for that metric.
+TTFT includes KV conversion and first CPU token; excludes model loading/HTTP.
+Input is pre-tokenized and already on NPU when the timed request starts.
+
+TOTAL METRICS
+Case     | Input | B | Out  | ttft32 | ttft16 | delta% | total32 | total16 | delta%
+---------+-------+---+------+--------+--------+--------+---------+---------+-------
+batch-b4 | 16384 | 4 | 512  | 38.446 | 38.636 | -0.50  | 66.387  | 66.818  | -0.65 
+batch-b4 | 16384 | 4 | 1024 | 38.446 | 38.636 | -0.50  | 96.367  | 95.017  | +1.40 
+
+PREFILL / DECODE
+Case     | Input | B | Out  | prefill32 | prefill16 | delta% | decode32 | decode16 | delta%
+---------+-------+---+------+-----------+-----------+--------+----------+----------+-------
+batch-b4 | 16384 | 4 | 512  | 38.446    | 38.610    | -0.43  | 27.941   | 28.182   | -0.86 
+batch-b4 | 16384 | 4 | 1024 | 38.446    | 38.610    | -0.43  | 57.922   | 56.380   | +2.66 
+
+Checkpoint rows are cumulative prefixes of one generation, not independent requests.
+Prefill uses FP32 in both paths; small prefill/TTFT changes include run variation.
+Output prefix equality (all requests and FP32 controls):
+  batch-b4: 512 tokens: 0/2 rounds; 1024 tokens: 0/2 rounds
+
+[batch-b8 tuning] running; log=/results/batch-b8-tuning.log
+[batch-b8] selected splits={'fp32_cube': 3, 'fp16_cube': 3}, kernel_ms={'fp32_cube': 1.460606002807617, 'fp16_cube': 1.2385640144348145, 'fp32_torch': 1.2408780097961425}
+
+[batch-b8] running; log=/results/batch-b8.log
+{'event': 'first_token', 'mode': 'fp16_cube', 'round': -1, 'input_tokens': 4096, 'batch': 8, 'ttft_seconds': 9.207042127847672, 'first_token_ids': [[55980], [55980], [55980], [55980], [55980], [55980], [55980], [55980]]}
+{'mode': 'fp16_cube', 'splits': 3, 'prefill_query_tile': 64, 'value_layout': 'original', 'input_tokens': 4096, 'requested_input_tokens': 16384, 'batch': 8, 'output_tokens': 8, 'round': -1, 'warmup': True, 'prompt_token_sha256': 'a2e4377ae913bb734748518865b2f41c0bca05d6faeeb88b07b7ae0e08566335', 'prefill_seconds': 9.206911440938711, 'prefill_compute_seconds': 9.153094194829464, 'cache_conversion_seconds': 0.05381724610924721, 'decode_seconds': 0.3788478337228298, 'total_seconds': 9.585889961570501, 'decode_tokens_per_second': 147.81660343601266, 'cache_bytes': 20535312384, 'peak_allocated_bytes': 58768836608, 'quality_only': False, 'ttft_seconds': 9.207042127847672, 'first_token_transfer_seconds': 0.0001306869089603424, 'first_token_ids': [[55980], [55980], [55980], [55980], [55980], [55980], [55980], [55980]], 'decode_checkpoints': []}
+{'event': 'first_token', 'mode': 'fp32_cube', 'round': -1, 'input_tokens': 4096, 'batch': 8, 'ttft_seconds': 8.81499532237649, 'first_token_ids': [[55980], [55980], [55980], [55980], [55980], [55980], [55980], [55980]]}
+{'mode': 'fp32_cube', 'splits': 3, 'prefill_query_tile': 64, 'value_layout': 'original', 'input_tokens': 4096, 'requested_input_tokens': 16384, 'batch': 8, 'output_tokens': 8, 'round': -1, 'warmup': True, 'prompt_token_sha256': 'a2e4377ae913bb734748518865b2f41c0bca05d6faeeb88b07b7ae0e08566335', 'prefill_seconds': 8.814837150275707, 'prefill_compute_seconds': 8.814822312444448, 'cache_conversion_seconds': 1.4837831258773804e-05, 'decode_seconds': 0.37509292364120483, 'total_seconds': 9.190088246017694, 'decode_tokens_per_second': 149.29633824168542, 'cache_bytes': 41070624768, 'peak_allocated_bytes': 58768836608, 'quality_only': False, 'ttft_seconds': 8.81499532237649, 'first_token_transfer_seconds': 0.0001581721007823944, 'first_token_ids': [[55980], [55980], [55980], [55980], [55980], [55980], [55980], [55980]], 'decode_checkpoints': []}
+{'event': 'first_token', 'mode': 'fp32_torch', 'round': -1, 'input_tokens': 4096, 'batch': 8, 'ttft_seconds': 8.811418157070875, 'first_token_ids': [[55980], [55980], [55980], [55980], [55980], [55980], [55980], [55980]]}
+{'mode': 'fp32_torch', 'splits': 4, 'prefill_query_tile': 64, 'value_layout': 'original', 'input_tokens': 4096, 'requested_input_tokens': 16384, 'batch': 8, 'output_tokens': 8, 'round': -1, 'warmup': True, 'prompt_token_sha256': 'a2e4377ae913bb734748518865b2f41c0bca05d6faeeb88b07b7ae0e08566335', 'prefill_seconds': 8.81126056611538, 'prefill_compute_seconds': 8.811242368072271, 'cache_conversion_seconds': 1.819804310798645e-05, 'decode_seconds': 0.4919542074203491, 'total_seconds': 9.303372364491224, 'decode_tokens_per_second': 113.83173302581582, 'cache_bytes': 41070624768, 'peak_allocated_bytes': 58635208704, 'quality_only': False, 'ttft_seconds': 8.811418157070875, 'first_token_transfer_seconds': 0.00015759095549583435, 'first_token_ids': [[55980], [55980], [55980], [55980], [55980], [55980], [55980], [55980]], 'decode_checkpoints': []}
+{'mode': 'fp32_torch', 'prefill_tokens': 16384, 'batch': 8, 'elapsed_host_seconds': 87.34048534929752}
+{'event': 'first_token', 'mode': 'fp32_torch', 'round': 0, 'input_tokens': 16384, 'batch': 8, 'ttft_seconds': 88.57482858747244, 'first_token_ids': [[49085], [49085], [49085], [49085], [49085], [49085], [49085], [49085]]}
+{'mode': 'fp32_torch', 'round': 0, 'output_tokens': 512, 'decode_seconds': 35.25455219298601, 'total_seconds': 123.82938078045845, 'last_token_ids': [[30308], [30308], [30308], [30308], [30308], [30308], [30308], [30308]]}
+{'mode': 'fp32_torch', 'round': 0, 'output_tokens': 1024, 'decode_seconds': 70.71477953344584, 'total_seconds': 159.28960812091827, 'last_token_ids': [[151645], [151645], [151645], [151645], [151645], [151645], [151645], [151645]]}
+{'mode': 'fp32_torch', 'splits': 4, 'prefill_query_tile': 64, 'value_layout': 'original', 'input_tokens': 16384, 'requested_input_tokens': 16384, 'batch': 8, 'output_tokens': 1024, 'round': 0, 'warmup': False, 'prompt_token_sha256': '3b5b3025000817639a5acaac1e602a98e0df42ba70f5be474e9d0dabde874bfd', 'prefill_seconds': 88.57467871531844, 'prefill_compute_seconds': 88.57466220483184, 'cache_conversion_seconds': 1.6510486602783203e-05, 'decode_seconds': 70.7242241203785, 'total_seconds': 159.29905270785093, 'decode_tokens_per_second': 115.71707009567406, 'cache_bytes': 41070624768, 'peak_allocated_bytes': 58635966464, 'quality_only': False, 'ttft_seconds': 88.57482858747244, 'first_token_transfer_seconds': 0.00014987215399742126, 'first_token_ids': [[49085], [49085], [49085], [49085], [49085], [49085], [49085], [49085]], 'decode_checkpoints': [{'output_tokens': 512, 'decode_seconds': 35.25455219298601, 'total_seconds': 123.82938078045845, 'last_token_ids': [[30308], [30308], [30308], [30308], [30308], [30308], [30308], [30308]]}, {'output_tokens': 1024, 'decode_seconds': 70.71477953344584, 'total_seconds': 159.28960812091827, 'last_token_ids': [[151645], [151645], [151645], [151645], [151645], [151645], [151645], [151645]]}]}
+{'mode': 'fp32_cube', 'prefill_tokens': 16384, 'batch': 8, 'elapsed_host_seconds': 87.16387175768614}
+{'event': 'first_token', 'mode': 'fp32_cube', 'round': 0, 'input_tokens': 16384, 'batch': 8, 'ttft_seconds': 88.39458830282092, 'first_token_ids': [[49085], [49085], [49085], [49085], [49085], [49085], [49085], [49085]]}
+{'mode': 'fp32_cube', 'round': 0, 'output_tokens': 512, 'decode_seconds': 39.695676904171705, 'total_seconds': 128.09026520699263, 'last_token_ids': [[30308], [30308], [30308], [30308], [30308], [30308], [30308], [30308]]}
+{'mode': 'fp32_cube', 'round': 0, 'output_tokens': 1024, 'decode_seconds': 79.64519440755248, 'total_seconds': 168.0397827103734, 'last_token_ids': [[151645], [151645], [151645], [151645], [151645], [151645], [151645], [151645]]}
+{'mode': 'fp32_cube', 'splits': 3, 'prefill_query_tile': 64, 'value_layout': 'original', 'input_tokens': 16384, 'requested_input_tokens': 16384, 'batch': 8, 'output_tokens': 1024, 'round': 0, 'warmup': False, 'prompt_token_sha256': '3b5b3025000817639a5acaac1e602a98e0df42ba70f5be474e9d0dabde874bfd', 'prefill_seconds': 88.39442863687873, 'prefill_compute_seconds': 88.39441469684243, 'cache_conversion_seconds': 1.3940036296844482e-05, 'decode_seconds': 79.64974600076675, 'total_seconds': 168.04433430358768, 'decode_tokens_per_second': 102.74985685354497, 'cache_bytes': 41070624768, 'peak_allocated_bytes': 58769594368, 'quality_only': False, 'ttft_seconds': 88.39458830282092, 'first_token_transfer_seconds': 0.00015966594219207764, 'first_token_ids': [[49085], [49085], [49085], [49085], [49085], [49085], [49085], [49085]], 'decode_checkpoints': [{'output_tokens': 512, 'decode_seconds': 39.695676904171705, 'total_seconds': 128.09026520699263, 'last_token_ids': [[30308], [30308], [30308], [30308], [30308], [30308], [30308], [30308]]}, {'output_tokens': 1024, 'decode_seconds': 79.64519440755248, 'total_seconds': 168.0397827103734, 'last_token_ids': [[151645], [151645], [151645], [151645], [151645], [151645], [151645], [151645]]}]}
+{'mode': 'fp16_cube', 'prefill_tokens': 16384, 'batch': 8, 'elapsed_host_seconds': 87.2568082883954}
+{'event': 'first_token', 'mode': 'fp16_cube', 'round': 0, 'input_tokens': 16384, 'batch': 8, 'ttft_seconds': 88.54188951849937, 'first_token_ids': [[49085], [49085], [49085], [49085], [49085], [49085], [49085], [49085]]}
+{'mode': 'fp16_cube', 'round': 0, 'output_tokens': 512, 'decode_seconds': 36.83778078109026, 'total_seconds': 125.37967029958963, 'last_token_ids': [[30936], [30936], [30936], [30936], [30936], [30936], [30936], [30936]]}
+{'mode': 'fp16_cube', 'round': 0, 'output_tokens': 1024, 'decode_seconds': 73.79988268390298, 'total_seconds': 162.34177220240235, 'last_token_ids': [[315], [315], [315], [315], [315], [315], [315], [315]]}
+{'mode': 'fp16_cube', 'splits': 3, 'prefill_query_tile': 64, 'value_layout': 'original', 'input_tokens': 16384, 'requested_input_tokens': 16384, 'batch': 8, 'output_tokens': 1024, 'round': 0, 'warmup': False, 'prompt_token_sha256': '3b5b3025000817639a5acaac1e602a98e0df42ba70f5be474e9d0dabde874bfd', 'prefill_seconds': 88.54168445244431, 'prefill_compute_seconds': 88.48935149237514, 'cache_conversion_seconds': 0.052332960069179535, 'decode_seconds': 73.8041739910841, 'total_seconds': 162.34606350958347, 'decode_tokens_per_second': 110.88803732142124, 'cache_bytes': 20535312384, 'peak_allocated_bytes': 58769594368, 'quality_only': False, 'ttft_seconds': 88.54188951849937, 'first_token_transfer_seconds': 0.00020506605505943298, 'first_token_ids': [[49085], [49085], [49085], [49085], [49085], [49085], [49085], [49085]], 'decode_checkpoints': [{'output_tokens': 512, 'decode_seconds': 36.83778078109026, 'total_seconds': 125.37967029958963, 'last_token_ids': [[30936], [30936], [30936], [30936], [30936], [30936], [30936], [30936]]}, {'output_tokens': 1024, 'decode_seconds': 73.79988268390298, 'total_seconds': 162.34177220240235, 'last_token_ids': [[315], [315], [315], [315], [315], [315], [315], [315]]}]}
+{'mode': 'fp16_cube', 'prefill_tokens': 16384, 'batch': 8, 'elapsed_host_seconds': 87.3125129044056}
+{'event': 'first_token', 'mode': 'fp16_cube', 'round': 1, 'input_tokens': 16384, 'batch': 8, 'ttft_seconds': 88.59935422614217, 'first_token_ids': [[49085], [49085], [49085], [49085], [49085], [49085], [49085], [49085]]}
+{'mode': 'fp16_cube', 'round': 1, 'output_tokens': 512, 'decode_seconds': 36.81856752932072, 'total_seconds': 125.41792175546288, 'last_token_ids': [[30936], [30936], [30936], [30936], [30936], [30936], [30936], [30936]]}
+{'mode': 'fp16_cube', 'round': 1, 'output_tokens': 1024, 'decode_seconds': 73.76247059181333, 'total_seconds': 162.3618248179555, 'last_token_ids': [[315], [315], [315], [315], [315], [315], [315], [315]]}
+{'mode': 'fp16_cube', 'splits': 3, 'prefill_query_tile': 64, 'value_layout': 'original', 'input_tokens': 16384, 'requested_input_tokens': 16384, 'batch': 8, 'output_tokens': 1024, 'round': 1, 'warmup': False, 'prompt_token_sha256': '3b5b3025000817639a5acaac1e602a98e0df42ba70f5be474e9d0dabde874bfd', 'prefill_seconds': 88.59918210655451, 'prefill_compute_seconds': 88.54693214595318, 'cache_conversion_seconds': 0.0522499606013298, 'decode_seconds': 73.76736743375659, 'total_seconds': 162.36672165989876, 'decode_tokens_per_second': 110.94336540272047, 'cache_bytes': 20535312384, 'peak_allocated_bytes': 58769594368, 'quality_only': False, 'ttft_seconds': 88.59935422614217, 'first_token_transfer_seconds': 0.00017211958765983582, 'first_token_ids': [[49085], [49085], [49085], [49085], [49085], [49085], [49085], [49085]], 'decode_checkpoints': [{'output_tokens': 512, 'decode_seconds': 36.81856752932072, 'total_seconds': 125.41792175546288, 'last_token_ids': [[30936], [30936], [30936], [30936], [30936], [30936], [30936], [30936]]}, {'output_tokens': 1024, 'decode_seconds': 73.76247059181333, 'total_seconds': 162.3618248179555, 'last_token_ids': [[315], [315], [315], [315], [315], [315], [315], [315]]}]}
+{'mode': 'fp32_cube', 'prefill_tokens': 16384, 'batch': 8, 'elapsed_host_seconds': 87.27113590016961}
+{'event': 'first_token', 'mode': 'fp32_cube', 'round': 1, 'input_tokens': 16384, 'batch': 8, 'ttft_seconds': 88.50407993793488, 'first_token_ids': [[49085], [49085], [49085], [49085], [49085], [49085], [49085], [49085]]}
+{'mode': 'fp32_cube', 'round': 1, 'output_tokens': 512, 'decode_seconds': 39.70503667742014, 'total_seconds': 128.20911661535501, 'last_token_ids': [[30308], [30308], [30308], [30308], [30308], [30308], [30308], [30308]]}
+{'mode': 'fp32_cube', 'round': 1, 'output_tokens': 1024, 'decode_seconds': 79.668411988765, 'total_seconds': 168.17249192669988, 'last_token_ids': [[151645], [151645], [151645], [151645], [151645], [151645], [151645], [151645]]}
+{'mode': 'fp32_cube', 'splits': 3, 'prefill_query_tile': 64, 'value_layout': 'original', 'input_tokens': 16384, 'requested_input_tokens': 16384, 'batch': 8, 'output_tokens': 1024, 'round': 1, 'warmup': False, 'prompt_token_sha256': '3b5b3025000817639a5acaac1e602a98e0df42ba70f5be474e9d0dabde874bfd', 'prefill_seconds': 88.50390112772584, 'prefill_compute_seconds': 88.5038807168603, 'cache_conversion_seconds': 2.0410865545272827e-05, 'decode_seconds': 79.67306438833475, 'total_seconds': 168.17714432626963, 'decode_tokens_per_second': 102.71978444446843, 'cache_bytes': 41070624768, 'peak_allocated_bytes': 58769594368, 'quality_only': False, 'ttft_seconds': 88.50407993793488, 'first_token_transfer_seconds': 0.0001788102090358734, 'first_token_ids': [[49085], [49085], [49085], [49085], [49085], [49085], [49085], [49085]], 'decode_checkpoints': [{'output_tokens': 512, 'decode_seconds': 39.70503667742014, 'total_seconds': 128.20911661535501, 'last_token_ids': [[30308], [30308], [30308], [30308], [30308], [30308], [30308], [30308]]}, {'output_tokens': 1024, 'decode_seconds': 79.668411988765, 'total_seconds': 168.17249192669988, 'last_token_ids': [[151645], [151645], [151645], [151645], [151645], [151645], [151645], [151645]]}]}
+{'mode': 'fp32_torch', 'prefill_tokens': 16384, 'batch': 8, 'elapsed_host_seconds': 87.27654499188066}
+{'event': 'first_token', 'mode': 'fp32_torch', 'round': 1, 'input_tokens': 16384, 'batch': 8, 'ttft_seconds': 88.51009484753013, 'first_token_ids': [[49085], [49085], [49085], [49085], [49085], [49085], [49085], [49085]]}
+{'mode': 'fp32_torch', 'round': 1, 'output_tokens': 512, 'decode_seconds': 35.417225793004036, 'total_seconds': 123.92732064053416, 'last_token_ids': [[30308], [30308], [30308], [30308], [30308], [30308], [30308], [30308]]}
+{'mode': 'fp32_torch', 'round': 1, 'output_tokens': 1024, 'decode_seconds': 70.35343991219997, 'total_seconds': 158.8635347597301, 'last_token_ids': [[151645], [151645], [151645], [151645], [151645], [151645], [151645], [151645]]}
+{'mode': 'fp32_torch', 'splits': 4, 'prefill_query_tile': 64, 'value_layout': 'original', 'input_tokens': 16384, 'requested_input_tokens': 16384, 'batch': 8, 'output_tokens': 1024, 'round': 1, 'warmup': False, 'prompt_token_sha256': '3b5b3025000817639a5acaac1e602a98e0df42ba70f5be474e9d0dabde874bfd', 'prefill_seconds': 88.50985773280263, 'prefill_compute_seconds': 88.50983535125852, 'cache_conversion_seconds': 2.238154411315918e-05, 'decode_seconds': 70.35788793116808, 'total_seconds': 158.8679827786982, 'decode_tokens_per_second': 116.31958037180564, 'cache_bytes': 41070624768, 'peak_allocated_bytes': 58635966464, 'quality_only': False, 'ttft_seconds': 88.51009484753013, 'first_token_transfer_seconds': 0.00023711472749710083, 'first_token_ids': [[49085], [49085], [49085], [49085], [49085], [49085], [49085], [49085]], 'decode_checkpoints': [{'output_tokens': 512, 'decode_seconds': 35.417225793004036, 'total_seconds': 123.92732064053416, 'last_token_ids': [[30308], [30308], [30308], [30308], [30308], [30308], [30308], [30308]]}, {'output_tokens': 1024, 'decode_seconds': 70.35343991219997, 'total_seconds': 158.8635347597301, 'last_token_ids': [[151645], [151645], [151645], [151645], [151645], [151645], [151645], [151645]]}]}
+
+Times: seconds. Positive delta = FP16 latency reduction.
+Each FP32 metric uses the fastest measured FP32 control for that metric.
+TTFT includes KV conversion and first CPU token; excludes model loading/HTTP.
+Input is pre-tokenized and already on NPU when the timed request starts.
+
+TOTAL METRICS
+Case     | Input | B | Out  | ttft32 | ttft16 | delta% | total32 | total16 | delta%
+---------+-------+---+------+--------+--------+--------+---------+---------+-------
+batch-b8 | 16384 | 8 | 512  | 88.449 | 88.571 | -0.14  | 123.878 | 125.399 | -1.23 
+batch-b8 | 16384 | 8 | 1024 | 88.449 | 88.571 | -0.14  | 159.084 | 162.356 | -2.06 
+
+PREFILL / DECODE
+Case     | Input | B | Out  | prefill32 | prefill16 | delta% | decode32 | decode16 | delta%
+---------+-------+---+------+-----------+-----------+--------+----------+----------+-------
+batch-b8 | 16384 | 8 | 512  | 88.449    | 88.518    | -0.08  | 35.336   | 36.828   | -4.22 
+batch-b8 | 16384 | 8 | 1024 | 88.449    | 88.518    | -0.08  | 70.541   | 73.786   | -4.60 
+
+Checkpoint rows are cumulative prefixes of one generation, not independent requests.
+Prefill uses FP32 in both paths; small prefill/TTFT changes include run variation.
+Output prefix equality (all requests and FP32 controls):
+  batch-b8: 512 tokens: 0/2 rounds; 1024 tokens: 0/2 rounds
+
+[long-output tuning] running; log=/results/long-output-tuning.log
+[long-output] selected splits={'fp32_cube': 22, 'fp16_cube': 5}, kernel_ms={'fp32_cube': 1.3120880126953125, 'fp16_cube': 1.0757080078125, 'fp32_torch': 1.8823860168457032}
+
+[long-output] running; log=/results/long-output.log
+{'event': 'first_token', 'mode': 'fp16_cube', 'round': -1, 'input_tokens': 4096, 'batch': 1, 'ttft_seconds': 1.876207321882248, 'first_token_ids': [[55980]]}
+{'mode': 'fp16_cube', 'splits': 5, 'prefill_query_tile': 256, 'value_layout': 'original', 'input_tokens': 4096, 'requested_input_tokens': 131072, 'batch': 1, 'output_tokens': 8, 'round': -1, 'warmup': True, 'prompt_token_sha256': 'a2e4377ae913bb734748518865b2f41c0bca05d6faeeb88b07b7ae0e08566335', 'prefill_seconds': 1.8760603554546833, 'prefill_compute_seconds': 1.8223052397370338, 'cache_conversion_seconds': 0.05375511571764946, 'decode_seconds': 0.36239271983504295, 'total_seconds': 2.238600041717291, 'decode_tokens_per_second': 19.316061324814473, 'cache_bytes': 20535312384, 'peak_allocated_bytes': 57995848192, 'quality_only': False, 'ttft_seconds': 1.876207321882248, 'first_token_transfer_seconds': 0.00014696642756462097, 'first_token_ids': [[55980]], 'decode_checkpoints': []}
+{'event': 'first_token', 'mode': 'fp32_cube', 'round': -1, 'input_tokens': 4096, 'batch': 1, 'ttft_seconds': 1.153914488852024, 'first_token_ids': [[55980]]}
+{'mode': 'fp32_cube', 'splits': 22, 'prefill_query_tile': 256, 'value_layout': 'original', 'input_tokens': 4096, 'requested_input_tokens': 131072, 'batch': 1, 'output_tokens': 8, 'round': -1, 'warmup': True, 'prompt_token_sha256': 'a2e4377ae913bb734748518865b2f41c0bca05d6faeeb88b07b7ae0e08566335', 'prefill_seconds': 1.1537206545472145, 'prefill_compute_seconds': 1.1537112444639206, 'cache_conversion_seconds': 9.410083293914795e-06, 'decode_seconds': 0.3628341108560562, 'total_seconds': 1.5167485997080803, 'decode_tokens_per_second': 19.292563159192728, 'cache_bytes': 41070624768, 'peak_allocated_bytes': 57995848192, 'quality_only': False, 'ttft_seconds': 1.153914488852024, 'first_token_transfer_seconds': 0.0001938343048095703, 'first_token_ids': [[55980]], 'decode_checkpoints': []}
+{'mode': 'fp32_cube', 'prefill_tokens': 16384, 'batch': 1, 'elapsed_host_seconds': 9.091493368148804}
+{'mode': 'fp32_cube', 'prefill_tokens': 32768, 'batch': 1, 'elapsed_host_seconds': 31.995708256959915}
+{'mode': 'fp32_cube', 'prefill_tokens': 49152, 'batch': 1, 'elapsed_host_seconds': 68.41728189960122}
+{'mode': 'fp32_cube', 'prefill_tokens': 65536, 'batch': 1, 'elapsed_host_seconds': 118.32233734801412}
+{'mode': 'fp32_cube', 'prefill_tokens': 81920, 'batch': 1, 'elapsed_host_seconds': 181.71514714881778}
+{'mode': 'fp32_cube', 'prefill_tokens': 98304, 'batch': 1, 'elapsed_host_seconds': 258.6044909581542}
+{'mode': 'fp32_cube', 'prefill_tokens': 114688, 'batch': 1, 'elapsed_host_seconds': 348.9581001140177}
+{'mode': 'fp32_cube', 'prefill_tokens': 131072, 'batch': 1, 'elapsed_host_seconds': 452.80485893040895}
+{'event': 'first_token', 'mode': 'fp32_cube', 'round': 0, 'input_tokens': 131072, 'batch': 1, 'ttft_seconds': 453.2911499477923, 'first_token_ids': [[21]]}
+{'mode': 'fp32_cube', 'round': 0, 'output_tokens': 512, 'decode_seconds': 34.85533260181546, 'total_seconds': 488.14648254960775, 'last_token_ids': [[6565]]}
+{'mode': 'fp32_cube', 'round': 0, 'output_tokens': 1024, 'decode_seconds': 69.79486306756735, 'total_seconds': 523.0860130153596, 'last_token_ids': [[659]]}
+{'mode': 'fp32_cube', 'round': 0, 'output_tokens': 2048, 'decode_seconds': 139.77887243032455, 'total_seconds': 593.0700223781168, 'last_token_ids': [[17675]]}
+{'mode': 'fp32_cube', 'round': 0, 'output_tokens': 4096, 'decode_seconds': 281.07164765149355, 'total_seconds': 734.3627975992858, 'last_token_ids': [[11001]]}
+{'mode': 'fp32_cube', 'round': 0, 'output_tokens': 6144, 'decode_seconds': 424.32868253439665, 'total_seconds': 877.6198324821889, 'last_token_ids': [[13385]]}
+{'mode': 'fp32_cube', 'round': 0, 'output_tokens': 8192, 'decode_seconds': 569.0815220922232, 'total_seconds': 1022.3726720400155, 'last_token_ids': [[1154]]}
+{'mode': 'fp32_cube', 'splits': 22, 'prefill_query_tile': 256, 'value_layout': 'original', 'input_tokens': 131072, 'requested_input_tokens': 131072, 'batch': 1, 'output_tokens': 8192, 'round': 0, 'warmup': False, 'prompt_token_sha256': '6eaff1b71ed2decb70db84101290952cd213ee773d1b35ae22c3fadcf08e7222', 'prefill_seconds': 453.29097915813327, 'prefill_compute_seconds': 453.29096003621817, 'cache_conversion_seconds': 1.9121915102005005e-05, 'decode_seconds': 569.1223100014031, 'total_seconds': 1022.4134599491954, 'decode_tokens_per_second': 14.392336859856727, 'cache_bytes': 41070624768, 'peak_allocated_bytes': 57995848192, 'quality_only': False, 'ttft_seconds': 453.2911499477923, 'first_token_transfer_seconds': 0.0001707896590232849, 'first_token_ids': [[21]], 'decode_checkpoints': [{'output_tokens': 512, 'decode_seconds': 34.85533260181546, 'total_seconds': 488.14648254960775, 'last_token_ids': [[6565]]}, {'output_tokens': 1024, 'decode_seconds': 69.79486306756735, 'total_seconds': 523.0860130153596, 'last_token_ids': [[659]]}, {'output_tokens': 2048, 'decode_seconds': 139.77887243032455, 'total_seconds': 593.0700223781168, 'last_token_ids': [[17675]]}, {'output_tokens': 4096, 'decode_seconds': 281.07164765149355, 'total_seconds': 734.3627975992858, 'last_token_ids': [[11001]]}, {'output_tokens': 6144, 'decode_seconds': 424.32868253439665, 'total_seconds': 877.6198324821889, 'last_token_ids': [[13385]]}, {'output_tokens': 8192, 'decode_seconds': 569.0815220922232, 'total_seconds': 1022.3726720400155, 'last_token_ids': [[1154]]}]}
+{'mode': 'fp16_cube', 'prefill_tokens': 16384, 'batch': 1, 'elapsed_host_seconds': 9.075891815125942}
+{'mode': 'fp16_cube', 'prefill_tokens': 32768, 'batch': 1, 'elapsed_host_seconds': 31.89857555553317}
+{'mode': 'fp16_cube', 'prefill_tokens': 49152, 'batch': 1, 'elapsed_host_seconds': 68.14798700809479}
+{'mode': 'fp16_cube', 'prefill_tokens': 65536, 'batch': 1, 'elapsed_host_seconds': 117.83048366755247}
+{'mode': 'fp16_cube', 'prefill_tokens': 81920, 'batch': 1, 'elapsed_host_seconds': 180.94731840863824}
+{'mode': 'fp16_cube', 'prefill_tokens': 98304, 'batch': 1, 'elapsed_host_seconds': 257.464551217854}
+{'mode': 'fp16_cube', 'prefill_tokens': 114688, 'batch': 1, 'elapsed_host_seconds': 347.40154990181327}
+{'mode': 'fp16_cube', 'prefill_tokens': 131072, 'batch': 1, 'elapsed_host_seconds': 450.7777893282473}
+{'event': 'first_token', 'mode': 'fp16_cube', 'round': 0, 'input_tokens': 131072, 'batch': 1, 'ttft_seconds': 451.3155920282006, 'first_token_ids': [[21]]}
+{'mode': 'fp16_cube', 'round': 0, 'output_tokens': 512, 'decode_seconds': 31.219746746122837, 'total_seconds': 482.53533877432346, 'last_token_ids': [[6565]]}
+{'mode': 'fp16_cube', 'round': 0, 'output_tokens': 1024, 'decode_seconds': 62.627485144883394, 'total_seconds': 513.943077173084, 'last_token_ids': [[659]]}
+{'mode': 'fp16_cube', 'round': 0, 'output_tokens': 2048, 'decode_seconds': 125.15857374295592, 'total_seconds': 576.4741657711565, 'last_token_ids': [[17675]]}
+{'mode': 'fp16_cube', 'round': 0, 'output_tokens': 4096, 'decode_seconds': 253.88072376325727, 'total_seconds': 705.1963157914579, 'last_token_ids': [[11001]]}
+{'mode': 'fp16_cube', 'round': 0, 'output_tokens': 6144, 'decode_seconds': 383.74291313812137, 'total_seconds': 835.058505166322, 'last_token_ids': [[13385]]}
+{'mode': 'fp16_cube', 'round': 0, 'output_tokens': 8192, 'decode_seconds': 514.1596578881145, 'total_seconds': 965.4752499163151, 'last_token_ids': [[1154]]}
+{'mode': 'fp16_cube', 'splits': 5, 'prefill_query_tile': 256, 'value_layout': 'original', 'input_tokens': 131072, 'requested_input_tokens': 131072, 'batch': 1, 'output_tokens': 8192, 'round': 0, 'warmup': False, 'prompt_token_sha256': '6eaff1b71ed2decb70db84101290952cd213ee773d1b35ae22c3fadcf08e7222', 'prefill_seconds': 451.31528226286173, 'prefill_compute_seconds': 451.26219606399536, 'cache_conversion_seconds': 0.05308619886636734, 'decode_seconds': 514.1990326233208, 'total_seconds': 965.5146246515214, 'decode_tokens_per_second': 15.92962934646429, 'cache_bytes': 20535312384, 'peak_allocated_bytes': 57995848192, 'quality_only': False, 'ttft_seconds': 451.3155920282006, 'first_token_transfer_seconds': 0.0003097653388977051, 'first_token_ids': [[21]], 'decode_checkpoints': [{'output_tokens': 512, 'decode_seconds': 31.219746746122837, 'total_seconds': 482.53533877432346, 'last_token_ids': [[6565]]}, {'output_tokens': 1024, 'decode_seconds': 62.627485144883394, 'total_seconds': 513.943077173084, 'last_token_ids': [[659]]}, {'output_tokens': 2048, 'decode_seconds': 125.15857374295592, 'total_seconds': 576.4741657711565, 'last_token_ids': [[17675]]}, {'output_tokens': 4096, 'decode_seconds': 253.88072376325727, 'total_seconds': 705.1963157914579, 'last_token_ids': [[11001]]}, {'output_tokens': 6144, 'decode_seconds': 383.74291313812137, 'total_seconds': 835.058505166322, 'last_token_ids': [[13385]]}, {'output_tokens': 8192, 'decode_seconds': 514.1596578881145, 'total_seconds': 965.4752499163151, 'last_token_ids': [[1154]]}]}
+{'mode': 'fp16_cube', 'prefill_tokens': 16384, 'batch': 1, 'elapsed_host_seconds': 9.12770090997219}
+{'mode': 'fp16_cube', 'prefill_tokens': 32768, 'batch': 1, 'elapsed_host_seconds': 32.15607599169016}
+{'mode': 'fp16_cube', 'prefill_tokens': 49152, 'batch': 1, 'elapsed_host_seconds': 68.81700365617871}
+{'mode': 'fp16_cube', 'prefill_tokens': 65536, 'batch': 1, 'elapsed_host_seconds': 119.07237995043397}
+{'mode': 'fp16_cube', 'prefill_tokens': 81920, 'batch': 1, 'elapsed_host_seconds': 182.92357456311584}
+{'mode': 'fp16_cube', 'prefill_tokens': 98304, 'batch': 1, 'elapsed_host_seconds': 260.38030671700835}
+{'mode': 'fp16_cube', 'prefill_tokens': 114688, 'batch': 1, 'elapsed_host_seconds': 351.4228507988155}
+{'mode': 'fp16_cube', 'prefill_tokens': 131072, 'batch': 1, 'elapsed_host_seconds': 456.070715919137}
+{'event': 'first_token', 'mode': 'fp16_cube', 'round': 1, 'input_tokens': 131072, 'batch': 1, 'ttft_seconds': 456.61273770034313, 'first_token_ids': [[21]]}
+{'mode': 'fp16_cube', 'round': 1, 'output_tokens': 512, 'decode_seconds': 31.210355192422867, 'total_seconds': 487.823092892766, 'last_token_ids': [[6565]]}
+{'mode': 'fp16_cube', 'round': 1, 'output_tokens': 1024, 'decode_seconds': 62.450179774314165, 'total_seconds': 519.0629174746573, 'last_token_ids': [[659]]}
+{'mode': 'fp16_cube', 'round': 1, 'output_tokens': 2048, 'decode_seconds': 125.427425455302, 'total_seconds': 582.0401631556451, 'last_token_ids': [[17675]]}
+{'mode': 'fp16_cube', 'round': 1, 'output_tokens': 4096, 'decode_seconds': 256.25847436115146, 'total_seconds': 712.8712120614946, 'last_token_ids': [[11001]]}
+{'mode': 'fp16_cube', 'round': 1, 'output_tokens': 6144, 'decode_seconds': 387.20531463995576, 'total_seconds': 843.8180523402989, 'last_token_ids': [[13385]]}
+{'mode': 'fp16_cube', 'round': 1, 'output_tokens': 8192, 'decode_seconds': 517.9883474335074, 'total_seconds': 974.6010851338506, 'last_token_ids': [[1154]]}
+{'mode': 'fp16_cube', 'splits': 5, 'prefill_query_tile': 256, 'value_layout': 'original', 'input_tokens': 131072, 'requested_input_tokens': 131072, 'batch': 1, 'output_tokens': 8192, 'round': 1, 'warmup': False, 'prompt_token_sha256': '6eaff1b71ed2decb70db84101290952cd213ee773d1b35ae22c3fadcf08e7222', 'prefill_seconds': 456.6126279309392, 'prefill_compute_seconds': 456.5603838227689, 'cache_conversion_seconds': 0.05224410817027092, 'decode_seconds': 518.0320312455297, 'total_seconds': 974.6447689458728, 'decode_tokens_per_second': 15.811763570499647, 'cache_bytes': 20535312384, 'peak_allocated_bytes': 57995848192, 'quality_only': False, 'ttft_seconds': 456.61273770034313, 'first_token_transfer_seconds': 0.00010976940393447876, 'first_token_ids': [[21]], 'decode_checkpoints': [{'output_tokens': 512, 'decode_seconds': 31.210355192422867, 'total_seconds': 487.823092892766, 'last_token_ids': [[6565]]}, {'output_tokens': 1024, 'decode_seconds': 62.450179774314165, 'total_seconds': 519.0629174746573, 'last_token_ids': [[659]]}, {'output_tokens': 2048, 'decode_seconds': 125.427425455302, 'total_seconds': 582.0401631556451, 'last_token_ids': [[17675]]}, {'output_tokens': 4096, 'decode_seconds': 256.25847436115146, 'total_seconds': 712.8712120614946, 'last_token_ids': [[11001]]}, {'output_tokens': 6144, 'decode_seconds': 387.20531463995576, 'total_seconds': 843.8180523402989, 'last_token_ids': [[13385]]}, {'output_tokens': 8192, 'decode_seconds': 517.9883474335074, 'total_seconds': 974.6010851338506, 'last_token_ids': [[1154]]}]}
+{'mode': 'fp32_cube', 'prefill_tokens': 16384, 'batch': 1, 'elapsed_host_seconds': 9.08897715806961}
+{'mode': 'fp32_cube', 'prefill_tokens': 32768, 'batch': 1, 'elapsed_host_seconds': 31.94267487898469}
+{'mode': 'fp32_cube', 'prefill_tokens': 49152, 'batch': 1, 'elapsed_host_seconds': 68.248974326998}
+{'mode': 'fp32_cube', 'prefill_tokens': 65536, 'batch': 1, 'elapsed_host_seconds': 118.00366281345487}
+{'mode': 'fp32_cube', 'prefill_tokens': 81920, 'batch': 1, 'elapsed_host_seconds': 181.22376032173634}
+{'mode': 'fp32_cube', 'prefill_tokens': 98304, 'batch': 1, 'elapsed_host_seconds': 257.86741679906845}
+{'mode': 'fp32_cube', 'prefill_tokens': 114688, 'batch': 1, 'elapsed_host_seconds': 347.9606637582183}
+{'mode': 'fp32_cube', 'prefill_tokens': 131072, 'batch': 1, 'elapsed_host_seconds': 451.5153210312128}
+{'event': 'first_token', 'mode': 'fp32_cube', 'round': 1, 'input_tokens': 131072, 'batch': 1, 'ttft_seconds': 452.000522762537, 'first_token_ids': [[21]]}
+{'mode': 'fp32_cube', 'round': 1, 'output_tokens': 512, 'decode_seconds': 35.049793012440205, 'total_seconds': 487.0503157749772, 'last_token_ids': [[6565]]}
+{'mode': 'fp32_cube', 'round': 1, 'output_tokens': 1024, 'decode_seconds': 70.01350536197424, 'total_seconds': 522.0140281245112, 'last_token_ids': [[659]]}
+{'mode': 'fp32_cube', 'round': 1, 'output_tokens': 2048, 'decode_seconds': 140.77886195853353, 'total_seconds': 592.7793847210705, 'last_token_ids': [[17675]]}
+{'mode': 'fp32_cube', 'round': 1, 'output_tokens': 4096, 'decode_seconds': 282.47209663689137, 'total_seconds': 734.4726193994284, 'last_token_ids': [[11001]]}
+{'mode': 'fp32_cube', 'round': 1, 'output_tokens': 6144, 'decode_seconds': 426.3855097480118, 'total_seconds': 878.3860325105488, 'last_token_ids': [[13385]]}
+{'mode': 'fp32_cube', 'round': 1, 'output_tokens': 8192, 'decode_seconds': 571.2055711187422, 'total_seconds': 1023.2060938812792, 'last_token_ids': [[1154]]}
+{'mode': 'fp32_cube', 'splits': 22, 'prefill_query_tile': 256, 'value_layout': 'original', 'input_tokens': 131072, 'requested_input_tokens': 131072, 'batch': 1, 'output_tokens': 8192, 'round': 1, 'warmup': False, 'prompt_token_sha256': '6eaff1b71ed2decb70db84101290952cd213ee773d1b35ae22c3fadcf08e7222', 'prefill_seconds': 452.00038016214967, 'prefill_compute_seconds': 452.0003554224968, 'cache_conversion_seconds': 2.473965287208557e-05, 'decode_seconds': 571.2398509271443, 'total_seconds': 1023.2403736896813, 'decode_tokens_per_second': 14.33898560596865, 'cache_bytes': 41070624768, 'peak_allocated_bytes': 57995848192, 'quality_only': False, 'ttft_seconds': 452.000522762537, 'first_token_transfer_seconds': 0.0001426003873348236, 'first_token_ids': [[21]], 'decode_checkpoints': [{'output_tokens': 512, 'decode_seconds': 35.049793012440205, 'total_seconds': 487.0503157749772, 'last_token_ids': [[6565]]}, {'output_tokens': 1024, 'decode_seconds': 70.01350536197424, 'total_seconds': 522.0140281245112, 'last_token_ids': [[659]]}, {'output_tokens': 2048, 'decode_seconds': 140.77886195853353, 'total_seconds': 592.7793847210705, 'last_token_ids': [[17675]]}, {'output_tokens': 4096, 'decode_seconds': 282.47209663689137, 'total_seconds': 734.4726193994284, 'last_token_ids': [[11001]]}, {'output_tokens': 6144, 'decode_seconds': 426.3855097480118, 'total_seconds': 878.3860325105488, 'last_token_ids': [[13385]]}, {'output_tokens': 8192, 'decode_seconds': 571.2055711187422, 'total_seconds': 1023.2060938812792, 'last_token_ids': [[1154]]}]}
+
+Times: seconds. Positive delta = FP16 latency reduction.
+Each FP32 metric uses the fastest measured FP32 control for that metric.
+TTFT includes KV conversion and first CPU token; excludes model loading/HTTP.
+Input is pre-tokenized and already on NPU when the timed request starts.
+
+TOTAL METRICS
+Case        | Input  | B | Out  | ttft32  | ttft16  | delta% | total32  | total16 | delta%
+------------+--------+---+------+---------+---------+--------+----------+---------+-------
+long-output | 131072 | 1 | 512  | 452.646 | 453.964 | -0.29  | 487.598  | 485.179 | +0.50 
+long-output | 131072 | 1 | 1024 | 452.646 | 453.964 | -0.29  | 522.550  | 516.503 | +1.16 
+long-output | 131072 | 1 | 2048 | 452.646 | 453.964 | -0.29  | 592.925  | 579.257 | +2.31 
+long-output | 131072 | 1 | 4096 | 452.646 | 453.964 | -0.29  | 734.418  | 709.034 | +3.46 
+long-output | 131072 | 1 | 6144 | 452.646 | 453.964 | -0.29  | 878.003  | 839.438 | +4.39 
+long-output | 131072 | 1 | 8192 | 452.646 | 453.964 | -0.29  | 1022.827 | 970.080 | +5.16 
+
+PREFILL / DECODE
+Case        | Input  | B | Out  | prefill32 | prefill16 | delta% | decode32 | decode16 | delta%
+------------+--------+---+------+-----------+-----------+--------+----------+----------+-------
+long-output | 131072 | 1 | 512  | 452.646   | 453.911   | -0.28  | 34.953   | 31.215   | +10.69
+long-output | 131072 | 1 | 1024 | 452.646   | 453.911   | -0.28  | 69.904   | 62.539   | +10.54
+long-output | 131072 | 1 | 2048 | 452.646   | 453.911   | -0.28  | 140.279  | 125.293  | +10.68
+long-output | 131072 | 1 | 4096 | 452.646   | 453.911   | -0.28  | 281.772  | 255.070  | +9.48 
+long-output | 131072 | 1 | 6144 | 452.646   | 453.911   | -0.28  | 425.357  | 385.474  | +9.38 
+long-output | 131072 | 1 | 8192 | 452.646   | 453.911   | -0.28  | 570.181  | 516.116  | +9.48 
+
+Checkpoint rows are cumulative prefixes of one generation, not independent requests.
+Prefill uses FP32 in both paths; small prefill/TTFT changes include run variation.
+Output prefix equality (all requests and FP32 controls):
+  long-output: 512 tokens: 2/2 rounds; 1024 tokens: 2/2 rounds; 2048 tokens: 2/2 rounds; 4096 tokens: 2/2 rounds; 6144 tokens: 2/2 rounds; 8192 tokens: 2/2 rounds
+
+FINAL COMPARISON
+
+Times: seconds. Positive delta = FP16 latency reduction.
+Each FP32 metric uses the fastest measured FP32 control for that metric.
+TTFT includes KV conversion and first CPU token; excludes model loading/HTTP.
+Input is pre-tokenized and already on NPU when the timed request starts.
+
+TOTAL METRICS
+Case        | Input  | B | Out  | ttft32  | ttft16  | delta% | total32  | total16 | delta%
+------------+--------+---+------+---------+---------+--------+----------+---------+-------
+batch-b1    | 16384  | 1 | 512  | 12.782  | 12.870  | -0.68  | 41.309   | 41.607  | -0.72 
+batch-b1    | 16384  | 1 | 1024 | 12.782  | 12.870  | -0.68  | 70.213   | 71.284  | -1.53 
+batch-b2    | 16384  | 2 | 512  | 20.189  | 20.236  | -0.23  | 49.479   | 49.122  | +0.72 
+batch-b2    | 16384  | 2 | 1024 | 20.189  | 20.236  | -0.23  | 78.362   | 78.869  | -0.65 
+batch-b4    | 16384  | 4 | 512  | 38.446  | 38.636  | -0.50  | 66.387   | 66.818  | -0.65 
+batch-b4    | 16384  | 4 | 1024 | 38.446  | 38.636  | -0.50  | 96.367   | 95.017  | +1.40 
+batch-b8    | 16384  | 8 | 512  | 88.449  | 88.571  | -0.14  | 123.878  | 125.399 | -1.23 
+batch-b8    | 16384  | 8 | 1024 | 88.449  | 88.571  | -0.14  | 159.084  | 162.356 | -2.06 
+long-output | 131072 | 1 | 512  | 452.646 | 453.964 | -0.29  | 487.598  | 485.179 | +0.50 
+long-output | 131072 | 1 | 1024 | 452.646 | 453.964 | -0.29  | 522.550  | 516.503 | +1.16 
+long-output | 131072 | 1 | 2048 | 452.646 | 453.964 | -0.29  | 592.925  | 579.257 | +2.31 
+long-output | 131072 | 1 | 4096 | 452.646 | 453.964 | -0.29  | 734.418  | 709.034 | +3.46 
+long-output | 131072 | 1 | 6144 | 452.646 | 453.964 | -0.29  | 878.003  | 839.438 | +4.39 
+long-output | 131072 | 1 | 8192 | 452.646 | 453.964 | -0.29  | 1022.827 | 970.080 | +5.16 
+
+PREFILL / DECODE
+Case        | Input  | B | Out  | prefill32 | prefill16 | delta% | decode32 | decode16 | delta%
+------------+--------+---+------+-----------+-----------+--------+----------+----------+-------
+batch-b1    | 16384  | 1 | 512  | 12.782    | 12.862    | -0.63  | 28.444   | 28.737   | -1.03 
+batch-b1    | 16384  | 1 | 1024 | 12.782    | 12.862    | -0.63  | 57.348   | 58.415   | -1.86 
+batch-b2    | 16384  | 2 | 512  | 20.189    | 20.223    | -0.17  | 29.285   | 28.886   | +1.36 
+batch-b2    | 16384  | 2 | 1024 | 20.189    | 20.223    | -0.17  | 58.168   | 58.633   | -0.80 
+batch-b4    | 16384  | 4 | 512  | 38.446    | 38.610    | -0.43  | 27.941   | 28.182   | -0.86 
+batch-b4    | 16384  | 4 | 1024 | 38.446    | 38.610    | -0.43  | 57.922   | 56.380   | +2.66 
+batch-b8    | 16384  | 8 | 512  | 88.449    | 88.518    | -0.08  | 35.336   | 36.828   | -4.22 
+batch-b8    | 16384  | 8 | 1024 | 88.449    | 88.518    | -0.08  | 70.541   | 73.786   | -4.60 
+long-output | 131072 | 1 | 512  | 452.646   | 453.911   | -0.28  | 34.953   | 31.215   | +10.69
+long-output | 131072 | 1 | 1024 | 452.646   | 453.911   | -0.28  | 69.904   | 62.539   | +10.54
+long-output | 131072 | 1 | 2048 | 452.646   | 453.911   | -0.28  | 140.279  | 125.293  | +10.68
+long-output | 131072 | 1 | 4096 | 452.646   | 453.911   | -0.28  | 281.772  | 255.070  | +9.48 
+long-output | 131072 | 1 | 6144 | 452.646   | 453.911   | -0.28  | 425.357  | 385.474  | +9.38 
+long-output | 131072 | 1 | 8192 | 452.646   | 453.911   | -0.28  | 570.181  | 516.116  | +9.48 
+
+Checkpoint rows are cumulative prefixes of one generation, not independent requests.
+Prefill uses FP32 in both paths; small prefill/TTFT changes include run variation.
+Output prefix equality (all requests and FP32 controls):
+  batch-b1: 512 tokens: 0/2 rounds; 1024 tokens: 0/2 rounds
+  batch-b2: 512 tokens: 0/2 rounds; 1024 tokens: 0/2 rounds
+  batch-b4: 512 tokens: 0/2 rounds; 1024 tokens: 0/2 rounds
+  batch-b8: 512 tokens: 0/2 rounds; 1024 tokens: 0/2 rounds
+  long-output: 512 tokens: 2/2 rounds; 1024 tokens: 2/2 rounds; 2048 tokens: 2/2 rounds; 4096 tokens: 2/2 rounds; 6144 tokens: 2/2 rounds; 8192 tokens: 2/2 rounds
+
+Saved JSON, CSV and logs: /results
+
+Host results: /root/zhang/pspkv-fp32-run-20261029/ttft-card1-20261031-0634/benchmark

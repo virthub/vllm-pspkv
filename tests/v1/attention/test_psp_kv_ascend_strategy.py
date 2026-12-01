@@ -20,12 +20,31 @@ def clean_strategy(monkeypatch):
         "PSPKV_AVG_K_BYTES",
         "PSPKV_AVG_V_BYTES",
         "PSPKV_ADAPTIVE_PRECISION",
+        "PSPKV_FP4_CODEC",
+        "PSPKV_KEY_CENTER",
+        "PSPKV_SCALE_MODE",
+        "PSPKV_FP4_RESIDUAL_TOKENS",
     ):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv("PSPKV_NVIDIA_STRATEGIES", "1")
     read_strategy.cache_clear()
     yield
     read_strategy.cache_clear()
+
+
+@pytest.mark.parametrize("window", (128, 256, 512))
+def test_residual_window_requires_explicit_compatible_profile(monkeypatch, window):
+    monkeypatch.setenv("PSPKV_FORMAT", "enhanced")
+    monkeypatch.setenv("PSPKV_PRECISION", "fp4")
+    monkeypatch.setenv("PSPKV_FP4_RESIDUAL_TOKENS", str(window))
+    with pytest.raises(ValueError, match="residual window requires"):
+        read_strategy()
+    monkeypatch.setenv("PSPKV_FP4_CODEC", "finite")
+    monkeypatch.setenv("PSPKV_SCALE_MODE", "channel")
+    monkeypatch.setenv("PSPKV_STRATEGY_DECODE_PATH", "cube")
+    monkeypatch.setenv("PSPKV_KEY_CENTER", "1")
+    read_strategy.cache_clear()
+    assert read_strategy().residual_tokens == window
 
 
 @pytest.mark.parametrize("generation", ("basic", "enhanced", "btkv"))

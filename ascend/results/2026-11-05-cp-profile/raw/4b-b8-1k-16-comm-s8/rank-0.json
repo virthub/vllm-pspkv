@@ -1,0 +1,875 @@
+{
+  "complete": true,
+  "startup": {
+    "python_imports_complete_ns": 1793893847437540608,
+    "hccl_ready_ns": 1793893850742151018,
+    "model_loaded_ns": 1793893856428060079,
+    "warmup_complete_ns": 1793893859237668811
+  },
+  "rank": 0,
+  "world_size": 2,
+  "compute_dtype": "float32",
+  "allow_hf32": false,
+  "model": "/root/.cache/modelscope/hub/models/Qwen/Qwen3-4B-Instruct-2507",
+  "prompt_sha256": "0e9e7b4eac1f46aedc237a31a58cc86906d671b02033669c54abcc46142b4448",
+  "arguments": {
+    "model": "/root/.cache/modelscope/hub/models/Qwen/Qwen3-4B-Instruct-2507",
+    "library": "/cpassets/libcp-fp32-cube-v2.so",
+    "text": "/run32/text.txt",
+    "input": 1024,
+    "outputs": 16,
+    "batch": 8,
+    "modes": "fp32,fp16",
+    "rounds": 2,
+    "query_tile": 256,
+    "kv_tile": 4096,
+    "splits": 4,
+    "profile": true,
+    "profile_level": "communication",
+    "profile_stride": 8,
+    "fused_cast": true,
+    "cache_lengths": true,
+    "fused_writer": true,
+    "writer_library": "/cpassets/libcp-writer.so",
+    "cast_library": "/cpassets/libcp-cast.so",
+    "warmup_input": 1024,
+    "reference": false,
+    "progress_every": 16,
+    "output_dir": "/results"
+  },
+  "library_sha256": "174a17aa6ba2a45e85296ce6594d178b2612e2dbf4b542dd97bbec225d25dab2",
+  "cast_library_sha256": "52d5e25ceb1661e5676dc5d22c1f9b8a3c36b3a29e4e01ebb16a24e7a1361305",
+  "writer_library_sha256": "818a3c1f84d55e207f01c606b4714bfd4c7402f328de9b16a1b967d0c56c1b82",
+  "cases": [
+    {
+      "mode": "fp32",
+      "rank": 0,
+      "world_size": 2,
+      "input_tokens": 1024,
+      "output_tokens": 16,
+      "batch": 8,
+      "ttft_seconds": 0.7347841747105122,
+      "prefill_seconds": 0.7325510233640671,
+      "decode_seconds": 1.2028532549738884,
+      "total_seconds": 1.9376374296844006,
+      "kv_sent_bytes": 1207959552,
+      "kv_received_bytes": 1207959552,
+      "collective_tensor_bytes": 79626240,
+      "local_kv_bytes": 1509949440,
+      "token_ids": [
+        [
+          27878,
+          645,
+          431,
+          84434,
+          659,
+          576,
+          1486,
+          572,
+          10660,
+          518,
+          14079,
+          26221,
+          304,
+          279,
+          7148,
+          84203
+        ],
+        [
+          27878,
+          645,
+          431,
+          84434,
+          659,
+          576,
+          1486,
+          572,
+          10660,
+          518,
+          14079,
+          26221,
+          304,
+          279,
+          7148,
+          84203
+        ],
+        [
+          27878,
+          645,
+          431,
+          84434,
+          659,
+          576,
+          1486,
+          572,
+          10660,
+          518,
+          14079,
+          26221,
+          304,
+          279,
+          7148,
+          84203
+        ],
+        [
+          27878,
+          645,
+          431,
+          84434,
+          659,
+          576,
+          1486,
+          572,
+          10660,
+          518,
+          14079,
+          26221,
+          304,
+          279,
+          7148,
+          84203
+        ],
+        [
+          27878,
+          645,
+          431,
+          84434,
+          659,
+          576,
+          1486,
+          572,
+          10660,
+          518,
+          14079,
+          26221,
+          304,
+          279,
+          7148,
+          84203
+        ],
+        [
+          27878,
+          645,
+          431,
+          84434,
+          659,
+          576,
+          1486,
+          572,
+          10660,
+          518,
+          14079,
+          26221,
+          304,
+          279,
+          7148,
+          84203
+        ],
+        [
+          27878,
+          645,
+          431,
+          84434,
+          659,
+          576,
+          1486,
+          572,
+          10660,
+          518,
+          14079,
+          26221,
+          304,
+          279,
+          7148,
+          84203
+        ],
+        [
+          27878,
+          645,
+          431,
+          84434,
+          659,
+          576,
+          1486,
+          572,
+          10660,
+          518,
+          14079,
+          26221,
+          304,
+          279,
+          7148,
+          84203
+        ]
+      ],
+      "first_token_ids": [
+        [
+          27878
+        ],
+        [
+          27878
+        ],
+        [
+          27878
+        ],
+        [
+          27878
+        ],
+        [
+          27878
+        ],
+        [
+          27878
+        ],
+        [
+          27878
+        ],
+        [
+          27878
+        ]
+      ],
+      "profile_ms": {
+        "prefill.kv_ring_communication": 69.97096014022827,
+        "decode.decode_fp32_stats_allgather": 60.707840114831924
+      },
+      "profile_host_range_ms": {
+        "prefill.kv_ring_communication": 9.965509176254272,
+        "decode.decode_fp32_stats_allgather": 12.757770717144012
+      },
+      "profile_opportunities": {
+        "prefill.kv_ring_communication": 36,
+        "decode.decode_fp32_stats_allgather": 540
+      },
+      "profile_counts": {
+        "prefill.kv_ring_communication": 36,
+        "decode.decode_fp32_stats_allgather": 68
+      },
+      "prefill_includes_kv_cast_and_ring": true,
+      "round": 0
+    },
+    {
+      "mode": "fp16",
+      "rank": 0,
+      "world_size": 2,
+      "input_tokens": 1024,
+      "output_tokens": 16,
+      "batch": 8,
+      "ttft_seconds": 0.7001667283475399,
+      "prefill_seconds": 0.6983334422111511,
+      "decode_seconds": 1.1540503203868866,
+      "total_seconds": 1.8542170487344265,
+      "kv_sent_bytes": 603979776,
+      "kv_received_bytes": 603979776,
+      "collective_tensor_bytes": 79626240,
+      "local_kv_bytes": 754974720,
+      "token_ids": [
+        [
+          27878,
+          645,
+          431,
+          84434,
+          659,
+          576,
+          1486,
+          572,
+          10660,
+          518,
+          14079,
+          26221,
+          304,
+          279,
+          7148,
+          84203
+        ],
+        [
+          27878,
+          645,
+          431,
+          84434,
+          659,
+          576,
+          1486,
+          572,
+          10660,
+          518,
+          14079,
+          26221,
+          304,
+          279,
+          7148,
+          84203
+        ],
+        [
+          27878,
+          645,
+          431,
+          84434,
+          659,
+          576,
+          1486,
+          572,
+          10660,
+          518,
+          14079,
+          26221,
+          304,
+          279,
+          7148,
+          84203
+        ],
+        [
+          27878,
+          645,
+          431,
+          84434,
+          659,
+          576,
+          1486,
+          572,
+          10660,
+          518,
+          14079,
+          26221,
+          304,
+          279,
+          7148,
+          84203
+        ],
+        [
+          27878,
+          645,
+          431,
+          84434,
+          659,
+          576,
+          1486,
+          572,
+          10660,
+          518,
+          14079,
+          26221,
+          304,
+          279,
+          7148,
+          84203
+        ],
+        [
+          27878,
+          645,
+          431,
+          84434,
+          659,
+          576,
+          1486,
+          572,
+          10660,
+          518,
+          14079,
+          26221,
+          304,
+          279,
+          7148,
+          84203
+        ],
+        [
+          27878,
+          645,
+          431,
+          84434,
+          659,
+          576,
+          1486,
+          572,
+          10660,
+          518,
+          14079,
+          26221,
+          304,
+          279,
+          7148,
+          84203
+        ],
+        [
+          27878,
+          645,
+          431,
+          84434,
+          659,
+          576,
+          1486,
+          572,
+          10660,
+          518,
+          14079,
+          26221,
+          304,
+          279,
+          7148,
+          84203
+        ]
+      ],
+      "first_token_ids": [
+        [
+          27878
+        ],
+        [
+          27878
+        ],
+        [
+          27878
+        ],
+        [
+          27878
+        ],
+        [
+          27878
+        ],
+        [
+          27878
+        ],
+        [
+          27878
+        ],
+        [
+          27878
+        ]
+      ],
+      "profile_ms": {
+        "prefill.kv_ring_communication": 35.443700194358826,
+        "decode.decode_fp32_stats_allgather": 47.756940089166164
+      },
+      "profile_host_range_ms": {
+        "prefill.kv_ring_communication": 14.110974967479706,
+        "decode.decode_fp32_stats_allgather": 12.186150997877121
+      },
+      "profile_opportunities": {
+        "prefill.kv_ring_communication": 36,
+        "decode.decode_fp32_stats_allgather": 540
+      },
+      "profile_counts": {
+        "prefill.kv_ring_communication": 36,
+        "decode.decode_fp32_stats_allgather": 68
+      },
+      "prefill_includes_kv_cast_and_ring": true,
+      "round": 0
+    },
+    {
+      "mode": "fp16",
+      "rank": 0,
+      "world_size": 2,
+      "input_tokens": 1024,
+      "output_tokens": 16,
+      "batch": 8,
+      "ttft_seconds": 0.6995684839785099,
+      "prefill_seconds": 0.6979319825768471,
+      "decode_seconds": 1.0986306443810463,
+      "total_seconds": 1.7981991283595562,
+      "kv_sent_bytes": 603979776,
+      "kv_received_bytes": 603979776,
+      "collective_tensor_bytes": 79626240,
+      "local_kv_bytes": 754974720,
+      "token_ids": [
+        [
+          27878,
+          645,
+          431,
+          84434,
+          659,
+          576,
+          1486,
+          572,
+          10660,
+          518,
+          14079,
+          26221,
+          304,
+          279,
+          7148,
+          84203
+        ],
+        [
+          27878,
+          645,
+          431,
+          84434,
+          659,
+          576,
+          1486,
+          572,
+          10660,
+          518,
+          14079,
+          26221,
+          304,
+          279,
+          7148,
+          84203
+        ],
+        [
+          27878,
+          645,
+          431,
+          84434,
+          659,
+          576,
+          1486,
+          572,
+          10660,
+          518,
+          14079,
+          26221,
+          304,
+          279,
+          7148,
+          84203
+        ],
+        [
+          27878,
+          645,
+          431,
+          84434,
+          659,
+          576,
+          1486,
+          572,
+          10660,
+          518,
+          14079,
+          26221,
+          304,
+          279,
+          7148,
+          84203
+        ],
+        [
+          27878,
+          645,
+          431,
+          84434,
+          659,
+          576,
+          1486,
+          572,
+          10660,
+          518,
+          14079,
+          26221,
+          304,
+          279,
+          7148,
+          84203
+        ],
+        [
+          27878,
+          645,
+          431,
+          84434,
+          659,
+          576,
+          1486,
+          572,
+          10660,
+          518,
+          14079,
+          26221,
+          304,
+          279,
+          7148,
+          84203
+        ],
+        [
+          27878,
+          645,
+          431,
+          84434,
+          659,
+          576,
+          1486,
+          572,
+          10660,
+          518,
+          14079,
+          26221,
+          304,
+          279,
+          7148,
+          84203
+        ],
+        [
+          27878,
+          645,
+          431,
+          84434,
+          659,
+          576,
+          1486,
+          572,
+          10660,
+          518,
+          14079,
+          26221,
+          304,
+          279,
+          7148,
+          84203
+        ]
+      ],
+      "first_token_ids": [
+        [
+          27878
+        ],
+        [
+          27878
+        ],
+        [
+          27878
+        ],
+        [
+          27878
+        ],
+        [
+          27878
+        ],
+        [
+          27878
+        ],
+        [
+          27878
+        ],
+        [
+          27878
+        ]
+      ],
+      "profile_ms": {
+        "prefill.kv_ring_communication": 34.40667998790741,
+        "decode.decode_fp32_stats_allgather": 5.56759993173182
+      },
+      "profile_host_range_ms": {
+        "prefill.kv_ring_communication": 11.768650263547897,
+        "decode.decode_fp32_stats_allgather": 11.886022984981537
+      },
+      "profile_opportunities": {
+        "prefill.kv_ring_communication": 36,
+        "decode.decode_fp32_stats_allgather": 540
+      },
+      "profile_counts": {
+        "prefill.kv_ring_communication": 36,
+        "decode.decode_fp32_stats_allgather": 68
+      },
+      "prefill_includes_kv_cast_and_ring": true,
+      "round": 1
+    },
+    {
+      "mode": "fp32",
+      "rank": 0,
+      "world_size": 2,
+      "input_tokens": 1024,
+      "output_tokens": 16,
+      "batch": 8,
+      "ttft_seconds": 0.7345436029136181,
+      "prefill_seconds": 0.7328439280390739,
+      "decode_seconds": 1.1097831204533577,
+      "total_seconds": 1.8443267233669758,
+      "kv_sent_bytes": 1207959552,
+      "kv_received_bytes": 1207959552,
+      "collective_tensor_bytes": 79626240,
+      "local_kv_bytes": 1509949440,
+      "token_ids": [
+        [
+          27878,
+          645,
+          431,
+          84434,
+          659,
+          576,
+          1486,
+          572,
+          10660,
+          518,
+          14079,
+          26221,
+          304,
+          279,
+          7148,
+          84203
+        ],
+        [
+          27878,
+          645,
+          431,
+          84434,
+          659,
+          576,
+          1486,
+          572,
+          10660,
+          518,
+          14079,
+          26221,
+          304,
+          279,
+          7148,
+          84203
+        ],
+        [
+          27878,
+          645,
+          431,
+          84434,
+          659,
+          576,
+          1486,
+          572,
+          10660,
+          518,
+          14079,
+          26221,
+          304,
+          279,
+          7148,
+          84203
+        ],
+        [
+          27878,
+          645,
+          431,
+          84434,
+          659,
+          576,
+          1486,
+          572,
+          10660,
+          518,
+          14079,
+          26221,
+          304,
+          279,
+          7148,
+          84203
+        ],
+        [
+          27878,
+          645,
+          431,
+          84434,
+          659,
+          576,
+          1486,
+          572,
+          10660,
+          518,
+          14079,
+          26221,
+          304,
+          279,
+          7148,
+          84203
+        ],
+        [
+          27878,
+          645,
+          431,
+          84434,
+          659,
+          576,
+          1486,
+          572,
+          10660,
+          518,
+          14079,
+          26221,
+          304,
+          279,
+          7148,
+          84203
+        ],
+        [
+          27878,
+          645,
+          431,
+          84434,
+          659,
+          576,
+          1486,
+          572,
+          10660,
+          518,
+          14079,
+          26221,
+          304,
+          279,
+          7148,
+          84203
+        ],
+        [
+          27878,
+          645,
+          431,
+          84434,
+          659,
+          576,
+          1486,
+          572,
+          10660,
+          518,
+          14079,
+          26221,
+          304,
+          279,
+          7148,
+          84203
+        ]
+      ],
+      "first_token_ids": [
+        [
+          27878
+        ],
+        [
+          27878
+        ],
+        [
+          27878
+        ],
+        [
+          27878
+        ],
+        [
+          27878
+        ],
+        [
+          27878
+        ],
+        [
+          27878
+        ],
+        [
+          27878
+        ]
+      ],
+      "profile_ms": {
+        "prefill.kv_ring_communication": 70.44896006584167,
+        "decode.decode_fp32_stats_allgather": 39.886059910058975
+      },
+      "profile_host_range_ms": {
+        "prefill.kv_ring_communication": 9.058993309736252,
+        "decode.decode_fp32_stats_allgather": 12.74222880601883
+      },
+      "profile_opportunities": {
+        "prefill.kv_ring_communication": 36,
+        "decode.decode_fp32_stats_allgather": 540
+      },
+      "profile_counts": {
+        "prefill.kv_ring_communication": 36,
+        "decode.decode_fp32_stats_allgather": 68
+      },
+      "prefill_includes_kv_cast_and_ring": true,
+      "round": 1
+    }
+  ],
+  "timing_scope": "request excludes startup/model loading; worker main wall excludes Python imports",
+  "caveats": [
+    "prefill: bounded FP32 GM Cast tiles; decode: native fused Cast/Cube",
+    "no ring communication/compute overlap yet"
+  ],
+  "worker_main_wall_seconds": 19.254055865108967
+}

@@ -1,0 +1,170 @@
+{
+  "complete": true,
+  "startup": {
+    "python_imports_complete_ns": 1793510692456951514,
+    "hccl_ready_ns": 1793510695965413376,
+    "model_loaded_ns": 1793510697890498769,
+    "warmup_complete_ns": 1793510699597756736
+  },
+  "rank": 0,
+  "world_size": 2,
+  "compute_dtype": "float32",
+  "allow_hf32": false,
+  "model": "/root/.cache/modelscope/hub/models/Qwen/Qwen3-0___6B",
+  "prompt_sha256": "57b54bbbffadbb335a906de31a95189ba9b71699b48438c2852c9eaf931b6282",
+  "arguments": {
+    "model": "/root/.cache/modelscope/hub/models/Qwen/Qwen3-0___6B",
+    "library": "/cpassets/libcp-fp32-cube-v2.so",
+    "text": "/run32/text.txt",
+    "input": 4096,
+    "outputs": 4,
+    "batch": 1,
+    "modes": "fp32,fp16",
+    "rounds": 2,
+    "query_tile": 256,
+    "kv_tile": 4096,
+    "splits": 4,
+    "profile": false,
+    "warmup_input": 4096,
+    "reference": false,
+    "progress_every": 16,
+    "output_dir": "/results"
+  },
+  "library_sha256": "174a17aa6ba2a45e85296ce6594d178b2612e2dbf4b542dd97bbec225d25dab2",
+  "cases": [
+    {
+      "mode": "fp32",
+      "rank": 0,
+      "world_size": 2,
+      "input_tokens": 4096,
+      "output_tokens": 4,
+      "batch": 1,
+      "ttft_seconds": 0.31796981394290924,
+      "prefill_seconds": 0.31468453258275986,
+      "decode_seconds": 0.1678614430129528,
+      "total_seconds": 0.48583125695586205,
+      "kv_sent_bytes": 469762048,
+      "kv_received_bytes": 469762048,
+      "collective_tensor_bytes": 774144,
+      "local_kv_bytes": 499122176,
+      "token_ids": [
+        [
+          55980,
+          323,
+          803,
+          27671
+        ]
+      ],
+      "first_token_ids": [
+        [
+          55980
+        ]
+      ],
+      "profile_ms": {},
+      "prefill_includes_kv_cast_and_ring": true,
+      "round": 0
+    },
+    {
+      "mode": "fp16",
+      "rank": 0,
+      "world_size": 2,
+      "input_tokens": 4096,
+      "output_tokens": 4,
+      "batch": 1,
+      "ttft_seconds": 0.32092219591140747,
+      "prefill_seconds": 0.3168308660387993,
+      "decode_seconds": 0.18279702588915825,
+      "total_seconds": 0.5037192218005657,
+      "kv_sent_bytes": 234881024,
+      "kv_received_bytes": 234881024,
+      "collective_tensor_bytes": 774144,
+      "local_kv_bytes": 249561088,
+      "token_ids": [
+        [
+          55980,
+          323,
+          803,
+          27671
+        ]
+      ],
+      "first_token_ids": [
+        [
+          55980
+        ]
+      ],
+      "profile_ms": {},
+      "prefill_includes_kv_cast_and_ring": true,
+      "round": 0
+    },
+    {
+      "mode": "fp16",
+      "rank": 0,
+      "world_size": 2,
+      "input_tokens": 4096,
+      "output_tokens": 4,
+      "batch": 1,
+      "ttft_seconds": 0.3337223194539547,
+      "prefill_seconds": 0.3304018899798393,
+      "decode_seconds": 0.17096246406435966,
+      "total_seconds": 0.5046847835183144,
+      "kv_sent_bytes": 234881024,
+      "kv_received_bytes": 234881024,
+      "collective_tensor_bytes": 774144,
+      "local_kv_bytes": 249561088,
+      "token_ids": [
+        [
+          55980,
+          323,
+          803,
+          27671
+        ]
+      ],
+      "first_token_ids": [
+        [
+          55980
+        ]
+      ],
+      "profile_ms": {},
+      "prefill_includes_kv_cast_and_ring": true,
+      "round": 1
+    },
+    {
+      "mode": "fp32",
+      "rank": 0,
+      "world_size": 2,
+      "input_tokens": 4096,
+      "output_tokens": 4,
+      "batch": 1,
+      "ttft_seconds": 0.3156404308974743,
+      "prefill_seconds": 0.3120528683066368,
+      "decode_seconds": 0.17326689511537552,
+      "total_seconds": 0.4889073260128498,
+      "kv_sent_bytes": 469762048,
+      "kv_received_bytes": 469762048,
+      "collective_tensor_bytes": 774144,
+      "local_kv_bytes": 499122176,
+      "token_ids": [
+        [
+          55980,
+          323,
+          803,
+          27671
+        ]
+      ],
+      "first_token_ids": [
+        [
+          55980
+        ]
+      ],
+      "profile_ms": {},
+      "prefill_includes_kv_cast_and_ring": true,
+      "round": 1
+    }
+  ],
+  "timing_scope": "request excludes startup/model loading; worker main wall excludes Python imports",
+  "caveats": [
+    "prefill: bounded FP32 GM Cast tiles; decode: native fused Cast/Cube",
+    "no ring communication/compute overlap yet"
+  ],
+  "worker_main_wall_seconds": 9.14716336876154
+}

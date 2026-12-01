@@ -1,0 +1,105 @@
+[rank 0] torch=2.10.0+cpu torch_npu=2.10.0 device=Ascend910B3 variant=algo-ring-16
+[rank 0] process group ready (world=2)
+[rank 0] == correctness ==
+/bench/bench.py:167: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  pattern = (torch.arange(numel, device="npu", dtype=torch.float32) % 32) / 8.0
+Traceback (most recent call last):
+  File "/bench/bench.py", line 606, in main
+    results[name] = fn(world, rank)
+                    ^^^^^^^^^^^^^^^
+  File "/bench/bench.py", line 170, in test_correctness
+    dist.all_gather_into_tensor(out.flatten(0, 1), mine)
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/torch/distributed/c10d_logger.py", line 83, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/torch/distributed/distributed_c10d.py", line 4125, in all_gather_into_tensor
+    work = group._allgather_base(output_tensor, input_tensor, opts)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: createHCCLCommOrigin:../torch_npu/csrc/distributed/ProcessGroupHCCL.cpp:2587 HCCL function error: hcclGetRootInfo(&hcclID), error code is 1 
+[ERROR] 2026-11-06-03:32:51 (PID:85, Device:0, RankID:0) ERR02200 DIST call hccl api failed.
+[PID: 85] 2026-11-06-03:32:51.010.387 Config_Error_Invalid_Environment_Variable(EI0001): Value Ring for environment variable [HCCL_ALGO] is invalid. Expected value: level0:NA;level1:<algo> or <op0>=level0:NA;level1:<algo0>/<op1>=level0:NA;level1:<algo1>.
+
+[rank 0] == all_gather_into_tensor decode payloads ==
+Traceback (most recent call last):
+  File "/bench/bench.py", line 606, in main
+    results[name] = fn(world, rank)
+                    ^^^^^^^^^^^^^^^
+  File "/bench/bench.py", line 220, in test_payloads
+    dev, host = run_per_call(fn, warmup=200, iters=500)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/bench/bench.py", line 90, in run_per_call
+    fn()
+  File "/bench/bench.py", line 133, in fn
+    dist.all_gather_into_tensor(out2d, inp)
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/torch/distributed/c10d_logger.py", line 83, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/torch/distributed/distributed_c10d.py", line 4125, in all_gather_into_tensor
+    work = group._allgather_base(output_tensor, input_tensor, opts)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: createHCCLCommOrigin:../torch_npu/csrc/distributed/ProcessGroupHCCL.cpp:2587 HCCL function error: hcclGetRootInfo(&hcclID), error code is 1 
+[ERROR] 2026-11-06-03:32:51 (PID:85, Device:0, RankID:0) ERR02200 DIST call hccl api failed.
+[PID: 85] 2026-11-06-03:32:51.021.156 Config_Error_Invalid_Environment_Variable(EI0001): Value Ring for environment variable [HCCL_ALGO] is invalid. Expected value: level0:NA;level1:<algo> or <op0>=level0:NA;level1:<algo0>/<op1>=level0:NA;level1:<algo1>.
+
+[rank 0] == payload amplification (1..28 layers in one gather) ==
+Traceback (most recent call last):
+  File "/bench/bench.py", line 606, in main
+    results[name] = fn(world, rank)
+                    ^^^^^^^^^^^^^^^
+  File "/bench/bench.py", line 258, in test_amplification
+    dev, host = run_per_call(fn, warmup=50, iters=200)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/bench/bench.py", line 90, in run_per_call
+    fn()
+  File "/bench/bench.py", line 133, in fn
+    dist.all_gather_into_tensor(out2d, inp)
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/torch/distributed/c10d_logger.py", line 83, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/torch/distributed/distributed_c10d.py", line 4125, in all_gather_into_tensor
+    work = group._allgather_base(output_tensor, input_tensor, opts)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: createHCCLCommOrigin:../torch_npu/csrc/distributed/ProcessGroupHCCL.cpp:2587 HCCL function error: hcclGetRootInfo(&hcclID), error code is 1 
+[ERROR] 2026-11-06-03:32:51 (PID:85, Device:0, RankID:0) ERR02200 DIST call hccl api failed.
+[PID: 85] 2026-11-06-03:32:51.022.686 Config_Error_Invalid_Environment_Variable(EI0001): Value Ring for environment variable [HCCL_ALGO] is invalid. Expected value: level0:NA;level1:<algo> or <op0>=level0:NA;level1:<algo0>/<op1>=level0:NA;level1:<algo1>.
+
+[rank 0] == P2P ring isend/irecv (fp16, both directions) ==
+Traceback (most recent call last):
+  File "/bench/bench.py", line 606, in main
+    results[name] = fn(world, rank)
+                    ^^^^^^^^^^^^^^^
+  File "/bench/bench.py", line 333, in test_ring
+    dev, host = run_per_call(fn, warmup=30, iters=200)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/bench/bench.py", line 90, in run_per_call
+    fn()
+  File "/bench/bench.py", line 314, in fn
+    requests = dist.batch_isend_irecv(
+               ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/distributed/distributed_c10d.py", line 77, in _batch_isend_irecv
+    p2p_op.op(p2p_op.tensor, group=p2p_op.group, tag=p2p_op.tag, **peer_kwarg(p2p_op))
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/torch/distributed/distributed_c10d.py", line 2491, in isend
+    return group.send([tensor], group_dst, tag)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: createHCCLCommOrigin:../torch_npu/csrc/distributed/ProcessGroupHCCL.cpp:2587 HCCL function error: hcclGetRootInfo(&hcclID), error code is 1 
+[ERROR] 2026-11-06-03:32:51 (PID:85, Device:0, RankID:0) ERR02200 DIST call hccl api failed.
+[PID: 85] 2026-11-06-03:32:51.035.312 Config_Error_Invalid_Environment_Variable(EI0001): Value Ring for environment variable [HCCL_ALGO] is invalid. Expected value: level0:NA;level1:<algo> or <op0>=level0:NA;level1:<algo0>/<op1>=level0:NA;level1:<algo1>.
+
+[rank 0] == async overlap: all_gather(async_op=True) + matmul ==
+[rank 0]   matmul chosen n=4096 k=4096 median=0.5152 ms; all_gather median=0.0549 ms
+Traceback (most recent call last):
+  File "/bench/bench.py", line 606, in main
+    results[name] = fn(world, rank)
+                    ^^^^^^^^^^^^^^^
+  File "/bench/bench.py", line 430, in test_async
+    dev_same, host_same = run_per_call(overlap_same_fn, warmup=30, iters=100)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/bench/bench.py", line 90, in run_per_call
+    fn()
+  File "/bench/bench.py", line 427, in overlap_same_fn
+    work.wait()
+    ^^^^^^^^^
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/torch/distributed/distributed_c10d.py", line 2622, in __getattribute__
+    raise ValueError(f"Illegal to call {name} on IllegalWork object")
+ValueError: Illegal to call wait on IllegalWork object
+[rank 0] wrote /results/rank-0.json

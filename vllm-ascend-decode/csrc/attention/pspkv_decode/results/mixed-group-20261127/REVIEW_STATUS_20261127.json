@@ -1,0 +1,73 @@
+{
+  "reviewed_at_utc": "2026-11-27T16:37:15.949674+00:00",
+  "stage": "Hardware experiments completed; final data synchronized and local aggregation/report repaired",
+  "remote": "/root/zhang/pspkv-group-20261127",
+  "controller_exit_codes": {
+    "validation-exit-code": "0",
+    "performance-exit-code": "0",
+    "model-exit-code": "0"
+  },
+  "quality_exit_code": "0",
+  "counts": {
+    "main_models": 24,
+    "inverse_models": 4,
+    "quality_configs": 6,
+    "profile_modes": 12,
+    "validated_current_source_files": 26
+  },
+  "all_formal_generated_tokens_equal_native": true,
+  "long_context_total_faster_than_native_fp16": false,
+  "report": "vllm-ascend-decode/csrc/attention/pspkv_decode/MIXED_GROUP_REPORT_20261127.zh-CN.md",
+  "aggregation_fix": "Only pass the five main-control variants to the shared formatter; retain serial ablations in the full 24-row CSV",
+  "model_or_kernel_code_changed_in_review": false,
+  "new_npu_experiments_started_in_review": false,
+  "remote_processes_stopped_in_review": false,
+  "raw_transfer": {
+    "added": 131,
+    "identical": 26,
+    "refreshed_generated": 1,
+    "profile_csv": 12
+  },
+  "data": [
+    {
+      "batch": 1,
+      "input": 512,
+      "old_total_seconds": 0.2286904901266098,
+      "new_total_seconds": 0.22939930111169815,
+      "native_total_seconds": 0.3079940155148506,
+      "total_reduction_pct": -0.3099433582463007,
+      "decode_reduction_pct": 3.992547739119623,
+      "slower_than_native_pct": -25.518260240145107
+    },
+    {
+      "batch": 1,
+      "input": 32768,
+      "old_total_seconds": 1.972100853919983,
+      "new_total_seconds": 1.9098773337900639,
+      "native_total_seconds": 1.7592040784657001,
+      "total_reduction_pct": 3.1551895536293784,
+      "decode_reduction_pct": 12.888218461763145,
+      "slower_than_native_pct": 8.56485368404638
+    },
+    {
+      "batch": 8,
+      "input": 512,
+      "old_total_seconds": 0.3468923009932041,
+      "new_total_seconds": 0.3532191924750805,
+      "native_total_seconds": 0.3186602294445038,
+      "total_reduction_pct": -1.8238777464249178,
+      "decode_reduction_pct": -2.5460856262755183,
+      "slower_than_native_pct": 10.84508195165137
+    },
+    {
+      "batch": 8,
+      "input": 32768,
+      "old_total_seconds": 15.26147486642003,
+      "new_total_seconds": 14.825554188340902,
+      "native_total_seconds": 13.575485449284315,
+      "total_reduction_pct": 2.856346990671843,
+      "decode_reduction_pct": 15.648048937808944,
+      "slower_than_native_pct": 9.2082802027716
+    }
+  ]
+}

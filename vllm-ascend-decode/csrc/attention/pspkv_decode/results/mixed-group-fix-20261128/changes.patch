@@ -1,0 +1,353 @@
+--- a/benchmarks/bench_pspkv_mixed_cube_vllm.py
++++ b/benchmarks/bench_pspkv_mixed_cube_vllm.py
+@@ -211,6 +211,10 @@
+             "group2_direct",
+             "group2_direct_batch",
+             "group2_direct_pipe",
++            "group2_compact",
++            "group2_direct_compact",
++            "group2_exchange",
++            "group2_direct_exchange",
+         ),
+         default="none",
+     )
+@@ -222,6 +226,7 @@
+     parser.add_argument("--kv-bytes", type=int, help="Default: reference 4/8/32 GiB pool for this shape")
+     parser.add_argument("--allow-queued", action="store_true", help="Diagnostic only; exclude from speedup claims")
+     parser.add_argument("--prompt-kind", choices=("repeat", "arithmetic", "retrieval"), default="repeat")
++    parser.add_argument("--decode-logprobs", action="store_true", help="Quality diagnostic: record generated-token NLL")
+     parser.add_argument("--output", type=Path, required=True)
+     parser.add_argument("--variant", default="")
+     args = parser.parse_args()
+@@ -301,6 +306,7 @@
+         output_kind=RequestOutputKind.CUMULATIVE,
+         detokenize=False,
+         prompt_logprobs=1 if args.prompt_logprobs else None,
++        logprobs=1 if args.decode_logprobs else None,
+     )
+     records = []
+     for rnd in range(-1, args.rounds):
+@@ -309,7 +315,7 @@
+         start = time.perf_counter()
+         for index in range(args.batch):
+             engine.add_request(f"mixed-cube-{rnd}-{index}", {"prompt_token_ids": ids}, params)
+-        first_times, final, counts, prompt_nll = {}, {}, {}, {}
++        first_times, final, counts, prompt_nll, decode_nll = {}, {}, {}, {}, {}
+         all_first, tokens_at_barrier, first_token_counts = None, None, None
+         while engine.has_unfinished_requests():
+             for output in engine.step():
+@@ -321,6 +327,15 @@
+                 if output.finished:
+                     index = int(output.request_id.rsplit("-", 1)[-1])
+                     final[index] = list(output.outputs[0].token_ids)
++                    if args.decode_logprobs:
++                        generated = output.outputs[0]
++                        terms = [
++                            -entry[token].logprob
++                            for token, entry in zip(generated.token_ids, generated.logprobs, strict=True)
++                        ]
++                        if len(terms) != args.output_tokens:
++                            raise RuntimeError("Incomplete generated-token log probabilities")
++                        decode_nll[index] = dict(mean_nll=statistics.mean(terms), token_nll=terms)
+                     if args.prompt_logprobs:
+                         terms = [-entry[token].logprob for token, entry in zip(ids, output.prompt_logprobs) if entry]
+                         if len(terms) != len(ids) - 1:
+@@ -351,6 +366,7 @@
+             text=[tokenizer.decode(row) for row in tokens],
+             repetition_4gram=[repetition(row) for row in tokens],
+             prompt_nll=[prompt_nll[index] for index in range(args.batch)] if args.prompt_logprobs else None,
++            decode_nll=[decode_nll[index] for index in range(args.batch)] if args.decode_logprobs else None,
+         )
+         print("REQUEST", json.dumps(record, ensure_ascii=False), flush=True)
+         if rnd >= 0:
+@@ -395,6 +411,7 @@
+         prompt_kind=args.prompt_kind,
+         prompt_source=str(args.prompt_file) if args.prompt_file else args.prompt_kind,
+         prompt_logprobs=args.prompt_logprobs,
++        decode_logprobs=args.decode_logprobs,
+         prompt_sha256=hashlib.sha256(json.dumps(ids).encode()).hexdigest(),
+         summary_median=summary,
+         records=records,
+--- a/benchmarks/run_pspkv_mixed_opt.sh
++++ b/benchmarks/run_pspkv_mixed_opt.sh
+@@ -38,8 +38,8 @@
+ done
+ [[ $CARD =~ ^[0-9]+$ && $ROUNDS =~ ^[1-9][0-9]*$ && $OUT =~ ^[1-9][0-9]*$ && -f $PREVIOUS ]] || exit 2
+ case "$PHASE" in all|build|verify|kernel|model|summary) ;; *) exit 2 ;; esac
+-case "$OPT" in all|certificate|controls|pipeline|cast|rows|adaptive|rows_adaptive|query|rows_query|pmax|rows_pmax|codec|stream|resident|stream_resident|dual|dual_resident|deep|dual_trace|deep_trace|vscale|vscale_trace|vscale_warm|vscale_warm_trace|group2|group2_serial|group2_events|group2_pack|group2_pipe|group2_batch|group2_batch_events|group2_direct|group2_direct_batch|group2_direct_pipe) ;; *) exit 2 ;; esac
+-case "$PREVIOUS_OPT" in none|all|certificate|controls|pipeline|cast|rows|adaptive|rows_adaptive|query|rows_query|pmax|rows_pmax|codec|stream|resident|stream_resident|dual|dual_resident|deep|dual_trace|deep_trace|vscale|vscale_trace|vscale_warm|vscale_warm_trace|group2|group2_serial|group2_events|group2_pack|group2_pipe|group2_batch|group2_batch_events|group2_direct|group2_direct_batch|group2_direct_pipe) ;; *) exit 2 ;; esac
++case "$OPT" in all|certificate|controls|pipeline|cast|rows|adaptive|rows_adaptive|query|rows_query|pmax|rows_pmax|codec|stream|resident|stream_resident|dual|dual_resident|deep|dual_trace|deep_trace|vscale|vscale_trace|vscale_warm|vscale_warm_trace|group2|group2_serial|group2_events|group2_pack|group2_pipe|group2_batch|group2_batch_events|group2_direct|group2_direct_batch|group2_direct_pipe|group2_compact|group2_direct_compact|group2_exchange|group2_direct_exchange) ;; *) exit 2 ;; esac
++case "$PREVIOUS_OPT" in none|all|certificate|controls|pipeline|cast|rows|adaptive|rows_adaptive|query|rows_query|pmax|rows_pmax|codec|stream|resident|stream_resident|dual|dual_resident|deep|dual_trace|deep_trace|vscale|vscale_trace|vscale_warm|vscale_warm_trace|group2|group2_serial|group2_events|group2_pack|group2_pipe|group2_batch|group2_batch_events|group2_direct|group2_direct_batch|group2_direct_pipe|group2_compact|group2_direct_compact|group2_exchange|group2_direct_exchange) ;; *) exit 2 ;; esac
+ [[ -z $MODEL_SPLITS || $MODEL_SPLITS =~ ^([1-9]|[12][0-9]|3[0-2])$ ]] || exit 2
+ case "$PREFILL_WRITER" in legacy|direct) ;; *) exit 2 ;; esac
+ mkdir -p "$RUN/assets" "$RUN/results"
+--- a/benchmarks/verify_pspkv_mixed_cube.py
++++ b/benchmarks/verify_pspkv_mixed_cube.py
+@@ -122,6 +122,10 @@
+                     "group2_direct",
+                     "group2_direct_batch",
+                     "group2_direct_pipe",
++                    "group2_compact",
++                    "group2_direct_compact",
++                    "group2_exchange",
++                    "group2_direct_exchange",
+                 )
+             ) + (
+                 api.MixedComputePolicy(True, 1e-5, True, 1e-5, 2, "rows_adaptive"),
+@@ -146,6 +150,10 @@
+                 api.MixedComputePolicy(True, 0, True, 0, 2, "group2_direct"),
+                 api.MixedComputePolicy(True, 0, True, 0, 2, "group2_direct_batch"),
+                 api.MixedComputePolicy(True, 0, True, 0, 2, "group2_direct_pipe"),
++                api.MixedComputePolicy(True, 0, True, 0, 2, "group2_compact"),
++                api.MixedComputePolicy(True, 0, True, 0, 2, "group2_direct_compact"),
++                api.MixedComputePolicy(True, 0, True, 0, 2, "group2_exchange"),
++                api.MixedComputePolicy(True, 0, True, 0, 2, "group2_direct_exchange"),
+             )
+         for compute in compute_modes:
+             current_ws = (
+@@ -262,6 +270,10 @@
+             "group2_direct",
+             "group2_direct_batch",
+             "group2_direct_pipe",
++            "group2_compact",
++            "group2_direct_compact",
++            "group2_exchange",
++            "group2_direct_exchange",
+         )
+         if optimized
+         else ("none",)
+@@ -506,6 +518,10 @@
+                 "group2_direct",
+                 "group2_direct_batch",
+                 "group2_direct_pipe",
++                "group2_compact",
++                "group2_direct_compact",
++                "group2_exchange",
++                "group2_direct_exchange",
+             )
+         }
+         if args.optimized
+--- a/csrc/attention/pspkv_decode/mixed_cube.asc
++++ b/csrc/attention/pspkv_decode/mixed_cube.asc
+@@ -27,6 +27,8 @@
+ constexpr uint32_t OPT_GROUP_EVENTS = 131072, OPT_GROUP_PACK = 262144;
+ constexpr uint32_t OPT_GROUP_BATCH = 524288;
+ constexpr uint32_t OPT_GROUP_RELAY = 1048576;
++constexpr uint32_t OPT_GROUP_COMPACT_PV = 4194304;
++constexpr uint32_t OPT_GROUP_COMPACT_QK = 8388608;
+ constexpr uint32_t QUERY_RELAY_OFF = STICKY_OFF + STICKY_BYTES;
+ constexpr uint32_t QUERY_RELAY_HEADER = 128, QUERY_RELAY_DIAG = QUERY_RELAY_HEADER;
+ constexpr uint32_t QUERY_RELAY_HIGH = 64, QUERY_RELAY_LOW = 96;
+@@ -476,7 +478,9 @@
+               optimizations == 61343 || optimizations == 126879 ||
+               optimizations == 192415 || optimizations == 323487 || optimizations == 454559 ||
+               optimizations == 585631 || optimizations == 716703 ||
+-              optimizations == 1109919 || optimizations == 1634207 || optimizations == 1765279,
++              optimizations == 1109919 || optimizations == 1634207 || optimizations == 1765279 ||
++              optimizations == 4255647 || optimizations == 5828511 ||
++              optimizations == 12644255 || optimizations == 14217119,
+               "Unknown mixed Cube specialization");
+   const uint32_t diagnostic_stride = optimizations ? 16 : 8;
+   TORCH_CHECK(scratch.scalar_type() == at::kByte && scratch.numel() >=
+@@ -561,6 +565,10 @@
+     case 1109919: launch(std::integral_constant<uint32_t, 1109919>{}); break;
+     case 1634207: launch(std::integral_constant<uint32_t, 1634207>{}); break;
+     case 1765279: launch(std::integral_constant<uint32_t, 1765279>{}); break;
++    case 4255647: launch(std::integral_constant<uint32_t, 4255647>{}); break;
++    case 5828511: launch(std::integral_constant<uint32_t, 5828511>{}); break;
++    case 12644255: launch(std::integral_constant<uint32_t, 12644255>{}); break;
++    case 14217119: launch(std::integral_constant<uint32_t, 14217119>{}); break;
+     case 223: launch(std::integral_constant<uint32_t, 223>{}); break;
+   }
+   MergeDecode<false><<<std::min<int64_t>(40, q.size(0) * q.size(1)), nullptr, stream>>>(
+--- a/csrc/attention/pspkv_decode/mixed_cube_group.h
++++ b/csrc/attention/pspkv_decode/mixed_cube_group.h
+@@ -112,6 +112,10 @@
+       if (index + 1 == r.count) DataCopy(counts, relay_float[GROUP_RELAY_DIAG / 4], 16);
+       pipe_barrier(PIPE_ALL);
+       PreparedMixedQuery prepared[2];
++      bool joined_qk = false;
++      if constexpr (Optimizations & OPT_GROUP_COMPACT_QK)
++        joined_qk = count == 2 && !(Optimizations & OPT_GROUP_SERIAL) &&
++          (relay_local.GetValue(1) == 1) == (relay_local[QUERY_RELAY_HEADER / 8].GetValue(1) == 1);
+       for (uint32_t p = 0; p < count; ++p) {
+         auto local = relay_local[p * QUERY_RELAY_HEADER / 8];
+         prepared[p] = {uint64_t(local.GetValue(0)), uint32_t(local.GetValue(3)), uint32_t(local.GetValue(2)),
+@@ -120,7 +124,12 @@
+         const uint32_t rows = group * (prepared[p].mode == 1 ? 2 : 1);
+         // Copy both scores before allowing the next group to overwrite the
+         // shared bridge. The AIV1 producer may then prepare Q_(group+1).
+-        DataCopy(matrix[p * ROWS * MC_TILE], gs[p * ROWS * MC_TILE], rows * MC_TILE);
++        if ((Optimizations & OPT_GROUP_COMPACT_QK) && joined_qk) {
++          DataCopy(matrix[p * ROWS * MC_TILE], gs[p * rows * GROUP_TOKENS + p * MC_TILE],
++            DataCopyParams(rows, MC_TILE * sizeof(float) / 32, (GROUP_TOKENS - MC_TILE) * sizeof(float) / 32, 0));
++        } else {
++          DataCopy(matrix[p * ROWS * MC_TILE], gs[p * ROWS * MC_TILE], rows * MC_TILE);
++        }
+         if (!prepared[p].error && prepared[p].format == 1)
+           DataCopy(value_scales[p * DIM], sv[prepared[p].scale_index], DIM);
+       }
+@@ -277,11 +286,14 @@
+       pipe_barrier(PIPE_ALL);
+       CrossCoreSetFlag<2, PIPE_MTE3>(2);
+       CrossCoreWaitFlag<2, PIPE_MTE2>(3);
++      const bool joined_pv = count == 2 && native_pv[0] == native_pv[1] && !(Optimizations & OPT_GROUP_SERIAL);
+       for (uint32_t p = 0; p < count; ++p) {
+         const auto& page = prepared[p];
+         auto pstats = pstats_all[p * 256];
++        const uint32_t output_row = (Optimizations & OPT_GROUP_COMPACT_PV) && joined_pv
++          ? p * group * (native_pv[p] ? 2 : 1) : p * ROWS;
+         if (native_pv[p]) {
+-          DataCopy(qint, go_i[p * ROWS * DIM], 2 * group * DIM);
++          DataCopy(qint, go_i[output_row * DIM], 2 * group * DIM);
+           pipe_barrier(PIPE_ALL);
+           Cast(tile_float, qint, RoundMode::CAST_NONE, 2 * group * DIM);
+           pipe_barrier(PIPE_ALL);
+@@ -289,7 +301,7 @@
+           for (uint32_t d = 0; d < DIM; d += 64)
+             Mul(result[d], result[d], value_scales[p * DIM + d], 64, group, {1, 1, 1, 16, 16, 0});
+         } else {
+-          DataCopy(result, go[p * ROWS * DIM], group * DIM);
++          DataCopy(result, go[output_row * DIM], group * DIM);
+         }
+         pipe_barrier(PIPE_ALL);
+         Brcb(work, alphas[p * 32], (group + 7) / 8, {1, 8});
+--- a/csrc/attention/pspkv_decode/mixed_cube_group_worker.h
++++ b/csrc/attention/pspkv_decode/mixed_cube_group_worker.h
+@@ -235,11 +235,19 @@
+             Mmad(c.ReinterpretCast<int32_t>(), a2.ReinterpretCast<int8_t>(), b2.ReinterpretCast<int8_t>(),
+                  MmadParams(ROWS, n, DIM, 0, false, true));
+             CubeFence<HardEvent::M_FIX>();
+-            Fixpipe<int32_t, int32_t, CFG_ROW_MAJOR>(scores_i[p * ROWS * MC_TILE],
+-              c.ReinterpretCast<int32_t>(), FixpipeParamsV220(MC_TILE, rows, ROWS, MC_TILE, false));
+-            if (joined)
+-              Fixpipe<int32_t, int32_t, CFG_ROW_MAJOR>(scores_i[ROWS * MC_TILE],
+-                c.ReinterpretCast<int32_t>()[MC_TILE * ROWS + rows * 16], FixpipeParamsV220(MC_TILE, rows, ROWS, MC_TILE, false));
++            if ((Optimizations & OPT_GROUP_COMPACT_QK) && joined) {
++              // Publish one rectangular result. AIV reads only its two
++              // diagonal page blocks using strided DMA; extra columns stay
++              // inside the existing score bridge.
++              Fixpipe<int32_t, int32_t, CFG_ROW_MAJOR>(scores_i,
++                c.ReinterpretCast<int32_t>(), FixpipeParamsV220(GROUP_TOKENS, 2 * rows, ROWS, GROUP_TOKENS, false));
++            } else {
++              Fixpipe<int32_t, int32_t, CFG_ROW_MAJOR>(scores_i[p * ROWS * MC_TILE],
++                c.ReinterpretCast<int32_t>(), FixpipeParamsV220(MC_TILE, rows, ROWS, MC_TILE, false));
++              if (joined)
++                Fixpipe<int32_t, int32_t, CFG_ROW_MAJOR>(scores_i[ROWS * MC_TILE],
++                  c.ReinterpretCast<int32_t>()[MC_TILE * ROWS + rows * 16], FixpipeParamsV220(MC_TILE, rows, ROWS, MC_TILE, false));
++            }
+           } else {
+             DataCopy(a1, qh[p * group * DIM], Nd2NzParams(1, rows * (joined ? 2 : 1), DIM, 0, DIM, ROWS, 1, 0));
+             CubeFence<HardEvent::MTE2_MTE1>();
+@@ -249,11 +257,16 @@
+             CubeFence<HardEvent::FIX_M>();
+             Mmad(c, a2, b2, MmadParams(ROWS, n, DIM, 0, false, true));
+             CubeFence<HardEvent::M_FIX>();
+-            Fixpipe<float, float, CFG_ROW_MAJOR>(scores[p * ROWS * MC_TILE], c,
+-              FixpipeParamsV220(MC_TILE, rows, ROWS, MC_TILE, false));
+-            if (joined)
+-              Fixpipe<float, float, CFG_ROW_MAJOR>(scores[ROWS * MC_TILE], c[MC_TILE * ROWS + rows * 16],
++            if ((Optimizations & OPT_GROUP_COMPACT_QK) && joined) {
++              Fixpipe<float, float, CFG_ROW_MAJOR>(scores, c,
++                FixpipeParamsV220(GROUP_TOKENS, 2 * rows, ROWS, GROUP_TOKENS, false));
++            } else {
++              Fixpipe<float, float, CFG_ROW_MAJOR>(scores[p * ROWS * MC_TILE], c,
+                 FixpipeParamsV220(MC_TILE, rows, ROWS, MC_TILE, false));
++              if (joined)
++                Fixpipe<float, float, CFG_ROW_MAJOR>(scores[ROWS * MC_TILE], c[MC_TILE * ROWS + rows * 16],
++                  FixpipeParamsV220(MC_TILE, rows, ROWS, MC_TILE, false));
++            }
+           }
+           CubeFence<HardEvent::MTE1_MTE2>();
+           CubeFence<HardEvent::M_MTE1>();
+@@ -324,11 +337,18 @@
+           Mmad(c.ReinterpretCast<int32_t>(), a2.ReinterpretCast<int8_t>(), b2.ReinterpretCast<int8_t>(),
+             MmadParams(ROWS, DIM, k, 0, false, true));
+           CubeFence<HardEvent::M_FIX>();
+-          Fixpipe<int32_t, int32_t, CFG_ROW_MAJOR>(output_i[p * ROWS * DIM],
+-            c.ReinterpretCast<int32_t>(), FixpipeParamsV220(DIM, rows, ROWS, DIM, false));
+-          if (joined)
+-            Fixpipe<int32_t, int32_t, CFG_ROW_MAJOR>(output_i[ROWS * DIM],
+-              c.ReinterpretCast<int32_t>()[rows * 16], FixpipeParamsV220(DIM, rows, ROWS, DIM, false));
++          if constexpr (Optimizations & OPT_GROUP_COMPACT_PV) {
++            // Joined PV rows are already adjacent in L0C. Publish them with
++            // one FIX command, without a padded gap between the two pages.
++            Fixpipe<int32_t, int32_t, CFG_ROW_MAJOR>(output_i[joined ? 0 : p * ROWS * DIM],
++              c.ReinterpretCast<int32_t>(), FixpipeParamsV220(DIM, rows * (joined ? 2 : 1), ROWS, DIM, false));
++          } else {
++            Fixpipe<int32_t, int32_t, CFG_ROW_MAJOR>(output_i[p * ROWS * DIM],
++              c.ReinterpretCast<int32_t>(), FixpipeParamsV220(DIM, rows, ROWS, DIM, false));
++            if (joined)
++              Fixpipe<int32_t, int32_t, CFG_ROW_MAJOR>(output_i[ROWS * DIM],
++                c.ReinterpretCast<int32_t>()[rows * 16], FixpipeParamsV220(DIM, rows, ROWS, DIM, false));
++          }
+         } else {
+           DataCopy(a1, ph[p * group * GROUP_TOKENS + p * MC_TILE],
+             Nd2NzParams(1, rows * (joined ? 2 : 1), k, 0, GROUP_TOKENS, ROWS, 1, 0));
+@@ -339,11 +359,16 @@
+           CubeFence<HardEvent::FIX_M>();
+           Mmad(c, a2, b2, MmadParams(ROWS, DIM, k, 0, false, true));
+           CubeFence<HardEvent::M_FIX>();
+-          Fixpipe<float, float, CFG_ROW_MAJOR>(output[p * ROWS * DIM], c,
+-            FixpipeParamsV220(DIM, rows, ROWS, DIM, false));
+-          if (joined)
+-            Fixpipe<float, float, CFG_ROW_MAJOR>(output[ROWS * DIM], c[rows * 16],
++          if constexpr (Optimizations & OPT_GROUP_COMPACT_PV) {
++            Fixpipe<float, float, CFG_ROW_MAJOR>(output[joined ? 0 : p * ROWS * DIM], c,
++              FixpipeParamsV220(DIM, rows * (joined ? 2 : 1), ROWS, DIM, false));
++          } else {
++            Fixpipe<float, float, CFG_ROW_MAJOR>(output[p * ROWS * DIM], c,
+               FixpipeParamsV220(DIM, rows, ROWS, DIM, false));
++            if (joined)
++              Fixpipe<float, float, CFG_ROW_MAJOR>(output[ROWS * DIM], c[rows * 16],
++                FixpipeParamsV220(DIM, rows, ROWS, DIM, false));
++          }
+         }
+         CubeFence<HardEvent::MTE1_MTE2>();
+         CubeFence<HardEvent::M_MTE1>();
+--- a/tests/ut/ops/test_pspkv_mixed.py
++++ b/tests/ut/ops/test_pspkv_mixed.py
+@@ -149,6 +149,10 @@
+             ("group2_direct", 1109919),
+             ("group2_direct_batch", 1634207),
+             ("group2_direct_pipe", 1765279),
++            ("group2_compact", 4255647),
++            ("group2_direct_compact", 5828511),
++            ("group2_exchange", 12644255),
++            ("group2_direct_exchange", 14217119),
+         ):
+             with self.subTest(name=name):
+                 policy = self.api.MixedComputePolicy(int8_components=2, optimization=name)
+@@ -206,6 +210,10 @@
+             "group2_direct",
+             "group2_direct_batch",
+             "group2_direct_pipe",
++            "group2_compact",
++            "group2_direct_compact",
++            "group2_exchange",
++            "group2_direct_exchange",
+         ):
+             with self.assertRaisesRegex(ValueError, "paired INT8"):
+                 self.api.MixedComputePolicy(optimization=name)
+--- a/vllm_ascend/ops/pspkv_mixed.py
++++ b/vllm_ascend/ops/pspkv_mixed.py
+@@ -18,6 +18,8 @@
+ MIXED_GROUP_SCRATCH_BYTES = 6 * 1024 * 1024
+ MIXED_GROUP_FLAG = 32768
+ MIXED_GROUP_RELAY_FLAG = 1048576
++MIXED_GROUP_COMPACT_PV_FLAG = 4194304
++MIXED_GROUP_COMPACT_QK_FLAG = 8388608
+ MIXED_GROUP_COUNTER_OFFSET = 1_919_360
+ MIXED_GROUP_COUNTER_STRIDE = 64
+ # Match mixed_cube.asc CORE_BYTES and CORES. The final 32 bytes per core
+@@ -85,6 +87,10 @@
+         "group2_direct": 1109919,
+         "group2_direct_batch": 1634207,
+         "group2_direct_pipe": 1765279,
++        "group2_compact": 4255647,
++        "group2_direct_compact": 5828511,
++        "group2_exchange": 12644255,
++        "group2_direct_exchange": 14217119,
+     }
+ )
+ 

@@ -1,0 +1,167 @@
+{
+  "complete": true,
+  "compute_dtype": "float16",
+  "static_batch": true,
+  "nvidia_reference": "c2fb80a",
+  "cases": [
+    {
+      "mode": "baseline",
+      "input_tokens": 2048,
+      "output_tokens": 16,
+      "batch": 2,
+      "prefill_seconds": 0.054469648748636246,
+      "ttft_seconds": 0.054681722074747086,
+      "decode_seconds": 0.3029700890183449,
+      "total_seconds": 0.35765181109309196,
+      "token_ids": [
+        [
+          279,
+          4231,
+          315,
+          220,
+          17,
+          15,
+          1154,
+          714,
+          566,
+          572,
+          537,
+          2952,
+          311,
+          1281,
+          279,
+          5871
+        ],
+        [
+          279,
+          4231,
+          315,
+          220,
+          17,
+          15,
+          1154,
+          714,
+          566,
+          572,
+          537,
+          2952,
+          311,
+          1281,
+          279,
+          5871
+        ]
+      ],
+      "first_token_ids": [
+        [
+          279
+        ],
+        [
+          279
+        ]
+      ],
+      "nll": [],
+      "kv_payload_bytes": 499122176,
+      "metadata_bytes": 0,
+      "capacity": 2176,
+      "decode_execution": "npu_graph",
+      "graph_setup_seconds": 0.1986852027475834,
+      "graph_setup_included_in_decode": true,
+      "model": "/root/.cache/modelscope/hub/models/Qwen/Qwen3-0___6B",
+      "round": 0
+    },
+    {
+      "mode": "int8_fused",
+      "input_tokens": 2048,
+      "output_tokens": 16,
+      "batch": 2,
+      "prefill_seconds": 0.060557592660188675,
+      "ttft_seconds": 0.060756780207157135,
+      "decode_seconds": 0.3162101209163666,
+      "total_seconds": 0.3769669011235237,
+      "token_ids": [
+        [
+          279,
+          4231,
+          315,
+          220,
+          17,
+          15,
+          659,
+          715,
+          284,
+          284,
+          284,
+          24885,
+          1635,
+          284,
+          284,
+          284
+        ],
+        [
+          279,
+          4231,
+          315,
+          220,
+          17,
+          15,
+          1154,
+          714,
+          566,
+          572,
+          537,
+          2952,
+          311,
+          1281,
+          279,
+          5871
+        ]
+      ],
+      "first_token_ids": [
+        [
+          279
+        ],
+        [
+          279
+        ]
+      ],
+      "nll": [],
+      "kv_payload_bytes": 249561088,
+      "metadata_bytes": 458752,
+      "capacity": 2176,
+      "decode_execution": "npu_graph",
+      "graph_setup_seconds": 0.2049860954284668,
+      "graph_setup_included_in_decode": true,
+      "model": "/root/.cache/modelscope/hub/models/Qwen/Qwen3-0___6B",
+      "round": 0
+    }
+  ],
+  "models": [
+    {
+      "path": "/root/.cache/modelscope/hub/models/Qwen/Qwen3-0___6B",
+      "model_type": "qwen3",
+      "layers": 28,
+      "heads": 16,
+      "kv_heads": 8,
+      "prompt_sha256": "99f4b04390bc2d5e0556a7363ee8d9973b8c67434e7886327269bfc964908403"
+    }
+  ],
+  "arguments": {
+    "models": [
+      "/root/.cache/modelscope/hub/models/Qwen/Qwen3-0___6B"
+    ],
+    "input": 2048,
+    "outputs": 16,
+    "batch": 2,
+    "rounds": 1,
+    "modes": [
+      "baseline",
+      "int8_fused"
+    ],
+    "quality": false,
+    "no_native_writer": false,
+    "fused_prefill": true,
+    "overlap_prefill": false,
+    "profile_steps": 0,
+    "output_dir": "/results"
+  }
+}

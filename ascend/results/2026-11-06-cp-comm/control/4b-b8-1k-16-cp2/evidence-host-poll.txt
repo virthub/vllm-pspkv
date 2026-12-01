@@ -1,0 +1,44 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+SUMMARY_READY
+=== now: 2026-11-06T03:10:20+00:00 ===
+=== launch.log tail ===
+{"event": "first_token", "mode": "fp16", "rank": 1, "ttft_seconds": 0.7004183158278465}
+{"mode": "fp16", "rank": 1, "world_size": 2, "input_tokens": 1024, "output_tokens": 16, "batch": 8, "ttft_seconds": 0.7004183158278465, "prefill_seconds": 0.698908869177103, "decode_seconds": 1.0927377305924892, "total_seconds": 1.7931560464203358, "kv_sent_bytes": 603979776, "kv_received_bytes": 603979776, "collective_tensor_bytes": 79626240, "local_kv_bytes": 754974720, "first_token_ids": [[27878], [27878], [27878], [27878], [27878], [27878], [27878], [27878]], "profile_ms": {}, "profile_host_range_ms": {}, "profile_opportunities": {}, "profile_counts": {}, "prefill_includes_kv_cast_and_ring": true, "round": 0}
+{"mode": "fp16", "rank": 0, "world_size": 2, "input_tokens": 1024, "output_tokens": 16, "batch": 8, "ttft_seconds": 0.700433537364006, "prefill_seconds": 0.6988831646740437, "decode_seconds": 1.0927384123206139, "total_seconds": 1.79317194968462, "kv_sent_bytes": 603979776, "kv_received_bytes": 603979776, "collective_tensor_bytes": 79626240, "local_kv_bytes": 754974720, "first_token_ids": [[27878], [27878], [27878], [27878], [27878], [27878], [27878], [27878]], "profile_ms": {}, "profile_host_range_ms": {}, "profile_opportunities": {}, "profile_counts": {}, "prefill_includes_kv_cast_and_ring": true, "round": 0}
+{"event": "first_token", "mode": "fp16", "rank": 0, "ttft_seconds": 0.7006520852446556}
+{"event": "first_token", "mode": "fp16", "rank": 1, "ttft_seconds": 0.7006785683333874}
+{"mode": "fp16", "rank": 0, "world_size": 2, "input_tokens": 1024, "output_tokens": 16, "batch": 8, "ttft_seconds": 0.7006520852446556, "prefill_seconds": 0.6989791430532932, "decode_seconds": 1.0761271305382252, "total_seconds": 1.7767792157828808, "kv_sent_bytes": 603979776, "kv_received_bytes": 603979776, "collective_tensor_bytes": 79626240, "local_kv_bytes": 754974720, "first_token_ids": [[27878], [27878], [27878], [27878], [27878], [27878], [27878], [27878]], "profile_ms": {}, "profile_host_range_ms": {}, "profile_opportunities": {}, "profile_counts": {}, "prefill_includes_kv_cast_and_ring": true, "round": 1}
+{"mode": "fp16", "rank": 1, "world_size": 2, "input_tokens": 1024, "output_tokens": 16, "batch": 8, "ttft_seconds": 0.7006785683333874, "prefill_seconds": 0.6989844292402267, "decode_seconds": 1.0759529024362564, "total_seconds": 1.7766314707696438, "kv_sent_bytes": 603979776, "kv_received_bytes": 603979776, "collective_tensor_bytes": 79626240, "local_kv_bytes": 754974720, "first_token_ids": [[27878], [27878], [27878], [27878], [27878], [27878], [27878], [27878]], "profile_ms": {}, "profile_host_range_ms": {}, "profile_opportunities": {}, "profile_counts": {}, "prefill_includes_kv_cast_and_ring": true, "round": 1}
+{"event": "first_token", "mode": "fp32", "rank": 0, "ttft_seconds": 0.7353850714862347}
+{"event": "first_token", "mode": "fp32", "rank": 1, "ttft_seconds": 0.7354216538369656}
+{"mode": "fp32", "rank": 0, "world_size": 2, "input_tokens": 1024, "output_tokens": 16, "batch": 8, "ttft_seconds": 0.7353850714862347, "prefill_seconds": 0.7334652319550514, "decode_seconds": 1.038169950246811, "total_seconds": 1.7735550217330456, "kv_sent_bytes": 1207959552, "kv_received_bytes": 1207959552, "collective_tensor_bytes": 79626240, "local_kv_bytes": 1509949440, "first_token_ids": [[27878], [27878], [27878], [27878], [27878], [27878], [27878], [27878]], "profile_ms": {}, "profile_host_range_ms": {}, "profile_opportunities": {}, "profile_counts": {}, "prefill_includes_kv_cast_and_ring": true, "round": 1}
+{"mode": "fp32", "rank": 1, "world_size": 2, "input_tokens": 1024, "output_tokens": 16, "batch": 8, "ttft_seconds": 0.7354216538369656, "prefill_seconds": 0.7335503473877907, "decode_seconds": 1.0381849631667137, "total_seconds": 1.7736066170036793, "kv_sent_bytes": 1207959552, "kv_received_bytes": 1207959552, "collective_tensor_bytes": 79626240, "local_kv_bytes": 1509949440, "first_token_ids": [[27878], [27878], [27878], [27878], [27878], [27878], [27878], [27878]], "profile_ms": {}, "profile_host_range_ms": {}, "profile_opportunities": {}, "profile_counts": {}, "prefill_includes_kv_cast_and_ring": true, "round": 1}
+
+CONTEXT PARALLEL: FP32 compute; FP16 KV storage/transport
+Model: /root/.cache/modelscope/hub/models/Qwen/Qwen3-4B-Instruct-2507
+CP=2 input/output/batch=(1024, 16, 8)
+Request times exclude loading; cold wall includes launch/loading/summary.
+Prefill includes KV Cast and ring; timings use the slowest-total rank.
+Metric          | FP32 KV  | FP16 KV  | Latency reduction
+ttft_seconds    | 0.736595 | 0.700543 | +4.89%           
+prefill_seconds | 0.733664 | 0.698931 | +4.73%           
+decode_seconds  | 1.128646 | 1.084433 | +3.92%           
+total_seconds   | 1.865241 | 1.784976 | +4.30%           
+Ring KV bytes sent, all ranks: {'fp16': 1207959552, 'fp32': 2415919104}
+Token equality: {'generated_tokens_equal_each_round': [True, True]}
+Cold wall: 39.767 s; <=30s: False
+Host results: /root/zhang/pspkv-cp-comm-20261106/results/4b-b8-1k-16-cp2
+=== result dir ===
+total 64
+drwxr-xr-x 2 root root   179 Nov  6 03:10 .
+drwxr-xr-x 6 root root   238 Nov  6 03:09 ..
+-rw-r--r-- 1 root root   204 Nov  6 03:10 comparison.csv
+-rw-r--r-- 1 root root    63 Nov  6 03:09 launch.json
+-rw-r--r-- 1 root root 14611 Nov  6 03:10 rank-0.json
+-rw-r--r-- 1 root root 14613 Nov  6 03:10 rank-1.json
+-rw-r--r-- 1 root root  1889 Nov  6 03:09 source-assets.sha256
+-rw-r--r-- 1 root root  1526 Nov  6 03:10 summary.json
+-rw-r--r-- 1 root root   776 Nov  6 03:10 terminal.log
+-rw-r--r-- 1 root root 10435 Nov  6 03:10 worker-console.log

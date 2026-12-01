@@ -1,0 +1,12 @@
+/plugin/vllm_ascend/ops/pspkv_decode.py:55: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  output = torch.empty_like(query, memory_format=torch.contiguous_format)
+VERIFY {'quant': False, 'group': 1, 'max_abs': 0.000244140625, 'graph_mutations': ['length', 'table', 'query', 'key_scale', 'value_scale']}
+VERIFY {'quant': False, 'group': 2, 'max_abs': 0.000244140625, 'graph_mutations': ['length', 'table', 'query', 'key_scale', 'value_scale']}
+VERIFY {'quant': False, 'group': 4, 'max_abs': 0.00048828125, 'graph_mutations': ['length', 'table', 'query', 'key_scale', 'value_scale']}
+VERIFY {'quant': False, 'group': 8, 'max_abs': 0.000244140625, 'graph_mutations': ['length', 'table', 'query', 'key_scale', 'value_scale']}
+VERIFY {'quant': True, 'group': 1, 'max_abs': 0.00048828125, 'graph_mutations': ['length', 'table', 'query', 'key_scale', 'value_scale']}
+VERIFY {'quant': True, 'group': 2, 'max_abs': 0.00048828125, 'graph_mutations': ['length', 'table', 'query', 'key_scale', 'value_scale']}
+VERIFY {'quant': True, 'group': 4, 'max_abs': 0.0009765625, 'graph_mutations': ['length', 'table', 'query', 'key_scale', 'value_scale']}
+VERIFY {'quant': True, 'group': 8, 'max_abs': 0.00048828125, 'graph_mutations': ['length', 'table', 'query', 'key_scale', 'value_scale']}
+VERIFY fused writer + Cube graph: changing slot, physical page and V
+B | Context | Vector graph ms | Cube graph ms | FIA FP16 graph ms | Cube reduction vs FIA

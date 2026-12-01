@@ -1,0 +1,17 @@
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:  39%|███▉      | 121/311 [00:00<00:00, 1209.63it/s]Loading weights:  78%|███████▊  | 242/311 [00:00<00:00, 1021.16it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 1109.59it/s]
+{"event": "loaded", "path": "/root/.cache/modelscope/hub/models/Qwen/Qwen3-0___6B", "model_type": "qwen3", "layers": 28, "heads": 16, "kv_heads": 8, "prompt_sha256": "9228504de8ee2198fcd58b579cb2b0ba50ea767837dd3983245fda04934a6d9c"}
+/int8/runtime.py:39: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  self.values = torch.empty_like(self.keys)
+{"mode": "baseline", "input_tokens": 512, "output_tokens": 8, "batch": 1, "prefill_seconds": 0.05189435929059982, "ttft_seconds": 0.05213199183344841, "decode_seconds": 0.3388849310576916, "total_seconds": 0.39101692289114, "first_token_ids": [[75923]], "kv_payload_bytes": 73400320, "metadata_bytes": 0, "capacity": 640, "model": "/root/.cache/modelscope/hub/models/Qwen/Qwen3-0___6B", "round": 0}
+{"mode": "int8_fused", "input_tokens": 512, "output_tokens": 8, "batch": 1, "prefill_seconds": 0.06664694845676422, "ttft_seconds": 0.06689494848251343, "decode_seconds": 0.37951813265681267, "total_seconds": 0.4464130811393261, "first_token_ids": [[75923]], "kv_payload_bytes": 36700160, "metadata_bytes": 458752, "capacity": 640, "model": "/root/.cache/modelscope/hub/models/Qwen/Qwen3-0___6B", "round": 0}
+{"mode": "int8_cube", "input_tokens": 512, "output_tokens": 8, "batch": 1, "prefill_seconds": 0.06541029363870621, "ttft_seconds": 0.06565605849027634, "decode_seconds": 0.47184955328702927, "total_seconds": 0.5375056117773056, "first_token_ids": [[75923]], "kv_payload_bytes": 36700160, "metadata_bytes": 458752, "capacity": 640, "model": "/root/.cache/modelscope/hub/models/Qwen/Qwen3-0___6B", "round": 0}
+
+FP16 MODEL; KV CACHE COMPARISON. Times: ms.
+Shape: {'input': 512, 'outputs': 8, 'batch': 1} ; loading excluded; conversions/writes included.
+model        | phase   | baseline | int8_fused | int8_cube
+Qwen3-0___6B | prefill | 51.894   | 66.647     | 65.410   
+Qwen3-0___6B | ttft    | 52.132   | 66.895     | 65.656   
+Qwen3-0___6B | decode  | 338.885  | 379.518    | 471.850  
+Qwen3-0___6B | total   | 391.017  | 446.413    | 537.506  
+Decode excludes first token; total = TTFT + decode. KV payload excludes metadata.
+int8_fused: vendor KV-antiquant attention; int8_cube: two native INT8 matmuls, unfused.

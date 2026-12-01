@@ -1,0 +1,1038 @@
+driver16 start 2026-11-06T03:30:40+00:00
+############ default16-v2 start 2026-11-06T03:30:40+00:00
+=== container CANN version ===
+Version=9.0.0
+version_dir=cann
+required_package_runtime_version="9.0"
+/usr/local/Ascend/cann-9.0.0
+=== driver version ===
+Version=25.3.rc1
+ascendhal_version=7.35.23
+aicpu_version=1.0
+tdt_version=1.0
+log_version=1.0
+prof_version=2.0
+dvppkernels_version=1.1
+tsfw_version=1.0
+UserName=HwHiAiUser
+UserGroup=HwHiAiUser
+Firmware_Install_Type=full
+Firmware_Install_Path_Param=/usr/local/Ascend
+Driver_Install_Type=full
+Driver_Install_Path_Param=/usr/local/Ascend
+Driver_Install_For_All=yes
+Driver_Install_Mode=normal
+=== HCCL/ASCEND/PYTORCH env ===
+ASCEND_AICPU_PATH=/usr/local/Ascend/cann-9.0.0
+ASCEND_DOCKER_RUNTIME=True
+ASCEND_HOME_PATH=/usr/local/Ascend/cann-9.0.0
+ASCEND_OPP_PATH=/usr/local/Ascend/cann-9.0.0/opp
+ASCEND_TOOLKIT_HOME=/usr/local/Ascend/cann-9.0.0
+ASCEND_TOOLKIT_LATEST_HOME=/usr/local/Ascend/ascend-toolkit/latest
+ASCEND_VISIBLE_DEVICES=1,6
+HCCL_CONNECT_TIMEOUT=120
+HCCL_EXEC_TIMEOUT=300
+[launcher] start rank 0 (port 33375)
+[launcher] start rank 1 (port 33375)
+[rank 0] torch=2.10.0+cpu torch_npu=2.10.0 device=Ascend910B3 variant=default16-v2
+[rank 1] torch=2.10.0+cpu torch_npu=2.10.0 device=Ascend910B3 variant=default16-v2
+[rank 1] process group ready (world=2)
+[rank 1] == correctness ==
+[rank 0] process group ready (world=2)
+[rank 0] == correctness ==
+/bench/bench.py:167: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  pattern = (torch.arange(numel, device="npu", dtype=torch.float32) % 32) / 8.0
+/bench/bench.py:167: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  pattern = (torch.arange(numel, device="npu", dtype=torch.float32) % 32) / 8.0
+[rank 1]   0.6B  float32  bit_exact=True async_matches=True max_abs_diff=0
+[rank 0]   0.6B  float32  bit_exact=True async_matches=True max_abs_diff=0
+[rank 0]   0.6B  float16  bit_exact=True async_matches=True max_abs_diff=0[rank 1]   0.6B  float16  bit_exact=True async_matches=True max_abs_diff=0
+
+[rank 1]   4B    float32  bit_exact=True async_matches=True max_abs_diff=0
+[rank 0]   4B    float32  bit_exact=True async_matches=True max_abs_diff=0
+[rank 0]   4B    float16  bit_exact=True async_matches=True max_abs_diff=0
+[rank 1]   4B    float16  bit_exact=True async_matches=True max_abs_diff=0
+[rank 0] == all_gather_into_tensor decode payloads ==
+[rank 1] == all_gather_into_tensor decode payloads ==
+[rank 0]   0.6B /fp32 bytes= 73728 dev med=0.1658 p90=0.2062 mean=0.1665 ms | host med=0.1740 ms | 868x dev/call=0.1308 ms
+[rank 1]   0.6B /fp32 bytes= 73728 dev med=0.1778 p90=0.2073 mean=0.1771 ms | host med=0.1600 ms | 868x dev/call=0.1307 ms
+[rank 1]   0.6B /fp16 bytes= 36864 dev med=0.1711 p90=0.1887 mean=0.1732 ms | host med=0.1630 ms | 868x dev/call=0.1233 ms
+[rank 0]   0.6B /fp16 bytes= 36864 dev med=0.1643 p90=0.1843 mean=0.1703 ms | host med=0.1729 ms | 868x dev/call=0.1232 ms
+[rank 0]   4B   /fp32 bytes=147456 dev med=0.1663 p90=0.1816 mean=0.1668 ms | host med=0.1724 ms | 868x dev/call=0.1223 ms[rank 1]   4B   /fp32 bytes=147456 dev med=0.1738 p90=0.1928 mean=0.1757 ms | host med=0.1596 ms | 868x dev/call=0.1223 ms
+
+[rank 1]   4B   /fp16 bytes= 73728 dev med=0.1740 p90=0.1910 mean=0.2933 ms | host med=0.1592 ms | 868x dev/call=0.1214 ms
+[rank 0]   4B   /fp16 bytes= 73728 dev med=0.1657 p90=0.1788 mean=0.2836 ms | host med=0.1732 ms | 868x dev/call=0.1213 ms
+[rank 1] == payload amplification (1..28 layers in one gather) ==[rank 0] == payload amplification (1..28 layers in one gather) ==
+
+[rank 1]   0.6B layers= 1 bytes=    73728 dev med=0.1743 ms bw=0.42 GB/s
+[rank 0]   0.6B layers= 1 bytes=    73728 dev med=0.1634 ms bw=0.45 GB/s
+[rank 1]   0.6B layers= 2 bytes=   147456 dev med=0.1786 ms bw=0.83 GB/s
+[rank 0]   0.6B layers= 2 bytes=   147456 dev med=0.1648 ms bw=0.89 GB/s
+[rank 1]   0.6B layers= 4 bytes=   294912 dev med=0.1802 ms bw=1.64 GB/s
+[rank 0]   0.6B layers= 4 bytes=   294912 dev med=0.1598 ms bw=1.85 GB/s
+[rank 1]   0.6B layers= 7 bytes=   516096 dev med=0.1804 ms bw=2.86 GB/s
+[rank 0]   0.6B layers= 7 bytes=   516096 dev med=0.1600 ms bw=3.23 GB/s
+[rank 1]   0.6B layers=14 bytes=  1032192 dev med=0.1778 ms bw=5.81 GB/s
+[rank 0]   0.6B layers=14 bytes=  1032192 dev med=0.1776 ms bw=5.81 GB/s
+[rank 1]   0.6B layers=28 bytes=  2064384 dev med=0.1775 ms bw=11.63 GB/s
+[rank 1]   fit 0.6B: t[ms] = 0.1781 + n / inf GB/s[rank 0]   0.6B layers=28 bytes=  2064384 dev med=0.1776 ms bw=11.63 GB/s
+
+[rank 0]   fit 0.6B: t[ms] = 0.1610 + n / 111.75 GB/s
+[rank 1]   4B   layers= 1 bytes=   147456 dev med=0.1756 ms bw=0.84 GB/s
+[rank 0]   4B   layers= 1 bytes=   147456 dev med=0.1660 ms bw=0.89 GB/s
+[rank 1]   4B   layers= 2 bytes=   294912 dev med=0.1751 ms bw=1.68 GB/s
+[rank 0]   4B   layers= 2 bytes=   294912 dev med=0.1640 ms bw=1.80 GB/s
+[rank 1]   4B   layers= 4 bytes=   589824 dev med=0.1755 ms bw=3.36 GB/s
+[rank 0]   4B   layers= 4 bytes=   589824 dev med=0.1667 ms bw=3.54 GB/s
+[rank 1]   4B   layers= 7 bytes=  1032192 dev med=0.1753 ms bw=5.89 GB/s
+[rank 0]   4B   layers= 7 bytes=  1032192 dev med=0.1743 ms bw=5.92 GB/s
+[rank 1]   4B   layers=14 bytes=  2064384 dev med=0.1728 ms bw=11.95 GB/s
+[rank 0]   4B   layers=14 bytes=  2064384 dev med=0.1729 ms bw=11.94 GB/s
+[rank 0]   4B   layers=28 bytes=  4128768 dev med=0.2387 ms bw=17.30 GB/s[rank 1]   4B   layers=28 bytes=  4128768 dev med=0.2387 ms bw=17.30 GB/s
+
+[rank 0]   fit 4B: t[ms] = 0.1560 + n / 56.30 GB/s[rank 1]   fit 4B: t[ms] = 0.1648 + n / 66.53 GB/s
+
+[rank 1] == P2P ring isend/irecv (fp16, both directions) ==[rank 0] == P2P ring isend/irecv (fp16, both directions) ==
+
+[rank 1]   2 MiB one-way: dev med=0.2759 p90=0.3020 ms host med=0.2746 ms bw(uni)=7.60 GB/s
+[rank 0]   2 MiB one-way: dev med=0.2763 p90=0.3033 ms host med=0.2712 ms bw(uni)=7.59 GB/s
+[rank 1]   4 MiB one-way: dev med=0.2798 p90=0.3110 ms host med=0.2726 ms bw(uni)=14.99 GB/s
+[rank 0]   4 MiB one-way: dev med=0.2802 p90=0.3110 ms host med=0.2781 ms bw(uni)=14.97 GB/s
+[rank 1]   8 MiB one-way: dev med=0.4512 p90=0.4517 ms host med=0.2693 ms bw(uni)=18.59 GB/s
+[rank 0]   8 MiB one-way: dev med=0.4512 p90=0.4519 ms host med=0.2796 ms bw(uni)=18.59 GB/s
+[rank 1]   ring payload matches peer ramp: True
+[rank 0]   ring payload matches peer ramp: True
+[rank 1] == async overlap: all_gather(async_op=True) + matmul ==
+[rank 0] == async overlap: all_gather(async_op=True) + matmul ==
+[rank 0]   matmul chosen n=4096 k=4096 median=0.4994 ms; all_gather median=0.1535 ms
+[rank 1]   matmul chosen n=4096 k=4096 median=0.5186 ms; all_gather median=0.1578 ms
+[rank 1]   sum(comm+mm)=0.6764 ms | sequential=0.5832 | overlap same-stream=0.6011 | overlap sep-stream=0.6010 | efficiency same=47.72% sep=47.77%
+[rank 0]   sum(comm+mm)=0.6529 ms | sequential=0.5797 | overlap same-stream=0.5960 | overlap sep-stream=0.5953 | efficiency same=37.07% sep=37.53%
+[rank 1]   async enqueue host=0.0516 ms, wait host=0.0054 ms, pipelined 100 iters dev/iter=0.5349 ms
+[rank 0]   async enqueue host=0.0586 ms, wait host=0.0062 ms, pipelined 100 iters dev/iter=0.5239 ms
+[rank 1] wrote /results/rank-1.json
+[rank 0] wrote /results/rank-0.json
+[launcher] wrote /results/summary.json
+[launcher] torch=2.10.0+cpu torch_npu=2.10.0 device=Ascend910B3 variant=default16-v2 correctness=True
+[launcher] rank 0 all_gather 0.6B/fp32  bytes= 73728 dev_med=0.1658 ms host_med=0.1740 ms 868/call=0.1308 ms
+[launcher] rank 0 all_gather 0.6B/fp16  bytes= 36864 dev_med=0.1643 ms host_med=0.1729 ms 868/call=0.1232 ms
+[launcher] rank 0 all_gather 4B/fp32    bytes=147456 dev_med=0.1663 ms host_med=0.1724 ms 868/call=0.1223 ms
+[launcher] rank 0 all_gather 4B/fp16    bytes= 73728 dev_med=0.1657 ms host_med=0.1732 ms 868/call=0.1213 ms
+[launcher] rank 0 ring 2MiB dev_med=0.2763 ms bw(uni)=7.59 GB/s
+[launcher] rank 0 ring 4MiB dev_med=0.2802 ms bw(uni)=14.97 GB/s
+[launcher] rank 0 ring 8MiB dev_med=0.4512 ms bw(uni)=18.59 GB/s
+[launcher] rank 0 overlap: comm=0.1535 ms mm=0.4994 ms sum=0.6529 ms seq=0.5797 ms overlap_same=0.5960 ms overlap_sep=0.5953 ms
+[launcher] rank 1 all_gather 0.6B/fp32  bytes= 73728 dev_med=0.1778 ms host_med=0.1600 ms 868/call=0.1307 ms
+[launcher] rank 1 all_gather 0.6B/fp16  bytes= 36864 dev_med=0.1711 ms host_med=0.1630 ms 868/call=0.1233 ms
+[launcher] rank 1 all_gather 4B/fp32    bytes=147456 dev_med=0.1738 ms host_med=0.1596 ms 868/call=0.1223 ms
+[launcher] rank 1 all_gather 4B/fp16    bytes= 73728 dev_med=0.1740 ms host_med=0.1592 ms 868/call=0.1214 ms
+[launcher] rank 1 ring 2MiB dev_med=0.2759 ms bw(uni)=7.60 GB/s
+[launcher] rank 1 ring 4MiB dev_med=0.2798 ms bw(uni)=14.99 GB/s
+[launcher] rank 1 ring 8MiB dev_med=0.4512 ms bw(uni)=18.59 GB/s
+[launcher] rank 1 overlap: comm=0.1578 ms mm=0.5186 ms sum=0.6764 ms seq=0.5832 ms overlap_same=0.6011 ms overlap_sep=0.6010 ms
+[launcher] done
+variant default16-v2 finished rc=0 -> /root/zhang/pspkv-cp-comm-20261106/micro/results/default16-v2
+############ default16-v2 done rc=0 2026-11-06T03:31:09+00:00
+############ aiv-16 start 2026-11-06T03:31:09+00:00
+=== container CANN version ===
+Version=9.0.0
+version_dir=cann
+required_package_runtime_version="9.0"
+/usr/local/Ascend/cann-9.0.0
+=== driver version ===
+Version=25.3.rc1
+ascendhal_version=7.35.23
+aicpu_version=1.0
+tdt_version=1.0
+log_version=1.0
+prof_version=2.0
+dvppkernels_version=1.1
+tsfw_version=1.0
+UserName=HwHiAiUser
+UserGroup=HwHiAiUser
+Firmware_Install_Type=full
+Firmware_Install_Path_Param=/usr/local/Ascend
+Driver_Install_Type=full
+Driver_Install_Path_Param=/usr/local/Ascend
+Driver_Install_For_All=yes
+Driver_Install_Mode=normal
+=== HCCL/ASCEND/PYTORCH env ===
+ASCEND_AICPU_PATH=/usr/local/Ascend/cann-9.0.0
+ASCEND_DOCKER_RUNTIME=True
+ASCEND_HOME_PATH=/usr/local/Ascend/cann-9.0.0
+ASCEND_OPP_PATH=/usr/local/Ascend/cann-9.0.0/opp
+ASCEND_TOOLKIT_HOME=/usr/local/Ascend/cann-9.0.0
+ASCEND_TOOLKIT_LATEST_HOME=/usr/local/Ascend/ascend-toolkit/latest
+ASCEND_VISIBLE_DEVICES=1,6
+HCCL_CONNECT_TIMEOUT=120
+HCCL_EXEC_TIMEOUT=300
+HCCL_OP_EXPANSION_MODE=AIV
+[launcher] start rank 0 (port 34245)
+[launcher] start rank 1 (port 34245)
+[rank 0] torch=2.10.0+cpu torch_npu=2.10.0 device=Ascend910B3 variant=aiv-16
+[rank 1] torch=2.10.0+cpu torch_npu=2.10.0 device=Ascend910B3 variant=aiv-16
+[rank 1] process group ready (world=2)
+[rank 1] == correctness ==
+[rank 0] process group ready (world=2)
+[rank 0] == correctness ==
+/bench/bench.py:167: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  pattern = (torch.arange(numel, device="npu", dtype=torch.float32) % 32) / 8.0
+/bench/bench.py:167: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  pattern = (torch.arange(numel, device="npu", dtype=torch.float32) % 32) / 8.0
+[rank 0]   0.6B  float32  bit_exact=True async_matches=True max_abs_diff=0
+[rank 1]   0.6B  float32  bit_exact=True async_matches=True max_abs_diff=0
+[rank 1]   0.6B  float16  bit_exact=True async_matches=True max_abs_diff=0
+[rank 0]   0.6B  float16  bit_exact=True async_matches=True max_abs_diff=0
+[rank 1]   4B    float32  bit_exact=True async_matches=True max_abs_diff=0
+[rank 0]   4B    float32  bit_exact=True async_matches=True max_abs_diff=0
+[rank 0]   4B    float16  bit_exact=True async_matches=True max_abs_diff=0
+[rank 1]   4B    float16  bit_exact=True async_matches=True max_abs_diff=0
+[rank 0] == all_gather_into_tensor decode payloads ==
+[rank 1] == all_gather_into_tensor decode payloads ==
+[rank 0]   0.6B /fp32 bytes= 73728 dev med=0.1767 p90=0.1995 mean=0.1801 ms | host med=0.1658 ms | 868x dev/call=0.0750 ms
+[rank 1]   0.6B /fp32 bytes= 73728 dev med=0.1376 p90=0.1567 mean=0.1420 ms | host med=0.1752 ms | 868x dev/call=0.0747 ms
+[rank 1]   0.6B /fp16 bytes= 36864 dev med=0.1380 p90=0.1488 mean=0.1419 ms | host med=0.1760 ms | 868x dev/call=0.0698 ms
+[rank 0]   0.6B /fp16 bytes= 36864 dev med=0.1773 p90=0.1920 mean=0.1807 ms | host med=0.1662 ms | 868x dev/call=0.0698 ms
+[rank 0]   4B   /fp32 bytes=147456 dev med=0.1797 p90=0.1911 mean=0.1828 ms | host med=0.1691 ms | 868x dev/call=0.0696 ms
+[rank 1]   4B   /fp32 bytes=147456 dev med=0.1415 p90=0.1507 mean=0.1438 ms | host med=0.1787 ms | 868x dev/call=0.0696 ms
+[rank 0]   4B   /fp16 bytes= 73728 dev med=0.1772 p90=0.1890 mean=0.1785 ms | host med=0.1658 ms | 868x dev/call=0.0696 ms
+[rank 1]   4B   /fp16 bytes= 73728 dev med=0.1369 p90=0.1481 mean=0.1382 ms | host med=0.1758 ms | 868x dev/call=0.0696 ms
+[rank 0] == payload amplification (1..28 layers in one gather) ==
+[rank 1] == payload amplification (1..28 layers in one gather) ==
+[rank 0]   0.6B layers= 1 bytes=    73728 dev med=0.1780 ms bw=0.41 GB/s
+[rank 1]   0.6B layers= 1 bytes=    73728 dev med=0.1412 ms bw=0.52 GB/s
+[rank 0]   0.6B layers= 2 bytes=   147456 dev med=0.1800 ms bw=0.82 GB/s
+[rank 1]   0.6B layers= 2 bytes=   147456 dev med=0.1409 ms bw=1.05 GB/s
+[rank 1]   0.6B layers= 4 bytes=   294912 dev med=0.1385 ms bw=2.13 GB/s
+[rank 0]   0.6B layers= 4 bytes=   294912 dev med=0.1780 ms bw=1.66 GB/s
+[rank 0]   0.6B layers= 7 bytes=   516096 dev med=0.1767 ms bw=2.92 GB/s
+[rank 1]   0.6B layers= 7 bytes=   516096 dev med=0.1389 ms bw=3.72 GB/s
+[rank 0]   0.6B layers=14 bytes=  1032192 dev med=0.1590 ms bw=6.49 GB/s
+[rank 1]   0.6B layers=14 bytes=  1032192 dev med=0.1554 ms bw=6.64 GB/s
+[rank 0]   0.6B layers=28 bytes=  2064384 dev med=0.1832 ms bw=11.27 GB/s
+[rank 0]   fit 0.6B: t[ms] = 0.1758 + n / inf GB/s
+[rank 1]   0.6B layers=28 bytes=  2064384 dev med=0.1837 ms bw=11.24 GB/s
+[rank 1]   fit 0.6B: t[ms] = 0.1342 + n / 44.09 GB/s
+[rank 0]   4B   layers= 1 bytes=   147456 dev med=0.1762 ms bw=0.84 GB/s
+[rank 1]   4B   layers= 1 bytes=   147456 dev med=0.1370 ms bw=1.08 GB/s
+[rank 0]   4B   layers= 2 bytes=   294912 dev med=0.1764 ms bw=1.67 GB/s
+[rank 1]   4B   layers= 2 bytes=   294912 dev med=0.1365 ms bw=2.16 GB/s
+[rank 0]   4B   layers= 4 bytes=   589824 dev med=0.1760 ms bw=3.35 GB/s
+[rank 1]   4B   layers= 4 bytes=   589824 dev med=0.1360 ms bw=4.34 GB/s
+[rank 0]   4B   layers= 7 bytes=  1032192 dev med=0.1757 ms bw=5.87 GB/s
+[rank 1]   4B   layers= 7 bytes=  1032192 dev med=0.1497 ms bw=6.90 GB/s
+[rank 0]   4B   layers=14 bytes=  2064384 dev med=0.1821 ms bw=11.34 GB/s
+[rank 1]   4B   layers=14 bytes=  2064384 dev med=0.1795 ms bw=11.50 GB/s
+[rank 0]   4B   layers=28 bytes=  4128768 dev med=0.2228 ms bw=18.53 GB/s
+[rank 0]   fit 4B: t[ms] = 0.1690 + n / 86.54 GB/s
+[rank 1]   4B   layers=28 bytes=  4128768 dev med=0.2231 ms bw=18.50 GB/s
+[rank 1]   fit 4B: t[ms] = 0.1287 + n / 43.54 GB/s[rank 0] == P2P ring isend/irecv (fp16, both directions) ==
+
+[rank 1] == P2P ring isend/irecv (fp16, both directions) ==
+[rank 1]   2 MiB one-way: dev med=0.2678 p90=0.2897 ms host med=0.2649 ms bw(uni)=7.83 GB/s
+[rank 0]   2 MiB one-way: dev med=0.2680 p90=0.2901 ms host med=0.2560 ms bw(uni)=7.83 GB/s
+[rank 0]   4 MiB one-way: dev med=0.2631 p90=0.2863 ms host med=0.2526 ms bw(uni)=15.94 GB/s
+[rank 1]   4 MiB one-way: dev med=0.2633 p90=0.2862 ms host med=0.2611 ms bw(uni)=15.93 GB/s
+[rank 1]   8 MiB one-way: dev med=0.4512 p90=0.4519 ms host med=0.2579 ms bw(uni)=18.59 GB/s
+[rank 0]   8 MiB one-way: dev med=0.4512 p90=0.4517 ms host med=0.2513 ms bw(uni)=18.59 GB/s
+[rank 1]   ring payload matches peer ramp: True
+[rank 0]   ring payload matches peer ramp: True
+[rank 1] == async overlap: all_gather(async_op=True) + matmul ==[rank 0] == async overlap: all_gather(async_op=True) + matmul ==
+
+[rank 1]   matmul chosen n=4096 k=4096 median=0.5190 ms; all_gather median=0.1304 ms
+[rank 0]   matmul chosen n=4096 k=4096 median=0.5150 ms; all_gather median=0.1694 ms
+[rank 1]   sum(comm+mm)=0.6494 ms | sequential=0.6050 | overlap same-stream=0.6005 | overlap sep-stream=0.6010 | efficiency same=37.44% sep=37.13%
+[rank 1]   async enqueue host=0.0493 ms, wait host=0.0052 ms, pipelined 100 iters dev/iter=0.5448 ms
+[rank 0]   sum(comm+mm)=0.6844 ms | sequential=0.6040 | overlap same-stream=0.5955 | overlap sep-stream=0.5956 | efficiency same=52.47% sep=52.41%
+[rank 0]   async enqueue host=0.0504 ms, wait host=0.0056 ms, pipelined 100 iters dev/iter=0.5502 ms
+[rank 1] wrote /results/rank-1.json
+[rank 0] wrote /results/rank-0.json
+[launcher] wrote /results/summary.json
+[launcher] torch=2.10.0+cpu torch_npu=2.10.0 device=Ascend910B3 variant=aiv-16 correctness=True
+[launcher] rank 0 all_gather 0.6B/fp32  bytes= 73728 dev_med=0.1767 ms host_med=0.1658 ms 868/call=0.0750 ms
+[launcher] rank 0 all_gather 0.6B/fp16  bytes= 36864 dev_med=0.1773 ms host_med=0.1662 ms 868/call=0.0698 ms
+[launcher] rank 0 all_gather 4B/fp32    bytes=147456 dev_med=0.1797 ms host_med=0.1691 ms 868/call=0.0696 ms
+[launcher] rank 0 all_gather 4B/fp16    bytes= 73728 dev_med=0.1772 ms host_med=0.1658 ms 868/call=0.0696 ms
+[launcher] rank 0 ring 2MiB dev_med=0.2680 ms bw(uni)=7.83 GB/s
+[launcher] rank 0 ring 4MiB dev_med=0.2631 ms bw(uni)=15.94 GB/s
+[launcher] rank 0 ring 8MiB dev_med=0.4512 ms bw(uni)=18.59 GB/s
+[launcher] rank 0 overlap: comm=0.1694 ms mm=0.5150 ms sum=0.6844 ms seq=0.6040 ms overlap_same=0.5955 ms overlap_sep=0.5956 ms
+[launcher] rank 1 all_gather 0.6B/fp32  bytes= 73728 dev_med=0.1376 ms host_med=0.1752 ms 868/call=0.0747 ms
+[launcher] rank 1 all_gather 0.6B/fp16  bytes= 36864 dev_med=0.1380 ms host_med=0.1760 ms 868/call=0.0698 ms
+[launcher] rank 1 all_gather 4B/fp32    bytes=147456 dev_med=0.1415 ms host_med=0.1787 ms 868/call=0.0696 ms
+[launcher] rank 1 all_gather 4B/fp16    bytes= 73728 dev_med=0.1369 ms host_med=0.1758 ms 868/call=0.0696 ms
+[launcher] rank 1 ring 2MiB dev_med=0.2678 ms bw(uni)=7.83 GB/s
+[launcher] rank 1 ring 4MiB dev_med=0.2633 ms bw(uni)=15.93 GB/s
+[launcher] rank 1 ring 8MiB dev_med=0.4512 ms bw(uni)=18.59 GB/s
+[launcher] rank 1 overlap: comm=0.1304 ms mm=0.5190 ms sum=0.6494 ms seq=0.6050 ms overlap_same=0.6005 ms overlap_sep=0.6010 ms
+[launcher] done
+variant aiv-16 finished rc=0 -> /root/zhang/pspkv-cp-comm-20261106/micro/results/aiv-16
+############ aiv-16 done rc=0 2026-11-06T03:31:35+00:00
+############ buf64-16 start 2026-11-06T03:31:35+00:00
+=== container CANN version ===
+Version=9.0.0
+version_dir=cann
+required_package_runtime_version="9.0"
+/usr/local/Ascend/cann-9.0.0
+=== driver version ===
+Version=25.3.rc1
+ascendhal_version=7.35.23
+aicpu_version=1.0
+tdt_version=1.0
+log_version=1.0
+prof_version=2.0
+dvppkernels_version=1.1
+tsfw_version=1.0
+UserName=HwHiAiUser
+UserGroup=HwHiAiUser
+Firmware_Install_Type=full
+Firmware_Install_Path_Param=/usr/local/Ascend
+Driver_Install_Type=full
+Driver_Install_Path_Param=/usr/local/Ascend
+Driver_Install_For_All=yes
+Driver_Install_Mode=normal
+=== HCCL/ASCEND/PYTORCH env ===
+ASCEND_AICPU_PATH=/usr/local/Ascend/cann-9.0.0
+ASCEND_DOCKER_RUNTIME=True
+ASCEND_HOME_PATH=/usr/local/Ascend/cann-9.0.0
+ASCEND_OPP_PATH=/usr/local/Ascend/cann-9.0.0/opp
+ASCEND_TOOLKIT_HOME=/usr/local/Ascend/cann-9.0.0
+ASCEND_TOOLKIT_LATEST_HOME=/usr/local/Ascend/ascend-toolkit/latest
+ASCEND_VISIBLE_DEVICES=1,6
+HCCL_BUFFSIZE=64
+HCCL_CONNECT_TIMEOUT=120
+HCCL_EXEC_TIMEOUT=300
+[launcher] start rank 0 (port 33991)
+[launcher] start rank 1 (port 33991)
+[rank 0] torch=2.10.0+cpu torch_npu=2.10.0 device=Ascend910B3 variant=buf64-16
+[rank 1] torch=2.10.0+cpu torch_npu=2.10.0 device=Ascend910B3 variant=buf64-16
+[rank 1] process group ready (world=2)
+[rank 1] == correctness ==
+[rank 0] process group ready (world=2)
+[rank 0] == correctness ==
+/bench/bench.py:167: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  pattern = (torch.arange(numel, device="npu", dtype=torch.float32) % 32) / 8.0
+/bench/bench.py:167: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  pattern = (torch.arange(numel, device="npu", dtype=torch.float32) % 32) / 8.0
+[rank 0]   0.6B  float32  bit_exact=True async_matches=True max_abs_diff=0[rank 1]   0.6B  float32  bit_exact=True async_matches=True max_abs_diff=0
+
+[rank 1]   0.6B  float16  bit_exact=True async_matches=True max_abs_diff=0[rank 0]   0.6B  float16  bit_exact=True async_matches=True max_abs_diff=0
+
+[rank 1]   4B    float32  bit_exact=True async_matches=True max_abs_diff=0[rank 0]   4B    float32  bit_exact=True async_matches=True max_abs_diff=0
+
+[rank 1]   4B    float16  bit_exact=True async_matches=True max_abs_diff=0[rank 0]   4B    float16  bit_exact=True async_matches=True max_abs_diff=0
+
+[rank 1] == all_gather_into_tensor decode payloads ==[rank 0] == all_gather_into_tensor decode payloads ==
+
+[rank 0]   0.6B /fp32 bytes= 73728 dev med=0.1685 p90=0.2070 mean=0.1767 ms | host med=0.1629 ms | 868x dev/call=0.1137 ms[rank 1]   0.6B /fp32 bytes= 73728 dev med=0.1545 p90=0.1972 mean=0.1623 ms | host med=0.1660 ms | 868x dev/call=0.1137 ms
+
+[rank 0]   0.6B /fp16 bytes= 36864 dev med=0.1527 p90=0.1723 mean=0.2160 ms | host med=0.1573 ms | 868x dev/call=0.1144 ms[rank 1]   0.6B /fp16 bytes= 36864 dev med=0.1586 p90=0.1762 mean=0.2221 ms | host med=0.1536 ms | 868x dev/call=0.1144 ms
+
+[rank 0]   4B   /fp32 bytes=147456 dev med=0.1529 p90=0.1735 mean=0.1571 ms | host med=0.1573 ms | 868x dev/call=0.1167 ms
+[rank 1]   4B   /fp32 bytes=147456 dev med=0.1577 p90=0.1743 mean=0.1613 ms | host med=0.1559 ms | 868x dev/call=0.1167 ms
+[rank 1]   4B   /fp16 bytes= 73728 dev med=0.1579 p90=0.1703 mean=0.1594 ms | host med=0.1529 ms | 868x dev/call=0.1214 ms[rank 0]   4B   /fp16 bytes= 73728 dev med=0.1531 p90=0.1684 mean=0.1535 ms | host med=0.1571 ms | 868x dev/call=0.1213 ms
+
+[rank 0] == payload amplification (1..28 layers in one gather) ==[rank 1] == payload amplification (1..28 layers in one gather) ==
+
+[rank 1]   0.6B layers= 1 bytes=    73728 dev med=0.1652 ms bw=0.45 GB/s[rank 0]   0.6B layers= 1 bytes=    73728 dev med=0.1665 ms bw=0.44 GB/s
+
+[rank 1]   0.6B layers= 2 bytes=   147456 dev med=0.1630 ms bw=0.90 GB/s
+[rank 0]   0.6B layers= 2 bytes=   147456 dev med=0.1575 ms bw=0.94 GB/s
+[rank 0]   0.6B layers= 4 bytes=   294912 dev med=0.1590 ms bw=1.86 GB/s[rank 1]   0.6B layers= 4 bytes=   294912 dev med=0.1637 ms bw=1.80 GB/s
+
+[rank 1]   0.6B layers= 7 bytes=   516096 dev med=0.1643 ms bw=3.14 GB/s[rank 0]   0.6B layers= 7 bytes=   516096 dev med=0.1593 ms bw=3.24 GB/s
+
+[rank 1]   0.6B layers=14 bytes=  1032192 dev med=0.1634 ms bw=6.32 GB/s[rank 0]   0.6B layers=14 bytes=  1032192 dev med=0.1636 ms bw=6.31 GB/s
+
+[rank 1]   0.6B layers=28 bytes=  2064384 dev med=0.1665 ms bw=12.40 GB/s
+[rank 1]   fit 0.6B: t[ms] = 0.1636 + n / 935.12 GB/s[rank 0]   0.6B layers=28 bytes=  2064384 dev med=0.1666 ms bw=12.39 GB/s
+
+[rank 0]   fit 0.6B: t[ms] = 0.1601 + n / 352.71 GB/s
+[rank 1]   4B   layers= 1 bytes=   147456 dev med=0.1608 ms bw=0.92 GB/s
+[rank 0]   4B   layers= 1 bytes=   147456 dev med=0.1554 ms bw=0.95 GB/s
+[rank 0]   4B   layers= 2 bytes=   294912 dev med=0.1591 ms bw=1.85 GB/s[rank 1]   4B   layers= 2 bytes=   294912 dev med=0.1618 ms bw=1.82 GB/s
+
+[rank 1]   4B   layers= 4 bytes=   589824 dev med=0.1608 ms bw=3.67 GB/s[rank 0]   4B   layers= 4 bytes=   589824 dev med=0.1577 ms bw=3.74 GB/s
+
+[rank 1]   4B   layers= 7 bytes=  1032192 dev med=0.1619 ms bw=6.38 GB/s
+[rank 0]   4B   layers= 7 bytes=  1032192 dev med=0.1618 ms bw=6.38 GB/s
+[rank 1]   4B   layers=14 bytes=  2064384 dev med=0.1588 ms bw=13.00 GB/s[rank 0]   4B   layers=14 bytes=  2064384 dev med=0.1590 ms bw=12.99 GB/s
+
+[rank 0]   4B   layers=28 bytes=  4128768 dev med=0.2385 ms bw=17.32 GB/s[rank 1]   4B   layers=28 bytes=  4128768 dev med=0.2385 ms bw=17.32 GB/s
+
+[rank 0]   fit 4B: t[ms] = 0.1451 + n / 51.41 GB/s[rank 1]   fit 4B: t[ms] = 0.1484 + n / 54.35 GB/s
+
+[rank 0] == P2P ring isend/irecv (fp16, both directions) ==[rank 1] == P2P ring isend/irecv (fp16, both directions) ==
+
+[rank 1]   2 MiB one-way: dev med=0.2718 p90=0.3001 ms host med=0.2669 ms bw(uni)=7.72 GB/s
+[rank 0]   2 MiB one-way: dev med=0.2718 p90=0.2999 ms host med=0.2727 ms bw(uni)=7.72 GB/s
+[rank 0]   4 MiB one-way: dev med=0.2651 p90=0.2948 ms host med=0.2657 ms bw(uni)=15.82 GB/s[rank 1]   4 MiB one-way: dev med=0.2652 p90=0.2950 ms host med=0.2588 ms bw(uni)=15.82 GB/s
+
+[rank 1]   8 MiB one-way: dev med=0.4555 p90=0.4562 ms host med=0.2587 ms bw(uni)=18.42 GB/s[rank 0]   8 MiB one-way: dev med=0.4555 p90=0.4562 ms host med=0.2617 ms bw(uni)=18.42 GB/s
+
+[rank 0]   ring payload matches peer ramp: True
+[rank 1]   ring payload matches peer ramp: True
+[rank 0] == async overlap: all_gather(async_op=True) + matmul ==
+[rank 1] == async overlap: all_gather(async_op=True) + matmul ==
+[rank 0]   matmul chosen n=4096 k=4096 median=0.4992 ms; all_gather median=0.1572 ms
+[rank 1]   matmul chosen n=4096 k=4096 median=0.5188 ms; all_gather median=0.1609 ms
+[rank 0]   sum(comm+mm)=0.6564 ms | sequential=0.6149 | overlap same-stream=0.6019 | overlap sep-stream=0.5944 | efficiency same=34.67% sep=39.46%[rank 1]   sum(comm+mm)=0.6797 ms | sequential=0.6079 | overlap same-stream=0.6019 | overlap sep-stream=0.6016 | efficiency same=48.35% sep=48.57%
+
+[rank 0]   async enqueue host=0.0465 ms, wait host=0.0051 ms, pipelined 100 iters dev/iter=0.5168 ms
+[rank 1]   async enqueue host=0.0474 ms, wait host=0.0052 ms, pipelined 100 iters dev/iter=0.5558 ms
+[rank 1] wrote /results/rank-1.json
+[rank 0] wrote /results/rank-0.json
+[launcher] wrote /results/summary.json
+[launcher] torch=2.10.0+cpu torch_npu=2.10.0 device=Ascend910B3 variant=buf64-16 correctness=True
+[launcher] rank 0 all_gather 0.6B/fp32  bytes= 73728 dev_med=0.1685 ms host_med=0.1629 ms 868/call=0.1137 ms
+[launcher] rank 0 all_gather 0.6B/fp16  bytes= 36864 dev_med=0.1527 ms host_med=0.1573 ms 868/call=0.1144 ms
+[launcher] rank 0 all_gather 4B/fp32    bytes=147456 dev_med=0.1529 ms host_med=0.1573 ms 868/call=0.1167 ms
+[launcher] rank 0 all_gather 4B/fp16    bytes= 73728 dev_med=0.1531 ms host_med=0.1571 ms 868/call=0.1213 ms
+[launcher] rank 0 ring 2MiB dev_med=0.2718 ms bw(uni)=7.72 GB/s
+[launcher] rank 0 ring 4MiB dev_med=0.2651 ms bw(uni)=15.82 GB/s
+[launcher] rank 0 ring 8MiB dev_med=0.4555 ms bw(uni)=18.42 GB/s
+[launcher] rank 0 overlap: comm=0.1572 ms mm=0.4992 ms sum=0.6564 ms seq=0.6149 ms overlap_same=0.6019 ms overlap_sep=0.5944 ms
+[launcher] rank 1 all_gather 0.6B/fp32  bytes= 73728 dev_med=0.1545 ms host_med=0.1660 ms 868/call=0.1137 ms
+[launcher] rank 1 all_gather 0.6B/fp16  bytes= 36864 dev_med=0.1586 ms host_med=0.1536 ms 868/call=0.1144 ms
+[launcher] rank 1 all_gather 4B/fp32    bytes=147456 dev_med=0.1577 ms host_med=0.1559 ms 868/call=0.1167 ms
+[launcher] rank 1 all_gather 4B/fp16    bytes= 73728 dev_med=0.1579 ms host_med=0.1529 ms 868/call=0.1214 ms
+[launcher] rank 1 ring 2MiB dev_med=0.2718 ms bw(uni)=7.72 GB/s
+[launcher] rank 1 ring 4MiB dev_med=0.2652 ms bw(uni)=15.82 GB/s
+[launcher] rank 1 ring 8MiB dev_med=0.4555 ms bw(uni)=18.42 GB/s
+[launcher] rank 1 overlap: comm=0.1609 ms mm=0.5188 ms sum=0.6797 ms seq=0.6079 ms overlap_same=0.6019 ms overlap_sep=0.6016 ms
+[launcher] done
+variant buf64-16 finished rc=0 -> /root/zhang/pspkv-cp-comm-20261106/micro/results/buf64-16
+############ buf64-16 done rc=0 2026-11-06T03:32:05+00:00
+############ buf512-16 start 2026-11-06T03:32:05+00:00
+=== container CANN version ===
+Version=9.0.0
+version_dir=cann
+required_package_runtime_version="9.0"
+/usr/local/Ascend/cann-9.0.0
+=== driver version ===
+Version=25.3.rc1
+ascendhal_version=7.35.23
+aicpu_version=1.0
+tdt_version=1.0
+log_version=1.0
+prof_version=2.0
+dvppkernels_version=1.1
+tsfw_version=1.0
+UserName=HwHiAiUser
+UserGroup=HwHiAiUser
+Firmware_Install_Type=full
+Firmware_Install_Path_Param=/usr/local/Ascend
+Driver_Install_Type=full
+Driver_Install_Path_Param=/usr/local/Ascend
+Driver_Install_For_All=yes
+Driver_Install_Mode=normal
+=== HCCL/ASCEND/PYTORCH env ===
+ASCEND_AICPU_PATH=/usr/local/Ascend/cann-9.0.0
+ASCEND_DOCKER_RUNTIME=True
+ASCEND_HOME_PATH=/usr/local/Ascend/cann-9.0.0
+ASCEND_OPP_PATH=/usr/local/Ascend/cann-9.0.0/opp
+ASCEND_TOOLKIT_HOME=/usr/local/Ascend/cann-9.0.0
+ASCEND_TOOLKIT_LATEST_HOME=/usr/local/Ascend/ascend-toolkit/latest
+ASCEND_VISIBLE_DEVICES=1,6
+HCCL_BUFFSIZE=512
+HCCL_CONNECT_TIMEOUT=120
+HCCL_EXEC_TIMEOUT=300
+[launcher] start rank 0 (port 60901)
+[launcher] start rank 1 (port 60901)
+[rank 0] torch=2.10.0+cpu torch_npu=2.10.0 device=Ascend910B3 variant=buf512-16
+[rank 1] torch=2.10.0+cpu torch_npu=2.10.0 device=Ascend910B3 variant=buf512-16
+[rank 1] process group ready (world=2)
+[rank 1] == correctness ==
+[rank 0] process group ready (world=2)
+[rank 0] == correctness ==
+/bench/bench.py:167: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  pattern = (torch.arange(numel, device="npu", dtype=torch.float32) % 32) / 8.0
+/bench/bench.py:167: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  pattern = (torch.arange(numel, device="npu", dtype=torch.float32) % 32) / 8.0
+[rank 0]   0.6B  float32  bit_exact=True async_matches=True max_abs_diff=0
+[rank 1]   0.6B  float32  bit_exact=True async_matches=True max_abs_diff=0
+[rank 0]   0.6B  float16  bit_exact=True async_matches=True max_abs_diff=0
+[rank 1]   0.6B  float16  bit_exact=True async_matches=True max_abs_diff=0
+[rank 0]   4B    float32  bit_exact=True async_matches=True max_abs_diff=0
+[rank 1]   4B    float32  bit_exact=True async_matches=True max_abs_diff=0
+[rank 0]   4B    float16  bit_exact=True async_matches=True max_abs_diff=0
+[rank 1]   4B    float16  bit_exact=True async_matches=True max_abs_diff=0
+[rank 0] == all_gather_into_tensor decode payloads ==
+[rank 1] == all_gather_into_tensor decode payloads ==
+[rank 0]   0.6B /fp32 bytes= 73728 dev med=0.1584 p90=0.2264 mean=0.1723 ms | host med=0.1627 ms | 868x dev/call=0.1415 ms
+[rank 1]   0.6B /fp32 bytes= 73728 dev med=0.1435 p90=0.2134 mean=0.1605 ms | host med=0.1595 ms | 868x dev/call=0.1414 ms
+[rank 1]   0.6B /fp16 bytes= 36864 dev med=0.1662 p90=0.1939 mean=0.1701 ms | host med=0.1595 ms | 868x dev/call=0.1060 ms
+[rank 0]   0.6B /fp16 bytes= 36864 dev med=0.1495 p90=0.2012 mean=0.1610 ms | host med=0.1675 ms | 868x dev/call=0.1059 ms
+[rank 1]   4B   /fp32 bytes=147456 dev med=0.1687 p90=0.1830 mean=0.1704 ms | host med=0.1562 ms | 868x dev/call=0.1061 ms[rank 0]   4B   /fp32 bytes=147456 dev med=0.1482 p90=0.1624 mean=0.1495 ms | host med=0.1679 ms | 868x dev/call=0.1060 ms
+
+[rank 0]   4B   /fp16 bytes= 73728 dev med=0.1473 p90=0.2204 mean=0.3001 ms | host med=0.1652 ms | 868x dev/call=0.1109 ms
+[rank 0] == payload amplification (1..28 layers in one gather) ==
+[rank 1]   4B   /fp16 bytes= 73728 dev med=0.1651 p90=0.2136 mean=0.3113 ms | host med=0.1536 ms | 868x dev/call=0.1106 ms
+[rank 1] == payload amplification (1..28 layers in one gather) ==
+[rank 0]   0.6B layers= 1 bytes=    73728 dev med=0.1681 ms bw=0.44 GB/s
+[rank 1]   0.6B layers= 1 bytes=    73728 dev med=0.1534 ms bw=0.48 GB/s
+[rank 0]   0.6B layers= 2 bytes=   147456 dev med=0.1684 ms bw=0.88 GB/s
+[rank 1]   0.6B layers= 2 bytes=   147456 dev med=0.1516 ms bw=0.97 GB/s
+[rank 0]   0.6B layers= 4 bytes=   294912 dev med=0.1726 ms bw=1.71 GB/s
+[rank 1]   0.6B layers= 4 bytes=   294912 dev med=0.1550 ms bw=1.90 GB/s
+[rank 0]   0.6B layers= 7 bytes=   516096 dev med=0.1726 ms bw=2.99 GB/s
+[rank 1]   0.6B layers= 7 bytes=   516096 dev med=0.1535 ms bw=3.36 GB/s
+[rank 0]   0.6B layers=14 bytes=  1032192 dev med=0.1735 ms bw=5.95 GB/s
+[rank 1]   0.6B layers=14 bytes=  1032192 dev med=0.1709 ms bw=6.04 GB/s
+[rank 0]   0.6B layers=28 bytes=  2064384 dev med=0.1704 ms bw=12.11 GB/s
+[rank 0]   fit 0.6B: t[ms] = 0.1703 + n / 1189.33 GB/s
+[rank 1]   0.6B layers=28 bytes=  2064384 dev med=0.1704 ms bw=12.12 GB/s
+[rank 1]   fit 0.6B: t[ms] = 0.1520 + n / 96.58 GB/s
+[rank 0]   4B   layers= 1 bytes=   147456 dev med=0.1697 ms bw=0.87 GB/s
+[rank 1]   4B   layers= 1 bytes=   147456 dev med=0.1507 ms bw=0.98 GB/s
+[rank 0]   4B   layers= 2 bytes=   294912 dev med=0.1671 ms bw=1.76 GB/s
+[rank 1]   4B   layers= 2 bytes=   294912 dev med=0.1493 ms bw=1.97 GB/s
+[rank 0]   4B   layers= 4 bytes=   589824 dev med=0.1652 ms bw=3.57 GB/s
+[rank 1]   4B   layers= 4 bytes=   589824 dev med=0.1537 ms bw=3.84 GB/s
+[rank 0]   4B   layers= 7 bytes=  1032192 dev med=0.1680 ms bw=6.14 GB/s
+[rank 1]   4B   layers= 7 bytes=  1032192 dev med=0.1670 ms bw=6.18 GB/s
+[rank 0]   4B   layers=14 bytes=  2064384 dev med=0.1691 ms bw=12.21 GB/s
+[rank 1]   4B   layers=14 bytes=  2064384 dev med=0.1692 ms bw=12.20 GB/s
+[rank 0]   4B   layers=28 bytes=  4128768 dev med=0.2385 ms bw=17.31 GB/s
+[rank 0]   fit 4B: t[ms] = 0.1561 + n / 58.50 GB/s
+[rank 0] == P2P ring isend/irecv (fp16, both directions) ==
+[rank 1]   4B   layers=28 bytes=  4128768 dev med=0.2386 ms bw=17.31 GB/s
+[rank 1]   fit 4B: t[ms] = 0.1416 + n / 46.23 GB/s
+[rank 1] == P2P ring isend/irecv (fp16, both directions) ==
+[rank 0]   2 MiB one-way: dev med=0.2182 p90=0.3622 ms host med=0.2635 ms bw(uni)=9.61 GB/s
+[rank 1]   2 MiB one-way: dev med=0.2185 p90=0.3613 ms host med=0.2449 ms bw(uni)=9.60 GB/s
+[rank 0]   4 MiB one-way: dev med=0.2643 p90=0.2875 ms host med=0.2638 ms bw(uni)=15.87 GB/s
+[rank 1]   4 MiB one-way: dev med=0.2645 p90=0.2882 ms host med=0.2469 ms bw(uni)=15.86 GB/s
+[rank 0]   8 MiB one-way: dev med=0.4513 p90=0.4517 ms host med=0.2642 ms bw(uni)=18.59 GB/s
+[rank 1]   8 MiB one-way: dev med=0.4514 p90=0.4521 ms host med=0.2458 ms bw(uni)=18.58 GB/s
+[rank 1]   ring payload matches peer ramp: True
+[rank 0]   ring payload matches peer ramp: True
+[rank 1] == async overlap: all_gather(async_op=True) + matmul ==
+[rank 0] == async overlap: all_gather(async_op=True) + matmul ==
+[rank 0]   matmul chosen n=4096 k=4096 median=0.5144 ms; all_gather median=0.1631 ms
+[rank 1]   matmul chosen n=4096 k=4096 median=0.5017 ms; all_gather median=0.1589 ms
+[rank 0]   sum(comm+mm)=0.6775 ms | sequential=0.5589 | overlap same-stream=0.5995 | overlap sep-stream=0.5956 | efficiency same=47.84% sep=50.26%
+[rank 1]   sum(comm+mm)=0.6607 ms | sequential=0.5642 | overlap same-stream=0.6000 | overlap sep-stream=0.6116 | efficiency same=38.17% sep=30.86%
+[rank 0]   async enqueue host=0.0542 ms, wait host=0.0058 ms, pipelined 100 iters dev/iter=0.5173 ms
+[rank 1]   async enqueue host=0.0535 ms, wait host=0.0060 ms, pipelined 100 iters dev/iter=0.5273 ms
+[rank 0] wrote /results/rank-0.json
+[rank 1] wrote /results/rank-1.json
+[launcher] wrote /results/summary.json
+[launcher] torch=2.10.0+cpu torch_npu=2.10.0 device=Ascend910B3 variant=buf512-16 correctness=True
+[launcher] rank 0 all_gather 0.6B/fp32  bytes= 73728 dev_med=0.1584 ms host_med=0.1627 ms 868/call=0.1415 ms
+[launcher] rank 0 all_gather 0.6B/fp16  bytes= 36864 dev_med=0.1495 ms host_med=0.1675 ms 868/call=0.1059 ms
+[launcher] rank 0 all_gather 4B/fp32    bytes=147456 dev_med=0.1482 ms host_med=0.1679 ms 868/call=0.1060 ms
+[launcher] rank 0 all_gather 4B/fp16    bytes= 73728 dev_med=0.1473 ms host_med=0.1652 ms 868/call=0.1109 ms
+[launcher] rank 0 ring 2MiB dev_med=0.2182 ms bw(uni)=9.61 GB/s
+[launcher] rank 0 ring 4MiB dev_med=0.2643 ms bw(uni)=15.87 GB/s
+[launcher] rank 0 ring 8MiB dev_med=0.4513 ms bw(uni)=18.59 GB/s
+[launcher] rank 0 overlap: comm=0.1631 ms mm=0.5144 ms sum=0.6775 ms seq=0.5589 ms overlap_same=0.5995 ms overlap_sep=0.5956 ms
+[launcher] rank 1 all_gather 0.6B/fp32  bytes= 73728 dev_med=0.1435 ms host_med=0.1595 ms 868/call=0.1414 ms
+[launcher] rank 1 all_gather 0.6B/fp16  bytes= 36864 dev_med=0.1662 ms host_med=0.1595 ms 868/call=0.1060 ms
+[launcher] rank 1 all_gather 4B/fp32    bytes=147456 dev_med=0.1687 ms host_med=0.1562 ms 868/call=0.1061 ms
+[launcher] rank 1 all_gather 4B/fp16    bytes= 73728 dev_med=0.1651 ms host_med=0.1536 ms 868/call=0.1106 ms
+[launcher] rank 1 ring 2MiB dev_med=0.2185 ms bw(uni)=9.60 GB/s
+[launcher] rank 1 ring 4MiB dev_med=0.2645 ms bw(uni)=15.86 GB/s
+[launcher] rank 1 ring 8MiB dev_med=0.4514 ms bw(uni)=18.58 GB/s
+[launcher] rank 1 overlap: comm=0.1589 ms mm=0.5017 ms sum=0.6607 ms seq=0.5642 ms overlap_same=0.6000 ms overlap_sep=0.6116 ms
+[launcher] done
+variant buf512-16 finished rc=0 -> /root/zhang/pspkv-cp-comm-20261106/micro/results/buf512-16
+############ buf512-16 done rc=0 2026-11-06T03:32:35+00:00
+############ algo-ring-16 start 2026-11-06T03:32:35+00:00
+=== container CANN version ===
+Version=9.0.0
+version_dir=cann
+required_package_runtime_version="9.0"
+/usr/local/Ascend/cann-9.0.0
+=== driver version ===
+Version=25.3.rc1
+ascendhal_version=7.35.23
+aicpu_version=1.0
+tdt_version=1.0
+log_version=1.0
+prof_version=2.0
+dvppkernels_version=1.1
+tsfw_version=1.0
+UserName=HwHiAiUser
+UserGroup=HwHiAiUser
+Firmware_Install_Type=full
+Firmware_Install_Path_Param=/usr/local/Ascend
+Driver_Install_Type=full
+Driver_Install_Path_Param=/usr/local/Ascend
+Driver_Install_For_All=yes
+Driver_Install_Mode=normal
+=== HCCL/ASCEND/PYTORCH env ===
+ASCEND_AICPU_PATH=/usr/local/Ascend/cann-9.0.0
+ASCEND_DOCKER_RUNTIME=True
+ASCEND_HOME_PATH=/usr/local/Ascend/cann-9.0.0
+ASCEND_OPP_PATH=/usr/local/Ascend/cann-9.0.0/opp
+ASCEND_TOOLKIT_HOME=/usr/local/Ascend/cann-9.0.0
+ASCEND_TOOLKIT_LATEST_HOME=/usr/local/Ascend/ascend-toolkit/latest
+ASCEND_VISIBLE_DEVICES=1,6
+HCCL_ALGO=Ring
+HCCL_CONNECT_TIMEOUT=120
+HCCL_EXEC_TIMEOUT=300
+[launcher] start rank 0 (port 55569)
+[launcher] start rank 1 (port 55569)
+[rank 0] torch=2.10.0+cpu torch_npu=2.10.0 device=Ascend910B3 variant=algo-ring-16
+[rank 1] torch=2.10.0+cpu torch_npu=2.10.0 device=Ascend910B3 variant=algo-ring-16
+[rank 1] process group ready (world=2)
+[rank 1] == correctness ==
+[rank 0] process group ready (world=2)
+[rank 0] == correctness ==
+/bench/bench.py:167: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  pattern = (torch.arange(numel, device="npu", dtype=torch.float32) % 32) / 8.0
+/bench/bench.py:167: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  pattern = (torch.arange(numel, device="npu", dtype=torch.float32) % 32) / 8.0
+Traceback (most recent call last):
+  File "/bench/bench.py", line 606, in main
+    results[name] = fn(world, rank)
+                    ^^^^^^^^^^^^^^^
+  File "/bench/bench.py", line 170, in test_correctness
+    dist.all_gather_into_tensor(out.flatten(0, 1), mine)
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/torch/distributed/c10d_logger.py", line 83, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/torch/distributed/distributed_c10d.py", line 4125, in all_gather_into_tensor
+    work = group._allgather_base(output_tensor, input_tensor, opts)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: createHCCLCommOrigin:../torch_npu/csrc/distributed/ProcessGroupHCCL.cpp:2587 HCCL function error: hcclGetRootInfo(&hcclID), error code is 1 
+[ERROR] 2026-11-06-03:32:51 (PID:85, Device:0, RankID:0) ERR02200 DIST call hccl api failed.
+[PID: 85] 2026-11-06-03:32:51.010.387 Config_Error_Invalid_Environment_Variable(EI0001): Value Ring for environment variable [HCCL_ALGO] is invalid. Expected value: level0:NA;level1:<algo> or <op0>=level0:NA;level1:<algo0>/<op1>=level0:NA;level1:<algo1>.
+
+[rank 0] == all_gather_into_tensor decode payloads ==
+Traceback (most recent call last):
+  File "/bench/bench.py", line 606, in main
+    results[name] = fn(world, rank)
+                    ^^^^^^^^^^^^^^^
+  File "/bench/bench.py", line 220, in test_payloads
+    dev, host = run_per_call(fn, warmup=200, iters=500)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/bench/bench.py", line 90, in run_per_call
+    fn()
+  File "/bench/bench.py", line 133, in fn
+    dist.all_gather_into_tensor(out2d, inp)
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/torch/distributed/c10d_logger.py", line 83, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/torch/distributed/distributed_c10d.py", line 4125, in all_gather_into_tensor
+    work = group._allgather_base(output_tensor, input_tensor, opts)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: createHCCLCommOrigin:../torch_npu/csrc/distributed/ProcessGroupHCCL.cpp:2587 HCCL function error: hcclGetRootInfo(&hcclID), error code is 1 
+[ERROR] 2026-11-06-03:32:51 (PID:85, Device:0, RankID:0) ERR02200 DIST call hccl api failed.
+[PID: 85] 2026-11-06-03:32:51.021.156 Config_Error_Invalid_Environment_Variable(EI0001): Value Ring for environment variable [HCCL_ALGO] is invalid. Expected value: level0:NA;level1:<algo> or <op0>=level0:NA;level1:<algo0>/<op1>=level0:NA;level1:<algo1>.
+
+[rank 0] == payload amplification (1..28 layers in one gather) ==
+Traceback (most recent call last):
+  File "/bench/bench.py", line 606, in main
+    results[name] = fn(world, rank)
+                    ^^^^^^^^^^^^^^^
+  File "/bench/bench.py", line 258, in test_amplification
+    dev, host = run_per_call(fn, warmup=50, iters=200)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/bench/bench.py", line 90, in run_per_call
+    fn()
+  File "/bench/bench.py", line 133, in fn
+    dist.all_gather_into_tensor(out2d, inp)
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/torch/distributed/c10d_logger.py", line 83, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/torch/distributed/distributed_c10d.py", line 4125, in all_gather_into_tensor
+    work = group._allgather_base(output_tensor, input_tensor, opts)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: createHCCLCommOrigin:../torch_npu/csrc/distributed/ProcessGroupHCCL.cpp:2587 HCCL function error: hcclGetRootInfo(&hcclID), error code is 1 
+[ERROR] 2026-11-06-03:32:51 (PID:85, Device:0, RankID:0) ERR02200 DIST call hccl api failed.
+[PID: 85] 2026-11-06-03:32:51.022.686 Config_Error_Invalid_Environment_Variable(EI0001): Value Ring for environment variable [HCCL_ALGO] is invalid. Expected value: level0:NA;level1:<algo> or <op0>=level0:NA;level1:<algo0>/<op1>=level0:NA;level1:<algo1>.
+
+[rank 0] == P2P ring isend/irecv (fp16, both directions) ==
+Traceback (most recent call last):
+  File "/bench/bench.py", line 606, in main
+    results[name] = fn(world, rank)
+                    ^^^^^^^^^^^^^^^
+  File "/bench/bench.py", line 333, in test_ring
+    dev, host = run_per_call(fn, warmup=30, iters=200)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/bench/bench.py", line 90, in run_per_call
+    fn()
+  File "/bench/bench.py", line 314, in fn
+    requests = dist.batch_isend_irecv(
+               ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/distributed/distributed_c10d.py", line 77, in _batch_isend_irecv
+    p2p_op.op(p2p_op.tensor, group=p2p_op.group, tag=p2p_op.tag, **peer_kwarg(p2p_op))
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/torch/distributed/distributed_c10d.py", line 2491, in isend
+    return group.send([tensor], group_dst, tag)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: createHCCLCommOrigin:../torch_npu/csrc/distributed/ProcessGroupHCCL.cpp:2587 HCCL function error: hcclGetRootInfo(&hcclID), error code is 1 
+[ERROR] 2026-11-06-03:32:51 (PID:85, Device:0, RankID:0) ERR02200 DIST call hccl api failed.
+[PID: 85] 2026-11-06-03:32:51.035.312 Config_Error_Invalid_Environment_Variable(EI0001): Value Ring for environment variable [HCCL_ALGO] is invalid. Expected value: level0:NA;level1:<algo> or <op0>=level0:NA;level1:<algo0>/<op1>=level0:NA;level1:<algo1>.
+
+[rank 0] == async overlap: all_gather(async_op=True) + matmul ==
+[rank 0]   matmul chosen n=4096 k=4096 median=0.5152 ms; all_gather median=0.0549 ms
+Traceback (most recent call last):
+  File "/bench/bench.py", line 606, in main
+    results[name] = fn(world, rank)
+                    ^^^^^^^^^^^^^^^
+  File "/bench/bench.py", line 430, in test_async
+    dev_same, host_same = run_per_call(overlap_same_fn, warmup=30, iters=100)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/bench/bench.py", line 90, in run_per_call
+    fn()
+  File "/bench/bench.py", line 427, in overlap_same_fn
+    work.wait()
+    ^^^^^^^^^
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/torch/distributed/distributed_c10d.py", line 2622, in __getattribute__
+    raise ValueError(f"Illegal to call {name} on IllegalWork object")
+ValueError: Illegal to call wait on IllegalWork object
+[rank 0] wrote /results/rank-0.json
+[rank1]:[W1106 03:32:51.024122945 TCPStore.cpp:138] [c10d] recvValueWithTimeout failed on SocketImpl(fd=19, addr=[localhost]:45268, remote=[localhost]:55569): Failed to recv, got 0 bytes. Connection was likely closed. Did the remote server shutdown or crash?
+Exception raised from recvBytes at /pytorch/torch/csrc/distributed/c10d/Utils.hpp:682 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0xc8 (0xfffe56605978 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libc10.so)
+frame #1: <unknown function> + 0x65dee84 (0xfffe5c8aee84 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #2: c10d::TCPStore::doWait(c10::ArrayRef<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::chrono::duration<long, std::ratio<1l, 1000l> >) + 0x1fc (0xfffe5c8b16dc in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #3: c10d::TCPStore::doGet(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) + 0x28 (0xfffe5c8b1d68 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #4: c10d::TCPStore::get(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) + 0xe8 (0xfffe5c8b1ed8 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #5: c10d::PrefixStore::get(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) + 0x324 (0xfffe5c8508b4 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #6: c10d_npu::ProcessGroupHCCL::broadcastMasterID(HcclRootInfoDef*, bool, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, int) + 0x250 (0xfffe49985000 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #7: c10d_npu::ProcessGroupHCCL::createHCCLCommOrigin(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::vector<c10::Device, std::allocator<c10::Device> > const&, c10d_npu::HcclCommType, HcclCommConfigDef*, std::vector<std::shared_ptr<c10d_npu::HCCLComm>, std::allocator<std::shared_ptr<c10d_npu::HCCLComm> > >&, std::vector<c10_npu::NPUStream, std::allocator<c10_npu::NPUStream> >&, int) + 0xac (0xfffe499855ec in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #8: c10d_npu::ProcessGroupHCCL::createHCCLComm(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::vector<c10::Device, std::allocator<c10::Device> > const&, c10d_npu::HcclCommType, HcclCommConfigDef*, int) + 0xbc4 (0xfffe49987fe8 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #9: <unknown function> + 0x3939c64 (0xfffe499c9c64 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #10: c10d_npu::ProcessGroupHCCL::_allgather_base(at::Tensor&, at::Tensor&, c10d::AllgatherOptions const&) + 0x1bc (0xfffe499cb4ac in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #11: <unknown function> + 0x6576fe0 (0xfffe5c846fe0 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #12: <unknown function> + 0x657b9e4 (0xfffe5c84b9e4 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #13: <unknown function> + 0xa5e0f4 (0xfffe46aee0f4 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #14: <unknown function> + 0x659b350 (0xfffe5c86b350 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #15: <unknown function> + 0x11a0618 (0xfffe61b70618 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_python.so)
+frame #16: <unknown function> + 0x5c7064 (0xfffe60f97064 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_python.so)
+<omitting python frames>
+frame #28: <unknown function> + 0x27400 (0xfffe62e27400 in /lib/aarch64-linux-gnu/libc.so.6)
+frame #29: __libc_start_main + 0x98 (0xfffe62e274d8 in /lib/aarch64-linux-gnu/libc.so.6)
+frame #30: _start + 0x30 (0xaaadd05a08b0 in /usr/local/python3.11.15/bin/python)
+
+Traceback (most recent call last):
+  File "/bench/bench.py", line 606, in main
+    results[name] = fn(world, rank)
+                    ^^^^^^^^^^^^^^^
+  File "/bench/bench.py", line 170, in test_correctness
+    dist.all_gather_into_tensor(out.flatten(0, 1), mine)
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/torch/distributed/c10d_logger.py", line 83, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/torch/distributed/distributed_c10d.py", line 4125, in all_gather_into_tensor
+    work = group._allgather_base(output_tensor, input_tensor, opts)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: [1] is setting up HCCL communicator and retrieving hcclUniqueId from [0] via c10d key-value store by key '0', but store->get('0') got error: Failed to recv, got 0 bytes. Connection was likely closed. Did the remote server shutdown or crash?
+Exception raised from recvBytes at /pytorch/torch/csrc/distributed/c10d/Utils.hpp:682 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0xc8 (0xfffe56605978 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libc10.so)
+frame #1: <unknown function> + 0x65dee84 (0xfffe5c8aee84 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #2: c10d::TCPStore::doWait(c10::ArrayRef<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::chrono::duration<long, std::ratio<1l, 1000l> >) + 0x1fc (0xfffe5c8b16dc in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #3: c10d::TCPStore::doGet(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) + 0x28 (0xfffe5c8b1d68 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #4: c10d::TCPStore::get(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) + 0xe8 (0xfffe5c8b1ed8 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #5: c10d::PrefixStore::get(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) + 0x324 (0xfffe5c8508b4 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #6: c10d_npu::ProcessGroupHCCL::broadcastMasterID(HcclRootInfoDef*, bool, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, int) + 0x250 (0xfffe49985000 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #7: c10d_npu::ProcessGroupHCCL::createHCCLCommOrigin(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::vector<c10::Device, std::allocator<c10::Device> > const&, c10d_npu::HcclCommType, HcclCommConfigDef*, std::vector<std::shared_ptr<c10d_npu::HCCLComm>, std::allocator<std::shared_ptr<c10d_npu::HCCLComm> > >&, std::vector<c10_npu::NPUStream, std::allocator<c10_npu::NPUStream> >&, int) + 0xac (0xfffe499855ec in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #8: c10d_npu::ProcessGroupHCCL::createHCCLComm(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::vector<c10::Device, std::allocator<c10::Device> > const&, c10d_npu::HcclCommType, HcclCommConfigDef*, int) + 0xbc4 (0xfffe49987fe8 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #9: <unknown function> + 0x3939c64 (0xfffe499c9c64 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #10: c10d_npu::ProcessGroupHCCL::_allgather_base(at::Tensor&, at::Tensor&, c10d::AllgatherOptions const&) + 0x1bc (0xfffe499cb4ac in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #11: <unknown function> + 0x6576fe0 (0xfffe5c846fe0 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #12: <unknown function> + 0x657b9e4 (0xfffe5c84b9e4 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #13: <unknown function> + 0xa5e0f4 (0xfffe46aee0f4 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #14: <unknown function> + 0x659b350 (0xfffe5c86b350 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #15: <unknown function> + 0x11a0618 (0xfffe61b70618 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_python.so)
+frame #16: <unknown function> + 0x5c7064 (0xfffe60f97064 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_python.so)
+<omitting python frames>
+frame #28: <unknown function> + 0x27400 (0xfffe62e27400 in /lib/aarch64-linux-gnu/libc.so.6)
+frame #29: __libc_start_main + 0x98 (0xfffe62e274d8 in /lib/aarch64-linux-gnu/libc.so.6)
+frame #30: _start + 0x30 (0xaaadd05a08b0 in /usr/local/python3.11.15/bin/python)
+. This may indicate a possible application crash on rank 0 or a network set up issue.
+[ERROR] 2026-11-06-03:32:51 (PID:86, Device:1, RankID:1) ERR02005 DIST internal error
+[rank 1] == all_gather_into_tensor decode payloads ==
+[rank1]:[W1106 03:32:51.036837852 TCPStore.cpp:138] [c10d] recvValueWithTimeout failed on SocketImpl(fd=19, addr=[localhost]:45268, remote=[localhost]:55569): Failed to recv, got 0 bytes. Connection was likely closed. Did the remote server shutdown or crash?
+Exception raised from recvBytes at /pytorch/torch/csrc/distributed/c10d/Utils.hpp:682 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0xc8 (0xfffe56605978 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libc10.so)
+frame #1: <unknown function> + 0x65dee84 (0xfffe5c8aee84 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #2: c10d::TCPStore::doWait(c10::ArrayRef<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::chrono::duration<long, std::ratio<1l, 1000l> >) + 0x1fc (0xfffe5c8b16dc in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #3: c10d::TCPStore::doGet(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) + 0x28 (0xfffe5c8b1d68 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #4: c10d::TCPStore::get(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) + 0xe8 (0xfffe5c8b1ed8 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #5: c10d::PrefixStore::get(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) + 0x324 (0xfffe5c8508b4 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #6: c10d_npu::ProcessGroupHCCL::broadcastMasterID(HcclRootInfoDef*, bool, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, int) + 0x250 (0xfffe49985000 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #7: c10d_npu::ProcessGroupHCCL::createHCCLCommOrigin(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::vector<c10::Device, std::allocator<c10::Device> > const&, c10d_npu::HcclCommType, HcclCommConfigDef*, std::vector<std::shared_ptr<c10d_npu::HCCLComm>, std::allocator<std::shared_ptr<c10d_npu::HCCLComm> > >&, std::vector<c10_npu::NPUStream, std::allocator<c10_npu::NPUStream> >&, int) + 0xac (0xfffe499855ec in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #8: c10d_npu::ProcessGroupHCCL::createHCCLComm(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::vector<c10::Device, std::allocator<c10::Device> > const&, c10d_npu::HcclCommType, HcclCommConfigDef*, int) + 0xbc4 (0xfffe49987fe8 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #9: <unknown function> + 0x3939c64 (0xfffe499c9c64 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #10: c10d_npu::ProcessGroupHCCL::_allgather_base(at::Tensor&, at::Tensor&, c10d::AllgatherOptions const&) + 0x1bc (0xfffe499cb4ac in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #11: <unknown function> + 0x6576fe0 (0xfffe5c846fe0 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #12: <unknown function> + 0x657b9e4 (0xfffe5c84b9e4 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #13: <unknown function> + 0xa5e0f4 (0xfffe46aee0f4 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #14: <unknown function> + 0x659b350 (0xfffe5c86b350 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #15: <unknown function> + 0x11a0618 (0xfffe61b70618 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_python.so)
+frame #16: <unknown function> + 0x5c7064 (0xfffe60f97064 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_python.so)
+<omitting python frames>
+frame #28: <unknown function> + 0x27400 (0xfffe62e27400 in /lib/aarch64-linux-gnu/libc.so.6)
+frame #29: __libc_start_main + 0x98 (0xfffe62e274d8 in /lib/aarch64-linux-gnu/libc.so.6)
+frame #30: _start + 0x30 (0xaaadd05a08b0 in /usr/local/python3.11.15/bin/python)
+
+Traceback (most recent call last):
+  File "/bench/bench.py", line 606, in main
+    results[name] = fn(world, rank)
+                    ^^^^^^^^^^^^^^^
+  File "/bench/bench.py", line 220, in test_payloads
+    dev, host = run_per_call(fn, warmup=200, iters=500)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/bench/bench.py", line 90, in run_per_call
+    fn()
+  File "/bench/bench.py", line 133, in fn
+    dist.all_gather_into_tensor(out2d, inp)
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/torch/distributed/c10d_logger.py", line 83, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/torch/distributed/distributed_c10d.py", line 4125, in all_gather_into_tensor
+    work = group._allgather_base(output_tensor, input_tensor, opts)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: [1] is setting up HCCL communicator and retrieving hcclUniqueId from [0] via c10d key-value store by key '1', but store->get('1') got error: Failed to recv, got 0 bytes. Connection was likely closed. Did the remote server shutdown or crash?
+Exception raised from recvBytes at /pytorch/torch/csrc/distributed/c10d/Utils.hpp:682 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0xc8 (0xfffe56605978 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libc10.so)
+frame #1: <unknown function> + 0x65dee84 (0xfffe5c8aee84 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #2: c10d::TCPStore::doWait(c10::ArrayRef<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::chrono::duration<long, std::ratio<1l, 1000l> >) + 0x1fc (0xfffe5c8b16dc in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #3: c10d::TCPStore::doGet(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) + 0x28 (0xfffe5c8b1d68 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #4: c10d::TCPStore::get(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) + 0xe8 (0xfffe5c8b1ed8 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #5: c10d::PrefixStore::get(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) + 0x324 (0xfffe5c8508b4 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #6: c10d_npu::ProcessGroupHCCL::broadcastMasterID(HcclRootInfoDef*, bool, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, int) + 0x250 (0xfffe49985000 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #7: c10d_npu::ProcessGroupHCCL::createHCCLCommOrigin(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::vector<c10::Device, std::allocator<c10::Device> > const&, c10d_npu::HcclCommType, HcclCommConfigDef*, std::vector<std::shared_ptr<c10d_npu::HCCLComm>, std::allocator<std::shared_ptr<c10d_npu::HCCLComm> > >&, std::vector<c10_npu::NPUStream, std::allocator<c10_npu::NPUStream> >&, int) + 0xac (0xfffe499855ec in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #8: c10d_npu::ProcessGroupHCCL::createHCCLComm(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::vector<c10::Device, std::allocator<c10::Device> > const&, c10d_npu::HcclCommType, HcclCommConfigDef*, int) + 0xbc4 (0xfffe49987fe8 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #9: <unknown function> + 0x3939c64 (0xfffe499c9c64 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #10: c10d_npu::ProcessGroupHCCL::_allgather_base(at::Tensor&, at::Tensor&, c10d::AllgatherOptions const&) + 0x1bc (0xfffe499cb4ac in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #11: <unknown function> + 0x6576fe0 (0xfffe5c846fe0 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #12: <unknown function> + 0x657b9e4 (0xfffe5c84b9e4 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #13: <unknown function> + 0xa5e0f4 (0xfffe46aee0f4 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #14: <unknown function> + 0x659b350 (0xfffe5c86b350 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #15: <unknown function> + 0x11a0618 (0xfffe61b70618 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_python.so)
+frame #16: <unknown function> + 0x5c7064 (0xfffe60f97064 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_python.so)
+<omitting python frames>
+frame #28: <unknown function> + 0x27400 (0xfffe62e27400 in /lib/aarch64-linux-gnu/libc.so.6)
+frame #29: __libc_start_main + 0x98 (0xfffe62e274d8 in /lib/aarch64-linux-gnu/libc.so.6)
+frame #30: _start + 0x30 (0xaaadd05a08b0 in /usr/local/python3.11.15/bin/python)
+. This may indicate a possible application crash on rank 0 or a network set up issue.
+[ERROR] 2026-11-06-03:32:51 (PID:86, Device:1, RankID:1) ERR02005 DIST internal error
+[rank 1] == payload amplification (1..28 layers in one gather) ==
+[rank1]:[W1106 03:32:51.045946396 TCPStore.cpp:106] [c10d] sendBytes failed on SocketImpl(fd=19, addr=[localhost]:45268, remote=[localhost]:55569): Broken pipe
+Exception raised from sendBytes at /pytorch/torch/csrc/distributed/c10d/Utils.hpp:653 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0xc8 (0xfffe56605978 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libc10.so)
+frame #1: <unknown function> + 0x65de17c (0xfffe5c8ae17c in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #2: <unknown function> + 0x65e01b4 (0xfffe5c8b01b4 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #3: <unknown function> + 0x65e0318 (0xfffe5c8b0318 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #4: c10d::TCPStore::doWait(c10::ArrayRef<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::chrono::duration<long, std::ratio<1l, 1000l> >) + 0xa8 (0xfffe5c8b1588 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #5: c10d::TCPStore::doGet(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) + 0x28 (0xfffe5c8b1d68 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #6: c10d::TCPStore::get(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) + 0xe8 (0xfffe5c8b1ed8 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #7: c10d::PrefixStore::get(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) + 0x324 (0xfffe5c8508b4 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #8: c10d_npu::ProcessGroupHCCL::broadcastMasterID(HcclRootInfoDef*, bool, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, int) + 0x250 (0xfffe49985000 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #9: c10d_npu::ProcessGroupHCCL::createHCCLCommOrigin(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::vector<c10::Device, std::allocator<c10::Device> > const&, c10d_npu::HcclCommType, HcclCommConfigDef*, std::vector<std::shared_ptr<c10d_npu::HCCLComm>, std::allocator<std::shared_ptr<c10d_npu::HCCLComm> > >&, std::vector<c10_npu::NPUStream, std::allocator<c10_npu::NPUStream> >&, int) + 0xac (0xfffe499855ec in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #10: c10d_npu::ProcessGroupHCCL::createHCCLComm(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::vector<c10::Device, std::allocator<c10::Device> > const&, c10d_npu::HcclCommType, HcclCommConfigDef*, int) + 0xbc4 (0xfffe49987fe8 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #11: <unknown function> + 0x3939c64 (0xfffe499c9c64 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #12: c10d_npu::ProcessGroupHCCL::_allgather_base(at::Tensor&, at::Tensor&, c10d::AllgatherOptions const&) + 0x1bc (0xfffe499cb4ac in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #13: <unknown function> + 0x6576fe0 (0xfffe5c846fe0 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #14: <unknown function> + 0x657b9e4 (0xfffe5c84b9e4 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #15: <unknown function> + 0xa5e0f4 (0xfffe46aee0f4 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #16: <unknown function> + 0x659b350 (0xfffe5c86b350 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #17: <unknown function> + 0x11a0618 (0xfffe61b70618 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_python.so)
+frame #18: <unknown function> + 0x5c7064 (0xfffe60f97064 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_python.so)
+<omitting python frames>
+frame #30: <unknown function> + 0x27400 (0xfffe62e27400 in /lib/aarch64-linux-gnu/libc.so.6)
+frame #31: __libc_start_main + 0x98 (0xfffe62e274d8 in /lib/aarch64-linux-gnu/libc.so.6)
+frame #32: _start + 0x30 (0xaaadd05a08b0 in /usr/local/python3.11.15/bin/python)
+
+Traceback (most recent call last):
+  File "/bench/bench.py", line 606, in main
+    results[name] = fn(world, rank)
+                    ^^^^^^^^^^^^^^^
+  File "/bench/bench.py", line 258, in test_amplification
+    dev, host = run_per_call(fn, warmup=50, iters=200)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/bench/bench.py", line 90, in run_per_call
+    fn()
+  File "/bench/bench.py", line 133, in fn
+    dist.all_gather_into_tensor(out2d, inp)
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/torch/distributed/c10d_logger.py", line 83, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/torch/distributed/distributed_c10d.py", line 4125, in all_gather_into_tensor
+    work = group._allgather_base(output_tensor, input_tensor, opts)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: [1] is setting up HCCL communicator and retrieving hcclUniqueId from [0] via c10d key-value store by key '2', but store->get('2') got error: Broken pipe
+Exception raised from sendBytes at /pytorch/torch/csrc/distributed/c10d/Utils.hpp:653 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0xc8 (0xfffe56605978 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libc10.so)
+frame #1: <unknown function> + 0x65de17c (0xfffe5c8ae17c in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #2: <unknown function> + 0x65e01b4 (0xfffe5c8b01b4 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #3: <unknown function> + 0x65e0318 (0xfffe5c8b0318 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #4: c10d::TCPStore::doWait(c10::ArrayRef<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::chrono::duration<long, std::ratio<1l, 1000l> >) + 0xa8 (0xfffe5c8b1588 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #5: c10d::TCPStore::doGet(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) + 0x28 (0xfffe5c8b1d68 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #6: c10d::TCPStore::get(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) + 0xe8 (0xfffe5c8b1ed8 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #7: c10d::PrefixStore::get(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) + 0x324 (0xfffe5c8508b4 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #8: c10d_npu::ProcessGroupHCCL::broadcastMasterID(HcclRootInfoDef*, bool, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, int) + 0x250 (0xfffe49985000 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #9: c10d_npu::ProcessGroupHCCL::createHCCLCommOrigin(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::vector<c10::Device, std::allocator<c10::Device> > const&, c10d_npu::HcclCommType, HcclCommConfigDef*, std::vector<std::shared_ptr<c10d_npu::HCCLComm>, std::allocator<std::shared_ptr<c10d_npu::HCCLComm> > >&, std::vector<c10_npu::NPUStream, std::allocator<c10_npu::NPUStream> >&, int) + 0xac (0xfffe499855ec in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #10: c10d_npu::ProcessGroupHCCL::createHCCLComm(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::vector<c10::Device, std::allocator<c10::Device> > const&, c10d_npu::HcclCommType, HcclCommConfigDef*, int) + 0xbc4 (0xfffe49987fe8 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #11: <unknown function> + 0x3939c64 (0xfffe499c9c64 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #12: c10d_npu::ProcessGroupHCCL::_allgather_base(at::Tensor&, at::Tensor&, c10d::AllgatherOptions const&) + 0x1bc (0xfffe499cb4ac in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #13: <unknown function> + 0x6576fe0 (0xfffe5c846fe0 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #14: <unknown function> + 0x657b9e4 (0xfffe5c84b9e4 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #15: <unknown function> + 0xa5e0f4 (0xfffe46aee0f4 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #16: <unknown function> + 0x659b350 (0xfffe5c86b350 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #17: <unknown function> + 0x11a0618 (0xfffe61b70618 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_python.so)
+frame #18: <unknown function> + 0x5c7064 (0xfffe60f97064 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_python.so)
+<omitting python frames>
+frame #30: <unknown function> + 0x27400 (0xfffe62e27400 in /lib/aarch64-linux-gnu/libc.so.6)
+frame #31: __libc_start_main + 0x98 (0xfffe62e274d8 in /lib/aarch64-linux-gnu/libc.so.6)
+frame #32: _start + 0x30 (0xaaadd05a08b0 in /usr/local/python3.11.15/bin/python)
+. This may indicate a possible application crash on rank 0 or a network set up issue.
+[ERROR] 2026-11-06-03:32:51 (PID:86, Device:1, RankID:1) ERR02005 DIST internal error
+[rank 1] == P2P ring isend/irecv (fp16, both directions) ==
+[rank1]:[W1106 03:32:51.063339135 TCPStore.cpp:106] [c10d] sendBytes failed on SocketImpl(fd=19, addr=[localhost]:45268, remote=[localhost]:55569): Broken pipe
+Exception raised from sendBytes at /pytorch/torch/csrc/distributed/c10d/Utils.hpp:653 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0xc8 (0xfffe56605978 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libc10.so)
+frame #1: <unknown function> + 0x65de17c (0xfffe5c8ae17c in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #2: <unknown function> + 0x65e01b4 (0xfffe5c8b01b4 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #3: <unknown function> + 0x65e0318 (0xfffe5c8b0318 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #4: c10d::TCPStore::doWait(c10::ArrayRef<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::chrono::duration<long, std::ratio<1l, 1000l> >) + 0xa8 (0xfffe5c8b1588 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #5: c10d::TCPStore::doGet(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) + 0x28 (0xfffe5c8b1d68 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #6: c10d::TCPStore::get(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) + 0xe8 (0xfffe5c8b1ed8 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #7: c10d::PrefixStore::get(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) + 0x324 (0xfffe5c8508b4 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #8: c10d_npu::ProcessGroupHCCL::broadcastMasterID(HcclRootInfoDef*, bool, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, int) + 0x250 (0xfffe49985000 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #9: c10d_npu::ProcessGroupHCCL::createHCCLCommOrigin(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::vector<c10::Device, std::allocator<c10::Device> > const&, c10d_npu::HcclCommType, HcclCommConfigDef*, std::vector<std::shared_ptr<c10d_npu::HCCLComm>, std::allocator<std::shared_ptr<c10d_npu::HCCLComm> > >&, std::vector<c10_npu::NPUStream, std::allocator<c10_npu::NPUStream> >&, int) + 0xac (0xfffe499855ec in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #10: c10d_npu::ProcessGroupHCCL::createHCCLComm(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::vector<c10::Device, std::allocator<c10::Device> > const&, c10d_npu::HcclCommType, HcclCommConfigDef*, int) + 0xbc4 (0xfffe49987fe8 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #11: <unknown function> + 0x39356a8 (0xfffe499c56a8 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #12: c10d_npu::ProcessGroupHCCL::send(std::vector<at::Tensor, std::allocator<at::Tensor> >&, int, int) + 0x74 (0xfffe499c6eb8 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #13: <unknown function> + 0x65798b8 (0xfffe5c8498b8 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #14: <unknown function> + 0x657b760 (0xfffe5c84b760 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #15: <unknown function> + 0xa5e0f4 (0xfffe46aee0f4 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #16: <unknown function> + 0x658ecc8 (0xfffe5c85ecc8 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #17: <unknown function> + 0x6593f28 (0xfffe5c863f28 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #18: <unknown function> + 0x11a658c (0xfffe61b7658c in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_python.so)
+frame #19: <unknown function> + 0x5c7064 (0xfffe60f97064 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_python.so)
+<omitting python frames>
+frame #32: <unknown function> + 0x27400 (0xfffe62e27400 in /lib/aarch64-linux-gnu/libc.so.6)
+frame #33: __libc_start_main + 0x98 (0xfffe62e274d8 in /lib/aarch64-linux-gnu/libc.so.6)
+frame #34: _start + 0x30 (0xaaadd05a08b0 in /usr/local/python3.11.15/bin/python)
+
+Traceback (most recent call last):
+  File "/bench/bench.py", line 606, in main
+    results[name] = fn(world, rank)
+                    ^^^^^^^^^^^^^^^
+  File "/bench/bench.py", line 333, in test_ring
+    dev, host = run_per_call(fn, warmup=30, iters=200)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/bench/bench.py", line 90, in run_per_call
+    fn()
+  File "/bench/bench.py", line 314, in fn
+    requests = dist.batch_isend_irecv(
+               ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/distributed/distributed_c10d.py", line 77, in _batch_isend_irecv
+    p2p_op.op(p2p_op.tensor, group=p2p_op.group, tag=p2p_op.tag, **peer_kwarg(p2p_op))
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/torch/distributed/distributed_c10d.py", line 2491, in isend
+    return group.send([tensor], group_dst, tag)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank 1] == async overlap: all_gather(async_op=True) + matmul ==
+RuntimeError: [1] is setting up HCCL communicator and retrieving hcclUniqueId from [0] via c10d key-value store by key '3', but store->get('3') got error: Broken pipe
+Exception raised from sendBytes at /pytorch/torch/csrc/distributed/c10d/Utils.hpp:653 (most recent call first):
+frame #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0xc8 (0xfffe56605978 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libc10.so)
+frame #1: <unknown function> + 0x65de17c (0xfffe5c8ae17c in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #2: <unknown function> + 0x65e01b4 (0xfffe5c8b01b4 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #3: <unknown function> + 0x65e0318 (0xfffe5c8b0318 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #4: c10d::TCPStore::doWait(c10::ArrayRef<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::chrono::duration<long, std::ratio<1l, 1000l> >) + 0xa8 (0xfffe5c8b1588 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #5: c10d::TCPStore::doGet(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) + 0x28 (0xfffe5c8b1d68 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #6: c10d::TCPStore::get(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) + 0xe8 (0xfffe5c8b1ed8 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #7: c10d::PrefixStore::get(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) + 0x324 (0xfffe5c8508b4 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #8: c10d_npu::ProcessGroupHCCL::broadcastMasterID(HcclRootInfoDef*, bool, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, int) + 0x250 (0xfffe49985000 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #9: c10d_npu::ProcessGroupHCCL::createHCCLCommOrigin(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::vector<c10::Device, std::allocator<c10::Device> > const&, c10d_npu::HcclCommType, HcclCommConfigDef*, std::vector<std::shared_ptr<c10d_npu::HCCLComm>, std::allocator<std::shared_ptr<c10d_npu::HCCLComm> > >&, std::vector<c10_npu::NPUStream, std::allocator<c10_npu::NPUStream> >&, int) + 0xac (0xfffe499855ec in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #10: c10d_npu::ProcessGroupHCCL::createHCCLComm(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::vector<c10::Device, std::allocator<c10::Device> > const&, c10d_npu::HcclCommType, HcclCommConfigDef*, int) + 0xbc4 (0xfffe49987fe8 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #11: <unknown function> + 0x39356a8 (0xfffe499c56a8 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #12: c10d_npu::ProcessGroupHCCL::send(std::vector<at::Tensor, std::allocator<at::Tensor> >&, int, int) + 0x74 (0xfffe499c6eb8 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #13: <unknown function> + 0x65798b8 (0xfffe5c8498b8 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #14: <unknown function> + 0x657b760 (0xfffe5c84b760 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #15: <unknown function> + 0xa5e0f4 (0xfffe46aee0f4 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)
+frame #16: <unknown function> + 0x658ecc8 (0xfffe5c85ecc8 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #17: <unknown function> + 0x6593f28 (0xfffe5c863f28 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)
+frame #18: <unknown function> + 0x11a658c (0xfffe61b7658c in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_python.so)
+frame #19: <unknown function> + 0x5c7064 (0xfffe60f97064 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_python.so)
+<omitting python frames>
+frame #32: <unknown function> + 0x27400 (0xfffe62e27400 in /lib/aarch64-linux-gnu/libc.so.6)
+frame #33: __libc_start_main + 0x98 (0xfffe62e274d8 in /lib/aarch64-linux-gnu/libc.so.6)
+frame #34: _start + 0x30 (0xaaadd05a08b0 in /usr/local/python3.11.15/bin/python)
+. This may indicate a possible application crash on rank 0 or a network set up issue.
+[ERROR] 2026-11-06-03:32:51 (PID:86, Device:1, RankID:1) ERR02005 DIST internal error
+[rank 1]   matmul chosen n=4096 k=4096 median=0.5167 ms; all_gather median=0.0552 ms
+Traceback (most recent call last):
+  File "/bench/bench.py", line 606, in main
+    results[name] = fn(world, rank)
+                    ^^^^^^^^^^^^^^^
+  File "/bench/bench.py", line 430, in test_async
+    dev_same, host_same = run_per_call(overlap_same_fn, warmup=30, iters=100)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/bench/bench.py", line 90, in run_per_call
+    fn()
+  File "/bench/bench.py", line 427, in overlap_same_fn
+    work.wait()
+    ^^^^^^^^^
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/torch/distributed/distributed_c10d.py", line 2622, in __getattribute__
+    raise ValueError(f"Illegal to call {name} on IllegalWork object")
+ValueError: Illegal to call wait on IllegalWork object
+[rank 1] wrote /results/rank-1.json
+[launcher] wrote /results/summary.json
+[launcher] torch=2.10.0+cpu torch_npu=2.10.0 device=Ascend910B3 variant=algo-ring-16 correctness=False
+[launcher] rank 0 errors: {'amplification': 'RuntimeError: createHCCLCommOrigin:../torch_npu/csrc/distributed/ProcessGroupHCCL.cpp:2587 HCCL function error: hcclGetRootInfo(&hcclID), error code is 1 \n[ERROR] 2026-11-06-03:32:51 (PID:85, Device:0, RankID:0) ERR02200 DIST call hccl api failed.\n[PID: 85] 2026-11-06-03:32:51.022.686 Config_Error_Invalid_Environment_Variable(EI0001): Value Ring for environment variable [HCCL_ALGO] is invalid. Expected value: level0:NA;level1:<algo> or <op0>=level0:NA;level1:<algo0>/<op1>=level0:NA;level1:<algo1>.\n', 'async_overlap': 'ValueError: Illegal to call wait on IllegalWork object', 'correctness': 'RuntimeError: createHCCLCommOrigin:../torch_npu/csrc/distributed/ProcessGroupHCCL.cpp:2587 HCCL function error: hcclGetRootInfo(&hcclID), error code is 1 \n[ERROR] 2026-11-06-03:32:51 (PID:85, Device:0, RankID:0) ERR02200 DIST call hccl api failed.\n[PID: 85] 2026-11-06-03:32:51.010.387 Config_Error_Invalid_Environment_Variable(EI0001): Value Ring for environment variable [HCCL_ALGO] is invalid. Expected value: level0:NA;level1:<algo> or <op0>=level0:NA;level1:<algo0>/<op1>=level0:NA;level1:<algo1>.\n', 'p2p_ring': 'RuntimeError: createHCCLCommOrigin:../torch_npu/csrc/distributed/ProcessGroupHCCL.cpp:2587 HCCL function error: hcclGetRootInfo(&hcclID), error code is 1 \n[ERROR] 2026-11-06-03:32:51 (PID:85, Device:0, RankID:0) ERR02200 DIST call hccl api failed.\n[PID: 85] 2026-11-06-03:32:51.035.312 Config_Error_Invalid_Environment_Variable(EI0001): Value Ring for environment variable [HCCL_ALGO] is invalid. Expected value: level0:NA;level1:<algo> or <op0>=level0:NA;level1:<algo0>/<op1>=level0:NA;level1:<algo1>.\n', 'payload_allgather': 'RuntimeError: createHCCLCommOrigin:../torch_npu/csrc/distributed/ProcessGroupHCCL.cpp:2587 HCCL function error: hcclGetRootInfo(&hcclID), error code is 1 \n[ERROR] 2026-11-06-03:32:51 (PID:85, Device:0, RankID:0) ERR02200 DIST call hccl api failed.\n[PID: 85] 2026-11-06-03:32:51.021.156 Config_Error_Invalid_Environment_Variable(EI0001): Value Ring for environment variable [HCCL_ALGO] is invalid. Expected value: level0:NA;level1:<algo> or <op0>=level0:NA;level1:<algo0>/<op1>=level0:NA;level1:<algo1>.\n'}
+[launcher] rank 1 errors: {'amplification': "RuntimeError: [1] is setting up HCCL communicator and retrieving hcclUniqueId from [0] via c10d key-value store by key '2', but store->get('2') got error: Broken pipe\nException raised from sendBytes at /pytorch/torch/csrc/distributed/c10d/Utils.hpp:653 (most recent call first):\nframe #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0xc8 (0xfffe56605978 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libc10.so)\nframe #1: <unknown function> + 0x65de17c (0xfffe5c8ae17c in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #2: <unknown function> + 0x65e01b4 (0xfffe5c8b01b4 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #3: <unknown function> + 0x65e0318 (0xfffe5c8b0318 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #4: c10d::TCPStore::doWait(c10::ArrayRef<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::chrono::duration<long, std::ratio<1l, 1000l> >) + 0xa8 (0xfffe5c8b1588 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #5: c10d::TCPStore::doGet(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) + 0x28 (0xfffe5c8b1d68 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #6: c10d::TCPStore::get(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) + 0xe8 (0xfffe5c8b1ed8 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #7: c10d::PrefixStore::get(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) + 0x324 (0xfffe5c8508b4 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #8: c10d_npu::ProcessGroupHCCL::broadcastMasterID(HcclRootInfoDef*, bool, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, int) + 0x250 (0xfffe49985000 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)\nframe #9: c10d_npu::ProcessGroupHCCL::createHCCLCommOrigin(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::vector<c10::Device, std::allocator<c10::Device> > const&, c10d_npu::HcclCommType, HcclCommConfigDef*, std::vector<std::shared_ptr<c10d_npu::HCCLComm>, std::allocator<std::shared_ptr<c10d_npu::HCCLComm> > >&, std::vector<c10_npu::NPUStream, std::allocator<c10_npu::NPUStream> >&, int) + 0xac (0xfffe499855ec in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)\nframe #10: c10d_npu::ProcessGroupHCCL::createHCCLComm(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::vector<c10::Device, std::allocator<c10::Device> > const&, c10d_npu::HcclCommType, HcclCommConfigDef*, int) + 0xbc4 (0xfffe49987fe8 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)\nframe #11: <unknown function> + 0x3939c64 (0xfffe499c9c64 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)\nframe #12: c10d_npu::ProcessGroupHCCL::_allgather_base(at::Tensor&, at::Tensor&, c10d::AllgatherOptions const&) + 0x1bc (0xfffe499cb4ac in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)\nframe #13: <unknown function> + 0x6576fe0 (0xfffe5c846fe0 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #14: <unknown function> + 0x657b9e4 (0xfffe5c84b9e4 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #15: <unknown function> + 0xa5e0f4 (0xfffe46aee0f4 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)\nframe #16: <unknown function> + 0x659b350 (0xfffe5c86b350 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #17: <unknown function> + 0x11a0618 (0xfffe61b70618 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_python.so)\nframe #18: <unknown function> + 0x5c7064 (0xfffe60f97064 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_python.so)\n<omitting python frames>\nframe #30: <unknown function> + 0x27400 (0xfffe62e27400 in /lib/aarch64-linux-gnu/libc.so.6)\nframe #31: __libc_start_main + 0x98 (0xfffe62e274d8 in /lib/aarch64-linux-gnu/libc.so.6)\nframe #32: _start + 0x30 (0xaaadd05a08b0 in /usr/local/python3.11.15/bin/python)\n. This may indicate a possible application crash on rank 0 or a network set up issue.\n[ERROR] 2026-11-06-03:32:51 (PID:86, Device:1, RankID:1) ERR02005 DIST internal error", 'async_overlap': 'ValueError: Illegal to call wait on IllegalWork object', 'correctness': "RuntimeError: [1] is setting up HCCL communicator and retrieving hcclUniqueId from [0] via c10d key-value store by key '0', but store->get('0') got error: Failed to recv, got 0 bytes. Connection was likely closed. Did the remote server shutdown or crash?\nException raised from recvBytes at /pytorch/torch/csrc/distributed/c10d/Utils.hpp:682 (most recent call first):\nframe #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0xc8 (0xfffe56605978 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libc10.so)\nframe #1: <unknown function> + 0x65dee84 (0xfffe5c8aee84 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #2: c10d::TCPStore::doWait(c10::ArrayRef<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::chrono::duration<long, std::ratio<1l, 1000l> >) + 0x1fc (0xfffe5c8b16dc in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #3: c10d::TCPStore::doGet(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) + 0x28 (0xfffe5c8b1d68 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #4: c10d::TCPStore::get(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) + 0xe8 (0xfffe5c8b1ed8 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #5: c10d::PrefixStore::get(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) + 0x324 (0xfffe5c8508b4 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #6: c10d_npu::ProcessGroupHCCL::broadcastMasterID(HcclRootInfoDef*, bool, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, int) + 0x250 (0xfffe49985000 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)\nframe #7: c10d_npu::ProcessGroupHCCL::createHCCLCommOrigin(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::vector<c10::Device, std::allocator<c10::Device> > const&, c10d_npu::HcclCommType, HcclCommConfigDef*, std::vector<std::shared_ptr<c10d_npu::HCCLComm>, std::allocator<std::shared_ptr<c10d_npu::HCCLComm> > >&, std::vector<c10_npu::NPUStream, std::allocator<c10_npu::NPUStream> >&, int) + 0xac (0xfffe499855ec in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)\nframe #8: c10d_npu::ProcessGroupHCCL::createHCCLComm(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::vector<c10::Device, std::allocator<c10::Device> > const&, c10d_npu::HcclCommType, HcclCommConfigDef*, int) + 0xbc4 (0xfffe49987fe8 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)\nframe #9: <unknown function> + 0x3939c64 (0xfffe499c9c64 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)\nframe #10: c10d_npu::ProcessGroupHCCL::_allgather_base(at::Tensor&, at::Tensor&, c10d::AllgatherOptions const&) + 0x1bc (0xfffe499cb4ac in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)\nframe #11: <unknown function> + 0x6576fe0 (0xfffe5c846fe0 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #12: <unknown function> + 0x657b9e4 (0xfffe5c84b9e4 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #13: <unknown function> + 0xa5e0f4 (0xfffe46aee0f4 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)\nframe #14: <unknown function> + 0x659b350 (0xfffe5c86b350 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #15: <unknown function> + 0x11a0618 (0xfffe61b70618 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_python.so)\nframe #16: <unknown function> + 0x5c7064 (0xfffe60f97064 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_python.so)\n<omitting python frames>\nframe #28: <unknown function> + 0x27400 (0xfffe62e27400 in /lib/aarch64-linux-gnu/libc.so.6)\nframe #29: __libc_start_main + 0x98 (0xfffe62e274d8 in /lib/aarch64-linux-gnu/libc.so.6)\nframe #30: _start + 0x30 (0xaaadd05a08b0 in /usr/local/python3.11.15/bin/python)\n. This may indicate a possible application crash on rank 0 or a network set up issue.\n[ERROR] 2026-11-06-03:32:51 (PID:86, Device:1, RankID:1) ERR02005 DIST internal error", 'p2p_ring': "RuntimeError: [1] is setting up HCCL communicator and retrieving hcclUniqueId from [0] via c10d key-value store by key '3', but store->get('3') got error: Broken pipe\nException raised from sendBytes at /pytorch/torch/csrc/distributed/c10d/Utils.hpp:653 (most recent call first):\nframe #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0xc8 (0xfffe56605978 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libc10.so)\nframe #1: <unknown function> + 0x65de17c (0xfffe5c8ae17c in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #2: <unknown function> + 0x65e01b4 (0xfffe5c8b01b4 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #3: <unknown function> + 0x65e0318 (0xfffe5c8b0318 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #4: c10d::TCPStore::doWait(c10::ArrayRef<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::chrono::duration<long, std::ratio<1l, 1000l> >) + 0xa8 (0xfffe5c8b1588 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #5: c10d::TCPStore::doGet(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) + 0x28 (0xfffe5c8b1d68 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #6: c10d::TCPStore::get(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) + 0xe8 (0xfffe5c8b1ed8 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #7: c10d::PrefixStore::get(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) + 0x324 (0xfffe5c8508b4 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #8: c10d_npu::ProcessGroupHCCL::broadcastMasterID(HcclRootInfoDef*, bool, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, int) + 0x250 (0xfffe49985000 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)\nframe #9: c10d_npu::ProcessGroupHCCL::createHCCLCommOrigin(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::vector<c10::Device, std::allocator<c10::Device> > const&, c10d_npu::HcclCommType, HcclCommConfigDef*, std::vector<std::shared_ptr<c10d_npu::HCCLComm>, std::allocator<std::shared_ptr<c10d_npu::HCCLComm> > >&, std::vector<c10_npu::NPUStream, std::allocator<c10_npu::NPUStream> >&, int) + 0xac (0xfffe499855ec in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)\nframe #10: c10d_npu::ProcessGroupHCCL::createHCCLComm(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::vector<c10::Device, std::allocator<c10::Device> > const&, c10d_npu::HcclCommType, HcclCommConfigDef*, int) + 0xbc4 (0xfffe49987fe8 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)\nframe #11: <unknown function> + 0x39356a8 (0xfffe499c56a8 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)\nframe #12: c10d_npu::ProcessGroupHCCL::send(std::vector<at::Tensor, std::allocator<at::Tensor> >&, int, int) + 0x74 (0xfffe499c6eb8 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)\nframe #13: <unknown function> + 0x65798b8 (0xfffe5c8498b8 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #14: <unknown function> + 0x657b760 (0xfffe5c84b760 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #15: <unknown function> + 0xa5e0f4 (0xfffe46aee0f4 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)\nframe #16: <unknown function> + 0x658ecc8 (0xfffe5c85ecc8 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #17: <unknown function> + 0x6593f28 (0xfffe5c863f28 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #18: <unknown function> + 0x11a658c (0xfffe61b7658c in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_python.so)\nframe #19: <unknown function> + 0x5c7064 (0xfffe60f97064 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_python.so)\n<omitting python frames>\nframe #32: <unknown function> + 0x27400 (0xfffe62e27400 in /lib/aarch64-linux-gnu/libc.so.6)\nframe #33: __libc_start_main + 0x98 (0xfffe62e274d8 in /lib/aarch64-linux-gnu/libc.so.6)\nframe #34: _start + 0x30 (0xaaadd05a08b0 in /usr/local/python3.11.15/bin/python)\n. This may indicate a possible application crash on rank 0 or a network set up issue.\n[ERROR] 2026-11-06-03:32:51 (PID:86, Device:1, RankID:1) ERR02005 DIST internal error", 'payload_allgather': "RuntimeError: [1] is setting up HCCL communicator and retrieving hcclUniqueId from [0] via c10d key-value store by key '1', but store->get('1') got error: Failed to recv, got 0 bytes. Connection was likely closed. Did the remote server shutdown or crash?\nException raised from recvBytes at /pytorch/torch/csrc/distributed/c10d/Utils.hpp:682 (most recent call first):\nframe #0: c10::Error::Error(c10::SourceLocation, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >) + 0xc8 (0xfffe56605978 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libc10.so)\nframe #1: <unknown function> + 0x65dee84 (0xfffe5c8aee84 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #2: c10d::TCPStore::doWait(c10::ArrayRef<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > >, std::chrono::duration<long, std::ratio<1l, 1000l> >) + 0x1fc (0xfffe5c8b16dc in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #3: c10d::TCPStore::doGet(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) + 0x28 (0xfffe5c8b1d68 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #4: c10d::TCPStore::get(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) + 0xe8 (0xfffe5c8b1ed8 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #5: c10d::PrefixStore::get(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&) + 0x324 (0xfffe5c8508b4 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #6: c10d_npu::ProcessGroupHCCL::broadcastMasterID(HcclRootInfoDef*, bool, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, int) + 0x250 (0xfffe49985000 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)\nframe #7: c10d_npu::ProcessGroupHCCL::createHCCLCommOrigin(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::vector<c10::Device, std::allocator<c10::Device> > const&, c10d_npu::HcclCommType, HcclCommConfigDef*, std::vector<std::shared_ptr<c10d_npu::HCCLComm>, std::allocator<std::shared_ptr<c10d_npu::HCCLComm> > >&, std::vector<c10_npu::NPUStream, std::allocator<c10_npu::NPUStream> >&, int) + 0xac (0xfffe499855ec in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)\nframe #8: c10d_npu::ProcessGroupHCCL::createHCCLComm(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, std::vector<c10::Device, std::allocator<c10::Device> > const&, c10d_npu::HcclCommType, HcclCommConfigDef*, int) + 0xbc4 (0xfffe49987fe8 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)\nframe #9: <unknown function> + 0x3939c64 (0xfffe499c9c64 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)\nframe #10: c10d_npu::ProcessGroupHCCL::_allgather_base(at::Tensor&, at::Tensor&, c10d::AllgatherOptions const&) + 0x1bc (0xfffe499cb4ac in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)\nframe #11: <unknown function> + 0x6576fe0 (0xfffe5c846fe0 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #12: <unknown function> + 0x657b9e4 (0xfffe5c84b9e4 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #13: <unknown function> + 0xa5e0f4 (0xfffe46aee0f4 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib/libtorch_npu.so)\nframe #14: <unknown function> + 0x659b350 (0xfffe5c86b350 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_cpu.so)\nframe #15: <unknown function> + 0x11a0618 (0xfffe61b70618 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_python.so)\nframe #16: <unknown function> + 0x5c7064 (0xfffe60f97064 in /usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib/libtorch_python.so)\n<omitting python frames>\nframe #28: <unknown function> + 0x27400 (0xfffe62e27400 in /lib/aarch64-linux-gnu/libc.so.6)\nframe #29: __libc_start_main + 0x98 (0xfffe62e274d8 in /lib/aarch64-linux-gnu/libc.so.6)\nframe #30: _start + 0x30 (0xaaadd05a08b0 in /usr/local/python3.11.15/bin/python)\n. This may indicate a possible application crash on rank 0 or a network set up issue.\n[ERROR] 2026-11-06-03:32:51 (PID:86, Device:1, RankID:1) ERR02005 DIST internal error"}
+[launcher] done
+variant algo-ring-16 finished rc=0 -> /root/zhang/pspkv-cp-comm-20261106/micro/results/algo-ring-16
+############ algo-ring-16 done rc=0 2026-11-06T03:32:57+00:00
+############ dep-16 start 2026-11-06T03:32:57+00:00
+=== container CANN version ===
+Version=9.0.0
+version_dir=cann
+required_package_runtime_version="9.0"
+/usr/local/Ascend/cann-9.0.0
+=== driver version ===
+Version=25.3.rc1
+ascendhal_version=7.35.23
+aicpu_version=1.0
+tdt_version=1.0
+log_version=1.0
+prof_version=2.0
+dvppkernels_version=1.1
+tsfw_version=1.0
+UserName=HwHiAiUser
+UserGroup=HwHiAiUser
+Firmware_Install_Type=full
+Firmware_Install_Path_Param=/usr/local/Ascend
+Driver_Install_Type=full
+Driver_Install_Path_Param=/usr/local/Ascend
+Driver_Install_For_All=yes
+Driver_Install_Mode=normal
+=== HCCL/ASCEND/PYTORCH env ===
+ASCEND_AICPU_PATH=/usr/local/Ascend/cann-9.0.0
+ASCEND_DOCKER_RUNTIME=True
+ASCEND_HOME_PATH=/usr/local/Ascend/cann-9.0.0
+ASCEND_OPP_PATH=/usr/local/Ascend/cann-9.0.0/opp
+ASCEND_TOOLKIT_HOME=/usr/local/Ascend/cann-9.0.0
+ASCEND_TOOLKIT_LATEST_HOME=/usr/local/Ascend/ascend-toolkit/latest
+ASCEND_VISIBLE_DEVICES=1,6
+HCCL_CONNECT_TIMEOUT=120
+HCCL_EXEC_TIMEOUT=300
+[launcher] start rank 0 (port 54747)
+[launcher] start rank 1 (port 54747)
+[rank 1] pipeline dependency test ready (world=2)
+[rank 0] pipeline dependency test ready (world=2)
+[rank 1] isolated gather median=0.1480 ms
+[rank 0] isolated gather median=0.1484 ms
+[rank 0] matmul median=0.5000 ms
+[rank 1] matmul median=0.5024 ms
+[rank 1] dependent gather median=0.0220 ms (host enqueue 0.0514 + call 0.0928 ms)
+[rank 0] dependent gather median=0.0404 ms (host enqueue 0.0534 + call 0.0952 ms)
+[rank 1] chain prealloc: gather/call median=0.0222 ms, gather sum/step=0.9234 ms, step total median=17.2587 ms
+[rank 0] chain prealloc: gather/call median=0.0278 ms, gather sum/step=1.2636 ms, step total median=17.2583 ms
+[rank 1] chain fresh-out: gather/call median=0.0222 ms, step total median=17.3382 ms, host alloc/call median=0.0199 ms[rank 0] chain fresh-out: gather/call median=0.0271 ms, step total median=17.3355 ms, host alloc/call median=0.0196 ms
+
+[rank 0] wrote /results/rank-0.json
+[rank 1] wrote /results/rank-1.json
+[launcher] wrote /results/summary.json
+[launcher] torch=2.10.0+cpu torch_npu=2.10.0 device=Ascend910B3 variant=dep-16 correctness=False
+[launcher] done
+variant dep-16 finished rc=0 -> /root/zhang/pspkv-cp-comm-20261106/micro/results/dep-16
+############ dep-16 done rc=0 2026-11-06T03:33:22+00:00
+driver16 done 2026-11-06T03:33:22+00:00

@@ -24,7 +24,16 @@ trap 'exit 143' TERM
 launch() {
   local name="$1" port="$2" precision="$3"
   local vars=() mounts=() attention=() import_path=/vllm-workspace/vllm-ascend
-  local graph='{"mode":3,"cudagraph_mode":"FULL_DECODE_ONLY","cudagraph_capture_sizes":[1]}'
+  if [[ -n "${QUALITY_CONTROL_DIR:-}" ]]; then
+    mkdir -p "$QUALITY_CONTROL_DIR"
+    rm -f "$QUALITY_CONTROL_DIR/disable" "$QUALITY_CONTROL_DIR/plan.json"
+    vars+=(-e PSPKV_QUALITY_CONTROL_DIR=/quality-control)
+    vars+=(-e "PSPKV_CACHE_QUALITY_AUDIT=${CACHE_QUALITY_AUDIT:-0}")
+    vars+=(-e "PSPKV_QUANT_AUDIT=${QUANT_AUDIT:-0}")
+    mounts+=(-v "$QUALITY_CONTROL_DIR:/quality-control")
+  fi
+  local shapes="${GRAPH_CAPTURE_SIZES:-[1]}"
+  local graph="{\"mode\":3,\"cudagraph_mode\":\"FULL_DECODE_ONLY\",\"cudagraph_capture_sizes\":$shapes}"
   if [[ "$precision" != native ]]; then
     import_path=/strategy:/workspace/pspkv-src:/vllm-workspace/vllm-ascend
     local bytes=1
@@ -39,10 +48,17 @@ launch() {
     esac
     local adaptive=0 selected_precision="$precision"
     if [[ "$precision" == adaptive ]]; then adaptive=1; selected_precision=e4m3; fi
-    vars=(
+    vars+=(
       -e PSPKV_NVIDIA_STRATEGIES=1 -e "PSPKV_FORMAT=$generation"
       -e "PSPKV_PRECISION=$selected_precision" -e "PSPKV_AVG_BYTES=$bytes"
       -e "PSPKV_ADAPTIVE_PRECISION=$adaptive"
+      -e "PSPKV_FP4_CODEC=${FP4_CODEC:-legacy}"
+      -e "PSPKV_KEY_CENTER=${KEY_CENTER:-0}"
+      -e "PSPKV_SCALE_MODE=${SCALE_MODE:-block}"
+      -e "PSPKV_FP4_RESIDUAL_TOKENS=${FP4_RESIDUAL_TOKENS:-0}"
+      -e "PSPKV_ASCEND_BATCH=${BATCH_MODE:-0}"
+      -e "PSPKV_FP8_SCALE_MODE=${FP8_SCALE_MODE:-legacy}"
+      -e "PSPKV_FP8_SCALE_POWER2=${FP8_SCALE_POWER2:-1}"
       -e "PSPKV_COMPARE_FORMAT=$STRATEGY_FORMAT" -e "PSPKV_COMPARE_PRECISION=$precision"
       -e PSPKV_COMPARE_OPTIMIZED=1 -e PSPKV_ASCEND_PIPELINE_LEVEL=3
       -e PSPKV_ASCEND_SHARE_METADATA=1 -e PSPKV_ASCEND_FULL_GRAPH=1
@@ -52,7 +68,7 @@ launch() {
       -e PSPKV_ASCEND_NATIVE_LIB=/strategy-native/libpspkv_strategy.so
     )
     attention=(--attention-backend PSP_KV --kv-cache-dtype fp8)
-    mounts=(
+    mounts+=(
       -v "${NATIVE_LIBRARY_PATH:-$STRATEGY_DIR/../${NATIVE_LIBRARY:-libpspkv_strategy.so}}:/strategy-native/libpspkv_strategy.so:ro"
       -v "$STRATEGY_OVERLAY/vllm_ascend/platform.py:/vllm-workspace/vllm-ascend/vllm_ascend/platform.py:ro"
       -v "$STRATEGY_OVERLAY/vllm_ascend/worker/model_runner_v1.py:/vllm-workspace/vllm-ascend/vllm_ascend/worker/model_runner_v1.py:ro"
@@ -67,8 +83,18 @@ launch() {
       vars+=(-e PSPKV_ASCEND_CUBE_LIB=/strategy-native/libpspkv_cube.so)
       mounts+=(-v "$CUBE_LIBRARY_PATH:/strategy-native/libpspkv_cube.so:ro")
     fi
+    if [[ -f "$STRATEGY_DIR/finite.py" ]]; then
+      mounts+=(-v "$STRATEGY_DIR/finite.py:/workspace/pspkv-src/vllm/v1/attention/backends/psp_kv_ascend_finite.py:ro")
+    fi
+    if [[ -f "$STRATEGY_DIR/batch.py" ]]; then
+      mounts+=(-v "$STRATEGY_DIR/batch.py:/workspace/pspkv-src/vllm/v1/attention/backends/psp_kv_ascend_batch.py:ro")
+    fi
+    if [[ -n "${COMPILED_ROPE_PATCH_FILE:-}" ]]; then
+      vars+=(-e PSPKV_ASCEND_COMPILED_ROPE=1)
+      mounts+=(-v "$COMPILED_ROPE_PATCH_FILE:/vllm-workspace/vllm-ascend/vllm_ascend/ops/register_custom_ops.py:ro")
+    fi
     if [[ "${CANDIDATE_COMPILE_MODE:-0}" == 0 ]]; then
-      graph='{"mode":0,"cudagraph_mode":"FULL_DECODE_ONLY","cudagraph_capture_sizes":[1]}'
+      graph="{\"mode\":0,\"cudagraph_mode\":\"FULL_DECODE_ONLY\",\"cudagraph_capture_sizes\":$shapes}"
     fi
   fi
   docker run -d --name "$name" --platform linux/arm64 --shm-size=1g \
@@ -84,10 +110,10 @@ launch() {
     --entrypoint bash "$STRATEGY_IMAGE" -lc \
     'source /usr/local/Ascend/ascend-toolkit/set_env.sh; exec /workspace/pspkv-native-build/.venv/bin/python /strategy/serve_initialized_npu.py "$@"' \
     bash serve Qwen/Qwen2.5-7B --host 0.0.0.0 --port 8000 --seed 123 \
-    --tensor-parallel-size 1 --block-size 128 --max-num-seqs 1 \
+    --tensor-parallel-size 1 --block-size 128 --max-num-seqs "${MAX_NUM_SEQS:-1}" \
     --max-model-len "${MAX_MODEL_LEN:-8320}" --max-num-batched-tokens "${MAX_MODEL_LEN:-8320}" \
-    --gpu-memory-utilization 0.35 --no-enable-prefix-caching --no-enable-chunked-prefill \
-    --additional-config '{"pa_shape_list":[1]}' \
+    --gpu-memory-utilization "${GPU_MEMORY_UTILIZATION:-0.35}" --no-enable-prefix-caching --no-enable-chunked-prefill \
+    --additional-config "{\"pa_shape_list\":$shapes}" \
     --compilation-config "$graph" "${attention[@]}"
 }
 
@@ -103,6 +129,39 @@ wait_ready() {
 
 run_client() {
   local mode="$1" output="$2"
+  if [[ -n "${QUALITY_CONTROL_DIR:-}" ]]; then
+    local port="$STRATEGY_BASE_PORT"
+    [[ "$mode" == bf16 ]] || port="$STRATEGY_TEST_PORT"
+    docker run --rm --network host --platform linux/arm64 \
+      -v "$STRATEGY_BUILD:/workspace/pspkv-native-build:ro" \
+      -v "$STRATEGY_DIR:/strategy" -v "$QUALITY_CONTROL_DIR:/quality-control" \
+      --entrypoint /workspace/pspkv-native-build/.venv/bin/python "$STRATEGY_IMAGE" \
+      /strategy/evaluate_cache_quality.py --port "$port" --control /quality-control \
+      --text "/strategy/${QUALITY_TEXT_FILE:-alice.txt}" --windows "${QUALITY_WINDOWS:-3}" \
+      --source-url "${QUALITY_SOURCE_URL:-https://www.gutenberg.org/ebooks/11.txt.utf-8}" \
+      --lengths "${QUALITY_LENGTHS:-135,1024,8192}" \
+      --short-decode-tokens "${QUALITY_SHORT_DECODE_TOKENS:-128}" \
+      --decode-tokens "${QUALITY_DECODE_TOKENS:-128}" \
+      --distribution-mode "${QUALITY_DISTRIBUTION_MODE:-none}" \
+      --reference-label "${QUALITY_REFERENCE_LABEL:-native-bf16-mode3}" \
+      --output "/strategy/results/$STRATEGY_FORMAT/$output-quality.json" \
+      > "$STRATEGY_DIR/results/$STRATEGY_FORMAT/$output-quality-client.log" 2>&1
+  fi
+  if [[ "${CLIENT_MODE:-compare}" == quality ]]; then return; fi
+  if [[ "${CLIENT_MODE:-compare}" == load ]]; then
+    local port="$STRATEGY_BASE_PORT"
+    [[ "$mode" == bf16 ]] || port="$STRATEGY_TEST_PORT"
+    docker run --rm --network host --platform linux/arm64 \
+      -v "$STRATEGY_BUILD:/workspace/pspkv-native-build:ro" -v "$STRATEGY_DIR:/strategy" \
+      --entrypoint /workspace/pspkv-native-build/.venv/bin/python "$STRATEGY_IMAGE" \
+      /strategy/benchmark_load_client.py --port "$port" \
+      --text "/strategy/${QUALITY_TEXT_FILE:-wikitext600.txt}" \
+      --cases "${LOAD_CASES:?Specify prompt lengths and concurrency}" \
+      --rounds "${LOAD_ROUNDS:-1}" --output-tokens "${LOAD_OUTPUT_TOKENS:-64}" \
+      --output "/strategy/results/$STRATEGY_FORMAT/$output.json" \
+      > "$STRATEGY_DIR/results/$STRATEGY_FORMAT/$output-client.log" 2>&1
+    return
+  fi
   docker run --rm --network host --platform linux/arm64 \
     -v "$STRATEGY_BUILD:/workspace/pspkv-native-build:ro" -v "$STRATEGY_DIR:/strategy" \
     --entrypoint /workspace/pspkv-native-build/.venv/bin/python "$STRATEGY_IMAGE" \

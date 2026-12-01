@@ -1,0 +1,15 @@
+usage: bench_pspkv_mixed_cube_vllm.py [-h] [--model MODEL] [--library LIBRARY]
+                                      --engine
+                                      {native,vector,cube_fp16,cube_int8,cube_int8_pv,cube_int8_pair,cube_int8_pair_pv}
+                                      [--kv-policy {fp16,int8,adaptive}]
+                                      [--kv-nmse KV_NMSE] [--q-nmse Q_NMSE]
+                                      [--p-nmse P_NMSE] [--graph]
+                                      [--cube-optimization {none,certificate,controls,pipeline,cast,all}]
+                                      [--input INPUT]
+                                      [--output-tokens OUTPUT_TOKENS]
+                                      [--batch BATCH] [--splits SPLITS]
+                                      [--rounds ROUNDS] [--kv-bytes KV_BYTES]
+                                      [--allow-queued]
+                                      [--prompt-kind {repeat,arithmetic,retrieval}]
+                                      --output OUTPUT [--variant VARIANT]
+bench_pspkv_mixed_cube_vllm.py: error: FP16 controls require --kv-policy fp16

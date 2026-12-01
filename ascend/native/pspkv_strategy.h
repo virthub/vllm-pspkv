@@ -1,15 +1,27 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: Copyright contributors to the vLLM project
 #pragma once
+#include "pspkv_center.h"
 
 // Opt-in develop-compatible codecs. The legacy reference remains unchanged.
-__aicore__ inline uint8_t StrategyEncode(float value, uint32_t code) {
+__aicore__ inline uint8_t StrategyEncode(float value, uint32_t code,
+                                         bool finite_fp4 = false) {
   union {
     float f;
     uint32_t u;
   } bits;
   bits.f = value;
   if (code == 3) {
+    if (finite_fp4) {
+      if ((bits.u & 0x7fffffffU) > 0x7f800000U) return 0;
+      const float magnitude = value < 0 ? -value : value;
+      const float midpoints[7] = {.25f, .75f, 1.25f, 1.75f, 2.5f, 3.5f, 5.f};
+      uint8_t result = 0;
+      for (uint32_t i = 0; i < 7; ++i)
+        if (magnitude > midpoints[i] || (magnitude == midpoints[i] && (i & 1)))
+          result = i + 1;
+      return result | ((bits.u >> 28) & 8);
+    }
     const uint8_t old = EncodeE2M1(bits.u);
     return (old & 7) == 6 ? static_cast<uint8_t>((old & 8) | 5) : old;
   }
@@ -44,7 +56,8 @@ __global__ __vector__ void PspkvStrategyScatter(
     GM_ADDR key, GM_ADDR value, GM_ADDR key_cache, GM_ADDR value_cache,
     GM_ADDR slots, GM_ADDR offsets, GM_ADDR scales, uint32_t tokens,
     uint32_t heads, uint32_t dim, uint32_t block_size, uint32_t code,
-    uint32_t kt, uint32_t kh, uint32_t vt, uint32_t vh, GM_ADDR formats) {
+    uint32_t kt, uint32_t kh, uint32_t vt, uint32_t vh, GM_ADDR formats,
+    bool finite_fp4, GM_ADDR centers, bool channel_scaled) {
   AscendC::GlobalTensor<bfloat16_t> k, v;
   AscendC::GlobalTensor<uint8_t> ko, vo;
   AscendC::GlobalTensor<int64_t> slot;
@@ -61,10 +74,13 @@ __global__ __vector__ void PspkvStrategyScatter(
   offset.SetGlobalBuffer(reinterpret_cast<__gm__ int32_t*>(offsets));
   scale.SetGlobalBuffer(reinterpret_cast<__gm__ float*>(scales));
   AscendC::TPipe pipe;
-  AscendC::TBuf<AscendC::TPosition::VECCALC> rawBuf, floatBuf, encodedBuf;
+  AscendC::TBuf<AscendC::TPosition::VECCALC> rawBuf, floatBuf, encodedBuf,
+      centerBuf;
   pipe.InitBuffer(rawBuf, dim * 2);
   pipe.InitBuffer(floatBuf, dim * 4);
   pipe.InitBuffer(encodedBuf, dim * 2);
+  pipe.InitBuffer(centerBuf, dim * 4);
+  auto center = centerBuf.Get<float>();
   auto raw = rawBuf.Get<bfloat16_t>();
   auto real = floatBuf.Get<float>();
   auto encoded = encodedBuf.Get<uint8_t>();
@@ -94,13 +110,23 @@ __global__ __vector__ void PspkvStrategyScatter(
     } else {
       AscendC::Cast(real, raw, AscendC::RoundMode::CAST_NONE, dim);
       pipe_barrier(PIPE_V);
-      AscendC::Muls(real, real, 1.0f / scale.GetValue(block * heads + head),
-                    dim);
+      if (centers != nullptr && stream == 0) {
+        PspkvLoadCenter(center, centers, head);
+        PspkvSubtractCenter(real, center, 1);
+      }
+      if (channel_scaled) {
+        PspkvLoadCenter(center, scales, head * 2 + stream);
+        PspkvDivideRows(real, center, 1);
+      } else {
+        AscendC::Muls(real, real, 1.0f / scale.GetValue(block * heads + head),
+                      dim);
+      }
       pipe_barrier(PIPE_ALL);
       for (uint32_t d = 0; d < dim; d += row_code == 3 ? 2 : 1) {
-        uint8_t result = StrategyEncode(real.GetValue(d), row_code);
+        uint8_t result = StrategyEncode(real.GetValue(d), row_code, finite_fp4);
         if (row_code == 3)
-          result |= StrategyEncode(real.GetValue(d + 1), row_code) << 4;
+          result |= StrategyEncode(real.GetValue(d + 1), row_code, finite_fp4)
+                    << 4;
         encoded.SetValue(row_code == 3 ? d / 2 : d, result);
       }
       pipe_barrier(PIPE_ALL);
@@ -115,7 +141,7 @@ __global__ __vector__ void PspkvStrategyScatter(
 __global__ __vector__ void PspkvStrategyScales(
     GM_ADDR key, GM_ADDR value, GM_ADDR slots, GM_ADDR scales, uint32_t tokens,
     uint32_t heads, uint32_t dim, uint32_t block_size, uint32_t code,
-    uint32_t kt, uint32_t kh, uint32_t vt, uint32_t vh) {
+    uint32_t kt, uint32_t kh, uint32_t vt, uint32_t vh, GM_ADDR centers) {
   AscendC::GlobalTensor<bfloat16_t> k, v;
   AscendC::GlobalTensor<int64_t> slot;
   AscendC::GlobalTensor<float> scale;
@@ -125,11 +151,13 @@ __global__ __vector__ void PspkvStrategyScales(
   scale.SetGlobalBuffer(reinterpret_cast<__gm__ float*>(scales));
   AscendC::TPipe pipe;
   AscendC::TBuf<AscendC::TPosition::VECCALC> rawBuf, floatBuf, reduceBuf,
-      workBuf;
+      workBuf, centerBuf;
   pipe.InitBuffer(rawBuf, block_size * dim * 2);
   pipe.InitBuffer(floatBuf, block_size * dim * 4);
   pipe.InitBuffer(reduceBuf, 64);
   pipe.InitBuffer(workBuf, 2048);
+  pipe.InitBuffer(centerBuf, dim * 4);
+  auto center = centerBuf.Get<float>();
   auto raw = rawBuf.Get<bfloat16_t>();
   auto real = floatBuf.Get<float>();
   auto reduced = reduceBuf.Get<float>();
@@ -155,6 +183,10 @@ __global__ __vector__ void PspkvStrategyScales(
       pipe_barrier(PIPE_ALL);
       AscendC::Cast(real, raw, AscendC::RoundMode::CAST_NONE, valid * dim);
       pipe_barrier(PIPE_V);
+      if (centers != nullptr && stream == 0) {
+        PspkvLoadCenter(center, centers, head);
+        PspkvSubtractCenter(real, center, valid);
+      }
       AscendC::Abs(real, real, valid * dim);
       pipe_barrier(PIPE_V);
       AscendC::ReduceMax(reduced, real, work, valid * dim, false);

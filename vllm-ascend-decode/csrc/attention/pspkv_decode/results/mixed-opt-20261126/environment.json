@@ -1,0 +1,58 @@
+{
+  "platform": "Linux-4.19.90-52.22.v2207.ky10.aarch64-aarch64-with-glibc2.35",
+  "python": "3.11.15 (main, May 13 2026, 07:56:17) [GCC 11.4.0]",
+  "executable": "/workspace/pspkv-native-build/.venv/bin/python",
+  "cann_home": "/usr/local/Ascend/cann-9.0.0",
+  "packages": {
+    "torch": "2.10.0+cpu",
+    "torch-npu": "2.10.0",
+    "vllm": "0.20.2+empty",
+    "vllm-ascend": "0.20.2rc1"
+  },
+  "source_sha256": {
+    "csrc/attention/pspkv_decode/mixed_cube.asc": "8025135f171be0950a1c00583fc869e956d2223c8793cd93de1a86b4da82241d",
+    "csrc/attention/pspkv_decode/mixed_cube_worker.h": "748b4ddd779f2693604c31e496d4b3983afcf83e448838df044fa6bb52e23c5a",
+    "csrc/attention/pspkv_decode/mixed_cube_vector.h": "1c3d074e9f47eab53ac82bebde3a331279e54f15c131ae175ed3b378cc938b43",
+    "csrc/attention/pspkv_decode/mixed_kv.asc": "a65cc4ac6508364b811447ba3ff2a4cbaf342cb7a20c2b5598a2282d7d76ed23",
+    "csrc/attention/pspkv_decode/build.py": "d975a9c9040aedd96fe4de6ba162ae9de57c35c7c84c832577ccd980e1032984",
+    "vllm_ascend/ops/pspkv_mixed.py": "021b834ced5250fa6508ea43d3f4c71dd4c66a68a2d1be58809565fa1c5d1c3c",
+    "vllm_ascend/attention/pspkv_mixed.py": "92a4a3de106c9fd16743239c140c0668b76bbd7e697ba1d8e80226ec8732bd4a",
+    "benchmarks/bench_pspkv_mixed_cube.py": "a6fc53fe73ea98a324bcac6abf632b23f07da2c4565a5a4fd523e538e48bb6c4",
+    "benchmarks/bench_pspkv_mixed_cube_vllm.py": "53b5a262a3ff95c98f180e6873bf00a161d7e350536db1ea157eca96c47bbab6",
+    "benchmarks/verify_pspkv_mixed_cube.py": "0f70a57318f59c136099a4edf312b378dacb0ed068cf2bd55ddc1b72ebd469dc",
+    "benchmarks/run_pspkv_mixed_cube.sh": "cdd6a34f8fd2a2c70eb0d10435a8dffb88640e0c080c1cff76d3f35b5cdffb7d",
+    "benchmarks/run_pspkv_mixed_opt.sh": "6186c4b632ae722656eebc72e420e1d38136e6dba3ffe5184b9bd7b37ff0a06a",
+    "benchmarks/summarize_pspkv_mixed_opt.py": "073dd47c1b753c479321f7feb7f2512f563f4a1c06e82881f0c9b91c4ec41b8a"
+  },
+  "library_sha256": {
+    "libpspkv-mixed-cube-previous.so": "d6ab1b9d223e9509131cedab309218d7a56de456e3f649bd65f2dcee6de0a71e",
+    "libpspkv-mixed-opt-r1.so": "b5121af684e71733c59bbb5a6e8cb7e553abc1ed62dcdf210c3b511633ef96ed",
+    "libpspkv-mixed-cube.so": "b75004126acc99198e4a18eab3aa208a2d0fc3ae9d15beb897e13c62f0308ec1",
+    "libpspkv-mixed-opt-r2.so": "85c35ba60df6ef9be2021ae589aff164e5bf52938416eab32576d4828182cf49",
+    "libpspkv-mixed-opt-r3.so": "b75004126acc99198e4a18eab3aa208a2d0fc3ae9d15beb897e13c62f0308ec1"
+  },
+  "measured_source_sha256": {
+    "csrc/attention/pspkv_decode/mixed_cube.asc": "8025135f171be0950a1c00583fc869e956d2223c8793cd93de1a86b4da82241d",
+    "csrc/attention/pspkv_decode/mixed_cube_worker.h": "748b4ddd779f2693604c31e496d4b3983afcf83e448838df044fa6bb52e23c5a",
+    "csrc/attention/pspkv_decode/mixed_cube_vector.h": "1c3d074e9f47eab53ac82bebde3a331279e54f15c131ae175ed3b378cc938b43",
+    "csrc/attention/pspkv_decode/mixed_kv.asc": "a65cc4ac6508364b811447ba3ff2a4cbaf342cb7a20c2b5598a2282d7d76ed23",
+    "csrc/attention/pspkv_decode/build.py": "d975a9c9040aedd96fe4de6ba162ae9de57c35c7c84c832577ccd980e1032984",
+    "vllm_ascend/ops/pspkv_mixed.py": "021b834ced5250fa6508ea43d3f4c71dd4c66a68a2d1be58809565fa1c5d1c3c",
+    "vllm_ascend/attention/pspkv_mixed.py": "bfbc45752f66b0861d4eda398eac85629cba335861f53e5729d6c14b1b237eeb",
+    "benchmarks/bench_pspkv_mixed_cube.py": "a6fc53fe73ea98a324bcac6abf632b23f07da2c4565a5a4fd523e538e48bb6c4",
+    "benchmarks/bench_pspkv_mixed_cube_vllm.py": "53b5a262a3ff95c98f180e6873bf00a161d7e350536db1ea157eca96c47bbab6",
+    "benchmarks/verify_pspkv_mixed_cube.py": "0f70a57318f59c136099a4edf312b378dacb0ed068cf2bd55ddc1b72ebd469dc",
+    "benchmarks/run_pspkv_mixed_cube.sh": "cdd6a34f8fd2a2c70eb0d10435a8dffb88640e0c080c1cff76d3f35b5cdffb7d",
+    "benchmarks/run_pspkv_mixed_opt.sh": "6186c4b632ae722656eebc72e420e1d38136e6dba3ffe5184b9bd7b37ff0a06a",
+    "benchmarks/summarize_pspkv_mixed_opt.py": "073dd47c1b753c479321f7feb7f2512f563f4a1c06e82881f0c9b91c4ec41b8a"
+  },
+  "post_measurement_changes": {
+    "vllm_ascend/attention/pspkv_mixed.py": "Input-combination validation only: reject implicit single-to-paired engine conversion. All measured configurations unchanged; new CPU test passes. C++/device code unchanged."
+  },
+  "cpu_test_sha256": {
+    "tests/ut/ops/test_pspkv_mixed.py": "fbdbebc7b2c60209c2a46b30bd1f4593e4dc3eed9cc5e2c9ab4cb50f565725e0",
+    "tests/ut/ops/test_pspkv_mixed_cube_graph.py": "7e36af31214d4953823a387809a5e8196d701d673b10103e1b5e8a39811a8dc7",
+    "tests/ut/ops/test_pspkv_decode_graph.py": "d02a5a04cd24563486838b261d389c33eb2c194e8c64135129408f70096555b2",
+    "tests/ut/_tools/test_pspkv_mixed_opt_summary.py": "292f553b1cd4ebb50f426434ddf1f5a047ed5926f015a6d3b6f17f331cbfe11e"
+  }
+}

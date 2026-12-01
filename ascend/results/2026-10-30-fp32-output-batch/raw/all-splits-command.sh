@@ -1,0 +1,5 @@
+set -e
+source /usr/local/Ascend/ascend-toolkit/set_env.sh
+/workspace/pspkv-native-build/.venv/bin/python /run32/check-all-splits.py --library /run32/libfp32cube-v4.so --backend cube --check-splits 5,11,17,31 --output /run32/checks-odd-splits.json
+/workspace/pspkv-native-build/.venv/bin/python /run32/check-all-splits.py --library /run32/libfp32cube-v4.so --backend cube --benchmark --eager-benchmark --benchmark-extra-capacity 512 --benchmark-splits 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32 --benchmark-cases 66048:2,68096:2,70144:2,71168:2,72192:2,74240:2,45568:3,47616:3,48640:3,49664:3,29184:4,30208:4,32256:4,33280:4,16896:8,18944:8,25088:6,8704:16 --output /run32/micro-all-splits-batch.json
+/workspace/pspkv-native-build/.venv/bin/python /run32/check-all-splits.py --library /run32/libfp32cube-v4.so --backend cube --benchmark --eager-benchmark --benchmark-extra-capacity 1024 --benchmark-splits 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32 --benchmark-cases 46080:3,48128:3 --output /run32/micro-all-splits-long-output.json

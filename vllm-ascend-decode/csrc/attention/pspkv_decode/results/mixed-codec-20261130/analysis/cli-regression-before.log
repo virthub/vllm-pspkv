@@ -1,0 +1,35 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________ TestMixedProtocol.test_model_cli_covers_compute_policies ___________
+
+self = <tests.ut.ops.test_pspkv_mixed.TestMixedProtocol testMethod=test_model_cli_covers_compute_policies>
+
+    def test_model_cli_covers_compute_policies(self):
+        root = Path(__file__).resolve().parents[3]
+        tree = ast.parse((root / "benchmarks/bench_pspkv_mixed_cube_vllm.py").read_text())
+        option = next(
+            node
+            for node in ast.walk(tree)
+            if isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Attribute)
+            and node.func.attr == "add_argument"
+            and node.args
+            and isinstance(node.args[0], ast.Constant)
+            and node.args[0].value == "--cube-optimization"
+        )
+        choices = ast.literal_eval(next(kw.value for kw in option.keywords if kw.arg == "choices"))
+>       self.assertEqual(set(choices), set(self.api.CUBE_OPTIMIZATIONS))
+E       AssertionError: Items in the second set but not the first:
+E       'group4_fixed2_unity'
+E       'group4_vscale_batch_unity'
+E       'group4_unity'
+E       'group4_fixed2_vscale_batch_unity'
+E       'group4_vscale_batch'
+E       'group4_fixed2_chunk'
+E       'group4_fixed2_vscale_batch'
+E       'group4_fixed2'
+
+vllm-ascend-decode/tests/ut/ops/test_pspkv_mixed.py:42: AssertionError
+=========================== short test summary info ============================
+FAILED vllm-ascend-decode/tests/ut/ops/test_pspkv_mixed.py::TestMixedProtocol::test_model_cli_covers_compute_policies
+1 failed, 18 deselected in 0.78s

@@ -1,0 +1,151 @@
+{
+  "model": "/root/.cache/modelscope/hub/models/Qwen/Qwen2___5-7B",
+  "input": 512,
+  "decode_steps": 16,
+  "modes": [
+    "baseline",
+    "int8_fused"
+  ],
+  "cases": [
+    {
+      "mode": "baseline",
+      "input_tokens": 512,
+      "output_tokens": 1,
+      "batch": 1,
+      "prefill_seconds": 0.0560699887573719,
+      "ttft_seconds": 0.05642693117260933,
+      "decode_seconds": 0.0002848133444786072,
+      "total_seconds": 0.056711744517087936,
+      "token_ids": [
+        [
+          75923
+        ]
+      ],
+      "first_token_ids": [
+        [
+          75923
+        ]
+      ],
+      "kv_payload_bytes": 36700160,
+      "metadata_bytes": 0,
+      "nll": [],
+      "capacity": 640,
+      "phase": "prefill",
+      "trace_dir": "/results/profile/baseline-prefill",
+      "wall_seconds": 5.799642112106085
+    },
+    {
+      "mode": "baseline",
+      "input_tokens": 512,
+      "output_tokens": 17,
+      "batch": 1,
+      "prefill_seconds": 0.05639491230249405,
+      "ttft_seconds": 0.05664820596575737,
+      "decode_seconds": 0.7063485383987427,
+      "total_seconds": 0.7629967443645,
+      "token_ids": [
+        [
+          75923,
+          1154,
+          892,
+          572,
+          10660,
+          304,
+          220,
+          17,
+          15,
+          15,
+          16,
+          518,
+          279,
+          16194,
+          7154,
+          26221,
+          659
+        ]
+      ],
+      "first_token_ids": [
+        [
+          75923
+        ]
+      ],
+      "kv_payload_bytes": 36700160,
+      "metadata_bytes": 0,
+      "nll": [],
+      "capacity": 640,
+      "phase": "full",
+      "trace_dir": "/results/profile/baseline-full",
+      "wall_seconds": 14.78364971280098
+    },
+    {
+      "mode": "int8_fused",
+      "input_tokens": 512,
+      "output_tokens": 1,
+      "batch": 1,
+      "prefill_seconds": 0.05988721176981926,
+      "ttft_seconds": 0.0601312555372715,
+      "decode_seconds": 0.00026860088109970093,
+      "total_seconds": 0.0603998564183712,
+      "token_ids": [
+        [
+          75923
+        ]
+      ],
+      "first_token_ids": [
+        [
+          75923
+        ]
+      ],
+      "kv_payload_bytes": 18350080,
+      "metadata_bytes": 229376,
+      "nll": [],
+      "capacity": 640,
+      "phase": "prefill",
+      "trace_dir": "/results/profile/int8_fused-prefill",
+      "wall_seconds": 5.795731849968433
+    },
+    {
+      "mode": "int8_fused",
+      "input_tokens": 512,
+      "output_tokens": 17,
+      "batch": 1,
+      "prefill_seconds": 0.05980713292956352,
+      "ttft_seconds": 0.060061194002628326,
+      "decode_seconds": 0.684085987508297,
+      "total_seconds": 0.7441471815109253,
+      "token_ids": [
+        [
+          75923,
+          1154,
+          892,
+          572,
+          10660,
+          304,
+          220,
+          17,
+          15,
+          15,
+          16,
+          518,
+          279,
+          16194,
+          7154,
+          26221,
+          659
+        ]
+      ],
+      "first_token_ids": [
+        [
+          75923
+        ]
+      ],
+      "kv_payload_bytes": 18350080,
+      "metadata_bytes": 229376,
+      "nll": [],
+      "capacity": 640,
+      "phase": "full",
+      "trace_dir": "/results/profile/int8_fused-full",
+      "wall_seconds": 15.829979740083218
+    }
+  ]
+}

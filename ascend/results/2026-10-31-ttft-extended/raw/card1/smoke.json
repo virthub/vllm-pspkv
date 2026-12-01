@@ -1,0 +1,238 @@
+{
+  "model": "/root/.cache/modelscope/hub/models/Qwen/Qwen3-4B-Instruct-2507",
+  "compute_dtype": "float32",
+  "allow_hf32": false,
+  "linear_low_bits_check_passed": true,
+  "key_layout": "B,H,capacity,D",
+  "value_layout": "original for Torch baseline; transposed for Vector",
+  "baseline": "FP32 grouped BMM over full capacity, unused tail masked",
+  "quantize_after_prefill": true,
+  "fused_writer": true,
+  "reference_mode": "fp32_torch",
+  "ttft_policy": "first CPU token after cache conversion",
+  "prefill_query_tile": 64,
+  "output_checkpoints": [
+    8,
+    16
+  ],
+  "framework": "transformers-controlled-batch",
+  "cases": [
+    {
+      "mode": "fp32_torch",
+      "splits": 4,
+      "prefill_query_tile": 64,
+      "value_layout": "original",
+      "input_tokens": 135,
+      "requested_input_tokens": 135,
+      "batch": 1,
+      "output_tokens": 16,
+      "round": 0,
+      "warmup": false,
+      "prompt_token_sha256": "30723303430f9ae412eb4374a702a0e8e22739c89c188556d0d86e56f0e821ac",
+      "prefill_seconds": 0.2714594341814518,
+      "prefill_compute_seconds": 0.27145667374134064,
+      "cache_conversion_seconds": 2.7604401111602783e-06,
+      "decode_seconds": 0.8613506071269512,
+      "total_seconds": 1.132904663681984,
+      "decode_tokens_per_second": 17.414511438069034,
+      "cache_bytes": 75497472,
+      "peak_allocated_bytes": 16380168192,
+      "token_ids": [
+        [
+          6798,
+          29183,
+          8506,
+          659,
+          758,
+          220,
+          17,
+          15,
+          15,
+          20,
+          566,
+          6342,
+          279,
+          3476,
+          315,
+          330
+        ]
+      ],
+      "quality_only": false,
+      "scores": [],
+      "ttft_seconds": 0.27155405655503273,
+      "first_token_transfer_seconds": 9.462237358093262e-05,
+      "first_token_ids": [
+        [
+          6798
+        ]
+      ],
+      "decode_checkpoints": [
+        {
+          "output_tokens": 8,
+          "decode_seconds": 0.4027567282319069,
+          "total_seconds": 0.6743107847869396,
+          "last_token_ids": [
+            [
+              15
+            ]
+          ]
+        },
+        {
+          "output_tokens": 16,
+          "decode_seconds": 0.8559462875127792,
+          "total_seconds": 1.127500344067812,
+          "last_token_ids": [
+            [
+              330
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "fp32_cube",
+      "splits": 4,
+      "prefill_query_tile": 64,
+      "value_layout": "original",
+      "input_tokens": 135,
+      "requested_input_tokens": 135,
+      "batch": 1,
+      "output_tokens": 16,
+      "round": 0,
+      "warmup": false,
+      "prompt_token_sha256": "30723303430f9ae412eb4374a702a0e8e22739c89c188556d0d86e56f0e821ac",
+      "prefill_seconds": 0.11465414240956306,
+      "prefill_compute_seconds": 0.11465082317590714,
+      "cache_conversion_seconds": 3.3192336559295654e-06,
+      "decode_seconds": 0.8027392849326134,
+      "total_seconds": 0.9174894280731678,
+      "decode_tokens_per_second": 18.68601709365599,
+      "cache_bytes": 75497472,
+      "peak_allocated_bytes": 16514312192,
+      "token_ids": [
+        [
+          6798,
+          29183,
+          8506,
+          659,
+          758,
+          220,
+          17,
+          15,
+          15,
+          20,
+          566,
+          6342,
+          279,
+          3476,
+          315,
+          330
+        ]
+      ],
+      "quality_only": false,
+      "scores": [],
+      "ttft_seconds": 0.11475014314055443,
+      "first_token_transfer_seconds": 9.600073099136353e-05,
+      "first_token_ids": [
+        [
+          6798
+        ]
+      ],
+      "decode_checkpoints": [
+        {
+          "output_tokens": 8,
+          "decode_seconds": 0.37396200746297836,
+          "total_seconds": 0.4887121506035328,
+          "last_token_ids": [
+            [
+              15
+            ]
+          ]
+        },
+        {
+          "output_tokens": 16,
+          "decode_seconds": 0.8024859838187695,
+          "total_seconds": 0.9172361269593239,
+          "last_token_ids": [
+            [
+              330
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "fp16_cube",
+      "splits": 4,
+      "prefill_query_tile": 64,
+      "value_layout": "original",
+      "input_tokens": 135,
+      "requested_input_tokens": 135,
+      "batch": 1,
+      "output_tokens": 16,
+      "round": 0,
+      "warmup": false,
+      "prompt_token_sha256": "30723303430f9ae412eb4374a702a0e8e22739c89c188556d0d86e56f0e821ac",
+      "prefill_seconds": 0.11623279750347137,
+      "prefill_compute_seconds": 0.11316442862153053,
+      "cache_conversion_seconds": 0.0030683688819408417,
+      "decode_seconds": 0.8046582005918026,
+      "total_seconds": 0.9209617115557194,
+      "decode_tokens_per_second": 18.641455451479818,
+      "cache_bytes": 37748736,
+      "peak_allocated_bytes": 16514312192,
+      "token_ids": [
+        [
+          6798,
+          29183,
+          8506,
+          659,
+          758,
+          220,
+          17,
+          15,
+          15,
+          20,
+          566,
+          6342,
+          279,
+          3476,
+          315,
+          330
+        ]
+      ],
+      "quality_only": false,
+      "scores": [],
+      "ttft_seconds": 0.11630351096391678,
+      "first_token_transfer_seconds": 7.071346044540405e-05,
+      "first_token_ids": [
+        [
+          6798
+        ]
+      ],
+      "decode_checkpoints": [
+        {
+          "output_tokens": 8,
+          "decode_seconds": 0.3653458058834076,
+          "total_seconds": 0.48164931684732437,
+          "last_token_ids": [
+            [
+              15
+            ]
+          ]
+        },
+        {
+          "output_tokens": 16,
+          "decode_seconds": 0.8044289797544479,
+          "total_seconds": 0.9207324907183647,
+          "last_token_ids": [
+            [
+              330
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "complete": true
+}

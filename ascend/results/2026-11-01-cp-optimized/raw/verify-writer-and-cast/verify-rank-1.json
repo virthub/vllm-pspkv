@@ -1,0 +1,80 @@
+{
+  "passed": true,
+  "rank": 1,
+  "world": 2,
+  "input": 8192,
+  "cases": [
+    {
+      "mode": "fp32",
+      "ring_max_abs_error": 1.2665987014770508e-07,
+      "decode_max_abs_error": 1.30385160446167e-07,
+      "kv_sent_bytes": 33554432,
+      "profile_ms": {
+        "kv_pack": 0.014840000309050083,
+        "prefill_tile_cast": 0.04079999914392829,
+        "prefill_fp32_attention": 340.0280529856682,
+        "kv_ring_communication": 2459.531982421875,
+        "decode_fused_cast_cube": 0.5117400288581848,
+        "decode_fp32_stats_allgather": 1.957360029220581,
+        "decode_native_global_softmax_merge": 0.0955599993467331
+      }
+    },
+    {
+      "mode": "fp16",
+      "ring_max_abs_error": 1.1920928955078125e-07,
+      "decode_max_abs_error": 1.0803341865539551e-07,
+      "kv_sent_bytes": 16777216,
+      "profile_ms": {
+        "kv_pack": 0.00015999999595806003,
+        "prefill_tile_cast": 0.08863999973982573,
+        "prefill_fp32_attention": 0.9832799956202507,
+        "kv_ring_communication": 0.8986799716949463,
+        "decode_fused_cast_cube": 0.1617400050163269,
+        "decode_fp32_stats_allgather": 0.2268799990415573,
+        "decode_native_global_softmax_merge": 0.08767999708652496
+      }
+    }
+  ],
+  "cast_checks": [
+    {
+      "start": 0,
+      "count": 1,
+      "bit_exact": true
+    },
+    {
+      "start": 0,
+      "count": 63,
+      "bit_exact": true
+    },
+    {
+      "start": 1,
+      "count": 64,
+      "bit_exact": true
+    },
+    {
+      "start": 7,
+      "count": 65,
+      "bit_exact": true
+    },
+    {
+      "start": 0,
+      "count": 257,
+      "bit_exact": true
+    },
+    {
+      "start": 252,
+      "count": 5,
+      "bit_exact": true
+    }
+  ],
+  "writer_checks": [
+    {
+      "dtype": "torch.float32",
+      "bit_exact": true
+    },
+    {
+      "dtype": "torch.float16",
+      "bit_exact": true
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "plan": [
+    {
+      "name": "smoke",
+      "phase": "smoke",
+      "length": 135,
+      "batch": 1,
+      "outputs": 16,
+      "checkpoints": [
+        8,
+        16
+      ],
+      "tile": 64,
+      "rounds": 1,
+      "capacity": 256
+    },
+    {
+      "name": "batch-b1",
+      "phase": "batch",
+      "length": 16384,
+      "batch": 1,
+      "outputs": 1024,
+      "checkpoints": [
+        512,
+        1024
+      ],
+      "tile": 64,
+      "rounds": 2,
+      "capacity": 17408
+    },
+    {
+      "name": "batch-b2",
+      "phase": "batch",
+      "length": 16384,
+      "batch": 2,
+      "outputs": 1024,
+      "checkpoints": [
+        512,
+        1024
+      ],
+      "tile": 64,
+      "rounds": 2,
+      "capacity": 17408
+    },
+    {
+      "name": "batch-b4",
+      "phase": "batch",
+      "length": 16384,
+      "batch": 4,
+      "outputs": 1024,
+      "checkpoints": [
+        512,
+        1024
+      ],
+      "tile": 64,
+      "rounds": 2,
+      "capacity": 17408
+    },
+    {
+      "name": "batch-b8",
+      "phase": "batch",
+      "length": 16384,
+      "batch": 8,
+      "outputs": 1024,
+      "checkpoints": [
+        512,
+        1024
+      ],
+      "tile": 64,
+      "rounds": 2,
+      "capacity": 17408
+    },
+    {
+      "name": "long-output",
+      "phase": "long",
+      "length": 131072,
+      "batch": 1,
+      "outputs": 8192,
+      "checkpoints": [
+        512,
+        1024,
+        2048,
+        4096,
+        6144,
+        8192
+      ],
+      "tile": 256,
+      "rounds": 2,
+      "capacity": 139264
+    }
+  ],
+  "tune_splits": true,
+  "ttft_policy": "first CPU token after cache conversion"
+}

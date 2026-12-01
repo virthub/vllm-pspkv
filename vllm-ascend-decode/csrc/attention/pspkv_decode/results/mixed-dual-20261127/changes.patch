@@ -1,0 +1,460 @@
+--- a/csrc/attention/pspkv_decode/mixed_cube.asc
++++ b/csrc/attention/pspkv_decode/mixed_cube.asc
+@@ -19,9 +19,18 @@
+ constexpr uint32_t OPT_ADAPTIVE_QUERY = 64;
+ constexpr uint32_t OPT_SOFTMAX_MAX = 128;
+ constexpr uint32_t OPT_STREAM = 256, OPT_RESIDENT_Q = 512;
++constexpr uint32_t OPT_DUAL_Q = 1024;
++constexpr uint32_t QUERY_RELAY_OFF = STICKY_OFF + STICKY_BYTES;
++constexpr uint32_t QUERY_RELAY_HEADER = 128, QUERY_RELAY_DIAG = QUERY_RELAY_HEADER;
++constexpr uint32_t QUERY_RELAY_HIGH = 64, QUERY_RELAY_LOW = 96;
++constexpr uint32_t QUERY_RELAY_VALUE = QUERY_RELAY_DIAG + 16 * sizeof(float);
++constexpr uint32_t QUERY_RELAY_BYTES = QUERY_RELAY_VALUE + DIM * sizeof(float);
++constexpr uint32_t QUERY_RELAY_END = QUERY_RELAY_OFF + CORES * 2 * QUERY_RELAY_BYTES;
++static_assert(QUERY_RELAY_END <= 2 * 1024 * 1024, "Query relays must fit the existing scratch allocation");
+ #include "mixed_cube_worker.h"
+ #include "mixed_cube_vector.h"
+ #include "mixed_cube_stream.h"
++#include "mixed_cube_dual.h"
+ 
+ __aicore__ inline void OnlineSoftmax(LocalTensor<float> scores, LocalTensor<float> state,
+     LocalTensor<float> work, LocalTensor<float> acc, LocalTensor<half> prob,
+@@ -93,7 +102,10 @@
+     return;
+   }
+   if (GetSubBlockIdx() == 1) {
+-    if constexpr (Optimizations & OPT_STREAM)
++    if constexpr (Optimizations & OPT_DUAL_Q)
++      MixedQueryWorker<Optimizations>(query, keys, formats, offsets, scales_k, scales_v, lengths, tables,
++        scratch, batch, heads, kvheads, blocks, max_pages, splits, arena_bytes, int8_qk, query_nmse, paired, routes);
++    else if constexpr (Optimizations & OPT_STREAM)
+       StreamIdleWorker<Optimizations>(lengths, batch, kvheads, max_pages, splits);
+     else MixedIdleWorker(lengths, batch, kvheads, max_pages, splits);
+     return;
+@@ -120,7 +132,7 @@
+   TBuf<TPosition::VECCALC> saved_vb;
+   if constexpr (Optimizations & OPT_STREAM) pipe.InitBuffer(saved_vb, DIM * 4);
+   pipe.InitBuffer(wb, MAX_GROUP * DIM * 4);
+-  pipe.InitBuffer(cb, 64);
++  pipe.InitBuffer(cb, (Optimizations & OPT_DUAL_Q) ? QUERY_RELAY_HEADER : 64);
+   pipe.InitBuffer(headerb, HEADER * 4);
+   pipe.InitBuffer(db, diagnostic_stride * sizeof(float));
+   auto raw = rawb.Get<int8_t>(), qbytes = qbb.Get<int8_t>();
+@@ -182,11 +194,13 @@
+     Duplicate(state[32], 0.0f, 32);
+     Duplicate(counts, 0.0f, diagnostic_stride);
+     pipe_barrier(PIPE_ALL);
+-    DataCopy(qhalf, qg[(uint64_t(seq) * heads + head * group) * DIM], group * DIM);
+-    pipe_barrier(PIPE_ALL);
+-    Cast(qraw, qhalf, RoundMode::CAST_NONE, group * DIM);
+-    DataCopy(gqh, qhalf, ROWS * DIM);
+-    DataCopy(gqi, qbytes, ROWS * DIM);
++    if constexpr (!(Optimizations & OPT_DUAL_Q)) {
++      DataCopy(qhalf, qg[(uint64_t(seq) * heads + head * group) * DIM], group * DIM);
++      pipe_barrier(PIPE_ALL);
++      Cast(qraw, qhalf, RoundMode::CAST_NONE, group * DIM);
++      DataCopy(gqh, qhalf, ROWS * DIM);
++      DataCopy(gqi, qbytes, ROWS * DIM);
++    }
+     DataCopy(gp, prob, ROWS * MC_TILE);
+     pipe_barrier(PIPE_ALL);
+     uint32_t quant_tiles = 0, rejected_tiles = 0, half_tiles = 0;
+@@ -199,7 +213,9 @@
+     uint32_t query_pair_tiles = 0, probability_pair_tiles = 0;
+     bool half_query_written = false;
+     PreparedMixedQuery prepared;
+-    if constexpr (Optimizations & OPT_STREAM) {
++    if constexpr (Optimizations & OPT_DUAL_Q) {
++      if (begin < end) CrossCoreSetFlag<2, PIPE_MTE3>(0);
++    } else if constexpr (Optimizations & OPT_STREAM) {
+       if (begin < end) prepared = PrepareMixedQuery<Optimizations>(seq, head, begin, length, max_pages, kvheads, blocks,
+         arena_bytes, group, int8_qk, query_nmse, paired, routes, bt, fg, og, sk, sv, ki,
+         gkh, gqi, gqh, control_i, control_local, meta, q, qraw, tile_float, qwork, qint,
+@@ -208,6 +224,29 @@
+         query_single_tiles, query_pair_tiles, half_query_written);
+     }
+     for (uint32_t tile = begin; tile < end; ++tile) {
++      if constexpr (Optimizations & OPT_DUAL_Q) {
++        CrossCoreWaitFlag<2, PIPE_MTE2>(1);
++        const auto relay = scratch + QUERY_RELAY_OFF +
++          (core * 2 + (tile - begin) % 2) * QUERY_RELAY_BYTES;
++        GlobalTensor<int64_t> relay_header;
++        GlobalTensor<float> relay_float;
++        relay_header.SetGlobalBuffer(reinterpret_cast<__gm__ int64_t*>(relay));
++        relay_float.SetGlobalBuffer(reinterpret_cast<__gm__ float*>(relay));
++        DataCopy(control_local, relay_header, QUERY_RELAY_HEADER / sizeof(int64_t));
++        pipe_barrier(PIPE_ALL);
++        prepared = {uint64_t(control_local.GetValue(0)), uint32_t(control_local.GetValue(3)),
++                    uint32_t(control_local.GetValue(2)), uint32_t(control_local.GetValue(1)),
++                    uint32_t(control_local.GetValue(4)), control_local.GetValue(5) != 0};
++        if (prepared.mode == 1) {
++          Adds(qstats[32], control_local.ReinterpretCast<float>()[QUERY_RELAY_HIGH / sizeof(float)], 0.0f, 8);
++          Adds(qstats[160], control_local.ReinterpretCast<float>()[QUERY_RELAY_LOW / sizeof(float)], 0.0f, 8);
++        }
++        if (!prepared.error && prepared.format == 1)
++          DataCopy(saved_vb.Get<float>(), relay_float[QUERY_RELAY_VALUE / sizeof(float)], DIM);
++        if (tile + 1 == end)
++          DataCopy(counts, relay_float[QUERY_RELAY_DIAG / sizeof(float)], 16);
++        pipe_barrier(PIPE_ALL);
++      }
+       if constexpr (!(Optimizations & OPT_STREAM)) prepared = PrepareMixedQuery<Optimizations>(seq, head, tile, length, max_pages, kvheads, blocks,
+         arena_bytes, group, int8_qk, query_nmse, paired, routes, bt, fg, og, sk, sv, ki,
+         gkh, gqi, gqh, control_i, control_local, meta, q, qraw, tile_float, qwork, qint,
+@@ -222,14 +261,14 @@
+       auto value_scale = meta[DIM];
+       if constexpr (Optimizations & OPT_STREAM) {
+         value_scale = saved_vb.Get<float>();
+-        if (!error && format == 1) {
++        if (!(Optimizations & OPT_DUAL_Q) && !error && format == 1) {
+           Adds(value_scale, meta[DIM], 0.0f, DIM);
+           pipe_barrier(PIPE_V);
+         }
+       }
+       if (!int8_pv && (mode != 0 || valid < MC_TILE))
+         StageValue(vh, vi, gvh, offset, valid, format, raw, halfkv, tile_float, value_scale, error != 0);
+-      CrossCoreWaitFlag<2, PIPE_MTE2>(1);
++      if constexpr (!(Optimizations & OPT_DUAL_Q)) CrossCoreWaitFlag<2, PIPE_MTE2>(1);
+       pipe_barrier(PIPE_ALL);
+       if (mode == 1) {
+         DataCopy(qint, gs_i, group * MC_TILE * (paired && !query_single ? 2 : 1));
+@@ -251,7 +290,9 @@
+       pipe_barrier(PIPE_ALL);
+       // Scores_i are in UB before Q_{i+1} is published. The shared score
+       // bridge may now be overwritten while Vector processes this page.
+-      if constexpr (Optimizations & OPT_STREAM) {
++      if constexpr (Optimizations & OPT_DUAL_Q) {
++        if (tile + 1 < end) CrossCoreSetFlag<2, PIPE_MTE3>(0);
++      } else if constexpr (Optimizations & OPT_STREAM) {
+         if (tile + 1 < end) prepared = PrepareMixedQuery<Optimizations>(seq, head, tile + 1, length, max_pages, kvheads, blocks,
+         arena_bytes, group, int8_qk, query_nmse, paired, routes, bt, fg, og, sk, sv, ki,
+         gkh, gqi, gqh, control_i, control_local, meta, q, qraw, tile_float, qwork, qint,
+@@ -346,6 +387,18 @@
+       job_error |= error;
+       Add(acc, acc, result, group * DIM);
+       pipe_barrier(PIPE_ALL);
++    }
++    if constexpr (Optimizations & OPT_DUAL_Q) {
++      if (begin < end) {
++        quant_tiles = uint32_t(static_cast<int32_t>(counts.GetValue(0)));
++        rejected_tiles = uint32_t(static_cast<int32_t>(counts.GetValue(1)));
++        half_tiles = uint32_t(static_cast<int32_t>(counts.GetValue(2)));
++        maximum_query_error = counts.GetValue(3);
++        maximum_query_bound = counts.GetValue(8);
++        query_certificates = uint32_t(static_cast<int32_t>(counts.GetValue(10)));
++        query_single_tiles = uint32_t(static_cast<int32_t>(counts.GetValue(12)));
++        query_pair_tiles = uint32_t(static_cast<int32_t>(counts.GetValue(14)));
++      }
+     }
+     const uint32_t error = job_error;
+     counts.SetValue(0, float(static_cast<int32_t>(quant_tiles)));
+@@ -414,12 +467,16 @@
+               optimizations == 47 || optimizations == 63 || optimizations == 79 ||
+               optimizations == 95 || optimizations == 143 || optimizations == 159 ||
+               optimizations == 223 || optimizations == 415 || optimizations == 671 ||
+-              optimizations == 927, "Unknown mixed Cube specialization");
++              optimizations == 927 || optimizations == 1439 || optimizations == 1951,
++              "Unknown mixed Cube specialization");
+   const uint32_t diagnostic_stride = optimizations ? 16 : 8;
+   TORCH_CHECK(scratch.scalar_type() == at::kByte && scratch.numel() >=
+               pspkv_mixed_cube::STICKY_OFF + pspkv_mixed_cube::STICKY_BYTES && diagnostics.scalar_type() == at::kFloat &&
+               diagnostics.numel() == q.size(0) * formats.size(1) * splits * diagnostic_stride,
+               "Invalid mixed Cube scratch/diagnostics");
++  if (optimizations & pspkv_mixed_cube::OPT_DUAL_Q)
++    TORCH_CHECK(scratch.numel() >= pspkv_mixed_cube::QUERY_RELAY_END,
++                "Dual Vector query relay scratch is too small");
+   if (optimizations & pspkv_mixed_cube::OPT_PAGE_CONTROLS)
+     TORCH_CHECK(routes != nullptr && routes->device() == k.device() && routes->scalar_type() == at::kByte &&
+                 routes->is_contiguous() && routes->numel() >=
+@@ -459,6 +516,8 @@
+     case 415: launch(std::integral_constant<uint32_t, 415>{}); break;
+     case 671: launch(std::integral_constant<uint32_t, 671>{}); break;
+     case 927: launch(std::integral_constant<uint32_t, 927>{}); break;
++    case 1439: launch(std::integral_constant<uint32_t, 1439>{}); break;
++    case 1951: launch(std::integral_constant<uint32_t, 1951>{}); break;
+     case 223: launch(std::integral_constant<uint32_t, 223>{}); break;
+   }
+   MergeDecode<false><<<std::min<int64_t>(40, q.size(0) * q.size(1)), nullptr, stream>>>(
+--- a/csrc/attention/pspkv_decode/mixed_cube_stream.h
++++ b/csrc/attention/pspkv_decode/mixed_cube_stream.h
+@@ -257,7 +257,7 @@
+     LocalTensor<float> work, LocalTensor<half> halfkv, LocalTensor<int8_t> raw,
+     uint32_t& error, uint32_t& quant_tiles, uint32_t& rejected_tiles, uint32_t& half_tiles,
+     float& maximum_query_error, float& maximum_query_bound, uint32_t& query_certificates,
+-    uint32_t& query_single_tiles, uint32_t& query_pair_tiles, bool& half_query_written) {
++    uint32_t& query_single_tiles, uint32_t& query_pair_tiles, bool& half_query_written, bool publish = true) {
+   constexpr auto optimizations = Optimizations;
+   bool query_single = false;
+   if (optimizations & OPT_PAGE_CONTROLS) {
+@@ -343,7 +343,7 @@
+   pipe_barrier(PIPE_ALL);
+   DataCopy(control_i, control_local.ReinterpretCast<int32_t>(), 16);
+   pipe_barrier(PIPE_ALL);
+-  CrossCoreSetFlag<2, PIPE_MTE3>(0);
++  if (publish) CrossCoreSetFlag<2, PIPE_MTE3>(0);
+   return {offset, valid, format, mode, error, query_single};
+ }
+ 
+--- a/vllm_ascend/ops/pspkv_mixed.py
++++ b/vllm_ascend/ops/pspkv_mixed.py
+@@ -39,6 +39,8 @@
+         "stream": 415,
+         "resident": 671,
+         "stream_resident": 927,
++        "dual": 1439,
++        "dual_resident": 1951,
+     }
+ )
+ 
+--- a/benchmarks/bench_pspkv_mixed_cube_vllm.py
++++ b/benchmarks/bench_pspkv_mixed_cube_vllm.py
+@@ -178,6 +178,8 @@
+             "stream",
+             "resident",
+             "stream_resident",
++            "dual",
++            "dual_resident",
+         ),
+         default="none",
+     )
+--- a/benchmarks/verify_pspkv_mixed_cube.py
++++ b/benchmarks/verify_pspkv_mixed_cube.py
+@@ -106,6 +106,8 @@
+                     "stream",
+                     "resident",
+                     "stream_resident",
++                    "dual",
++                    "dual_resident",
+                 )
+             ) + (
+                 api.MixedComputePolicy(True, 1e-5, True, 1e-5, 2, "rows_adaptive"),
+@@ -115,6 +117,8 @@
+                 api.MixedComputePolicy(True, 0, True, 0, 2, "stream"),
+                 api.MixedComputePolicy(True, 0, True, 0, 2, "resident"),
+                 api.MixedComputePolicy(True, 0, True, 0, 2, "stream_resident"),
++                api.MixedComputePolicy(True, 0, True, 0, 2, "dual"),
++                api.MixedComputePolicy(True, 0, True, 0, 2, "dual_resident"),
+             )
+         for compute in compute_modes:
+             current_ws = (
+@@ -209,7 +213,7 @@
+                 )
+             )
+         del ws
+-    for name in ("all", "stream", "resident", "stream_resident") if optimized else ("none",):
++    for name in ("all", "stream", "resident", "stream_resident", "dual", "dual_resident") if optimized else ("none",):
+         # Mutable replay changes Q and device lengths without changing addresses.
+         compute = api.MixedComputePolicy(True, 1e-4, paired, 1e-5, 2 if paired else 1, name)
+         replay_splits = 4 if name == "all" else 1
+@@ -430,7 +434,7 @@
+     stream_graph = (
+         {
+             name: dict(writer=verify_writer_replay(api, True, 2, name), scratch=verify_scratch_bounds(api, name))
+-            for name in ("stream", "resident", "stream_resident")
++            for name in ("stream", "resident", "stream_resident", "dual", "dual_resident")
+         }
+         if args.optimized
+         else {}
+--- a/benchmarks/run_pspkv_mixed_opt.sh
++++ b/benchmarks/run_pspkv_mixed_opt.sh
+@@ -10,6 +10,7 @@
+ OPT=all
+ PREVIOUS_OPT=none
+ ROUNDS=3
++MODEL_SPLITS=
+ OUT=32
+ SHAPES=1x512,1x32768,8x512,8x32768
+ VARIANTS=native,previous_fp16,previous_int8,optimized_fp16,optimized_int8
+@@ -24,6 +25,7 @@
+     --optimization) OPT=$2; shift 2 ;;
+     --previous-optimization) PREVIOUS_OPT=$2; shift 2 ;;
+     --rounds) ROUNDS=$2; shift 2 ;;
++    --model-splits) MODEL_SPLITS=$2; shift 2 ;;
+     --output-tokens) OUT=$2; shift 2 ;;
+     --shapes) SHAPES=$2; shift 2 ;;
+     --variants) VARIANTS=$2; shift 2 ;;
+@@ -34,8 +36,9 @@
+ done
+ [[ $CARD =~ ^[0-9]+$ && $ROUNDS =~ ^[1-9][0-9]*$ && $OUT =~ ^[1-9][0-9]*$ && -f $PREVIOUS ]] || exit 2
+ case "$PHASE" in all|build|verify|kernel|model|summary) ;; *) exit 2 ;; esac
+-case "$OPT" in all|certificate|controls|pipeline|cast|rows|adaptive|rows_adaptive|query|rows_query|pmax|rows_pmax|codec|stream|resident|stream_resident) ;; *) exit 2 ;; esac
+-case "$PREVIOUS_OPT" in none|all|certificate|controls|pipeline|cast|rows|adaptive|rows_adaptive|query|rows_query|pmax|rows_pmax|codec|stream|resident|stream_resident) ;; *) exit 2 ;; esac
++case "$OPT" in all|certificate|controls|pipeline|cast|rows|adaptive|rows_adaptive|query|rows_query|pmax|rows_pmax|codec|stream|resident|stream_resident|dual|dual_resident) ;; *) exit 2 ;; esac
++case "$PREVIOUS_OPT" in none|all|certificate|controls|pipeline|cast|rows|adaptive|rows_adaptive|query|rows_query|pmax|rows_pmax|codec|stream|resident|stream_resident|dual|dual_resident) ;; *) exit 2 ;; esac
++[[ -z $MODEL_SPLITS || $MODEL_SPLITS =~ ^([1-9]|[12][0-9]|3[0-2])$ ]] || exit 2
+ mkdir -p "$RUN/assets" "$RUN/results"
+ if [[ -f $RUN/assets/libpspkv-mixed-cube-previous.so ]]; then
+   cmp -s "$PREVIOUS" "$RUN/assets/libpspkv-mixed-cube-previous.so" || { echo 'Previous library changed'; exit 2; }
+@@ -82,6 +85,7 @@
+     if (( input >= 32768 )); then bytes=8589934592; fi
+     if (( batch > 1 && input >= 32768 )); then bytes=34359738368; fi
+     if (( batch > 1 && input < 32768 )); then splits=1; fi
++    if [[ -n $MODEL_SPLITS ]]; then splits=$MODEL_SPLITS; fi
+     for variant in "${MODEL_VARIANTS[@]}"; do
+       file="$RUN/results/model-$variant-$shape.json"
+       [[ ! -f $file ]] || { echo "Results preserved: $file"; exit 2; }
+--- a/benchmarks/capture_pspkv_mixed_opt_environment.py
++++ b/benchmarks/capture_pspkv_mixed_opt_environment.py
+@@ -25,6 +25,7 @@
+             "mixed_cube_worker.h",
+             "mixed_cube_vector.h",
+             "mixed_cube_stream.h",
++            "mixed_cube_dual.h",
+             "mixed_kv.asc",
+             "build.py",
+         )
+--- a/tests/ut/ops/test_pspkv_mixed.py
++++ b/tests/ut/ops/test_pspkv_mixed.py
+@@ -116,6 +116,8 @@
+             ("stream", 415),
+             ("resident", 671),
+             ("stream_resident", 927),
++            ("dual", 1439),
++            ("dual_resident", 1951),
+         ):
+             with self.subTest(name=name):
+                 policy = self.api.MixedComputePolicy(int8_components=2, optimization=name)
+--- /dev/null
++++ b/csrc/attention/pspkv_decode/mixed_cube_dual.h
+@@ -0,0 +1,142 @@
++// SPDX-License-Identifier: Apache-2.0
++// SPDX-FileCopyrightText: Copyright contributors to the vLLM project
++#pragma once
++
++// AIV1 prepares the next Q while AIV0 restores the current score and encodes P.
++// Both AIVs still participate in mode-2 flag 0/2, and both consume flag 1/3.
++// Thus Cube never overwrites score_i before AIV0 has copied it into UB.
++template <uint32_t Optimizations>
++__aicore__ inline void MixedQueryWorker(GM_ADDR query, GM_ADDR keys, GM_ADDR formats,
++    GM_ADDR offsets, GM_ADDR scales_k, GM_ADDR scales_v, GM_ADDR lengths,
++    GM_ADDR tables, GM_ADDR scratch, uint32_t batch, uint32_t heads,
++    uint32_t kvheads, uint32_t blocks, uint32_t max_pages, uint32_t splits,
++    uint64_t arena_bytes, bool int8_qk, float query_nmse, bool paired, GM_ADDR routes) {
++  static_assert((Optimizations & OPT_STREAM) && (Optimizations & OPT_PAGE_CONTROLS),
++                "Dual query preparation requires the stream page-control protocol");
++  TPipe pipe;
++  TBuf<TPosition::VECCALC> rawb, halfb, floatb, qrawb, qb, qworkb;
++  TBuf<TPosition::VECCALC> qintb, qhalfb, qbytesb, metab, statsb, workb;
++  TBuf<TPosition::VECCALC> controlb, relayb, countb;
++  pipe.InitBuffer(rawb, MC_TILE * DIM);
++  pipe.InitBuffer(halfb, MC_TILE * DIM * 2);
++  pipe.InitBuffer(floatb, MC_TILE * DIM * 4);
++  pipe.InitBuffer(qrawb, MAX_GROUP * DIM * 4);
++  pipe.InitBuffer(qb, MAX_GROUP * DIM * 4);
++  pipe.InitBuffer(qworkb, MAX_GROUP * DIM * 4);
++  pipe.InitBuffer(qintb, ROWS * DIM * 4);
++  pipe.InitBuffer(qhalfb, ROWS * DIM * 2);
++  pipe.InitBuffer(qbytesb, ROWS * DIM);
++  pipe.InitBuffer(metab, 2 * DIM * 4);
++  pipe.InitBuffer(statsb, 256 * 4);
++  pipe.InitBuffer(workb, MAX_GROUP * DIM * 4);
++  pipe.InitBuffer(controlb, CONTROL_BYTES);
++  pipe.InitBuffer(relayb, QUERY_RELAY_HEADER);
++  pipe.InitBuffer(countb, 16 * sizeof(float));
++  auto raw = rawb.Get<int8_t>(), qbytes = qbytesb.Get<int8_t>();
++  auto halfkv = halfb.Get<half>(), qhalf = qhalfb.Get<half>();
++  auto tile_float = floatb.Get<float>(), qraw = qrawb.Get<float>(), q = qb.Get<float>();
++  auto qwork = qworkb.Get<float>(), qstats = statsb.Get<float>(), work = workb.Get<float>();
++  auto meta = metab.Get<float>(), counts = countb.Get<float>();
++  auto qint = qintb.Get<int32_t>();
++  auto control_local = controlb.Get<int64_t>(), relay_local = relayb.Get<int64_t>();
++  GlobalTensor<half> qg, gqh, gkh;
++  GlobalTensor<int8_t> ki, gqi;
++  GlobalTensor<float> sk, sv;
++  GlobalTensor<int32_t> bt, fg, lg, control_i;
++  GlobalTensor<int64_t> og, relay_header;
++  GlobalTensor<float> relay_float;
++  qg.SetGlobalBuffer(reinterpret_cast<__gm__ half*>(query));
++  ki.SetGlobalBuffer(reinterpret_cast<__gm__ int8_t*>(keys));
++  sk.SetGlobalBuffer(reinterpret_cast<__gm__ float*>(scales_k));
++  sv.SetGlobalBuffer(reinterpret_cast<__gm__ float*>(scales_v));
++  bt.SetGlobalBuffer(reinterpret_cast<__gm__ int32_t*>(tables));
++  fg.SetGlobalBuffer(reinterpret_cast<__gm__ int32_t*>(formats));
++  lg.SetGlobalBuffer(reinterpret_cast<__gm__ int32_t*>(lengths));
++  og.SetGlobalBuffer(reinterpret_cast<__gm__ int64_t*>(offsets));
++  DataCacheCleanAndInvalid<int64_t, CacheLine::ENTIRE_DATA_CACHE,
++                          DcciDst::CACHELINE_OUT>(og);
++  const uint32_t core = GetBlockIdx() / GetTaskRation(), group = heads / kvheads;
++  const auto bridge = scratch + core * CORE_BYTES;
++  gqh.SetGlobalBuffer(reinterpret_cast<__gm__ half*>(bridge + QH_OFF));
++  gkh.SetGlobalBuffer(reinterpret_cast<__gm__ half*>(bridge + KH_OFF));
++  gqi.SetGlobalBuffer(reinterpret_cast<__gm__ int8_t*>(bridge + Q8_OFF));
++  control_i.SetGlobalBuffer(reinterpret_cast<__gm__ int32_t*>(bridge));
++  for (uint32_t job = core; job < batch * kvheads * splits; job += GetBlockNum()) {
++    const uint32_t seq = job / (kvheads * splits), head = job % kvheads, sp = job / kvheads % splits;
++    const int32_t requested = lg.GetValue(seq);
++    uint32_t error = requested < 0 || uint64_t(requested) > uint64_t(max_pages) * MC_TILE ? 1 : 0;
++    const uint32_t length = error ? 0 : requested, tiles = (length + MC_TILE - 1) / MC_TILE;
++    const uint32_t begin = tiles * sp / splits, end = tiles * (sp + 1) / splits;
++    Duplicate(qhalf.ReinterpretCast<uint16_t>(), uint16_t(0), ROWS * DIM);
++    Duplicate(qbytes.ReinterpretCast<uint16_t>(), uint16_t(0), ROWS * DIM / 2);
++    Duplicate(qstats, 0.0f, 256);
++    Duplicate(counts, 0.0f, 16);
++    pipe_barrier(PIPE_ALL);
++    DataCopy(qhalf, qg[(uint64_t(seq) * heads + head * group) * DIM], group * DIM);
++    pipe_barrier(PIPE_ALL);
++    Cast(qraw, qhalf, RoundMode::CAST_NONE, group * DIM);
++    DataCopy(gqh, qhalf, ROWS * DIM);
++    DataCopy(gqi, qbytes, ROWS * DIM);
++    pipe_barrier(PIPE_ALL);
++    uint32_t quant_tiles = 0, rejected_tiles = 0, half_tiles = 0;
++    uint32_t query_certificates = 0, query_single_tiles = 0, query_pair_tiles = 0;
++    float maximum_query_error = 0.0f, maximum_query_bound = 0.0f;
++    bool half_query_written = false;
++    for (uint32_t tile = begin; tile < end; ++tile) {
++      if (tile > begin) CrossCoreWaitFlag<2, PIPE_MTE2>(1);
++      const auto prepared = PrepareMixedQuery<Optimizations>(seq, head, tile, length, max_pages, kvheads,
++        blocks, arena_bytes, group, int8_qk, query_nmse, paired, routes, bt, fg, og, sk, sv, ki,
++        gkh, gqi, gqh, control_i, control_local, meta, q, qraw, tile_float, qwork, qint,
++        qhalf, qbytes, qstats, work, halfkv, raw, error, quant_tiles, rejected_tiles, half_tiles,
++        maximum_query_error, maximum_query_bound, query_certificates, query_single_tiles,
++        query_pair_tiles, half_query_written, false);
++      const auto relay = scratch + QUERY_RELAY_OFF +
++        (core * 2 + (tile - begin) % 2) * QUERY_RELAY_BYTES;
++      relay_header.SetGlobalBuffer(reinterpret_cast<__gm__ int64_t*>(relay));
++      relay_float.SetGlobalBuffer(reinterpret_cast<__gm__ float*>(relay));
++      if (!prepared.error && prepared.format == 1)
++        DataCopy(relay_float[QUERY_RELAY_VALUE / sizeof(float)], meta[DIM], DIM);
++      if (tile + 1 == end) {
++        counts.SetValue(0, float(static_cast<int32_t>(quant_tiles)));
++        counts.SetValue(1, float(static_cast<int32_t>(rejected_tiles)));
++        counts.SetValue(2, float(static_cast<int32_t>(half_tiles)));
++        counts.SetValue(3, maximum_query_error);
++        counts.SetValue(8, maximum_query_bound);
++        counts.SetValue(10, float(static_cast<int32_t>(query_certificates)));
++        counts.SetValue(12, float(static_cast<int32_t>(query_single_tiles)));
++        counts.SetValue(14, float(static_cast<int32_t>(query_pair_tiles)));
++        pipe_barrier(PIPE_ALL);
++        DataCopy(relay_float[QUERY_RELAY_DIAG / sizeof(float)], counts, 16);
++      }
++      Duplicate(relay_local.ReinterpretCast<int32_t>(), int32_t(0), QUERY_RELAY_HEADER / sizeof(int32_t));
++      pipe_barrier(PIPE_ALL);
++      if (prepared.mode == 1) {
++        // Only the two scale vectors are consumed by RestorePair. Relay them
++        // inside the header instead of transferring the 1 KiB working stats.
++        Adds(relay_local.ReinterpretCast<float>()[QUERY_RELAY_HIGH / sizeof(float)], qstats[32], 0.0f, 8);
++        Adds(relay_local.ReinterpretCast<float>()[QUERY_RELAY_LOW / sizeof(float)], qstats[160], 0.0f, 8);
++        pipe_barrier(PIPE_ALL);
++      }
++      relay_local.SetValue(0, int64_t(prepared.offset));
++      relay_local.SetValue(1, int64_t(prepared.mode));
++      relay_local.SetValue(2, int64_t(prepared.format));
++      relay_local.SetValue(3, int64_t(prepared.valid));
++      relay_local.SetValue(4, int64_t(prepared.error));
++      relay_local.SetValue(5, int64_t(prepared.query_single));
++      pipe_barrier(PIPE_ALL);
++      DataCopy(relay_header, relay_local, QUERY_RELAY_HEADER / sizeof(int64_t));
++      pipe_barrier(PIPE_ALL);
++      CrossCoreSetFlag<2, PIPE_MTE3>(0);
++      if (tile > begin) {
++        // AIV0 publishes the other half of P-ready after encoding page i-1.
++        CrossCoreSetFlag<2, PIPE_MTE3>(2);
++        CrossCoreWaitFlag<2, PIPE_MTE2>(3);
++      }
++    }
++    if (begin < end) {
++      CrossCoreWaitFlag<2, PIPE_MTE2>(1);
++      CrossCoreSetFlag<2, PIPE_MTE3>(2);
++      CrossCoreWaitFlag<2, PIPE_MTE2>(3);
++    }
++  }
++}

@@ -1,0 +1,165 @@
+{
+  "runs": {
+    "batch1": {
+      "batch": 1,
+      "prefill": {
+        "stage_ms": 197.8595,
+        "computing_ms": 79.41330400000012,
+        "communication_ms": 103.70722,
+        "free_ms": 14.64306800000151,
+        "overlapped_ms": 0.09574000000000524
+      },
+      "prefill_cores": {
+        "AI_CORE": 24.324772000000003,
+        "AI_CPU": 12.546415999999999,
+        "AI_VECTOR_CORE": 46.221424000000006,
+        "MIX_AIV": 8.867108
+      },
+      "decode_profiled_step": {
+        "stage_ms": 62.788453125000004,
+        "computing_ms": 9.66302524999992,
+        "communication_ms": 52.04213450000003,
+        "free_ms": 0.9110312500006095,
+        "overlapped_ms": 0.17227975000000062
+      },
+      "decode_cores": {
+        "MIX_AIV": 0.46875600000000006,
+        "AI_CPU": 0.016298000000000035,
+        "MIX_AIC": 2.54839,
+        "AI_CORE": 3.67212075,
+        "AI_VECTOR_CORE": 2.9737584999999993
+      },
+      "unprofiled_decode_step_ms": 55.02816193526791,
+      "unprofiled_prefill_ms": 193.9835287630558,
+      "profiler_overhead_ms": 7.760291189732094
+    },
+    "batch8": {
+      "batch": 8,
+      "prefill": {
+        "stage_ms": 460.13975,
+        "computing_ms": 401.69492799999983,
+        "communication_ms": 51.458724000000004,
+        "free_ms": 6.968963999999879,
+        "overlapped_ms": 0.01730000000000291
+      },
+      "prefill_cores": {
+        "AI_CORE": 158.646248,
+        "AI_VECTOR_CORE": 210.91822399999995,
+        "AI_CPU": 16.875192,
+        "MIX_AIV": 32.130456
+      },
+      "decode_profiled_step": {
+        "stage_ms": 61.606671875,
+        "computing_ms": 25.170926249999884,
+        "communication_ms": 3.341287249999999,
+        "free_ms": 33.094427250000706,
+        "overlapped_ms": 1.7499999999927296e-05
+      },
+      "decode_cores": {
+        "MIX_AIV": 0.5698192499999997,
+        "AI_CPU": -0.00818249999999976,
+        "MIX_AIC": 15.33334075,
+        "AI_CORE": 3.7565287499999975,
+        "AI_VECTOR_CORE": 5.5112375
+      },
+      "unprofiled_decode_step_ms": 57.50178077047871,
+      "unprofiled_prefill_ms": 453.5939060151577,
+      "profiler_overhead_ms": 4.104891104521293
+    },
+    "batch32": {
+      "batch": 32,
+      "prefill": {
+        "stage_ms": 2116.926,
+        "computing_ms": 1869.950256000004,
+        "communication_ms": 231.77360399999992,
+        "free_ms": 15.184419999999875,
+        "overlapped_ms": 0.017420000000012807
+      },
+      "prefill_cores": {
+        "AI_CORE": 647.361268,
+        "AI_VECTOR_CORE": 1019.09402,
+        "MIX_AIV": 203.494968,
+        "AI_CPU": 21.490508000000002
+      },
+      "decode_profiled_step": {
+        "stage_ms": 75.820890625,
+        "computing_ms": 71.74909849998643,
+        "communication_ms": 3.8529584999999997,
+        "free_ms": 0.21883600000037662,
+        "overlapped_ms": 1.77500000008875e-05
+      },
+      "decode_cores": {
+        "MIX_AIV": 1.12471225,
+        "AI_CPU": 0.08304599999999973,
+        "MIX_AIC": 59.790118750000005,
+        "AI_CORE": 3.4369514999999993,
+        "AI_VECTOR_CORE": 7.397316000000032
+      },
+      "unprofiled_decode_step_ms": 75.56460353155289,
+      "unprofiled_prefill_ms": 2103.2918728888035,
+      "profiler_overhead_ms": 0.25628709344711353
+    }
+  },
+  "decode_per_step": {
+    "batch1": {
+      "batch": 1,
+      "wall_ms": 55.02816193526791,
+      "computing_ms": 9.66302524999992,
+      "communication_ms": 45.19287456026855,
+      "free_ms": 0.0,
+      "profiler_overhead_ms": 7.760291189732094,
+      "cores": {
+        "MIX_AIV": 0.46875600000000006,
+        "AI_CPU": 0.016298000000000035,
+        "MIX_AIC": 2.54839,
+        "AI_CORE": 3.67212075,
+        "AI_VECTOR_CORE": 2.9737584999999993
+      },
+      "compute_pct": 17.5601454058505,
+      "non_compute_pct": 82.4398545941495,
+      "per_request_step_ms": 55.02816193526791,
+      "requests_per_s": 18.17251321562121,
+      "prefill_per_request_ms": 193.9835287630558
+    },
+    "batch8": {
+      "batch": 8,
+      "wall_ms": 57.50178077047871,
+      "computing_ms": 25.170926249999884,
+      "communication_ms": 3.341287249999999,
+      "free_ms": 28.989536145479413,
+      "profiler_overhead_ms": 4.104891104521293,
+      "cores": {
+        "MIX_AIV": 0.5698192499999997,
+        "AI_CPU": -0.00818249999999976,
+        "MIX_AIC": 15.33334075,
+        "AI_CORE": 3.7565287499999975,
+        "AI_VECTOR_CORE": 5.5112375
+      },
+      "compute_pct": 43.77416823049519,
+      "non_compute_pct": 56.22583176950481,
+      "per_request_step_ms": 7.187722596309839,
+      "requests_per_s": 139.12612605742433,
+      "prefill_per_request_ms": 56.69923825189471
+    },
+    "batch32": {
+      "batch": 32,
+      "wall_ms": 75.56460353155289,
+      "computing_ms": 71.74909849998643,
+      "communication_ms": 3.815507406553263,
+      "free_ms": 0.0,
+      "profiler_overhead_ms": 0.25628709344711353,
+      "cores": {
+        "MIX_AIV": 1.12471225,
+        "AI_CPU": 0.08304599999999973,
+        "MIX_AIC": 59.790118750000005,
+        "AI_CORE": 3.4369514999999993,
+        "AI_VECTOR_CORE": 7.397316000000032
+      },
+      "compute_pct": 94.9506715403155,
+      "non_compute_pct": 5.049328459684503,
+      "per_request_step_ms": 2.361393860361028,
+      "requests_per_s": 423.47869907949723,
+      "prefill_per_request_ms": 65.72787102777511
+    }
+  }
+}

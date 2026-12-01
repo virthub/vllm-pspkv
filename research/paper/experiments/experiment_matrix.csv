@@ -1,0 +1,26 @@
+experiment_id,title,priority,status,depends_on,expected_artifacts,spec
+E00,环境、资源与源码冻结（P0，G0）,P0,PLANNED,,environment.json|source_manifest.json,EXPERIMENT_PLAN.zh-CN.md
+E01,低精度路径与dispatch验证（P0，G0）,P0,PLANNED,E00,dispatch.csv,EXPERIMENT_PLAN.zh-CN.md
+E02,codec与误差统计正确性（P0，G1）,P0,PLANNED,E01,codec_cases.csv,EXPERIMENT_PLAN.zh-CN.md
+E03,完整attention数值正确性（P0，G1）,P0,PLANNED,E02,attention_cases.csv,EXPERIMENT_PLAN.zh-CN.md
+E04,页关闭、尾页和回收正确性（P0，G1）,P0,PLANNED,E02,page_events.jsonl|invariants.csv,EXPERIMENT_PLAN.zh-CN.md
+E05,端到端smoke与路径审计（P0，G1）,P0,PLANNED,E03|E04,smoke.csv|generation.jsonl,EXPERIMENT_PLAN.zh-CN.md
+E06,f判据消融与预测能力（P0，RQ2）,P0,PLANNED,E05,policy_ablation.csv|error_prediction.csv,EXPERIMENT_PLAN.zh-CN.md
+E07,K/V独立控制与粒度（P1，RQ4）,P1,PLANNED,E06,kv_asymmetry.csv,EXPERIMENT_PLAN.zh-CN.md
+E08,写入与seal-time成本（P0，RQ3）,P0,PLANNED,E05,write_profile.csv|seal_events.csv,EXPERIMENT_PLAN.zh-CN.md
+E09,直接reader与materialization（P0，RQ3）,P0,PLANNED,E03|E05,reader_profile.csv,EXPERIMENT_PLAN.zh-CN.md
+E10,整请求组件与调度成本（P0，RQ3）,P0,PLANNED,E08|E09,components.csv,EXPERIMENT_PLAN.zh-CN.md
+E11,teacher-forced NLL/PPL（P0，RQ5）,P0,PLANNED,E05,nll_documents.csv|quality_config.json,EXPERIMENT_PLAN.zh-CN.md
+E12,标准任务集与标准harness（P0，RQ5）,P0,PLANNED,E11,task_predictions.jsonl|accuracy.csv,EXPERIMENT_PLAN.zh-CN.md
+E13,长上下文质量（P1，RQ5）,P1,PLANNED,E12,long_context_quality.csv,EXPERIMENT_PLAN.zh-CN.md
+E14,长输出稳定性（P1，RQ5）,P1,PLANNED,E12,generation_checkpoints.csv|repetition.csv,EXPERIMENT_PLAN.zh-CN.md
+E15,固定batch整请求主矩阵（P0，RQ1）,P0,PLANNED,E05,latency.csv,EXPERIMENT_PLAN.zh-CN.md
+E16,容量是否变成可服务请求（P0，RQ1/RQ7）,P0,PLANNED,E04|E05,capacity.csv|allocator_events.jsonl,EXPERIMENT_PLAN.zh-CN.md
+E17,连续服务与SLO goodput（P0，RQ1）,P0,PLANNED,E16|E19,requests.jsonl|service_summary.csv|slos.json,EXPERIMENT_PLAN.zh-CN.md
+E18,在线分配器与存储组织（P0，RQ7）,P0,PLANNED,E16,allocator.csv|compaction_events.csv,EXPERIMENT_PLAN.zh-CN.md
+E19,生命周期、共享与graph兼容矩阵（P0/P1，RQ7）,P0,PLANNED,E04|E05,features.csv,EXPERIMENT_PLAN.zh-CN.md
+E20,跨GPU/NPU共享语义与各自最优配置（P1，RQ6）,P1,PLANNED,E06|E11|E15,cross_backend.csv,EXPERIMENT_PLAN.zh-CN.md
+E21,前人baseline主比较（P0，RQ1/RQ2）,P0,PLANNED,E11|E12|E15,baselines.csv|baseline_compatibility.csv,EXPERIMENT_PLAN.zh-CN.md
+E22,参数敏感性与不获益区域（P1，RQ2/RQ3）,P1,PLANNED,E06|E15,sensitivity.csv,EXPERIMENT_PLAN.zh-CN.md
+E23,代价模型与外推（P1，RQ3/RQ6）,P1,PLANNED,E10|E15,cost_model_predictions.csv,EXPERIMENT_PLAN.zh-CN.md
+E24,多卡/CP扩展（P2，可选）,P2,PLANNED,E17|E20,,EXPERIMENT_PLAN.zh-CN.md

@@ -1,0 +1,50 @@
+** WARNING: connection is not using a post-quantum key exchange algorithm.
+** This session may be vulnerable to "store now, decrypt later" attacks.
+** The server may need to be upgraded. See https://openssh.com/pq.html
+SUMMARY_READY
+=== now: 2026-11-06T03:08:36+00:00 ===
+=== launch.log tail ===
+{"event": "first_token", "mode": "fp16", "rank": 1, "ttft_seconds": 0.45467502996325493}
+{"event": "decode_progress", "mode": "fp16", "rank": 0, "output_tokens": 17}
+{"event": "decode_progress", "mode": "fp16", "rank": 1, "output_tokens": 17}
+{"mode": "fp16", "rank": 0, "world_size": 2, "input_tokens": 2048, "output_tokens": 32, "batch": 8, "ttft_seconds": 0.4546540416777134, "prefill_seconds": 0.45338358357548714, "decode_seconds": 1.6165138259530067, "total_seconds": 2.07116786763072, "kv_sent_bytes": 939524096, "kv_received_bytes": 939524096, "collective_tensor_bytes": 63995904, "local_kv_bytes": 1056964608, "first_token_ids": [[279], [279], [279], [279], [279], [279], [279], [279]], "profile_ms": {}, "profile_host_range_ms": {}, "profile_opportunities": {}, "profile_counts": {}, "prefill_includes_kv_cast_and_ring": true, "round": 0}
+{"mode": "fp16", "rank": 1, "world_size": 2, "input_tokens": 2048, "output_tokens": 32, "batch": 8, "ttft_seconds": 0.45467502996325493, "prefill_seconds": 0.45334018766880035, "decode_seconds": 1.61628208309412, "total_seconds": 2.070957113057375, "kv_sent_bytes": 939524096, "kv_received_bytes": 939524096, "collective_tensor_bytes": 63995904, "local_kv_bytes": 1056964608, "first_token_ids": [[279], [279], [279], [279], [279], [279], [279], [279]], "profile_ms": {}, "profile_host_range_ms": {}, "profile_opportunities": {}, "profile_counts": {}, "prefill_includes_kv_cast_and_ring": true, "round": 0}
+{"event": "first_token", "mode": "fp16", "rank": 1, "ttft_seconds": 0.4543357379734516}{"event": "first_token", "mode": "fp16", "rank": 0, "ttft_seconds": 0.45432591810822487}
+
+{"event": "decode_progress", "mode": "fp16", "rank": 0, "output_tokens": 17}
+{"event": "decode_progress", "mode": "fp16", "rank": 1, "output_tokens": 17}
+{"mode": "fp16", "rank": 1, "world_size": 2, "input_tokens": 2048, "output_tokens": 32, "batch": 8, "ttft_seconds": 0.4543357379734516, "prefill_seconds": 0.4530423954129219, "decode_seconds": 1.6217496283352375, "total_seconds": 2.076085366308689, "kv_sent_bytes": 939524096, "kv_received_bytes": 939524096, "collective_tensor_bytes": 63995904, "local_kv_bytes": 1056964608, "first_token_ids": [[279], [279], [279], [279], [279], [279], [279], [279]], "profile_ms": {}, "profile_host_range_ms": {}, "profile_opportunities": {}, "profile_counts": {}, "prefill_includes_kv_cast_and_ring": true, "round": 1}
+{"mode": "fp16", "rank": 0, "world_size": 2, "input_tokens": 2048, "output_tokens": 32, "batch": 8, "ttft_seconds": 0.45432591810822487, "prefill_seconds": 0.45297882705926895, "decode_seconds": 1.621710367500782, "total_seconds": 2.076036285609007, "kv_sent_bytes": 939524096, "kv_received_bytes": 939524096, "collective_tensor_bytes": 63995904, "local_kv_bytes": 1056964608, "first_token_ids": [[279], [279], [279], [279], [279], [279], [279], [279]], "profile_ms": {}, "profile_host_range_ms": {}, "profile_opportunities": {}, "profile_counts": {}, "prefill_includes_kv_cast_and_ring": true, "round": 1}
+{"event": "first_token", "mode": "fp32", "rank": 0, "ttft_seconds": 0.5096114799380302}
+{"event": "first_token", "mode": "fp32", "rank": 1, "ttft_seconds": 0.5097169540822506}
+{"event": "decode_progress", "mode": "fp32", "rank": 0, "output_tokens": 17}
+{"event": "decode_progress", "mode": "fp32", "rank": 1, "output_tokens": 17}
+{"mode": "fp32", "rank": 1, "world_size": 2, "input_tokens": 2048, "output_tokens": 32, "batch": 8, "ttft_seconds": 0.5097169540822506, "prefill_seconds": 0.5082669146358967, "decode_seconds": 1.5924724899232388, "total_seconds": 2.1021894440054893, "kv_sent_bytes": 1879048192, "kv_received_bytes": 1879048192, "collective_tensor_bytes": 63995904, "local_kv_bytes": 2113929216, "first_token_ids": [[279], [279], [279], [279], [279], [279], [279], [279]], "profile_ms": {}, "profile_host_range_ms": {}, "profile_opportunities": {}, "profile_counts": {}, "prefill_includes_kv_cast_and_ring": true, "round": 1}
+{"mode": "fp32", "rank": 0, "world_size": 2, "input_tokens": 2048, "output_tokens": 32, "batch": 8, "ttft_seconds": 0.5096114799380302, "prefill_seconds": 0.5079561658203602, "decode_seconds": 1.5925263613462448, "total_seconds": 2.102137841284275, "kv_sent_bytes": 1879048192, "kv_received_bytes": 1879048192, "collective_tensor_bytes": 63995904, "local_kv_bytes": 2113929216, "first_token_ids": [[279], [279], [279], [279], [279], [279], [279], [279]], "profile_ms": {}, "profile_host_range_ms": {}, "profile_opportunities": {}, "profile_counts": {}, "prefill_includes_kv_cast_and_ring": true, "round": 1}
+
+CONTEXT PARALLEL: FP32 compute; FP16 KV storage/transport
+Model: /root/.cache/modelscope/hub/models/Qwen/Qwen3-0___6B
+CP=2 input/output/batch=(2048, 32, 8)
+Request times exclude loading; cold wall includes launch/loading/summary.
+Prefill includes KV Cast and ring; timings use the slowest-total rank.
+Metric          | FP32 KV  | FP16 KV  | Latency reduction
+ttft_seconds    | 0.509733 | 0.454495 | +10.84%          
+prefill_seconds | 0.508164 | 0.453213 | +10.81%          
+decode_seconds  | 1.638749 | 1.619132 | +1.20%           
+total_seconds   | 2.148481 | 2.073627 | +3.48%           
+Ring KV bytes sent, all ranks: {'fp16': 1879048192, 'fp32': 3758096384}
+Token equality: {'generated_tokens_equal_each_round': [True, True]}
+Cold wall: 36.688 s; <=30s: False
+Host results: /root/zhang/pspkv-cp-comm-20261106/results/06b-b8-2k-32-cp2
+=== result dir ===
+total 80
+drwxr-xr-x 2 root root   179 Nov  6 03:08 .
+drwxr-xr-x 4 root root   124 Nov  6 03:08 ..
+-rw-r--r-- 1 root root   206 Nov  6 03:08 comparison.csv
+-rw-r--r-- 1 root root    63 Nov  6 03:08 launch.json
+-rw-r--r-- 1 root root 22145 Nov  6 03:08 rank-0.json
+-rw-r--r-- 1 root root 22147 Nov  6 03:08 rank-1.json
+-rw-r--r-- 1 root root  1889 Nov  6 03:08 source-assets.sha256
+-rw-r--r-- 1 root root  1515 Nov  6 03:08 summary.json
+-rw-r--r-- 1 root root   766 Nov  6 03:08 terminal.log
+-rw-r--r-- 1 root root  9001 Nov  6 03:08 worker-console.log

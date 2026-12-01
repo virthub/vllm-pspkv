@@ -1,0 +1,27 @@
+
+DUAL-CARD FINAL COMPARISON
+Separate cards, simultaneous execution; card differences may affect timings.
+
+Times: seconds. Positive delta = FP16 latency reduction.
+Each FP32 metric uses the fastest measured FP32 control for that metric.
+TTFT includes KV conversion and first CPU token; excludes model loading/HTTP.
+Input is pre-tokenized and already on NPU when the timed request starts.
+
+TOTAL METRICS
+Case  | Input | B | Out | ttft32 | ttft16 | delta%  | total32 | total16 | delta%
+------+-------+---+-----+--------+--------+---------+---------+---------+-------
+smoke | 135   | 1 | 8   | 0.123  | 0.288  | -134.21 | 0.508   | 0.671   | -32.04
+smoke | 135   | 1 | 16  | 0.123  | 0.288  | -134.21 | 0.960   | 1.178   | -22.70
+
+PREFILL / DECODE
+Case  | Input | B | Out | prefill32 | prefill16 | delta%  | decode32 | decode16 | delta%
+------+-------+---+-----+-----------+-----------+---------+----------+----------+-------
+smoke | 135   | 1 | 8   | 0.123     | 0.285     | -131.97 | 0.385    | 0.383    | +0.57 
+smoke | 135   | 1 | 16  | 0.123     | 0.285     | -131.97 | 0.837    | 0.890    | -6.32 
+
+Checkpoint rows are cumulative prefixes of one generation, not independent requests.
+Prefill uses FP32 in both paths; small prefill/TTFT changes include run variation.
+Output prefix equality (all requests and FP32 controls):
+  smoke: 8 tokens: 1/1 rounds; 16 tokens: 1/1 rounds
+
+Saved JSON, CSV and logs: /results

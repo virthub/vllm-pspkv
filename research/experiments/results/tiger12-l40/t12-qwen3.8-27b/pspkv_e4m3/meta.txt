@@ -1,0 +1,22 @@
+=== pspkv_e4m3 Sun Nov  8 01:12:26 PM UTC 2026 gpus=1,2 tp=2 util=0.80 ===
+SERVER_FAILED
+(APIServer pid=89919)   File "/tmp/pspkv/src/vllm/v1/engine/core_client.py", line 130, in make_async_mp_client
+(APIServer pid=89919)     return AsyncMPClient(*client_args)
+(APIServer pid=89919)            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=89919)   File "/tmp/pspkv/src/vllm/tracing/otel.py", line 178, in sync_wrapper
+(APIServer pid=89919)     return func(*args, **kwargs)
+(APIServer pid=89919)            ^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=89919)   File "/tmp/pspkv/src/vllm/v1/engine/core_client.py", line 900, in __init__
+(APIServer pid=89919)     super().__init__(
+(APIServer pid=89919)   File "/tmp/pspkv/src/vllm/v1/engine/core_client.py", line 535, in __init__
+(APIServer pid=89919)     with launch_core_engines(
+(APIServer pid=89919)          ^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=89919)   File "/tmp/pspkv/pythons/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/contextlib.py", line 144, in __exit__
+(APIServer pid=89919)     next(self.gen)
+(APIServer pid=89919)   File "/tmp/pspkv/src/vllm/v1/engine/utils.py", line 1119, in launch_core_engines
+(APIServer pid=89919)     wait_for_engine_startup(
+(APIServer pid=89919)   File "/tmp/pspkv/src/vllm/v1/engine/utils.py", line 1178, in wait_for_engine_startup
+(APIServer pid=89919)     raise RuntimeError(
+(APIServer pid=89919) RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}
+/tmp/pspkv/pythons/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/multiprocessing/resource_tracker.py:279: UserWarning: resource_tracker: There appear to be 1 leaked shared_memory objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '

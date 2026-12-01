@@ -1,0 +1,44 @@
+can not use command: npu-smi info
+Building /assets/libint8-writer.so for dav-2201
+/int8/native/writer.asc:116:28: error: reference to overloaded function could not be resolved; did you mean to call it?
+  m.impl("write", TORCH_FN(write));
+                           ^~~~~
+/usr/local/python3.11.15/lib/python3.11/site-packages/torch/include/c10/core/CompileTimeFunctionPointer.h:58:38: note: expanded from macro 'TORCH_FN'
+#define TORCH_FN(func) TORCH_FN_TYPE(func)()
+                                     ^~~~
+/usr/local/python3.11.15/lib/python3.11/site-packages/torch/include/c10/core/CompileTimeFunctionPointer.h:56:62: note: expanded from macro 'TORCH_FN_TYPE'
+      std::remove_pointer_t<std::remove_reference_t<decltype(func)>>, \
+                                                             ^~~~
+/int8/native/writer.asc:84:6: note: possible target for call
+void write(const at::Tensor& nk, const at::Tensor& nv, at::Tensor& k, at::Tensor& v,
+     ^
+/usr/include/unistd.h:378:16: note: possible target for call
+extern ssize_t write (int __fd, const void *__buf, size_t __n) __wur
+               ^
+1 error generated.
+/int8/native/writer.asc:116:28: error: reference to overloaded function could not be resolved; did you mean to call it?
+  m.impl("write", TORCH_FN(write));
+                           ^~~~~
+/usr/local/python3.11.15/lib/python3.11/site-packages/torch/include/c10/core/CompileTimeFunctionPointer.h:58:38: note: expanded from macro 'TORCH_FN'
+#define TORCH_FN(func) TORCH_FN_TYPE(func)()
+                                     ^~~~
+/usr/local/python3.11.15/lib/python3.11/site-packages/torch/include/c10/core/CompileTimeFunctionPointer.h:56:62: note: expanded from macro 'TORCH_FN_TYPE'
+      std::remove_pointer_t<std::remove_reference_t<decltype(func)>>, \
+                                                             ^~~~
+/int8/native/writer.asc:84:6: note: possible target for call
+void write(const at::Tensor& nk, const at::Tensor& nv, at::Tensor& k, at::Tensor& v,
+     ^
+/usr/include/unistd.h:378:16: note: possible target for call
+extern ssize_t write (int __fd, const void *__buf, size_t __n) __wur
+               ^
+1 error generated.
+Traceback (most recent call last):
+DrvMngGetConsoleLogLevel failed. (ret=4)
+  File "/int8/native/build.py", line 75, in <module>
+    main()
+  File "/int8/native/build.py", line 71, in main
+    subprocess.run(command, check=True)
+  File "/usr/local/python3.11.15/lib/python3.11/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['bisheng', '-x', 'asc', '--npu-arch=dav-2201', '-shared', '-fPIC', '-O2', '-std=c++17', '-D_GLIBCXX_USE_CXX11_ABI=1', '/int8/native/writer.asc', '-o', '/assets/libint8-writer.so', '-I/usr/local/python3.11.15/lib/python3.11/site-packages/torch/include', '-I/usr/local/python3.11.15/lib/python3.11/site-packages/torch/include/torch/csrc/api/include', '-I/usr/local/python3.11.15/include/python3.11', '-I/usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/include', '-I/usr/local/Ascend/cann-9.0.0/aarch64-linux/asc', '-I/usr/local/Ascend/cann-9.0.0/aarch64-linux/asc/include/adv_api', '-L/usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib', '-L/usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib', '-ltorch_npu', '-ltorch', '-ltorch_cpu', '-lc10']' returned non-zero exit status 1.
+[ERROR] 2026-11-12-07:03:32 (PID:1, Device:-1, RankID:-1) ERR99999 UNKNOWN applicaiton exception

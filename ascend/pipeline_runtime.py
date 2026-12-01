@@ -7,7 +7,50 @@ import json
 import os
 from pathlib import Path
 
+import torch
+
 GRAPH_INPUTS = set()
+_COMPILED_ROPE_IMPL = None
+_COMPILED_ROPE_LOGGED = False
+
+
+def compiled_rope_dispatch(
+    positions: torch.Tensor,
+    query: torch.Tensor,
+    key: torch.Tensor,
+    cos_sin_cache: torch.Tensor,
+    head_size: int,
+    rotary_dim: int,
+    is_neox_style: bool,
+    offsets: torch.Tensor | None = None,
+) -> tuple[torch.Tensor, torch.Tensor]:
+    """Registered custom-op boundary: keep the decode choice outside AOT.
+
+    The isolated plugin registration overlay selects this callable explicitly.
+    A Python model-forward branch alone is frozen by the prefill AOT trace.
+    """
+    global _COMPILED_ROPE_LOGGED
+    from shared_metadata import current_owner
+    from vllm_ascend.ops.rotary_embedding import rope_forward_oot
+
+    function = _COMPILED_ROPE_IMPL or rope_forward_oot
+    result = function(
+        positions,
+        query,
+        key,
+        cos_sin_cache,
+        head_size,
+        rotary_dim,
+        is_neox_style,
+        offsets,
+    )
+    owner = current_owner()
+    if not _COMPILED_ROPE_LOGGED and key.data_ptr() in getattr(
+        owner, "_pspkv_pending_rope", {}
+    ):
+        print("PSPKV_COMPILED_ROPE registered_dispatch_fused=true", flush=True)
+        _COMPILED_ROPE_LOGGED = True
+    return result
 
 
 def graph_signature(metadata):
@@ -133,6 +176,16 @@ def install_graph_bypass():
             )
             self._pspkv_ab_seen.add((mode, action))
         try:
+            if action == "replay" and os.environ.get("PSPKV_FP4_RESIDUAL_TOKENS") in (
+                "128",
+                "256",
+                "512",
+            ):
+                from vllm.v1.attention.backends.psp_kv_ascend_strategy import (
+                    refresh_residual_prefix,
+                )
+
+                refresh_residual_prefix(owner.attn_metadata)
             return original(self, *args, **kwargs)
         finally:
             owner.cudagraph_runtime_mode = runtime_mode
@@ -147,7 +200,9 @@ def install_deferred_rope():
     Prefill, other RoPE styles/dtypes and calls outside a real forward keep
     the plugin implementation. Pending tensors live only on this forward.
     """
-    import torch
+    if os.environ.get("PSPKV_ASCEND_BATCH") == "1":
+        return
+    global _COMPILED_ROPE_IMPL
     import vllm_ascend.ops.rotary_embedding as rotary
     from shared_metadata import current_owner
 
@@ -253,12 +308,21 @@ def install_deferred_rope():
     # earlier. Rebinding that function does not change the registered callable.
     # Intercept the Qwen2 model's decode entry before it invokes that operator.
     forward._pspkv_deferred = True
+    _COMPILED_ROPE_IMPL = deferred
     Qwen2Attention.forward = forward
 
 
 def consume_deferred_rope(owner, query, key):
     pending = getattr(owner, "_pspkv_pending_rope", {}) if owner is not None else {}
     record = pending.pop(key.data_ptr(), None)
+    if (
+        record is None
+        and pending
+        and os.environ.get("PSPKV_ASCEND_COMPILED_ROPE") == "1"
+    ):
+        raise RuntimeError(
+            "compiled RoPE changed deferred key storage before attention"
+        )
     if record is not None and record[0] != query.data_ptr():
         raise RuntimeError("deferred RoPE query/key pairing changed")
     return record

@@ -1,0 +1,54 @@
+{
+  "models": {
+    "/root/.cache/modelscope/hub/models/Qwen/Qwen3-0___6B": {
+      "baseline": {
+        "prefill_seconds": 9.43023460637778,
+        "ttft_seconds": 9.430925892665982,
+        "decode_seconds": 26.46645015012473,
+        "total_seconds": 35.89737604279071,
+        "stdev_seconds": {
+          "prefill_seconds": 0.0774870420488674,
+          "ttft_seconds": 0.07748741478385648,
+          "decode_seconds": 0.17861843259828958,
+          "total_seconds": 0.25480984362311
+        },
+        "kv_payload_bytes": 31004295168,
+        "metadata_bytes": 0,
+        "corpus_mean_nll": 2.1258155639833936
+      },
+      "int8_fused": {
+        "prefill_seconds": 9.923440209589899,
+        "ttft_seconds": 9.924514199607074,
+        "decode_seconds": 26.785865037702024,
+        "total_seconds": 36.7103792373091,
+        "stdev_seconds": {
+          "prefill_seconds": 2.400612873112468,
+          "ttft_seconds": 2.400649909330202,
+          "decode_seconds": 0.45250008996777324,
+          "total_seconds": 2.831155870928073
+        },
+        "kv_payload_bytes": 15502147584,
+        "metadata_bytes": 458752,
+        "all_tokens_equal_rounds": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "token_match_fraction": 1.0,
+        "latency_reduction_percent": {
+          "prefill_seconds": -5.230045951121487,
+          "ttft_seconds": -5.233720554679944,
+          "decode_seconds": -1.2068671308977486,
+          "total_seconds": -2.2647983895794033
+        },
+        "corpus_mean_nll": 2.127602895357856
+      }
+    }
+  },
+  "shape": {
+    "input": 16384,
+    "outputs": 512,
+    "batch": 16
+  }
+}

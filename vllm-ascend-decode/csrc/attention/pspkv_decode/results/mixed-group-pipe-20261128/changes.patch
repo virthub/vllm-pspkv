@@ -1,0 +1,874 @@
+--- a/csrc/attention/pspkv_decode/mixed_cube.asc
++++ b/csrc/attention/pspkv_decode/mixed_cube.asc
+@@ -24,6 +24,9 @@
+ constexpr uint32_t OPT_DIRECT_V_SCALE = 8192;
+ constexpr uint32_t OPT_WARM_V_SCALE = 16384;
+ constexpr uint32_t OPT_GROUP_TWO = 32768, OPT_GROUP_SERIAL = 65536;
++constexpr uint32_t OPT_GROUP_EVENTS = 131072, OPT_GROUP_PACK = 262144;
++constexpr uint32_t OPT_GROUP_BATCH = 524288;
++constexpr uint32_t OPT_GROUP_RELAY = 1048576;
+ constexpr uint32_t QUERY_RELAY_OFF = STICKY_OFF + STICKY_BYTES;
+ constexpr uint32_t QUERY_RELAY_HEADER = 128, QUERY_RELAY_DIAG = QUERY_RELAY_HEADER;
+ constexpr uint32_t QUERY_RELAY_HIGH = 64, QUERY_RELAY_LOW = 96;
+@@ -470,7 +473,10 @@
+               optimizations == 3999 || optimizations == 6047 || optimizations == 8095 ||
+               optimizations == 12191 || optimizations == 16287 ||
+               optimizations == 28575 || optimizations == 32671 ||
+-              optimizations == 61343 || optimizations == 126879,
++              optimizations == 61343 || optimizations == 126879 ||
++              optimizations == 192415 || optimizations == 323487 || optimizations == 454559 ||
++              optimizations == 585631 || optimizations == 716703 ||
++              optimizations == 1109919 || optimizations == 1634207 || optimizations == 1765279,
+               "Unknown mixed Cube specialization");
+   const uint32_t diagnostic_stride = optimizations ? 16 : 8;
+   TORCH_CHECK(scratch.scalar_type() == at::kByte && scratch.numel() >=
+@@ -547,6 +553,14 @@
+     case 32671: launch(std::integral_constant<uint32_t, 32671>{}); break;
+     case 61343: launch(std::integral_constant<uint32_t, 61343>{}); break;
+     case 126879: launch(std::integral_constant<uint32_t, 126879>{}); break;
++    case 192415: launch(std::integral_constant<uint32_t, 192415>{}); break;
++    case 323487: launch(std::integral_constant<uint32_t, 323487>{}); break;
++    case 454559: launch(std::integral_constant<uint32_t, 454559>{}); break;
++    case 585631: launch(std::integral_constant<uint32_t, 585631>{}); break;
++    case 716703: launch(std::integral_constant<uint32_t, 716703>{}); break;
++    case 1109919: launch(std::integral_constant<uint32_t, 1109919>{}); break;
++    case 1634207: launch(std::integral_constant<uint32_t, 1634207>{}); break;
++    case 1765279: launch(std::integral_constant<uint32_t, 1765279>{}); break;
+     case 223: launch(std::integral_constant<uint32_t, 223>{}); break;
+   }
+   MergeDecode<false><<<std::min<int64_t>(40, q.size(0) * q.size(1)), nullptr, stream>>>(
+--- a/csrc/attention/pspkv_decode/mixed_cube_group.h
++++ b/csrc/attention/pspkv_decode/mixed_cube_group.h
+@@ -28,7 +28,7 @@
+   }
+   TPipe pipe;
+   TBuf<TPosition::VECCALC> rawb, hb, fb, qwb, qib, qhb, qbb, sb, pb, ob, ab;
+-  TBuf<TPosition::VECCALC> metab, stb, qsb, psb, wb, cb, headerb, db, matrixb, packedb, alphab;
++  TBuf<TPosition::VECCALC> metab, stb, qsb, psb, wb, cb, headerb, db, matrixb, packedb, alphab, gatherb;
+   pipe.InitBuffer(rawb, MC_TILE * DIM);
+   pipe.InitBuffer(hb, MC_TILE * DIM * 2);
+   pipe.InitBuffer(fb, MC_TILE * DIM * 4);
+@@ -51,6 +51,7 @@
+   pipe.InitBuffer(matrixb, 2 * ROWS * MC_TILE * 4);
+   pipe.InitBuffer(packedb, ROWS * GROUP_TOKENS * 2);
+   pipe.InitBuffer(alphab, 64 * 4);
++  if constexpr (Optimizations & OPT_GROUP_BATCH) pipe.InitBuffer(gatherb, 24 * sizeof(uint32_t));
+   auto raw = rawb.Get<int8_t>(), qbytes = qbb.Get<int8_t>();
+   auto halfkv = hb.Get<half>(), qhalf = qhb.Get<half>(), prob = pb.Get<half>();
+   auto tile_float = fb.Get<float>(), qwork = qwb.Get<float>();
+@@ -75,6 +76,15 @@
+   dg.SetGlobalBuffer(reinterpret_cast<__gm__ float*>(diagnostics));
+   budget_errors.SetGlobalBuffer(reinterpret_cast<__gm__ int32_t*>(scratch + STICKY_OFF));
+   const uint32_t core = GetBlockIdx() / GetTaskRation(), group = heads / kvheads;
++  LocalTensor<uint32_t> gather_indices;
++  if constexpr (Optimizations & OPT_GROUP_BATCH) {
++    gather_indices = gatherb.Get<uint32_t>();
++    for (uint32_t p = 0; p < 2; ++p)
++      for (uint32_t h = 0; h < 8; ++h) gather_indices.SetValue(p * 8 + h, (p * group + h) * sizeof(float));
++    for (uint32_t h = 0; h < 8; ++h)
++      gather_indices.SetValue(16 + h, (h / group * 256 + h % group) * sizeof(float));
++    pipe_barrier(PIPE_ALL);
++  }
+   auto bridge = scratch + GROUP_CORE_BASE + core * GROUP_CORE_BYTES;
+   gpi.SetGlobalBuffer(reinterpret_cast<__gm__ int8_t*>(bridge + GROUP_P));
+   gs.SetGlobalBuffer(reinterpret_cast<__gm__ float*>(bridge + GROUP_S));
+@@ -84,6 +94,7 @@
+     const auto r = GroupGeometry(job, lg.GetValue(job / (kvheads * splits)), heads, kvheads, splits, max_pages);
+     uint32_t job_error = r.error, pv_tiles = 0, pv_rejected = 0;
+     uint32_t probability_certificates = 0, probability_single_tiles = 0, probability_pair_tiles = 0;
++    uint32_t packed_signature = ~uint32_t(0);
+     float maximum_probability_error = 0, maximum_probability_bound = 0;
+     Duplicate(acc, 0.0f, MAX_GROUP * DIM);
+     Duplicate(state, LOWEST, 32);
+@@ -115,15 +126,32 @@
+       }
+       pipe_barrier(PIPE_ALL);
+       if (index + 1 < r.count) CrossCoreSetFlag<2, PIPE_MTE3>(0);
+-      // P packing happens in this kernel's UB, not in a timed-outside fixture
+-      // or an extra GM packing kernel. Clear off-diagonal cells on EVERY
+-      // group: INT8/FP16 transitions use different element widths.
+-      Duplicate(packed_p.ReinterpretCast<uint16_t>(), uint16_t(0), ROWS * GROUP_TOKENS);
++      // Every active diagonal is overwritten. Off-diagonal zeros can survive
++      // groups with the SAME count and element-width layout. Reset on every
++      // transition, every job, and whenever strict P guards decide routing
++      // dynamically. The complete packed buffer remains inside the kernel.
++      bool clear_packed = true;
++      if constexpr (Optimizations & OPT_GROUP_PACK) {
++        uint32_t signature = count;
++        for (uint32_t p = 0; p < count; ++p) {
++          const bool integer = inferred_pv && !prepared[p].error && prepared[p].format == 1;
++          signature |= uint32_t(integer) << (p + 2);
++        }
++        clear_packed = (int8_pv && !inferred_pv) || signature != packed_signature;
++        packed_signature = signature;
++      }
++      if (clear_packed)
++        Duplicate(packed_p.ReinterpretCast<uint16_t>(), uint16_t(0), ROWS * GROUP_TOKENS);
+       bool native_pv[2] = {};
++      bool batch_probability = false;
++      if constexpr (Optimizations & OPT_GROUP_BATCH)
++        batch_probability = inferred_pv && count == 2 && 2 * group <= MAX_GROUP &&
++          !prepared[0].error && !prepared[1].error && prepared[0].format == 1 && prepared[1].format == 1;
+       for (uint32_t p = 0; p < count; ++p) {
+         const auto& page = prepared[p];
+         uint32_t error = page.error;
+         auto pstats = pstats_all[p * 256];
++        auto page_scores = scores[batch_probability ? p * group * MC_TILE : 0];
+         if (page.mode == 1) {
+           auto local = relay_local[p * QUERY_RELAY_HEADER / 8].ReinterpretCast<float>();
+           Adds(qstats[32], local[QUERY_RELAY_HIGH / 4], 0.0f, 8);
+@@ -131,16 +159,23 @@
+           pipe_barrier(PIPE_ALL);
+           Cast(tile_float, matrix[p * ROWS * MC_TILE].ReinterpretCast<int32_t>(), RoundMode::CAST_NONE, 2 * group * MC_TILE);
+           pipe_barrier(PIPE_ALL);
+-          RestorePair(scores, tile_float, qstats, work, group);
++          RestorePair(page_scores, tile_float, qstats, work, group);
+         } else {
+-          Adds(scores, matrix[p * ROWS * MC_TILE], 0.0f, group * MC_TILE);
++          Adds(page_scores, matrix[p * ROWS * MC_TILE], 0.0f, group * MC_TILE);
+         }
+         pipe_barrier(PIPE_ALL);
+         // Update softmax statistics in original page order. PV is pending,
+         // so save each rescale and apply it to acc in that same order later.
+-        OnlineSoftmax(scores, state, work, acc, prob, group, page.valid, scale, false, false);
++        OnlineSoftmax(page_scores, state, work, acc, prob, group, page.valid, scale, false, false);
+         Adds(alphas[p * 32], state[160], 0.0f, group);
+         pipe_barrier(PIPE_ALL);
++        if (batch_probability) {
++          Sub(pstats, state[64], state[128], group);
++          pipe_barrier(PIPE_V);
++          Exp(pstats, pstats, group);
++          pipe_barrier(PIPE_V);
++          continue;
++        }
+         if (int8_pv && !error && page.format == 1) {
+           Sub(pstats, state[64], state[128], group);
+           pipe_barrier(PIPE_V);
+@@ -166,15 +201,26 @@
+         }
+         pipe_barrier(PIPE_ALL);
+         if (native_pv[p]) {
+-          for (uint32_t row = 0; row < 2 * group; ++row)
+-            DataCopy(packed_p[p * 2 * group * GROUP_TOKENS + row * GROUP_TOKENS + p * MC_TILE],
+-                     qbytes[row * MC_TILE], MC_TILE);
++          if constexpr (Optimizations & OPT_GROUP_PACK) {
++            DataCopy(packed_p[p * 2 * group * GROUP_TOKENS + p * MC_TILE], qbytes,
++              DataCopyParams(2 * group, MC_TILE / 32, 0, (GROUP_TOKENS - MC_TILE) / 32));
++          } else {
++            for (uint32_t row = 0; row < 2 * group; ++row)
++              DataCopy(packed_p[p * 2 * group * GROUP_TOKENS + row * GROUP_TOKENS + p * MC_TILE],
++                       qbytes[row * MC_TILE], MC_TILE);
++          }
+         } else {
+           Cast(prob, scores, RoundMode::CAST_NONE, group * MC_TILE);
+           pipe_barrier(PIPE_ALL);
+-          for (uint32_t row = 0; row < group; ++row)
+-            DataCopy(packed_p.ReinterpretCast<half>()[p * group * GROUP_TOKENS + row * GROUP_TOKENS + p * MC_TILE],
+-                     prob[row * MC_TILE], MC_TILE);
++          if constexpr (Optimizations & OPT_GROUP_PACK) {
++            DataCopy(packed_p.ReinterpretCast<half>()[p * group * GROUP_TOKENS + p * MC_TILE], prob,
++              DataCopyParams(group, MC_TILE * sizeof(half) / 32, 0,
++                             (GROUP_TOKENS - MC_TILE) * sizeof(half) / 32));
++          } else {
++            for (uint32_t row = 0; row < group; ++row)
++              DataCopy(packed_p.ReinterpretCast<half>()[p * group * GROUP_TOKENS + row * GROUP_TOKENS + p * MC_TILE],
++                       prob[row * MC_TILE], MC_TILE);
++          }
+           if (page.mode != 0 || page.valid < MC_TILE) {
+             gvh.SetGlobalBuffer(reinterpret_cast<__gm__ half*>(bridge + GROUP_VH + p * MC_TILE * DIM * 2));
+             StageValue(vh, vi, gvh, page.offset, page.valid, page.format, raw, halfkv, tile_float,
+@@ -197,6 +243,34 @@
+           DataCopy(control_i, qint, 16);
+         }
+         job_error |= error;
++      }
++      if (batch_probability) {
++        pipe_barrier(PIPE_ALL);
++        Gather(qstats, pstats_all, gather_indices[16], 0, 2 * group);
++        pipe_barrier(PIPE_ALL);
++        bool single = false;
++        QuantizePair(scores, tile_float, qwork, qint, qhalf, qbytes, qstats, work, 2 * group,
++                     probability_nmse, -1.0f, single, true);
++        for (uint32_t p = 0; p < 2; ++p) {
++          const float measured = GroupPairError(qstats[p * group], group, probability_nmse);
++          const float pe = measured < 0 ? -measured : measured;
++          if (measured < 0) {
++            ++probability_certificates;
++            maximum_probability_bound = pe > maximum_probability_bound ? pe : maximum_probability_bound;
++          } else maximum_probability_error = pe > maximum_probability_error ? pe : maximum_probability_error;
++          if (pe > probability_nmse) job_error |= 16;
++          native_pv[p] = true;
++          ++pv_tiles;
++          ++probability_pair_tiles;
++          auto pstats = pstats_all[p * 256];
++          Gather(pstats[32], qstats[32], gather_indices[p * 8], 0, group);
++          Gather(pstats[160], qstats[160], gather_indices[p * 8], 0, group);
++          pipe_barrier(PIPE_ALL);
++          for (uint32_t component = 0; component < 2; ++component)
++            DataCopy(packed_p[(p * 2 * group + component * group) * GROUP_TOKENS + p * MC_TILE],
++              qbytes[(component * 2 * group + p * group) * MC_TILE],
++              DataCopyParams(group, MC_TILE / 32, 0, (GROUP_TOKENS - MC_TILE) / 32));
++        }
+       }
+       pipe_barrier(PIPE_ALL);
+       DataCopy(gpi, packed_p, count * 2 * group * GROUP_TOKENS);
+--- a/csrc/attention/pspkv_decode/mixed_cube_group_worker.h
++++ b/csrc/attention/pspkv_decode/mixed_cube_group_worker.h
+@@ -183,10 +183,22 @@
+         pages += command.count;
+         for (uint32_t p = 0; p < command.count; ++p) {
+           const uint32_t tile = r.begin + index * r.width + p;
+-          control.SetGlobalBuffer(reinterpret_cast<__gm__ int64_t*>(routes +
+-            ((uint64_t(r.seq) * kvheads + r.head) * max_pages + tile) * CONTROL_BYTES));
+-          command.mode[p] = uint32_t(control.GetValue(0));
+-          command.offset[p] = uint64_t(control.GetValue(1));
++          if constexpr (Optimizations & OPT_GROUP_RELAY) {
++            const uint64_t relay = QUERY_RELAY_OFF + (core * 2 + index % 2) * QUERY_RELAY_BYTES +
++                                   p * QUERY_RELAY_HEADER;
++            control.SetGlobalBuffer(reinterpret_cast<__gm__ int64_t*>(scratch + relay));
++            // The two relay slots are reused inside each launch. Q-ready
++            // publishes the header; invalidate its Scalar cache line before
++            // reading. AIV1 cannot recycle it until this QK has completed.
++            DataCacheCleanAndInvalid<int64_t, CacheLine::SINGLE_CACHE_LINE, DcciDst::CACHELINE_OUT>(control);
++            command.mode[p] = uint32_t(control.GetValue(1));
++            command.offset[p] = uint64_t(control.GetValue(0));
++          } else {
++            control.SetGlobalBuffer(reinterpret_cast<__gm__ int64_t*>(routes +
++              ((uint64_t(r.seq) * kvheads + r.head) * max_pages + tile) * CONTROL_BYTES));
++            command.mode[p] = uint32_t(control.GetValue(0));
++            command.offset[p] = uint64_t(control.GetValue(1));
++          }
+           command.valid[p] = r.length - tile * MC_TILE < MC_TILE ? r.length - tile * MC_TILE : MC_TILE;
+           if (command.mode[p] >= 2) {
+             kh.SetGlobalBuffer(reinterpret_cast<__gm__ half*>(bridge + GROUP_KH + p * MC_TILE * DIM * 2));
+@@ -196,9 +208,20 @@
+         const bool first_int8 = command.mode[0] == 1;
+         const bool joined = !(Optimizations & OPT_GROUP_SERIAL) && command.count == 2 &&
+                             first_int8 == (command.mode[1] == 1);
++        bool staged_key = false;
++        for (uint32_t p = 0; p < command.count; ++p)
++          staged_key |= command.mode[p] >= 2 || command.valid[p] < MC_TILE;
+         if (joined) ++qk_joined; else ++qk_serial;
+         for (uint32_t p = 0; p < (joined ? 1 : command.count); ++p) {
+-          pipe_barrier(PIPE_ALL);
++          // The previous product finishes reading L0A/L0B at M_MTE1
++          // below. MTE1_MTE2 protects the reused A1 bank; MTE2_MTE1
++          // finishes its new DMA, and FIX_M protects reused L0C.
++          // Retain the per-LoadData MTE1 fences that fixed the R1 hazard.
++          if constexpr (Optimizations & OPT_GROUP_EVENTS) {
++            // A rejected Q replaces prefetched INT8 K with staged FP16.
++            // That mixed-width bank transition still needs the full drain.
++            if (staged_key || !joined) pipe_barrier(PIPE_ALL);
++          } else pipe_barrier(PIPE_ALL);
+           const bool integer = command.mode[p] == 1;
+           const uint32_t rows = group * (integer ? 2 : 1), n = joined ? GROUP_TOKENS : MC_TILE;
+           if (integer) {
+@@ -281,9 +304,14 @@
+         }
+       }
+       const bool joined = !(Optimizations & OPT_GROUP_SERIAL) && command.count == 2 && integer[0] == integer[1];
++      bool staged_value = false;
++      for (uint32_t p = 0; p < command.count; ++p)
++        staged_value |= !integer[p] && (command.mode[p] != 0 || command.valid[p] < MC_TILE);
+       if (joined) ++pv_joined; else ++pv_serial;
+       for (uint32_t p = 0; p < (joined ? 1 : command.count); ++p) {
+-        pipe_barrier(PIPE_ALL);
++        if constexpr (Optimizations & OPT_GROUP_EVENTS) {
++          if (staged_value || !joined) pipe_barrier(PIPE_ALL);
++        } else pipe_barrier(PIPE_ALL);
+         const uint32_t rows = group * (integer[p] ? 2 : 1), k = joined ? GROUP_TOKENS : MC_TILE;
+         if (integer[p]) {
+           DataCopy(a1.ReinterpretCast<int8_t>(), pi[p * 2 * group * GROUP_TOKENS + p * MC_TILE],
+--- a/csrc/attention/pspkv_decode/mixed_cube_group_query.h
++++ b/csrc/attention/pspkv_decode/mixed_cube_group_query.h
+@@ -1,6 +1,7 @@
+ // SPDX-License-Identifier: Apache-2.0
+ // SPDX-FileCopyrightText: Copyright contributors to the vLLM project
+ #pragma once
++#include "mixed_cube_group_batch.h"
+ 
+ template <uint32_t Optimizations>
+ __aicore__ inline void GroupQueryWorker(GM_ADDR query, GM_ADDR keys, GM_ADDR formats,
+@@ -10,7 +11,7 @@
+     float query_nmse, GM_ADDR routes) {
+   TPipe pipe;
+   TBuf<TPosition::VECCALC> rawb, halfb, floatb, qrawb, qb, qworkb, qintb;
+-  TBuf<TPosition::VECCALC> qhalfb, qbytesb, metab, statsb, workb, controlb, relayb, countb;
++  TBuf<TPosition::VECCALC> qhalfb, qbytesb, metab, statsb, workb, controlb, relayb, countb, gatherb;
+   pipe.InitBuffer(rawb, MC_TILE * DIM);
+   pipe.InitBuffer(halfb, MC_TILE * DIM * 2);
+   pipe.InitBuffer(floatb, MC_TILE * DIM * 4);
+@@ -26,6 +27,7 @@
+   pipe.InitBuffer(controlb, CONTROL_BYTES);
+   pipe.InitBuffer(relayb, 2 * QUERY_RELAY_HEADER);
+   pipe.InitBuffer(countb, 16 * 4);
++  if constexpr (Optimizations & OPT_GROUP_BATCH) pipe.InitBuffer(gatherb, 16 * sizeof(uint32_t));
+   auto raw = rawb.Get<int8_t>(), qbytes = qbytesb.Get<int8_t>();
+   auto halfkv = halfb.Get<half>(), qhalf = qhalfb.Get<half>();
+   auto tile_float = floatb.Get<float>(), qraw = qrawb.Get<float>(), q = qb.Get<float>();
+@@ -49,6 +51,13 @@
+   og.SetGlobalBuffer(reinterpret_cast<__gm__ int64_t*>(offsets));
+   DataCacheCleanAndInvalid<int64_t, CacheLine::ENTIRE_DATA_CACHE, DcciDst::CACHELINE_OUT>(og);
+   const uint32_t core = GetBlockIdx() / GetTaskRation(), group = heads / kvheads;
++  LocalTensor<uint32_t> gather_indices;
++  if constexpr (Optimizations & OPT_GROUP_BATCH) {
++    gather_indices = gatherb.Get<uint32_t>();
++    for (uint32_t p = 0; p < 2; ++p)
++      for (uint32_t h = 0; h < 8; ++h) gather_indices.SetValue(p * 8 + h, (p * group + h) * sizeof(float));
++    pipe_barrier(PIPE_ALL);
++  }
+   auto bridge = scratch + GROUP_CORE_BASE + core * GROUP_CORE_BYTES;
+   for (uint32_t job = core; job < batch * kvheads * splits; job += GetBlockNum()) {
+     const auto r = GroupGeometry(job, lg.GetValue(job / (kvheads * splits)), heads, kvheads, splits, max_pages);
+@@ -69,6 +78,80 @@
+       Duplicate(relay_local.ReinterpretCast<int32_t>(), int32_t(0), 2 * QUERY_RELAY_HEADER / 4);
+       pipe_barrier(PIPE_ALL);
+       const uint32_t count = GroupPages(r, index);
++      PreparedMixedQuery batched[2];
++      bool batch_query = false;
++      if constexpr (Optimizations & OPT_GROUP_BATCH) {
++        batch_query = int8_qk && !error && count == 2 && 2 * group <= MAX_GROUP;
++        if (batch_query) {
++          for (uint32_t p = 0; p < 2; ++p) {
++            const uint32_t tile = r.begin + index * r.width + p;
++            const auto page = ReadCubePage(bt, fg, og, r.seq, r.head, tile, max_pages, kvheads, blocks, arena_bytes);
++            const uint32_t valid = r.length - tile * MC_TILE < MC_TILE ? r.length - tile * MC_TILE : MC_TILE;
++            batch_query &= page.valid && page.format == 1 && valid == MC_TILE;
++            if (!batch_query) break;
++            const uint32_t physical = uint32_t(bt.GetValue(r.seq * max_pages + tile));
++            const uint64_t scale_index = (uint64_t(physical) * kvheads + r.head) * DIM;
++            batched[p] = {page.offset, valid, 1, 2, 0, false, scale_index};
++          }
++        }
++        if (batch_query) {
++          for (uint32_t p = 0; p < 2; ++p) {
++            DataCopy(meta[p * DIM], sk[batched[p].scale_index], DIM);
++            if constexpr (Optimizations & OPT_WARM_V_SCALE)
++              DataCopy(tile_float[MAX_GROUP * DIM + p * DIM], sv[batched[p].scale_index], DIM);
++          }
++          pipe_barrier(PIPE_ALL);
++          for (uint32_t p = 0; p < 2; ++p)
++            for (uint32_t d = 0; d < DIM; d += 64)
++              Mul(q[p * group * DIM + d], qraw[d], meta[p * DIM + d], 64, group, {1, 1, 1, 16, 16, 0});
++          pipe_barrier(PIPE_V);
++          bool single = false;
++          QuantizePair(q, tile_float, qwork, qint, qhalf, qbytes, qstats, work, 2 * group,
++                       query_nmse, -1.0f, single, false);
++          for (uint32_t p = 0; p < 2; ++p) {
++            auto& page = batched[p];
++            const float measured = GroupPairError(qstats[p * group], group, query_nmse);
++            const float qe = measured < 0 ? -measured : measured;
++            if (measured < 0) {
++              ++query_certificates;
++              maximum_query_bound = qe > maximum_query_bound ? qe : maximum_query_bound;
++            } else maximum_query_error = qe > maximum_query_error ? qe : maximum_query_error;
++            if (qe <= query_nmse) {
++              page.mode = 1;
++              gqi.SetGlobalBuffer(reinterpret_cast<__gm__ int8_t*>(bridge + GROUP_QI) + p * 2 * group * DIM);
++              DataCopy(gqi, qbytes[p * group * DIM], group * DIM);
++              DataCopy(gqi[group * DIM], qbytes[(2 * group + p * group) * DIM], group * DIM);
++              ++quant_tiles;
++              ++query_pair_tiles;
++            } else {
++              ++rejected_tiles;
++              gkh.SetGlobalBuffer(reinterpret_cast<__gm__ half*>(bridge + GROUP_KH + p * MC_TILE * DIM * 2));
++              gqh.SetGlobalBuffer(reinterpret_cast<__gm__ half*>(bridge + GROUP_QH) + p * group * DIM);
++              Cast(qhalf, q[p * group * DIM], RoundMode::CAST_NONE, group * DIM);
++              DataCopy(raw, ki[page.offset], MC_TILE * DIM);
++              pipe_barrier(PIPE_ALL);
++              Cast(halfkv, raw, RoundMode::CAST_NONE, MC_TILE * DIM);
++              pipe_barrier(PIPE_ALL);
++              DataCopy(gkh, halfkv, MC_TILE * DIM);
++              DataCopy(gqh, qhalf, group * DIM);
++            }
++            if constexpr (Optimizations & OPT_GROUP_RELAY) {
++              if (page.mode != 1) pipe_barrier(PIPE_ALL);
++            } else {
++              const uint64_t tile = r.begin + index * r.width + p;
++              const uint64_t address = ((uint64_t(r.seq) * kvheads + r.head) * max_pages + tile) * CONTROL_BYTES;
++              control_i.SetGlobalBuffer(reinterpret_cast<__gm__ int32_t*>(routes + address));
++              Duplicate(control_local.ReinterpretCast<int32_t>(), int32_t(0), 16);
++              pipe_barrier(PIPE_ALL);
++              control_local.SetValue(0, int64_t(page.mode));
++              control_local.SetValue(1, int64_t(page.offset));
++              pipe_barrier(PIPE_ALL);
++              DataCopy(control_i, control_local.ReinterpretCast<int32_t>(), 16);
++              pipe_barrier(PIPE_ALL);
++            }
++          }
++        }
++      }
+       for (uint32_t p = 0; p < count; ++p) {
+         gqh.SetGlobalBuffer(reinterpret_cast<__gm__ half*>(bridge + GROUP_QH) + p * group * DIM);
+         gqi.SetGlobalBuffer(reinterpret_cast<__gm__ int8_t*>(bridge + GROUP_QI) + p * 2 * group * DIM);
+@@ -76,7 +159,7 @@
+         // Both packed Q operands are produced every group. A previous INT8
+         // group must not leave stale scaled FP16 Q in a later FP16 page slot.
+         bool half_query_written = false;
+-        const auto prepared = PrepareMixedQuery<Optimizations>(r.seq, r.head, r.begin + index * r.width + p,
++        const auto prepared = batch_query ? batched[p] : PrepareMixedQuery<Optimizations>(r.seq, r.head, r.begin + index * r.width + p,
+           r.length, max_pages, kvheads, blocks, arena_bytes, group, int8_qk, query_nmse, true, routes,
+           bt, fg, og, sk, sv, ki, gkh, gqi, gqh, control_i, control_local, meta, q, qraw,
+           tile_float, qwork, qint, qhalf, qbytes, qstats, work, halfkv, raw, error,
+@@ -84,8 +167,15 @@
+           query_certificates, query_single_tiles, query_pair_tiles, half_query_written, false);
+         auto local = relay_local[p * QUERY_RELAY_HEADER / 8];
+         if (prepared.mode == 1) {
+-          Adds(local.ReinterpretCast<float>()[QUERY_RELAY_HIGH / 4], qstats[32], 0.0f, 8);
+-          Adds(local.ReinterpretCast<float>()[QUERY_RELAY_LOW / 4], qstats[160], 0.0f, 8);
++          if (batch_query) {
++            // Gather keeps the source, destination and index tensors aligned
++            // while selecting a compact page's possibly unaligned row slice.
++            Gather(local.ReinterpretCast<float>()[QUERY_RELAY_HIGH / 4], qstats[32], gather_indices[p * 8], 0, group);
++            Gather(local.ReinterpretCast<float>()[QUERY_RELAY_LOW / 4], qstats[160], gather_indices[p * 8], 0, group);
++          } else {
++            Adds(local.ReinterpretCast<float>()[QUERY_RELAY_HIGH / 4], qstats[32], 0.0f, 8);
++            Adds(local.ReinterpretCast<float>()[QUERY_RELAY_LOW / 4], qstats[160], 0.0f, 8);
++          }
+           pipe_barrier(PIPE_ALL);
+         }
+         local.SetValue(0, int64_t(prepared.offset));
+--- a/vllm_ascend/ops/pspkv_mixed.py
++++ b/vllm_ascend/ops/pspkv_mixed.py
+@@ -17,6 +17,7 @@
+ MIXED_CUBE_SCRATCH_BYTES = 2 * 1024 * 1024
+ MIXED_GROUP_SCRATCH_BYTES = 6 * 1024 * 1024
+ MIXED_GROUP_FLAG = 32768
++MIXED_GROUP_RELAY_FLAG = 1048576
+ MIXED_GROUP_COUNTER_OFFSET = 1_919_360
+ MIXED_GROUP_COUNTER_STRIDE = 64
+ # Match mixed_cube.asc CORE_BYTES and CORES. The final 32 bytes per core
+@@ -76,6 +77,14 @@
+         "vscale_warm_trace": 32671,
+         "group2": 61343,
+         "group2_serial": 126879,
++        "group2_events": 192415,
++        "group2_pack": 323487,
++        "group2_pipe": 454559,
++        "group2_batch": 585631,
++        "group2_batch_events": 716703,
++        "group2_direct": 1109919,
++        "group2_direct_batch": 1634207,
++        "group2_direct_pipe": 1765279,
+     }
+ )
+ 
+@@ -443,9 +452,14 @@
+         )
+     if workspace.scratch.numel() == MIXED_GROUP_SCRATCH_BYTES:
+         cores = min(20, math.prod(workspace.diagnostics.shape[:3]))
+-        counters = workspace.scratch[
+-            MIXED_GROUP_COUNTER_OFFSET : MIXED_GROUP_COUNTER_OFFSET + cores * MIXED_GROUP_COUNTER_STRIDE
+-        ].view(torch.int32).reshape(cores, -1).cpu()
++        counters = (
++            workspace.scratch[
++                MIXED_GROUP_COUNTER_OFFSET : MIXED_GROUP_COUNTER_OFFSET + cores * MIXED_GROUP_COUNTER_STRIDE
++            ]
++            .view(torch.int32)
++            .reshape(cores, -1)
++            .cpu()
++        )
+         for index, name in enumerate(("qk_joined", "pv_joined", "qk_serial", "pv_serial", "groups", "pages")):
+             result["grouped_" + name] = int(counters[:, index].sum())
+     return result
+--- a/benchmarks/verify_pspkv_group.py
++++ b/benchmarks/verify_pspkv_group.py
+@@ -13,7 +13,9 @@
+ from verify_pspkv_mixed import load_apis, reference, unpack
+ 
+ 
+-def one_case(api, group, mode, splits):
++def one_case(
++    api, group, mode, splits, optimizations=("group2_serial", "group2"), baseline="vscale_warm", bitwise=False
++):
+     torch.manual_seed(271127 + group)
+     heads, lengths_cpu = 2, [1025, 647]
+     counts = [(n + 127) // 128 for n in lengths_cpu]
+@@ -56,7 +58,7 @@
+     q, lengths, tables = query.npu(), torch.tensor(lengths_cpu, dtype=torch.int32).npu(), table_cpu.npu()
+     records = []
+     for q_budget, p_budget in ((1e-4, 1e-4), (0.0, 1e-4), (1e-4, 0.0), (0.0, 0.0)):
+-        for name in ("group2_serial", "group2"):
++        for name in optimizations:
+             print("GROUP_CHECK", group, mode, splits, name, q_budget, p_budget, flush=True)
+             compute = api.MixedComputePolicy(True, q_budget, True, p_budget, 2, name)
+             ws = api.make_mixed_cube_workspace(q, heads, splits, policy=compute, max_pages=tables.shape[1])
+@@ -64,12 +66,14 @@
+             output = run().cpu()
+             torch.testing.assert_close(output, expected, atol=0.004, rtol=0.03)
+             torch.testing.assert_close(ws.decode.logsumexp[..., 0].cpu(), lse, atol=0.008, rtol=0.005)
+-            baseline_compute = api.MixedComputePolicy(True, q_budget, True, p_budget, 2, "vscale_warm")
++            baseline_compute = api.MixedComputePolicy(True, q_budget, True, p_budget, 2, baseline)
+             baseline_ws = api.make_mixed_cube_workspace(
+                 q, heads, splits, policy=baseline_compute, max_pages=tables.shape[1]
+             )
+-            baseline = api.mixed_cube_decode(q, lengths, tables, cache, baseline_ws, baseline_compute).cpu()
+-            torch.testing.assert_close(output, baseline, atol=0.004, rtol=0.001)
++            baseline_output = api.mixed_cube_decode(q, lengths, tables, cache, baseline_ws, baseline_compute).cpu()
++            torch.testing.assert_close(
++                output, baseline_output, atol=0 if bitwise else 0.004, rtol=0 if bitwise else 0.001
++            )
+             diagnostic = api.cube_diagnostics(ws)
+             assert not diagnostic["budget_violation"] and not diagnostic["status_nonzero"]
+             assert not ws.decode.status.cpu().any()
+@@ -83,7 +87,9 @@
+                 control = api.mixed_cube_decode(q, lengths, tables, cache, baseline_ws, baseline_compute).cpu()
+                 graph.replay()
+                 torch.npu.synchronize()
+-                torch.testing.assert_close(ws.decode.output.cpu(), control, atol=0.004, rtol=0.001)
++                torch.testing.assert_close(
++                    ws.decode.output.cpu(), control, atol=0 if bitwise else 0.004, rtol=0 if bitwise else 0.001
++                )
+                 assert not ws.decode.status.cpu().any()
+             lengths.copy_(torch.tensor(lengths_cpu, dtype=torch.int32, device="npu"))
+             torch.npu.synchronize()
+@@ -95,7 +101,7 @@
+                     optimization=name,
+                     q_budget=q_budget,
+                     p_budget=p_budget,
+-                    max_abs_old=float((output - baseline).abs().max()),
++                    max_abs_old=float((output - baseline_output).abs().max()),
+                     **diagnostic,
+                 )
+             )
+@@ -107,6 +113,9 @@
+     parser.add_argument("--library", required=True)
+     parser.add_argument("--output", type=Path, required=True)
+     parser.add_argument("--quick", action="store_true")
++    parser.add_argument("--optimizations", default="group2_serial,group2")
++    parser.add_argument("--baseline", default="vscale_warm")
++    parser.add_argument("--bitwise", action="store_true")
+     args = parser.parse_args()
+     torch.npu.set_device(0)
+     torch.set_num_threads(4)
+@@ -115,7 +124,11 @@
+     for group in (2,) if args.quick else (1, 2, 4, 7, 8):
+         for mode in ("fp16", "int8", "mixed"):
+             for splits in (1, 3, 8):
+-                records.extend(one_case(api, group, mode, splits))
++                records.extend(
++                    one_case(
++                        api, group, mode, splits, tuple(args.optimizations.split(",")), args.baseline, args.bitwise
++                    )
++                )
+                 print("GROUP_VERIFIED", group, mode, splits, flush=True)
+     args.output.write_text(json.dumps(dict(passed=True, checks=records), indent=2) + "\n")
+ 
+--- a/benchmarks/verify_pspkv_mixed_cube.py
++++ b/benchmarks/verify_pspkv_mixed_cube.py
+@@ -117,6 +117,11 @@
+                     "vscale_warm_trace",
+                     "group2",
+                     "group2_serial",
++                    "group2_batch",
++                    "group2_batch_events",
++                    "group2_direct",
++                    "group2_direct_batch",
++                    "group2_direct_pipe",
+                 )
+             ) + (
+                 api.MixedComputePolicy(True, 1e-5, True, 1e-5, 2, "rows_adaptive"),
+@@ -136,6 +141,11 @@
+                 api.MixedComputePolicy(True, 0, True, 0, 2, "vscale_warm_trace"),
+                 api.MixedComputePolicy(True, 0, True, 0, 2, "group2"),
+                 api.MixedComputePolicy(True, 0, True, 0, 2, "group2_serial"),
++                api.MixedComputePolicy(True, 0, True, 0, 2, "group2_batch"),
++                api.MixedComputePolicy(True, 0, True, 0, 2, "group2_batch_events"),
++                api.MixedComputePolicy(True, 0, True, 0, 2, "group2_direct"),
++                api.MixedComputePolicy(True, 0, True, 0, 2, "group2_direct_batch"),
++                api.MixedComputePolicy(True, 0, True, 0, 2, "group2_direct_pipe"),
+             )
+         for compute in compute_modes:
+             current_ws = (
+@@ -247,6 +257,11 @@
+             "vscale_warm_trace",
+             "group2",
+             "group2_serial",
++            "group2_batch",
++            "group2_batch_events",
++            "group2_direct",
++            "group2_direct_batch",
++            "group2_direct_pipe",
+         )
+         if optimized
+         else ("none",)
+@@ -486,6 +501,11 @@
+                 "vscale_warm_trace",
+                 "group2",
+                 "group2_serial",
++                "group2_batch",
++                "group2_batch_events",
++                "group2_direct",
++                "group2_direct_batch",
++                "group2_direct_pipe",
+             )
+         }
+         if args.optimized
+--- a/tests/ut/ops/test_pspkv_mixed.py
++++ b/tests/ut/ops/test_pspkv_mixed.py
+@@ -141,6 +141,14 @@
+             ("vscale_warm_trace", 32671),
+             ("group2", 61343),
+             ("group2_serial", 126879),
++            ("group2_events", 192415),
++            ("group2_pack", 323487),
++            ("group2_pipe", 454559),
++            ("group2_batch", 585631),
++            ("group2_batch_events", 716703),
++            ("group2_direct", 1109919),
++            ("group2_direct_batch", 1634207),
++            ("group2_direct_pipe", 1765279),
+         ):
+             with self.subTest(name=name):
+                 policy = self.api.MixedComputePolicy(int8_components=2, optimization=name)
+@@ -187,7 +195,18 @@
+ 
+     def test_group_workspace_and_counter_scope(self):
+         q = torch.empty(1, 2, 128, dtype=torch.float16)
+-        for name in ("group2", "group2_serial"):
++        for name in (
++            "group2",
++            "group2_serial",
++            "group2_events",
++            "group2_pack",
++            "group2_pipe",
++            "group2_batch",
++            "group2_batch_events",
++            "group2_direct",
++            "group2_direct_batch",
++            "group2_direct_pipe",
++        ):
+             with self.assertRaisesRegex(ValueError, "paired INT8"):
+                 self.api.MixedComputePolicy(optimization=name)
+             compute = self.api.MixedComputePolicy(True, 1e-4, True, 1e-4, 2, name)
+--- a/benchmarks/verify_pspkv_group_pipeline.py
++++ b/benchmarks/verify_pspkv_group_pipeline.py
+@@ -0,0 +1,127 @@
++# SPDX-License-Identifier: Apache-2.0
++# SPDX-FileCopyrightText: Copyright contributors to the vLLM project
++"""Stress grouped pipeline replay with current formats, scales and page maps."""
++
++import argparse
++import json
++from functools import partial
++from pathlib import Path
++
++import torch
++import torch_npu  # noqa: F401
++from bench_pspkv_cube_graph import capture
++from verify_pspkv_mixed import load_apis
++from verify_pspkv_mixed_cube import verify_scratch_bounds, verify_writer_replay
++
++
++def cache_states(api, pages, heads):
++    states = []
++    slots = torch.arange(pages * 128, dtype=torch.int32, device="npu")
++    status = torch.empty(slots.numel(), heads, 8, dtype=torch.int32, device="npu")
++    for mode in ("fp16", "int8", "mixed"):
++        key = torch.randn(slots.numel(), heads, 128, dtype=torch.float16, device="npu")
++        value = torch.randn_like(key)
++        policy = api.MixedPolicy(api.PrecisionPolicy.FP16 if mode == "fp16" else api.PrecisionPolicy.INT8, 1)
++        if mode == "mixed":
++            key.view(pages, 128, heads, 128)[::2].fill_(1)
++            value.view(pages, 128, heads, 128)[::2].fill_(0.5)
++            policy = api.MixedPolicy(api.PrecisionPolicy.ADAPTIVE, 1e-7)
++        cache = api.make_mixed_cache(pages, heads, torch.device("npu:0"))
++        api.mixed_write(key, value, slots, slots[127::128].contiguous(), cache, status, policy)
++        assert not status.cpu().any()
++        if mode == "mixed":
++            formats = cache.formats[..., 0].cpu()
++            assert formats.any() and not formats.all()
++        states.append((mode, cache))
++    return states
++
++
++def replay_mutations(api, names, replays):
++    torch.manual_seed(281128)
++    pages, heads = 20, 2
++    states = cache_states(api, pages, heads)
++    cache = api.make_mixed_cache(pages, heads, torch.device("npu:0"))
++    fields = ("key", "value", "formats", "offsets", "key_scales", "value_scales", "errors")
++    for field in fields:
++        getattr(cache, field).copy_(getattr(states[0][1], field))
++    query_base = torch.randn(2, heads * 2, 128, dtype=torch.float16, device="npu")
++    query = query_base.clone()
++    table_base = torch.randperm(pages, device="npu").int().view(2, 10)
++    table = table_base.clone()
++    lengths = torch.tensor([1280, 1025], dtype=torch.int32, device="npu")
++    baseline_compute = api.MixedComputePolicy(True, 1e-4, True, 1e-4, 2, "group2")
++    baseline_ws = api.make_mixed_cube_workspace(query, heads, 3, policy=baseline_compute, max_pages=10)
++    runs = {}
++    for name in names:
++        compute = api.MixedComputePolicy(True, 1e-4, True, 1e-4, 2, name)
++        workspace = api.make_mixed_cube_workspace(query, heads, 3, policy=compute, max_pages=10)
++        run = partial(api.mixed_cube_decode, query, lengths, table, cache, workspace, compute)
++        graph = capture(run)
++        direct = bool(compute.optimization_flags & api.MIXED_GROUP_RELAY_FLAG)
++        if direct:
++            workspace.routes.fill_(255)
++        runs[name] = (graph, workspace, direct)
++    records = []
++    for phase in range(12):
++        mode, source = states[phase % len(states)]
++        for field in fields:
++            getattr(cache, field).copy_(getattr(source, field))
++        # Synthetic protocol mutations, outside capture and measurement. These
++        # deliberately change reconstructed KV; they are not quality evidence.
++        cache.key_scales.mul_(1 + phase / 32)
++        cache.value_scales.mul_(0.75 + phase / 64)
++        query.copy_(query_base * (1 + phase / 64))
++        table.copy_(table_base.roll(phase, dims=1))
++        current_lengths = ((1280, 1025), (647, 1153), (257, 129), (1, 0))[phase // 3]
++        lengths.copy_(torch.tensor(current_lengths, dtype=torch.int32, device="npu"))
++        torch.npu.synchronize()
++        expected = api.mixed_cube_decode(query, lengths, table, cache, baseline_ws, baseline_compute).cpu()
++        expected_lse = baseline_ws.decode.logsumexp[..., 0].cpu()
++        for name, (graph, workspace, direct) in runs.items():
++            for _ in range(replays):
++                graph.replay()
++                torch.npu.synchronize()
++                torch.testing.assert_close(workspace.decode.output.cpu(), expected, atol=0, rtol=0)
++                torch.testing.assert_close(workspace.decode.logsumexp[..., 0].cpu(), expected_lse, atol=0, rtol=0)
++                assert not workspace.decode.status.cpu().any()
++            diagnostics = api.cube_diagnostics(workspace)
++            assert not diagnostics["status_nonzero"] and not diagnostics["budget_violation"]
++            if direct:
++                assert (workspace.routes.cpu() == 255).all(), "Inferred PV must not read/write the old page controls"
++            records.append(
++                dict(
++                    phase=phase,
++                    mode=mode,
++                    optimization=name,
++                    lengths=current_lengths,
++                    replays=replays,
++                    old_page_controls_poisoned_and_untouched=direct,
++                )
++            )
++    return records
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--library", required=True)
++    parser.add_argument("--optimizations", default="group2_events,group2_pack,group2_pipe")
++    parser.add_argument("--replays", type=int, default=8)
++    parser.add_argument("--output", type=Path, required=True)
++    args = parser.parse_args()
++    if args.replays < 1:
++        parser.error("--replays must be positive")
++    torch.npu.set_device(0)
++    torch.set_num_threads(4)
++    _, api = load_apis(args.library)
++    names = args.optimizations.split(",")
++    records = replay_mutations(api, names, args.replays)
++    lifecycle = {
++        name: dict(writer=verify_writer_replay(api, True, 2, name), scratch=verify_scratch_bounds(api, name))
++        for name in names
++    }
++    args.output.write_text(json.dumps(dict(passed=True, records=records, lifecycle=lifecycle), indent=2) + "\n")
++    print("GROUP_PIPELINE_VERIFIED", len(records), "mutation cases", len(lifecycle), "lifecycle controls", flush=True)
++
++
++if __name__ == "__main__":
++    main()
+--- a/benchmarks/bench_pspkv_mixed_cube_vllm.py
++++ b/benchmarks/bench_pspkv_mixed_cube_vllm.py
+@@ -203,6 +203,14 @@
+             "vscale_warm_trace",
+             "group2",
+             "group2_serial",
++            "group2_events",
++            "group2_pack",
++            "group2_pipe",
++            "group2_batch",
++            "group2_batch_events",
++            "group2_direct",
++            "group2_direct_batch",
++            "group2_direct_pipe",
+         ),
+         default="none",
+     )
+--- a/benchmarks/run_pspkv_mixed_opt.sh
++++ b/benchmarks/run_pspkv_mixed_opt.sh
+@@ -38,8 +38,8 @@
+ done
+ [[ $CARD =~ ^[0-9]+$ && $ROUNDS =~ ^[1-9][0-9]*$ && $OUT =~ ^[1-9][0-9]*$ && -f $PREVIOUS ]] || exit 2
+ case "$PHASE" in all|build|verify|kernel|model|summary) ;; *) exit 2 ;; esac
+-case "$OPT" in all|certificate|controls|pipeline|cast|rows|adaptive|rows_adaptive|query|rows_query|pmax|rows_pmax|codec|stream|resident|stream_resident|dual|dual_resident|deep|dual_trace|deep_trace|vscale|vscale_trace|vscale_warm|vscale_warm_trace|group2|group2_serial) ;; *) exit 2 ;; esac
+-case "$PREVIOUS_OPT" in none|all|certificate|controls|pipeline|cast|rows|adaptive|rows_adaptive|query|rows_query|pmax|rows_pmax|codec|stream|resident|stream_resident|dual|dual_resident|deep|dual_trace|deep_trace|vscale|vscale_trace|vscale_warm|vscale_warm_trace|group2|group2_serial) ;; *) exit 2 ;; esac
++case "$OPT" in all|certificate|controls|pipeline|cast|rows|adaptive|rows_adaptive|query|rows_query|pmax|rows_pmax|codec|stream|resident|stream_resident|dual|dual_resident|deep|dual_trace|deep_trace|vscale|vscale_trace|vscale_warm|vscale_warm_trace|group2|group2_serial|group2_events|group2_pack|group2_pipe|group2_batch|group2_batch_events|group2_direct|group2_direct_batch|group2_direct_pipe) ;; *) exit 2 ;; esac
++case "$PREVIOUS_OPT" in none|all|certificate|controls|pipeline|cast|rows|adaptive|rows_adaptive|query|rows_query|pmax|rows_pmax|codec|stream|resident|stream_resident|dual|dual_resident|deep|dual_trace|deep_trace|vscale|vscale_trace|vscale_warm|vscale_warm_trace|group2|group2_serial|group2_events|group2_pack|group2_pipe|group2_batch|group2_batch_events|group2_direct|group2_direct_batch|group2_direct_pipe) ;; *) exit 2 ;; esac
+ [[ -z $MODEL_SPLITS || $MODEL_SPLITS =~ ^([1-9]|[12][0-9]|3[0-2])$ ]] || exit 2
+ case "$PREFILL_WRITER" in legacy|direct) ;; *) exit 2 ;; esac
+ mkdir -p "$RUN/assets" "$RUN/results"
+--- a/benchmarks/capture_pspkv_mixed_opt_environment.py
++++ b/benchmarks/capture_pspkv_mixed_opt_environment.py
+@@ -31,6 +31,7 @@
+             "mixed_cube_group_worker.h",
+             "mixed_cube_group_query.h",
+             "mixed_cube_group.h",
++            "mixed_cube_group_batch.h",
+             "mixed_kv.asc",
+             "mixed_attention.asc",
+             "mixed_prefill_quant.h",
+@@ -47,6 +48,7 @@
+             "verify_pspkv_mixed_cube.py",
+             "verify_pspkv_vscale.py",
+             "verify_pspkv_group.py",
++            "verify_pspkv_group_pipeline.py",
+             "run_pspkv_mixed_cube.sh",
+             "run_pspkv_mixed_opt.sh",
+             "summarize_pspkv_mixed_opt.py",
+--- a/csrc/attention/pspkv_decode/mixed_cube_group_batch.h
++++ b/csrc/attention/pspkv_decode/mixed_cube_group_batch.h
+@@ -0,0 +1,21 @@
++// SPDX-License-Identifier: Apache-2.0
++// SPDX-FileCopyrightText: Copyright contributors to the vLLM project
++#pragma once
++
++// QuantizePair can process rows belonging to both pages together. Each row
++// still has its own scale, reduction and exact reconstruction error. Recover
++// the SAME per-page certificate/guard decision after the batched instructions.
++__aicore__ inline float GroupPairError(LocalTensor<float> stats, uint32_t group, float budget) {
++  if (budget >= 1.0e-5f) {
++    float upper = 1.0e-30f;
++    for (uint32_t h = 0; h < group; ++h) {
++      const float maximum = stats.GetValue(h), l1 = stats.GetValue(192 + h);
++      float bound = 1.0e30f;
++      if (maximum >= 0.0f && maximum <= 1.0e18f && l1 >= 0.0f && l1 <= 1.0e18f)
++        bound = 1.01f * (l1 * l1 / (maximum * maximum + 1.0e-20f));
++      upper = bound > upper ? bound : upper;
++    }
++    if (upper <= budget) return -upper;
++  }
++  return MaximumMeasuredNmse(stats, group);
++}
+--- a/csrc/attention/pspkv_decode/mixed_cube_stream.h
++++ b/csrc/attention/pspkv_decode/mixed_cube_stream.h
+@@ -360,13 +360,19 @@
+   if (mode != 1 && (!(Optimizations & OPT_RESIDENT_Q) || mode != 0 || !half_query_written))
+     DataCopy(gqh, qhalf, group * DIM);
+   if (mode == 0) half_query_written = true;
+-  Duplicate(control_local.ReinterpretCast<int32_t>(), int32_t(0), 16);
+-  pipe_barrier(PIPE_ALL);
+-  control_local.SetValue(0, mode);
+-  control_local.SetValue(1, offset);
+-  pipe_barrier(PIPE_ALL);
+-  DataCopy(control_i, control_local.ReinterpretCast<int32_t>(), 16);
+-  pipe_barrier(PIPE_ALL);
++  if constexpr (Optimizations & OPT_GROUP_RELAY) {
++    // Grouped Cube consumes the existing query relay. Complete a staged
++    // FP16 operand before its shared UB source is reused by the next page.
++    if (mode != 1) pipe_barrier(PIPE_ALL);
++  } else {
++    Duplicate(control_local.ReinterpretCast<int32_t>(), int32_t(0), 16);
++    pipe_barrier(PIPE_ALL);
++    control_local.SetValue(0, mode);
++    control_local.SetValue(1, offset);
++    pipe_barrier(PIPE_ALL);
++    DataCopy(control_i, control_local.ReinterpretCast<int32_t>(), 16);
++    pipe_barrier(PIPE_ALL);
++  }
+   if (publish) CrossCoreSetFlag<2, PIPE_MTE3>(0);
+   return {offset, valid, format, mode, error, query_single, scale_index};
+ }

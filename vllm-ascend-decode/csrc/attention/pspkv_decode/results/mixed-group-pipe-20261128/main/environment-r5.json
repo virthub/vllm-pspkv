@@ -1,0 +1,51 @@
+{
+  "platform": "Linux-4.19.90-52.22.v2207.ky10.aarch64-aarch64-with-glibc2.35",
+  "python": "3.11.15 (main, May 13 2026, 07:56:17) [GCC 11.4.0]",
+  "executable": "/workspace/pspkv-native-build/.venv/bin/python",
+  "cann_home": "/usr/local/Ascend/cann-9.0.0",
+  "packages": {
+    "torch": "2.10.0+cpu",
+    "torch-npu": "2.10.0",
+    "vllm": "0.20.2+empty",
+    "vllm-ascend": "0.20.2rc1"
+  },
+  "source_sha256": {
+    "csrc/attention/pspkv_decode/mixed_cube.asc": "b1d126d7de88fe0dd986fe8abf0fcd71ada70c6f11128f7bbdb693bd4969a91f",
+    "csrc/attention/pspkv_decode/mixed_cube_worker.h": "939b4011598106ba7c755bfda983243a2f40c17249018b34f62b8085abbe4593",
+    "csrc/attention/pspkv_decode/mixed_cube_vector.h": "01e38effa4cbd50a2ae5ee38b3430b5b6a8ce485a46d5bfd0a044028a35de26a",
+    "csrc/attention/pspkv_decode/mixed_cube_stream.h": "9af925b1782e6b81977286ee1a1c5fcfc95d9fb5ba1e8dba4cde122b9ff0e49c",
+    "csrc/attention/pspkv_decode/mixed_cube_dual.h": "2a2476b9e2325d69a5662696839398aed172184be843f7a0e4018a34f8540085",
+    "csrc/attention/pspkv_decode/mixed_cube_timing.h": "02322f3cab8ccc7db1dce4b63286c9794efad3179d28d372383b9a8d8f390373",
+    "csrc/attention/pspkv_decode/mixed_cube_softmax.h": "1fe40481b1b88a2120105dbd6f98b77e21cac39a747a0634e0c7b5dad2d232ac",
+    "csrc/attention/pspkv_decode/mixed_cube_group_worker.h": "502ea85786a23479214d1c004c8b24c9f7a788ceeff7ae389f49028adf415b1b",
+    "csrc/attention/pspkv_decode/mixed_cube_group_query.h": "c8929bccf5122fbbada667f560a04700ede4efe297d72fc5b47afb10914ef761",
+    "csrc/attention/pspkv_decode/mixed_cube_group.h": "e48893332cc17cdc7e87391b18478b64c18890615ea5767137f12ed58b44713a",
+    "csrc/attention/pspkv_decode/mixed_cube_group_batch.h": "4de24e1a56472858ca570c2b3d2c92c164955b3521497fc246d08b643ff9f89b",
+    "csrc/attention/pspkv_decode/mixed_kv.asc": "176c45ccbd4d7777f4cbfdfbcaefb15a23ecf53b798449964da6c5a24c6556c5",
+    "csrc/attention/pspkv_decode/mixed_attention.asc": "60c518ad2f83da3ffe7c5ec1432e956688b3c8065207da5dec7b12b0f2248e35",
+    "csrc/attention/pspkv_decode/mixed_prefill_quant.h": "e783d22cda33f458fcf3b988bad9019b9c4b52627d27c2f288aab22452ac0c66",
+    "csrc/attention/pspkv_decode/mixed_prefill_write.h": "a3b772759f97761ea72449f2cb32c87e57fca0943e92c855db8f834d32616b73",
+    "csrc/attention/pspkv_decode/build.py": "d975a9c9040aedd96fe4de6ba162ae9de57c35c7c84c832577ccd980e1032984",
+    "vllm_ascend/ops/pspkv_mixed.py": "5d1f061f7b8acdae870c113e89beb829a52717b1924fa28f1b806f23ed5f5daf",
+    "vllm_ascend/attention/pspkv_mixed.py": "b2f19f67b56ebef3b31450f4bba9d4a910daff85495cde1ba7cd03f9232feb14",
+    "benchmarks/bench_pspkv_mixed_cube.py": "f47d18736d491c051a391d3e8d864666bf67b6788b6d1930c60255960140caf2",
+    "benchmarks/bench_pspkv_mixed_cube_vllm.py": "657d1689edaab53060f858c410fb84f708d3a0c301f31d18a64dfbc8a4a5a74b",
+    "benchmarks/verify_pspkv_mixed_cube.py": "379d18a2326082bba7fa0c2f827fda3960165ff650443617f0d9164ab2d86c24",
+    "benchmarks/verify_pspkv_vscale.py": "c747d1eea2352e783ffd1d35b722ca92df80e4cd836bb1084afa844be2550ab7",
+    "benchmarks/verify_pspkv_group.py": "9d65bdf3ec3a5af7f0945c861ce0fe05b7d721885e25fcd58f0655e527458560",
+    "benchmarks/verify_pspkv_group_pipeline.py": "f6b89ffca63c9bf7732dac5c19eeaeb773434f9ca6b86b340dc063fa84d5013c",
+    "benchmarks/run_pspkv_mixed_cube.sh": "cdd6a34f8fd2a2c70eb0d10435a8dffb88640e0c080c1cff76d3f35b5cdffb7d",
+    "benchmarks/run_pspkv_mixed_opt.sh": "e5aa1fc40d9e7a678468f0f36512cc58128af50971e530320afd9bd5c1996500",
+    "benchmarks/summarize_pspkv_mixed_opt.py": "6f1239954f997a79192275e87574f3e1e6341a87189dc4d2dd0b307d1f14a38e",
+    "benchmarks/pspkv_benchmark_validity.py": "70e6e92ce54c76f7cdf8c236162973daef9a25affd2b655d322286ceaa5d1965"
+  },
+  "library_sha256": {
+    "libpspkv-mixed-cube-previous.so": "d88f1e5baf89e4d50a0ef816a383441b6790897bc09ccf585eb44e2920b1a5b5",
+    "libpspkv-mixed-cube.so": "cfcbb82d19e476c8e1c2ac0667859e3145c18df2c7f82dec18f8ed0acc2f1743",
+    "libpspkv-group-pipe-r1.so": "d09efd9b1a376935e77885f0dee1b5a4dc6e9cf7c93018535121ddbd1bc622fb",
+    "libpspkv-group-pipe-r2.so": "a30048a3a42d6053cf07025f3b746473703314869cb40ac1acc806177a22d24c",
+    "libpspkv-group-pipe-r3.so": "8e248865212b70d9e5b5e0bc031fade0f58b4bc27b8a897b4fa32a81b9f56175",
+    "libpspkv-group-pipe-r4.so": "ff0300732aba74682f1720f1ace5e40c8fee271e75b20dc20ded7b2fdc08a4b9",
+    "libpspkv-group-pipe-r5.so": "cfcbb82d19e476c8e1c2ac0667859e3145c18df2c7f82dec18f8ed0acc2f1743"
+  }
+}

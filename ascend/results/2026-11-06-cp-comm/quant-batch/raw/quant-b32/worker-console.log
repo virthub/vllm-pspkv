@@ -1,0 +1,53 @@
+[W1106 14:17:27.223792157 ProcessGroupHCCL.cpp:1152] Warning: The watchdog timeout 300000ms(which is set by init_process_group) is less than or equal to HCCL execution timeout 300000ms! The plog may not be recorded. (function ProcessGroupHCCL)
+/usr/local/python3.11.15/lib/python3.11/site-packages/torch/distributed/c10d_logger.py:83: UserWarning: barrier(): using the device under current context. You can specify `device_id` in `init_process_group` to mute this warning.
+  return func(*args, **kwargs)
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:  33%|███▎      | 104/311 [00:00<00:00, 1031.27it/s]Loading weights:  46%|████▌     | 142/311 [00:00<00:00, 1410.78it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 1696.81it/s]
+Loading weights: 100%|██████████| 311/311 [00:00<00:00, 1898.51it/s]
+/cp/experiment.py:129: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  torch.empty_like(current) for _ in range(min(2, self.world - 1))
+/cp/experiment.py:129: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  torch.empty_like(current) for _ in range(min(2, self.world - 1))
+{"event": "first_token", "mode": "fp32", "rank": 0, "ttft_seconds": 2.997744172811508}
+{"event": "first_token", "mode": "fp32", "rank": 1, "ttft_seconds": 2.99796699360013}
+{"event": "first_token", "mode": "fp16", "rank": 0, "ttft_seconds": 2.1514181531965733}
+{"event": "first_token", "mode": "fp16", "rank": 1, "ttft_seconds": 2.1515188552439213}
+{"event": "warmup_complete", "rank": 0}
+{"event": "warmup_complete", "rank": 1}
+{"event": "first_token", "mode": "fp32", "rank": 0, "ttft_seconds": 2.3156063705682755}{"event": "first_token", "mode": "fp32", "rank": 1, "ttft_seconds": 2.3156355060636997}
+
+{"event": "decode_progress", "mode": "fp32", "rank": 0, "output_tokens": 17}
+{"event": "decode_progress", "mode": "fp32", "rank": 1, "output_tokens": 17}
+{"mode": "fp32", "rank": 0, "world_size": 2, "input_tokens": 2048, "output_tokens": 32, "batch": 32, "ttft_seconds": 2.3156063705682755, "prefill_seconds": 2.3124191351234913, "decode_seconds": 2.507917143404484, "total_seconds": 4.823523513972759, "kv_sent_bytes": 7516192768, "kv_received_bytes": 7516192768, "collective_tensor_bytes": 255983616, "local_kv_bytes": 8455716864, "first_token_ids": [[279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279]], "profile_ms": {}, "profile_host_range_ms": {}, "profile_opportunities": {}, "profile_counts": {}, "prefill_includes_kv_cast_and_ring": true, "round": 0}{"mode": "fp32", "rank": 1, "world_size": 2, "input_tokens": 2048, "output_tokens": 32, "batch": 32, "ttft_seconds": 2.3156355060636997, "prefill_seconds": 2.3144135251641273, "decode_seconds": 2.507884930819273, "total_seconds": 4.823520436882973, "kv_sent_bytes": 7516192768, "kv_received_bytes": 7516192768, "collective_tensor_bytes": 255983616, "local_kv_bytes": 8455716864, "first_token_ids": [[279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279]], "profile_ms": {}, "profile_host_range_ms": {}, "profile_opportunities": {}, "profile_counts": {}, "prefill_includes_kv_cast_and_ring": true, "round": 0}
+
+{"event": "first_token", "mode": "fp16", "rank": 1, "ttft_seconds": 2.101427122950554}{"event": "first_token", "mode": "fp16", "rank": 0, "ttft_seconds": 2.1014282256364822}
+
+{"event": "decode_progress", "mode": "fp16", "rank": 0, "output_tokens": 17}{"event": "decode_progress", "mode": "fp16", "rank": 1, "output_tokens": 17}
+
+{"mode": "fp16", "rank": 1, "world_size": 2, "input_tokens": 2048, "output_tokens": 32, "batch": 32, "ttft_seconds": 2.101427122950554, "prefill_seconds": 2.1002005003392696, "decode_seconds": 2.342668727040291, "total_seconds": 4.444095849990845, "kv_sent_bytes": 3758096384, "kv_received_bytes": 3758096384, "collective_tensor_bytes": 255983616, "local_kv_bytes": 4227858432, "first_token_ids": [[279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279]], "profile_ms": {}, "profile_host_range_ms": {}, "profile_opportunities": {}, "profile_counts": {}, "prefill_includes_kv_cast_and_ring": true, "round": 0}{"mode": "fp16", "rank": 0, "world_size": 2, "input_tokens": 2048, "output_tokens": 32, "batch": 32, "ttft_seconds": 2.1014282256364822, "prefill_seconds": 2.0990182422101498, "decode_seconds": 2.3425989039242268, "total_seconds": 4.444027129560709, "kv_sent_bytes": 3758096384, "kv_received_bytes": 3758096384, "collective_tensor_bytes": 255983616, "local_kv_bytes": 4227858432, "first_token_ids": [[279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279]], "profile_ms": {}, "profile_host_range_ms": {}, "profile_opportunities": {}, "profile_counts": {}, "prefill_includes_kv_cast_and_ring": true, "round": 0}
+
+{"event": "first_token", "mode": "fp16", "rank": 0, "ttft_seconds": 2.101944126188755}{"event": "first_token", "mode": "fp16", "rank": 1, "ttft_seconds": 2.1020993404090405}
+
+{"event": "decode_progress", "mode": "fp16", "rank": 0, "output_tokens": 17}
+{"event": "decode_progress", "mode": "fp16", "rank": 1, "output_tokens": 17}
+{"mode": "fp16", "rank": 0, "world_size": 2, "input_tokens": 2048, "output_tokens": 32, "batch": 32, "ttft_seconds": 2.101944126188755, "prefill_seconds": 2.0995340794324875, "decode_seconds": 2.3426750488579273, "total_seconds": 4.444619175046682, "kv_sent_bytes": 3758096384, "kv_received_bytes": 3758096384, "collective_tensor_bytes": 255983616, "local_kv_bytes": 4227858432, "first_token_ids": [[279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279]], "profile_ms": {}, "profile_host_range_ms": {}, "profile_opportunities": {}, "profile_counts": {}, "prefill_includes_kv_cast_and_ring": true, "round": 1}
+{"mode": "fp16", "rank": 1, "world_size": 2, "input_tokens": 2048, "output_tokens": 32, "batch": 32, "ttft_seconds": 2.1020993404090405, "prefill_seconds": 2.1008377261459827, "decode_seconds": 2.3426548168063164, "total_seconds": 4.444754157215357, "kv_sent_bytes": 3758096384, "kv_received_bytes": 3758096384, "collective_tensor_bytes": 255983616, "local_kv_bytes": 4227858432, "first_token_ids": [[279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279]], "profile_ms": {}, "profile_host_range_ms": {}, "profile_opportunities": {}, "profile_counts": {}, "prefill_includes_kv_cast_and_ring": true, "round": 1}
+{"event": "first_token", "mode": "fp32", "rank": 1, "ttft_seconds": 2.3166948333382607}
+{"event": "first_token", "mode": "fp32", "rank": 0, "ttft_seconds": 2.316852431744337}
+{"event": "decode_progress", "mode": "fp32", "rank": 0, "output_tokens": 17}
+{"event": "decode_progress", "mode": "fp32", "rank": 1, "output_tokens": 17}
+{"mode": "fp32", "rank": 1, "world_size": 2, "input_tokens": 2048, "output_tokens": 32, "batch": 32, "ttft_seconds": 2.3166948333382607, "prefill_seconds": 2.314879707992077, "decode_seconds": 2.510188203305006, "total_seconds": 4.826883036643267, "kv_sent_bytes": 7516192768, "kv_received_bytes": 7516192768, "collective_tensor_bytes": 255983616, "local_kv_bytes": 8455716864, "first_token_ids": [[279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279]], "profile_ms": {}, "profile_host_range_ms": {}, "profile_opportunities": {}, "profile_counts": {}, "prefill_includes_kv_cast_and_ring": true, "round": 1}
+{"mode": "fp32", "rank": 0, "world_size": 2, "input_tokens": 2048, "output_tokens": 32, "batch": 32, "ttft_seconds": 2.316852431744337, "prefill_seconds": 2.312922541052103, "decode_seconds": 2.510195553302765, "total_seconds": 4.827047985047102, "kv_sent_bytes": 7516192768, "kv_received_bytes": 7516192768, "collective_tensor_bytes": 255983616, "local_kv_bytes": 8455716864, "first_token_ids": [[279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279], [279]], "profile_ms": {}, "profile_host_range_ms": {}, "profile_opportunities": {}, "profile_counts": {}, "prefill_includes_kv_cast_and_ring": true, "round": 1}
+
+CONTEXT PARALLEL: FP32 compute; FP16 KV storage/transport
+Model: /root/.cache/modelscope/hub/models/Qwen/Qwen3-0___6B
+CP=2 input/output/batch=(2048, 32, 32)
+Request times exclude loading; cold wall includes launch/loading/summary.
+Prefill includes KV Cast and ring; timings use the slowest-total rank.
+Metric          | FP32 KV  | FP16 KV  | Latency reduction
+ttft_seconds    | 2.316229 | 2.101763 | +9.26%           
+prefill_seconds | 2.312671 | 2.100519 | +9.17%           
+decode_seconds  | 2.509056 | 2.342662 | +6.63%           
+total_seconds   | 4.825286 | 4.444425 | +7.89%           
+Ring KV bytes sent, all ranks: {'fp16': 7516192768, 'fp32': 15032385536}
+Token equality: {'generated_tokens_equal_each_round': [True, True]}
+Cold wall: 50.733 s; <=30s: False

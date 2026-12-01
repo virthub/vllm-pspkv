@@ -1,0 +1,280 @@
+Building /assets/libpspkv-mixed-cube.so for dav-2201
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:442:
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube_group.h:4:
+/plugin/csrc/attention/pspkv_decode/mixed_cube_group_worker.h:145:37: error: no matching member function for call to 'Get'
+      auto bank = (index & 1) ? kb1.Get<half>() : kb0.Get<half>();
+                                ~~~~^~~~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/interface/kernel_tpipe.h:179:60: note: candidate function not viable: call to [aicore] function from [host] function
+    template <typename T> __aicore__ inline LocalTensor<T> Get();
+                                                           ^
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/interface/kernel_tpipe.h:180:60: note: candidate function template not viable: requires single argument 'len', but no arguments were provided
+    template <typename T> __aicore__ inline LocalTensor<T> Get(uint32_t len);
+                                                           ^
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:442:
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube_group.h:4:
+/plugin/csrc/attention/pspkv_decode/mixed_cube_group_worker.h:145:55: error: no matching member function for call to 'Get'
+      auto bank = (index & 1) ? kb1.Get<half>() : kb0.Get<half>();
+                                                  ~~~~^~~~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/interface/kernel_tpipe.h:179:60: note: candidate function not viable: call to [aicore] function from [host] function
+    template <typename T> __aicore__ inline LocalTensor<T> Get();
+                                                           ^
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/interface/kernel_tpipe.h:180:60: note: candidate function template not viable: requires single argument 'len', but no arguments were provided
+    template <typename T> __aicore__ inline LocalTensor<T> Get(uint32_t len);
+                                                           ^
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:442:
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube_group.h:4:
+/plugin/csrc/attention/pspkv_decode/mixed_cube_group_worker.h:146:32: error: no matching function for call to 'GroupPages'
+      for (uint32_t p = 0; p < GroupPages(r, index); ++p) {
+                               ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_cube_group_worker.h:46:28: note: candidate function not viable: call to [aicore] function from [host] function
+__aicore__ inline uint32_t GroupPages(const GroupJob& r, uint32_t group_index) {
+                           ^
+/plugin/csrc/attention/pspkv_decode/mixed_cube_group_worker.h:147:25: error: no matching function for call to 'ReadCubePage'
+        prefetched[p] = ReadCubePage(bt, fg, og, r.seq, r.head, r.begin + index * r.width + p,
+                        ^~~~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_cube_worker.h:17:28: note: candidate function not viable: call to [aicore] function from [host] function
+__aicore__ inline CubePage ReadCubePage(GlobalTensor<int32_t> tables,
+                           ^
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:442:
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube_group.h:4:
+/plugin/csrc/attention/pspkv_decode/mixed_cube_group_worker.h:151:16: error: no matching member function for call to 'SetGlobalBuffer'
+            ki.SetGlobalBuffer(reinterpret_cast<__gm__ int8_t*>(keys + prefetched[p].offset));
+            ~~~^~~~~~~~~~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/interface/kernel_tensor.h:242:28: note: candidate function not viable: call to [aicore] function from [host] function
+    __aicore__ inline void SetGlobalBuffer(__gm__ PrimType* buffer);
+                           ^
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/interface/kernel_tensor.h:241:28: note: candidate function not viable: requires 2 arguments, but 1 was provided
+    __aicore__ inline void SetGlobalBuffer(__gm__ PrimType* buffer, uint64_t bufferSize);
+                           ^
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:442:
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube_group.h:4:
+/plugin/csrc/attention/pspkv_decode/mixed_cube_group_worker.h:154:16: error: no matching member function for call to 'SetGlobalBuffer'
+            kh.SetGlobalBuffer(reinterpret_cast<__gm__ half*>(keys + prefetched[p].offset));
+            ~~~^~~~~~~~~~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/interface/kernel_tensor.h:242:28: note: candidate function not viable: call to [aicore] function from [host] function
+    __aicore__ inline void SetGlobalBuffer(__gm__ PrimType* buffer);
+                           ^
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/interface/kernel_tensor.h:241:28: note: candidate function not viable: requires 2 arguments, but 1 was provided
+    __aicore__ inline void SetGlobalBuffer(__gm__ PrimType* buffer, uint64_t bufferSize);
+                           ^
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:442:
+/plugin/csrc/attention/pspkv_decode/mixed_cube_group.h:63:3: error: 'auto' deduced as 'LocalTensor<float>' in declaration of 'matrix' and deduced as 'LocalTensor<signed char>' in declaration of 'packed_p'
+  auto matrix = matrixb.Get<float>(), packed_p = packedb.Get<int8_t>();
+  ^             ~~~~~~~~~~~~~~~~~~~~             ~~~~~~~~~~~~~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_kv.asc:3:
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_attention.asc:7:
+In file included from /usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/kernel_operator.h:22:
+In file included from /usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/interface/kernel_tpipe.h:27:
+In file included from /usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/interface/kernel_tensor.h:300:
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/interface/../../impl/basic_api/kernel_tensor_impl.h:846:46: error: cast between floating and unsigned integer variable is not allowed in aicore function
+            + index) = static_cast<PrimType>(value);
+                                             ^
+/plugin/csrc/attention/pspkv_decode/mixed_cube_group_query.h:103:16: note: in instantiation of function template specialization 'AscendC::LocalTensor<float>::SetValue<unsigned int>' requested here
+        counts.SetValue(0, quant_tiles);
+               ^
+/plugin/csrc/attention/pspkv_decode/mixed_cube_group.h:24:5: note: in instantiation of function template specialization 'pspkv_mixed_cube::GroupQueryWorker<61343U>' requested here
+    GroupQueryWorker<Optimizations>(query, keys, formats, offsets, scales_k, scales_v, lengths,
+    ^
+/plugin/csrc/attention/pspkv_decode/mixed_cube.asc:503:25: note: in instantiation of function template specialization 'pspkv_mixed_cube::MixedGroupedCube<61343U>' requested here
+      pspkv_mixed_cube::MixedGroupedCube<flags><<<cores, nullptr, stream>>>(
+                        ^
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:442:
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube_group.h:5:
+/plugin/csrc/attention/pspkv_decode/mixed_cube_group_query.h:103:16: error: no matching member function for call to 'SetValue'
+        counts.SetValue(0, quant_tiles);
+        ~~~~~~~^~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_cube_group.h:24:5: note: in instantiation of function template specialization 'pspkv_mixed_cube::GroupQueryWorker<126879U>' requested here
+    GroupQueryWorker<Optimizations>(query, keys, formats, offsets, scales_k, scales_v, lengths,
+    ^
+/plugin/csrc/attention/pspkv_decode/mixed_cube.asc:503:25: note: in instantiation of function template specialization 'pspkv_mixed_cube::MixedGroupedCube<126879U>' requested here
+      pspkv_mixed_cube::MixedGroupedCube<flags><<<cores, nullptr, stream>>>(
+                        ^
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/interface/kernel_tensor.h:163:14: note: candidate template ignored: substitution failure [with S = unsigned int]
+        void SetValue(const uint32_t index, const S value) const;
+             ^
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:442:
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube_group.h:5:
+/plugin/csrc/attention/pspkv_decode/mixed_cube_group_query.h:104:16: error: no matching member function for call to 'SetValue'
+        counts.SetValue(1, rejected_tiles);
+        ~~~~~~~^~~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/interface/kernel_tensor.h:163:14: note: candidate template ignored: substitution failure [with S = unsigned int]
+        void SetValue(const uint32_t index, const S value) const;
+             ^
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:442:
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube_group.h:5:
+/plugin/csrc/attention/pspkv_decode/mixed_cube_group_query.h:105:16: error: no matching member function for call to 'SetValue'
+        counts.SetValue(2, half_tiles);
+        ~~~~~~~^~~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/interface/kernel_tensor.h:163:14: note: candidate template ignored: substitution failure [with S = unsigned int]
+        void SetValue(const uint32_t index, const S value) const;
+             ^
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:442:
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube_group.h:5:
+/plugin/csrc/attention/pspkv_decode/mixed_cube_group_query.h:108:16: error: no matching member function for call to 'SetValue'
+        counts.SetValue(10, query_certificates);
+        ~~~~~~~^~~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/interface/kernel_tensor.h:163:14: note: candidate template ignored: substitution failure [with S = unsigned int]
+        void SetValue(const uint32_t index, const S value) const;
+             ^
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:442:
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube_group.h:5:
+/plugin/csrc/attention/pspkv_decode/mixed_cube_group_query.h:109:16: error: no matching member function for call to 'SetValue'
+        counts.SetValue(12, query_single_tiles);
+        ~~~~~~~^~~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/interface/kernel_tensor.h:163:14: note: candidate template ignored: substitution failure [with S = unsigned int]
+        void SetValue(const uint32_t index, const S value) const;
+             ^
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:442:
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube_group.h:5:
+/plugin/csrc/attention/pspkv_decode/mixed_cube_group_query.h:110:16: error: no matching member function for call to 'SetValue'
+        counts.SetValue(14, query_pair_tiles);
+        ~~~~~~~^~~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/interface/kernel_tensor.h:163:14: note: candidate template ignored: substitution failure [with S = unsigned int]
+        void SetValue(const uint32_t index, const S value) const;
+             ^
+14 errors generated.
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:442:
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube_group.h:4:
+/plugin/csrc/attention/pspkv_decode/mixed_cube_group_worker.h:145:37: error: no matching member function for call to 'Get'
+      auto bank = (index & 1) ? kb1.Get<half>() : kb0.Get<half>();
+                                ~~~~^~~~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/interface/kernel_tpipe.h:179:60: note: candidate function not viable: call to [aicore] function from [host] function
+    template <typename T> __aicore__ inline LocalTensor<T> Get();
+                                                           ^
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/interface/kernel_tpipe.h:180:60: note: candidate function template not viable: requires single argument 'len', but no arguments were provided
+    template <typename T> __aicore__ inline LocalTensor<T> Get(uint32_t len);
+                                                           ^
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:442:
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube_group.h:4:
+/plugin/csrc/attention/pspkv_decode/mixed_cube_group_worker.h:145:55: error: no matching member function for call to 'Get'
+      auto bank = (index & 1) ? kb1.Get<half>() : kb0.Get<half>();
+                                                  ~~~~^~~~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/interface/kernel_tpipe.h:179:60: note: candidate function not viable: call to [aicore] function from [host] function
+    template <typename T> __aicore__ inline LocalTensor<T> Get();
+                                                           ^
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/interface/kernel_tpipe.h:180:60: note: candidate function template not viable: requires single argument 'len', but no arguments were provided
+    template <typename T> __aicore__ inline LocalTensor<T> Get(uint32_t len);
+                                                           ^
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:442:
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube_group.h:4:
+/plugin/csrc/attention/pspkv_decode/mixed_cube_group_worker.h:146:32: error: no matching function for call to 'GroupPages'
+      for (uint32_t p = 0; p < GroupPages(r, index); ++p) {
+                               ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_cube_group_worker.h:46:28: note: candidate function not viable: call to [aicore] function from [host] function
+__aicore__ inline uint32_t GroupPages(const GroupJob& r, uint32_t group_index) {
+                           ^
+/plugin/csrc/attention/pspkv_decode/mixed_cube_group_worker.h:147:25: error: no matching function for call to 'ReadCubePage'
+        prefetched[p] = ReadCubePage(bt, fg, og, r.seq, r.head, r.begin + index * r.width + p,
+                        ^~~~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_cube_worker.h:17:28: note: candidate function not viable: call to [aicore] function from [host] function
+__aicore__ inline CubePage ReadCubePage(GlobalTensor<int32_t> tables,
+                           ^
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:442:
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube_group.h:4:
+/plugin/csrc/attention/pspkv_decode/mixed_cube_group_worker.h:151:16: error: no matching member function for call to 'SetGlobalBuffer'
+            ki.SetGlobalBuffer(reinterpret_cast<__gm__ int8_t*>(keys + prefetched[p].offset));
+            ~~~^~~~~~~~~~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/interface/kernel_tensor.h:242:28: note: candidate function not viable: call to [aicore] function from [host] function
+    __aicore__ inline void SetGlobalBuffer(__gm__ PrimType* buffer);
+                           ^
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/interface/kernel_tensor.h:241:28: note: candidate function not viable: requires 2 arguments, but 1 was provided
+    __aicore__ inline void SetGlobalBuffer(__gm__ PrimType* buffer, uint64_t bufferSize);
+                           ^
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:442:
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube_group.h:4:
+/plugin/csrc/attention/pspkv_decode/mixed_cube_group_worker.h:154:16: error: no matching member function for call to 'SetGlobalBuffer'
+            kh.SetGlobalBuffer(reinterpret_cast<__gm__ half*>(keys + prefetched[p].offset));
+            ~~~^~~~~~~~~~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/interface/kernel_tensor.h:242:28: note: candidate function not viable: call to [aicore] function from [host] function
+    __aicore__ inline void SetGlobalBuffer(__gm__ PrimType* buffer);
+                           ^
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/interface/kernel_tensor.h:241:28: note: candidate function not viable: requires 2 arguments, but 1 was provided
+    __aicore__ inline void SetGlobalBuffer(__gm__ PrimType* buffer, uint64_t bufferSize);
+                           ^
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:442:
+/plugin/csrc/attention/pspkv_decode/mixed_cube_group.h:63:3: error: 'auto' deduced as 'LocalTensor<float>' in declaration of 'matrix' and deduced as 'LocalTensor<signed char>' in declaration of 'packed_p'
+  auto matrix = matrixb.Get<float>(), packed_p = packedb.Get<int8_t>();
+  ^             ~~~~~~~~~~~~~~~~~~~~             ~~~~~~~~~~~~~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_kv.asc:3:
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_attention.asc:7:
+In file included from /usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/kernel_operator.h:22:
+In file included from /usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/interface/kernel_tpipe.h:27:
+In file included from /usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/interface/kernel_tensor.h:300:
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/interface/../../impl/basic_api/kernel_tensor_impl.h:846:46: error: cast between floating and unsigned integer variable is not allowed in aicore function
+            + index) = static_cast<PrimType>(value);
+                                             ^
+/plugin/csrc/attention/pspkv_decode/mixed_cube_group_query.h:103:16: note: in instantiation of function template specialization 'AscendC::LocalTensor<float>::SetValue<unsigned int>' requested here
+        counts.SetValue(0, quant_tiles);
+               ^
+/plugin/csrc/attention/pspkv_decode/mixed_cube_group.h:24:5: note: in instantiation of function template specialization 'pspkv_mixed_cube::GroupQueryWorker<61343U>' requested here
+    GroupQueryWorker<Optimizations>(query, keys, formats, offsets, scales_k, scales_v, lengths,
+    ^
+/plugin/csrc/attention/pspkv_decode/mixed_cube.asc:503:25: note: in instantiation of function template specialization 'pspkv_mixed_cube::MixedGroupedCube<61343U>' requested here
+      pspkv_mixed_cube::MixedGroupedCube<flags><<<cores, nullptr, stream>>>(
+                        ^
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:442:
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube_group.h:5:
+/plugin/csrc/attention/pspkv_decode/mixed_cube_group_query.h:103:16: error: no matching member function for call to 'SetValue'
+        counts.SetValue(0, quant_tiles);
+        ~~~~~~~^~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_cube_group.h:24:5: note: in instantiation of function template specialization 'pspkv_mixed_cube::GroupQueryWorker<126879U>' requested here
+    GroupQueryWorker<Optimizations>(query, keys, formats, offsets, scales_k, scales_v, lengths,
+    ^
+/plugin/csrc/attention/pspkv_decode/mixed_cube.asc:503:25: note: in instantiation of function template specialization 'pspkv_mixed_cube::MixedGroupedCube<126879U>' requested here
+      pspkv_mixed_cube::MixedGroupedCube<flags><<<cores, nullptr, stream>>>(
+                        ^
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/interface/kernel_tensor.h:163:14: note: candidate template ignored: substitution failure [with S = unsigned int]
+        void SetValue(const uint32_t index, const S value) const;
+             ^
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:442:
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube_group.h:5:
+/plugin/csrc/attention/pspkv_decode/mixed_cube_group_query.h:104:16: error: no matching member function for call to 'SetValue'
+        counts.SetValue(1, rejected_tiles);
+        ~~~~~~~^~~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/interface/kernel_tensor.h:163:14: note: candidate template ignored: substitution failure [with S = unsigned int]
+        void SetValue(const uint32_t index, const S value) const;
+             ^
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:442:
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube_group.h:5:
+/plugin/csrc/attention/pspkv_decode/mixed_cube_group_query.h:105:16: error: no matching member function for call to 'SetValue'
+        counts.SetValue(2, half_tiles);
+        ~~~~~~~^~~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/interface/kernel_tensor.h:163:14: note: candidate template ignored: substitution failure [with S = unsigned int]
+        void SetValue(const uint32_t index, const S value) const;
+             ^
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:442:
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube_group.h:5:
+/plugin/csrc/attention/pspkv_decode/mixed_cube_group_query.h:108:16: error: no matching member function for call to 'SetValue'
+        counts.SetValue(10, query_certificates);
+        ~~~~~~~^~~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/interface/kernel_tensor.h:163:14: note: candidate template ignored: substitution failure [with S = unsigned int]
+        void SetValue(const uint32_t index, const S value) const;
+             ^
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:442:
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube_group.h:5:
+/plugin/csrc/attention/pspkv_decode/mixed_cube_group_query.h:109:16: error: no matching member function for call to 'SetValue'
+        counts.SetValue(12, query_single_tiles);
+        ~~~~~~~^~~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/interface/kernel_tensor.h:163:14: note: candidate template ignored: substitution failure [with S = unsigned int]
+        void SetValue(const uint32_t index, const S value) const;
+             ^
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:442:
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube_group.h:5:
+/plugin/csrc/attention/pspkv_decode/mixed_cube_group_query.h:110:16: error: no matching member function for call to 'SetValue'
+        counts.SetValue(14, query_pair_tiles);
+        ~~~~~~~^~~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/interface/kernel_tensor.h:163:14: note: candidate template ignored: substitution failure [with S = unsigned int]
+        void SetValue(const uint32_t index, const S value) const;
+             ^
+14 errors generated.
+Traceback (most recent call last):
+  File "/plugin/csrc/attention/pspkv_decode/build.py", line 71, in <module>
+    main()
+  File "/plugin/csrc/attention/pspkv_decode/build.py", line 67, in main
+    subprocess.run(command, check=True)
+  File "/usr/local/python3.11.15/lib/python3.11/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['bisheng', '-x', 'asc', '--npu-arch=dav-2201', '-shared', '-fPIC', '-O2', '-std=c++17', '-D_GLIBCXX_USE_CXX11_ABI=1', '/plugin/csrc/attention/pspkv_decode/mixed_cube.asc', '-o', '/assets/libpspkv-mixed-cube.so', '-I/usr/local/python3.11.15/lib/python3.11/site-packages/torch/include', '-I/usr/local/python3.11.15/lib/python3.11/site-packages/torch/include/torch/csrc/api/include', '-I/usr/local/python3.11.15/include/python3.11', '-I/usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/include', '-I/usr/local/Ascend/cann-9.0.0/aarch64-linux/asc', '-I/usr/local/Ascend/cann-9.0.0/aarch64-linux/asc/include/adv_api', '-L/usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib', '-L/usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib', '-ltorch_npu', '-ltorch', '-ltorch_cpu', '-lc10']' returned non-zero exit status 1.
+[ERROR] 2026-11-27-15:04:32 (PID:102, Device:-1, RankID:-1) ERR99999 UNKNOWN applicaiton exception

@@ -1,0 +1,65 @@
+{
+  "complete": true,
+  "model": "/root/.cache/modelscope/hub/models/Qwen/Qwen3-4B-Instruct-2507",
+  "world_size": 2,
+  "shape": [
+    1024,
+    16,
+    8
+  ],
+  "modes": {
+    "fp16": {
+      "ttft_seconds": 0.7004249542951584,
+      "prefill_seconds": 0.6987045351415873,
+      "decode_seconds": 1.1001612227410078,
+      "total_seconds": 1.8005861770361662,
+      "ring_kv_sent_bytes_all_ranks": 1207959552,
+      "kv_bytes_all_ranks": 1509949440
+    },
+    "fp32": {
+      "ttft_seconds": 0.7353091333061457,
+      "prefill_seconds": 0.7332914229482412,
+      "decode_seconds": 1.1383377443999052,
+      "total_seconds": 1.8736468777060509,
+      "ring_kv_sent_bytes_all_ranks": 2415919104,
+      "kv_bytes_all_ranks": 3019898880
+    }
+  },
+  "quality": {
+    "generated_tokens_equal_each_round": [
+      true,
+      true
+    ]
+  },
+  "reduction_percent": {
+    "ttft_seconds": 4.744151463771262,
+    "prefill_seconds": 4.716663351603834,
+    "decode_seconds": 3.353707794255989,
+    "total_seconds": 3.8993847527627246
+  },
+  "rank0_quality_vs_single_card": [
+    {
+      "mode": "fp32",
+      "round": 0
+    },
+    {
+      "mode": "fp16",
+      "round": 0
+    },
+    {
+      "mode": "fp16",
+      "round": 1
+    },
+    {
+      "mode": "fp32",
+      "round": 1
+    }
+  ],
+  "startup_cumulative_seconds": {
+    "python_imports_complete_ns": 12.234279513,
+    "hccl_ready_ns": 15.967190702,
+    "model_loaded_ns": 20.318065953,
+    "warmup_complete_ns": 23.069965346
+  },
+  "cold_wall_seconds_through_summary": 39.116040214
+}

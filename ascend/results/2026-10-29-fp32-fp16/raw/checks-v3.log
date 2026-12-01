@@ -1,0 +1,22 @@
+can not use command: npu-smi info
+/run32/ascend/check_fp32_vector_npu.py:60: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  v = torch.randn_like(k)
+3 2 [{'dtype': 'torch.float32', 'splits': 1, 'max_abs_error': 3.201953964193649e-07}, {'dtype': 'torch.float32', 'splits': 4, 'max_abs_error': 3.201953964193649e-07}, {'dtype': 'torch.float16', 'splits': 1, 'max_abs_error': 4.798426438412662e-07}, {'dtype': 'torch.float16', 'splits': 4, 'max_abs_error': 4.798426438412662e-07}]
+31 2 [{'dtype': 'torch.float32', 'splits': 1, 'max_abs_error': 2.836512126291879e-07}, {'dtype': 'torch.float32', 'splits': 4, 'max_abs_error': 2.836512126291879e-07}, {'dtype': 'torch.float16', 'splits': 1, 'max_abs_error': 2.1524745591472438e-07}, {'dtype': 'torch.float16', 'splits': 4, 'max_abs_error': 2.1524745591472438e-07}]
+32 2 [{'dtype': 'torch.float32', 'splits': 1, 'max_abs_error': 2.883239891282585e-07}, {'dtype': 'torch.float32', 'splits': 4, 'max_abs_error': 2.883239891282585e-07}, {'dtype': 'torch.float16', 'splits': 1, 'max_abs_error': 2.742948476130991e-07}, {'dtype': 'torch.float16', 'splits': 4, 'max_abs_error': 2.742948476130991e-07}]
+33 2 [{'dtype': 'torch.float32', 'splits': 1, 'max_abs_error': 2.885087325710245e-07}, {'dtype': 'torch.float32', 'splits': 4, 'max_abs_error': 2.885087325710245e-07}, {'dtype': 'torch.float16', 'splits': 1, 'max_abs_error': 2.80511341155254e-07}, {'dtype': 'torch.float16', 'splits': 4, 'max_abs_error': 2.80511341155254e-07}]
+63 2 [{'dtype': 'torch.float32', 'splits': 1, 'max_abs_error': 1.9564137704319862e-07}, {'dtype': 'torch.float32', 'splits': 4, 'max_abs_error': 1.9564137704319862e-07}, {'dtype': 'torch.float16', 'splits': 1, 'max_abs_error': 2.1309808295733035e-07}, {'dtype': 'torch.float16', 'splits': 4, 'max_abs_error': 2.1309808295733035e-07}]
+64 2 [{'dtype': 'torch.float32', 'splits': 1, 'max_abs_error': 2.6074091838412805e-07}, {'dtype': 'torch.float32', 'splits': 4, 'max_abs_error': 2.6074091838412805e-07}, {'dtype': 'torch.float16', 'splits': 1, 'max_abs_error': 1.775696883421496e-07}, {'dtype': 'torch.float16', 'splits': 4, 'max_abs_error': 1.775696883421496e-07}]
+Traceback (most recent call last):
+  File "/run32/ascend/check_fp32_vector_npu.py", line 125, in <module>
+    main()
+  File "/run32/ascend/check_fp32_vector_npu.py", line 111, in main
+    torch.testing.assert_close(actual, reference, atol=3e-6, rtol=3e-5)
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/torch/testing/_comparison.py", line 1600, in assert_close
+    raise error_metas[0].to_error(msg)
+AssertionError: Tensor-likes are not close!
+
+Mismatched elements: 6141 / 8192 (75.0%)
+Greatest absolute difference: 0.5128365669689924 at index (1, 1, 76) (up to 3e-06 allowed)
+Greatest relative difference: 3761.64490569118 at index (0, 19, 0) (up to 3e-05 allowed)
+[ERROR] 2026-10-29-13:29:34 (PID:75, Device:0, RankID:-1) ERR99999 UNKNOWN applicaiton exception

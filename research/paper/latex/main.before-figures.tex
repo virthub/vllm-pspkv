@@ -1,0 +1,1027 @@
+% =====================================================================
+%  PSP-KV --- OSDI research-track draft (v0.1, 2026-11-14)
+%
+%  STATUS: prose draft + figure/table skeletons.  NO RESULT NUMBERS EXIST.
+%  Every quantitative result is a red \tbd{...} placeholder; every mechanism
+%  that is designed but not yet implemented is a red \pending{...}; every
+%  claim that still needs an experiment is a blue \needev{...}.
+%
+%  RULES (see ../EVIDENCE_POLICY.zh-CN.md):
+%    1. Do not replace a \tbd with a number that was not produced by a run
+%       recorded in the evidence ledger (source commit, config, device,
+%       model, prompt set, timing boundary).
+%    2. Do not delete a \needev marker without naming the experiment
+%       (Table 2, column "Falsified if") that settles it.
+%    3. Do not move a \pending mechanism into an assertive sentence until
+%       it is implemented and exercised end to end.
+%
+%  BUILD:  make            (pdflatex x2; bibliography is inline)
+% =====================================================================
+
+\documentclass[letterpaper,twocolumn,10pt]{article}
+
+% Use the official USENIX OSDI style if the author has it; otherwise fall
+% back to a close approximation so the draft compiles anywhere.
+\newif\ifusenix
+\IfFileExists{usenix-2020-09.sty}{%
+  \usenixtrue\usepackage{usenix-2020-09}%
+}{%
+  \usenixfalse\usepackage[margin=1in]{geometry}%
+  \usepackage{times}%
+}
+
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+% ---------------- working-draft markers (remove before submission) ----
+\newcommand{\tbd}[1]{\textcolor{red}{\textbf{[TBD: #1]}}}
+\newcommand{\pending}[1]{\textcolor{red}{\textbf{[PENDING: #1]}}}
+\newcommand{\needev}[1]{\textcolor{blue}{\footnotesize[ev: #1]}}
+% Placeholder box: the optional height argument is accepted but ignored, so
+% that a box can never clip its own annotation text.
+\newcommand{\phbox}[2][\relax]{%
+  \fbox{\begin{minipage}{0.92\columnwidth}%
+    \centering\small\color{gray}#2%
+  \end{minipage}}}
+
+% ---------------- shorthands ------------------------------------------
+\newcommand{\sys}{\textsc{PSP-KV}}
+\newcommand{\osys}{\textsc{PSP-KV}}
+\newcommand{\kvc}{KV}
+\newcommand{\eg}{e.g.,\ }
+\newcommand{\ie}{i.e.,\ }
+\newcommand{\ourK}{K}
+\newcommand{\ourV}{V}
+\newcommand{\tauq}{\tau}
+
+\title{\osys: Making \kvc{} Precision a Runtime-Managed Page Property}
+
+% Double-blind: keep this anonymous until the camera-ready.
+\author{Anonymous Submission}
+\date{}
+
+\newcommand{\abstractbody}{%
+Storing key--value (\kvc{}) state in fewer bits reduces the footprint of
+long-context inference, but a smaller representation does not by itself make
+a serving system faster or able to admit more requests. A precision decision
+only pays off when it also reduces allocated memory and attention traffic, and
+it is only safe when the loss it introduces stays inside a budget the operator
+can state. Today that decision is made \emph{outside} the serving system, as a
+deployment-wide dtype or as an offline per-layer plan, so none of these three
+effects is managed at runtime. We present \osys{}, a serving design that makes
+precision an explicitly managed property of a \emph{cache page}. The design has
+three parts: a seal-time decision that runs once, on final page statistics,
+when the page stops accepting tokens; an action interface that separates the
+portable part of the decision (an error budget over the page) from the
+device-specific part (codec, scale layout, physical span); and attention
+readers that consume compressed pages directly instead of materialising a
+dense \kvc{} history. We implement the design on two backends, an Ascend NPU
+with a Vector-unit mixed-page reader and a CUDA backend with integer and FP8
+attention branches, and integrate it with vLLM's paged cache. Our evaluation
+is designed to attribute gains to the codec, the kernel, and the page
+management separately, and to report the regions in which the design does
+\emph{not} help. \tbd{one-sentence measured headline, pending evaluation}
+}
+
+\begin{document}
+\makeatletter
+% The abstract spans both columns in the USENIX layout; reproduce that in the
+% fallback so that the page budget stays comparable.
+\ifusenix
+  \maketitle
+  \begin{abstract}\abstractbody\end{abstract}
+\else
+  \twocolumn[%
+    \maketitle
+    \begin{center}
+      \begin{minipage}{0.95\textwidth}
+        \small
+        \noindent\textbf{Abstract}\par\smallskip
+        \abstractbody
+      \end{minipage}
+    \end{center}%
+  ]
+\fi
+\makeatother
+
+% =====================================================================
+
+% =====================================================================
+\section{Introduction}
+
+Serving a modern language model at long context is limited less by arithmetic
+than by state. Every cached token keeps a key and a value for every layer and
+every \kvc{} head, so the \kvc{} cache grows linearly with concurrency and
+context length, and on current accelerators it is frequently the largest
+consumer of device memory for a serving deployment. It is also the dominant
+source of memory traffic during decoding, where attention is a sequence of
+batched matrix--vector products over the whole cache. Capacity determines how
+many requests fit; traffic determines time per output token.
+
+Storing \kvc{} entries in fewer bits attacks both. A large body of quantization
+work has made low-bit \kvc{} caches practical, and the field has already
+established that keys and values do not deserve the same treatment, that
+precision can vary by layer or by token, and that compressed state can be
+consumed by a custom kernel. The open problem is not whether a low-bit cache is
+representable. It is whether a \emph{serving system} can own the decision.
+
+Today it does not. Precision is selected either as a deployment-wide dtype or
+as a plan computed offline, before the workload exists. Three properties of a
+paged cache make this interface inadequate. First, a page
+accumulates tokens over time, so the statistics that a decision needs are not
+final until the page is closed; a scale chosen on a partial page can be wrong
+for the page's final contents. Second, storing a page in fewer bytes does not
+release capacity unless the allocator is told to give the span back; a
+representational saving that leaves the arena reservation untouched changes
+nothing that the scheduler can observe. Third, the representation that one
+accelerator executes natively may require conversion, reshaping, or a
+synchronisation on another, so a portable plan is not automatically an
+efficient one. Each of the three is testable, and we test them
+(Section~\ref{sec:eval}). \needev{RQ1--RQ3, RQ6}
+
+Our observation is that one object, the \emph{page}, already sits at the
+intersection of all three concerns: it is the unit in which the cache grows and
+is sealed, the unit in which memory is allocated and reclaimed, and the unit in
+which attention loads state. \osys{} therefore moves the precision decision to
+the page boundary and makes it a published, reclaimable attribute. A policy
+evaluates candidate representations once, when the page is sealed, against a
+joint key/value reconstruction criterion; a page manager converts the payload,
+publishes the representation atomically with its offset and scales, and returns
+the difference to the allocator; device backends choose the encoding, layout,
+and kernel that they can execute. The decision is portable as an \emph{error
+budget}, not as a bit width: two backends may legitimately satisfy the same
+budget with different formats, and the system is designed to make that
+difference observable rather than hidden.
+
+We make three contributions, each stated as a claim to be settled by
+experiment rather than as a feature list:
+
+\begin{enumerate}
+  \item \textbf{Seal-time precision control tied to the page lifecycle.}
+  A single decision point---page seal---replaces per-token scale updates and
+  offline plans. We claim that a page-level reconstruction criterion computed
+  on final statistics achieves within \tbd{$\Delta$} of a much more expensive
+  salience-based criterion at equal effective bits, while adding less than
+  \tbd{$c$\%} to request time. \needev{RQ2, RQ4}
+  \item \textbf{A logical/physical split that survives heterogeneous
+  backends.} The policy emits an action (target error, which stream to
+  compress, page granularity); the backend resolves it to codec, scale layout,
+  span, and reader. We claim that a shared budget policy reaches comparable
+  quality on two architectures while selecting different formats, and that
+  forcing one format across both loses measurable performance. \needev{RQ6}
+  \item \textbf{Direct consumption of compressed pages, with attribution.}
+  Attention reads pages in their stored encoding; no dense \kvc{} history is
+  materialised. We claim that the net benefit is positive exactly in the
+  memory-bound region, and that a four-term cost model predicts where that
+  region begins. \needev{RQ1, RQ3}
+\end{enumerate}
+
+\noindent
+\textbf{What we do not claim.} Mixed-precision \kvc{} caching, asymmetric
+treatment of keys and values, page layouts for mixed formats, and direct
+consumption of compressed pages all have prior art
+(Section~\ref{sec:related}). We claim a systems property: \emph{when} the
+decision is made, \emph{how} it is published and paid for, and \emph{what}
+remains portable across devices. Our evaluation is pre-registered against the
+regions where we expect the design to lose, and reports them.
+
+% =====================================================================
+\section{Background and Motivation}
+\label{sec:bg}
+
+\subsection{Logical tokens, physical pages, stored bytes}
+
+A paged \kvc{} cache separates logical token positions from physical storage.
+A request's history is addressed through a block table; physical blocks are
+allocated from a pool shared by all requests, and prefix sharing lets several
+requests point at the same physical block. Under grouped-query attention
+(GQA), storage scales with \kvc{} heads rather than query heads, so a block's
+payload is $B \cdot H_{\mathrm{kv}} \cdot D \cdot b$ bytes for block size $B$,
+$H_{\mathrm{kv}}$ \kvc{} heads, head dimension $D$, and $b$ bytes per element.
+
+Four quantities are routinely conflated in discussions of \kvc{} compression,
+and this paper keeps them apart: (i) \emph{valid payload}, the bytes of live
+\kvc{} entries; (ii) \emph{allocated span}, the bytes the allocator has handed
+out, which may still be sized for the high-precision case; (iii)
+\emph{reservation and metadata}, including scale tables, format tables, offset
+tables and alignment padding; and (iv) \emph{transient workspace}, such as a
+scratch copy held while a page is being re-encoded. Only the pool reservation
+determines how many requests a server can admit. A representational saving
+that shrinks (i) but not (ii) is invisible to the scheduler---a point our own
+prototype had to learn the hard way.
+
+\subsection{Three axes that are decided separately}
+
+\emph{Storage representation} is what a cached element is encoded as: a
+16-bit float, a symmetric 8-bit integer, an FP8 variant, a 4-bit format, or a
+format mixed per page. \emph{Decision unit and plan} is who chooses the
+representation, for what granularity, and when: a global dtype, a per-layer
+plan searched offline, a per-token rule applied on append, or a per-page
+decision at seal. \emph{Execution path} is how attention consumes the
+representation: a vendor kernel over a uniform cache, a dequantise-to-dense
+staging step followed by a standard kernel, or a reader that loads stored
+tiles, applies scales, and performs the products in place.
+
+These are independent. Storing FP8 does not imply FP8 matrix execution;
+supporting a format does not imply a fast kernel for it; and a good policy on
+a bad path is a slowdown. Section~\ref{sec:attn} is careful about which of the
+three a given statement is about, because conflating them is the most common
+way for a \kvc{} compression result to look better than it is.
+
+\subsection{Why a dtype switch is not enough}
+\label{sec:why}
+
+Three interactions make the deployment-wide dtype the wrong control surface.
+
+\paragraph{Growing pages have non-final statistics.} A page accepts tokens one
+at a time. Any statistic computed mid-page---a per-channel maximum, a range, a
+reconstruction error---describes a prefix, not the page. Systems that quantise
+eagerly either re-estimate statistics on append or keep a high-precision
+residual window; both are reasonable, but both mean the representation of a
+page keeps changing while it is live. A decision taken once, on the final
+contents, is cheaper to reason about and cheaper to publish.
+
+\paragraph{Bytes are not capacity.} Reducing a page's payload from two bytes to
+one per element changes the live footprint but not the pool reservation unless
+the allocator is involved. Consider a $B{=}128$ page with $H_{\mathrm{kv}}{=}8$
+heads and $D{=}128$: 16 bits per element is $256\,$KiB per page, 8 bits is
+$128\,$KiB. A 50\% payload reduction across the pool is a 2$\times$ increase in
+admissible concurrency---\emph{if and only if} the freed 128\,KiB returns to
+the free list in a form another request can use. With a fixed-span pool it does
+not, and the only observable gain is bandwidth, not capacity.
+
+\paragraph{The same representation has different execution costs.} An encoding
+that is native to one accelerator can require unpacking, type conversion, or
+re-layout on another; a per-page format lookup adds an indirection to the inner
+loop of attention. Which side of the balance a format lands on is a property of
+the device and the kernel, not of the codec, so it cannot be decided once and
+carried across backends. \needev{RQ6}
+
+\begin{figure}[t]
+\centering
+\phbox[3.4cm]{FIGURE TODO (Motivation).\\[2pt]
+Left: for a fixed memory budget, where do bytes go---payload, reserved span,
+metadata, workspace---under a uniform dtype, a uniform low precision, and a
+page-managed policy.\\
+Right: per-request token throughput against context length for the same three
+configurations, with the region where compression is expected \emph{not} to
+help shaded.\\
+All panels pending; no numbers may be drawn before the evidence ledger exists.}
+\caption{The three effects that a precision switch must move together:
+representation size, actual pool capacity, and attention execution time.}
+\label{fig:motivation}
+\end{figure}
+
+\subsection{What the motivation needs to show}
+
+We will support the design with three measurements rather than an argument
+(Figure~\ref{fig:motivation}). \textbf{M1}: at a fixed quality target and a
+fixed memory budget, do representation size, pool capacity, and request latency
+move together, and by how much? \textbf{M2}: at matched effective bits, does a
+page-level reconstruction criterion beat a fixed format, a random fallback, and
+key-only or value-only variants? \textbf{M3}: how much does materialising a
+dense dequantised history cost, relative to reading stored tiles directly?
+Each is a controlled comparison on the same snapshot, the same model, and the
+same request set; none of them is imported from an earlier hardware
+generation.
+
+% =====================================================================
+\section{Overview and System Contract}
+\label{sec:overview}
+
+\begin{figure}[t]
+\centering
+\phbox[4.2cm]{FIGURE TODO (Architecture).\\[2pt]
+Policy (per-page decision: keep, compress, fall back) $\rightarrow$
+Page manager (span, offset, format, scale, epoch; convert and publish)
+$\rightarrow$ Capability table (per-device codec, scale granularity, reader)
+$\rightarrow$ two readers (Ascend Vector mixed-page; CUDA integer/FP8).\\
+vLLM scheduler and block table on the left; the format/offset/scale tables on
+the right.}
+\caption{\osys{} structure. The policy is device-independent; everything to
+its right of the capability table is resolved per backend.}
+\label{fig:arch}
+\end{figure}
+
+\subsection{Scope}
+
+\osys{} targets single-backend serving: one process serves requests on one
+accelerator family, and the same logical interface is realised by a device
+backend. We do not claim that a single request is split across an NVIDIA and
+an Ascend device, and we do not claim a distributed contribution from
+single-device measurements. The system is built on vLLM's paged cache and
+inherits its block-table, sharing, and scheduling model.
+
+\subsection{Components and ownership}
+
+Four components have disjoint responsibilities, which is what allows the
+decision to be portable while the encoding is not
+(Figure~\ref{fig:arch}):
+
+\begin{itemize}
+  \item \textbf{Policy.} Consumes per-page key/value statistics and a
+  per-layer error budget; emits an \emph{action}. It never sees a device
+  format, an address, or a kernel.
+  \item \textbf{Page manager.} Owns the physical span, the payload, the format
+  table, the offset table, and the scale table; performs conversion;
+  publishes metadata; returns freed bytes to the allocator.
+  \item \textbf{Capability table.} Declares, per backend, which codecs exist,
+  at what scale granularity, with which reader, and under which alignment and
+  GQA constraints. It also records which combinations have been validated.
+  \item \textbf{Readers.} Attention implementations that take the format,
+  offset and scale tables and produce output directly from stored pages.
+\end{itemize}
+
+A policy action is a tuple
+$\langle e_{\mathrm{k}}, e_{\mathrm{v}}, \text{granularity},
+\text{must-keep} \rangle$: a per-stream error target for keys and for values,
+the page granularity the decision applies to, and an escape hatch that forbids
+conversion of this page (used for the tail page and for pinned pages). The
+action contains no format name. The backend resolves it to
+$\langle \text{codec}_{\mathrm{k}}, \text{codec}_{\mathrm{v}},
+\text{scale layout}, \text{physical span}, \text{reader} \rangle$.
+
+\subsection{Invariants}
+
+The following are design requirements that the implementation must satisfy and
+the evaluation must exercise, not a description of what every current code
+path already does:
+
+\begin{description}
+  \item[I1] Every live logical page resolves to exactly one valid physical
+  representation, or to a high-precision fallback that is accounted for in the
+  budget.
+  \item[I2] Payload, format, offset and scales observed by a reader belong to
+  the same page version; a reader never mixes an old format with a new offset.
+  \item[I3] A page is not rewritten in place while another request can observe
+  it; shared pages are converted under copy-on-write or not at all.
+  \item[I4] Reclaimed storage is not reissued before readers of the previous
+  version have finished.
+  \item[I5] Reserved memory---including metadata, alignment, and conversion
+  workspace---is accounted against the configured budget, not just the live
+  payload.
+  \item[I6] An unsupported action fails explicitly, or degrades to a
+  separately validated fallback; it is never silently approximated by a
+  different format.
+\end{description}
+
+% =====================================================================
+\section{Precision Policy and Page Lifecycle}
+\label{sec:policy}
+
+\subsection{The page-level criterion}
+
+For a sealed page of a given layer and \kvc{} head, let $K$ and $V$ be its
+key and value blocks and $\hat{K}$, $\hat{V}$ the blocks reconstructed from a
+candidate encoding. We use the normalised mean squared error of each stream,
+and the worst stream, as the criterion:
+\begin{align}
+e_K &= \frac{\lVert K-\hat{K}\rVert_F^2}{\lVert K\rVert_F^2+\epsilon}, \\
+e_V &= \frac{\lVert V-\hat{V}\rVert_F^2}{\lVert V\rVert_F^2+\epsilon}, \\
+f(K,V) &= \max\left(e_K,\, e_V\right),
+\label{eq:f}
+\end{align}
+with $\epsilon$ a small constant that keeps near-zero pages finite. Two
+choices matter. Normalising each stream separately stops a large-magnitude
+key from hiding an erased value stream; taking the maximum stops one
+well-reconstructed stream from vouching for the other. An equivalent
+per-head form is used when the decision is taken per head rather than per
+page.
+
+\paragraph{What \texorpdfstring{$f$}{f} is, and is not.} $f$ is a
+\emph{reconstruction} criterion. It bounds how much the stored tensor moved,
+which is not the same as how much the attention output moved: the output
+perturbation depends on the query, on the softmax Jacobian, and on the value
+magnitudes, and a page can be easy to quantise yet semantically load-bearing.
+We therefore treat $f\le\tauq$ as a \emph{proxy constraint} in the sense of an
+SLO: it is the interface through which an operator states a budget, and task
+quality is confirmed separately on held-out data
+(Section~\ref{sec:eval}) rather than inferred from $f$. Making the proxy's
+predictive power an empirical question is part of the contribution.
+
+\subsection{Choosing an action}
+\label{sec:action}
+
+Candidate actions form a ladder ordered by payload size, for example
+$\{\text{16/16},\ \text{K}_{8}\text{V}_{16},\ \text{8/8},\
+\text{8/4},\ \text{4/8},\ \text{4/4}\}$ (in bits per element for $K$ and $V$).
+For a sealed page, the policy walks the ladder from cheapest to most
+expensive and selects the first action whose reconstruction error satisfies
+both stream budgets and whose \emph{reader set} is non-empty for this backend.
+If no candidate qualifies, the page keeps its high-precision representation;
+under a hard memory budget the policy may instead clamp errors and record that
+the budget was violated, rather than silently dropping to an unsupported
+format. This fallback asymmetry is deliberate: a quality miss is visible in
+evaluation, a capacity overrun is visible in the scheduler, and neither is
+hidden inside a kernel.
+
+\begin{figure}[t]
+\centering
+\phbox[3.0cm]{ALGORITHM TODO (Seal-time selection).\\[2pt]
+Inputs: sealed page $(K,V)$, budget $\tau$, device capability set, page flags.
+1.\ if pinned or tail page: return \textsc{keep}.\\
+2.\ for each action $a$ in ascending payload:\\
+3.\quad if capability$(a)$ is empty or unvalidated: continue\\
+4.\quad $(\hat K,\hat V)\leftarrow$ encode/decode under $a$\\
+5.\quad if $f(K,V)\le\tau$: return $a$\\
+6.\ return \textsc{keep} (or \textsc{clamp-and-record} under hard budget).}
+\caption{Seal-time action selection. Cost is dominated by the encode/decode
+simulation at step 4, which is why the decision is amortised over a page
+rather than over a token.}
+\label{fig:algo}
+\end{figure}
+
+\subsection{Independent control of keys and values}
+\label{sec:kv}
+
+``Separate K/V treatment'' denotes three different engineering decisions, and
+a paper must say which one it changes:
+
+\begin{enumerate}
+  \item \textbf{Scale}: one scale per stream rather than a shared one.
+  \item \textbf{Bit width}: different precisions for $K$ and $V$ (for example
+  $K_{16}V_{8}$), as opposed to merely different scale values.
+  \item \textbf{Quantisation axis}: keys per channel, values per token, as in
+  the asymmetric schemes of prior work.
+\end{enumerate}
+
+\osys{} implements (1) on both backends and exposes (2) as an action space
+dimension; \pending{(2) is not yet supported by the Ascend mixed-page path,
+and (3) is currently per-channel on both streams.} The evaluation compares
+shared-scale and separate-scale configurations at matched payload so that the
+benefit of (1) is not confused with the benefit of (2) or (3).
+
+\subsection{Lifecycle and conversion}
+\label{sec:lifecycle}
+
+\begin{figure}[t]
+\centering
+\phbox[3.2cm]{FIGURE TODO (Page state machine).\\[2pt]
+\texttt{mutable} (high-precision; tokens appended)
+$\rightarrow$ \texttt{sealing} (last token written; policy runs)
+$\rightarrow$ \texttt{sealed(fmt)} (payload encoded; format/offset/scale
+published with an epoch) $\rightarrow$ \texttt{retired} (bytes returned).
+Edges annotated with what is published and what a concurrent reader may see.}
+\caption{Page lifecycle. The decision, the conversion, and the accounting
+change happen at one boundary.}
+\label{fig:lifecycle}
+\end{figure}
+
+A page is written at full precision while it is \emph{mutable}. When its last
+token is written it enters \emph{sealing}: the policy evaluates the ladder of
+Section~\ref{sec:action} on the final contents, the manager converts the
+payload, and the result is published as \emph{sealed}. Retirement returns the
+freed bytes to the allocator.
+
+Three properties follow from deciding at this boundary rather than per token.
+The statistics are final, so the decision is not revised while the page is
+live. The conversion is amortised over $B$ tokens, so the per-token cost of
+the decision falls by roughly a factor of $B$ compared with an eager rule.
+And the representation change and the accounting change happen in the same
+step, so capacity reflects the payload instead of lagging it. The cost is a
+high-precision mirror of one page plus a conversion stall at seal; both are
+charged in the cost model of Section~\ref{sec:cost}.
+
+\paragraph{Publication.} Format, offset, and scales are written together and
+tagged with a page epoch; readers obtain all three through one lookup and are
+required to observe a single epoch (I2). Bulk metadata updates are staged and
+flushed as a batch, so that a batch of page conversions does not become a
+per-page synchronisation. A page shared by several requests is either
+converted under copy-on-write or left at high precision; in-place conversion
+of a shared page is forbidden (I3).
+
+\subsection{Returning capacity}
+\label{sec:capacity}
+
+This is the part of the design that turns a representation change into a
+serving change, and it is the part we consider most likely to be under-served
+by existing systems. Three implementations are possible: a single arena with
+variable spans and periodic compaction; per-format pools with a shared free
+list; and a fixed-span pool whose reservation is adjusted when a page seals.
+They differ in fragmentation, in lookup cost, and in how much of the saving
+reaches the scheduler.
+
+The right answer is empirical: it depends on the page-size distribution, on
+whether pages are shared, and on how often the allocator can be asked to
+compact. \pending{the Ascend mixed-page path currently reserves high-precision
+spans, so its measured payload reduction does not yet translate into admitted
+concurrency; the offline compaction utility is not an online allocator.}
+\needev{RQ7} Until that is closed, we will not report a capacity result for
+that path.
+
+\subsection{Failure semantics}
+
+Conversion can fail: a page may be unencodable within the device's exponent
+range, a kernel may not support a mixed pair, or a budget may be too tight for
+every candidate. \osys{} distinguishes three outcomes---\textsc{keep} (page
+stays high precision), \textsc{clamp} (the cheapest action is applied and the
+budget violation is recorded in a counter that the scheduler can surface), and
+\textsc{error} (configuration invalid). The distinction matters because
+``quality degraded'' and ``memory over budget'' are different operational
+problems and should not be collapsed into one silent fallback.
+
+% =====================================================================
+\section{Direct Attention over Compressed Pages}
+\label{sec:attn}
+
+\subsection{Common semantics}
+
+All readers share the same abstract computation. For query head $h$ with
+\kvc{} head $h_{\mathrm{kv}}=\lfloor h/r\rfloor$ under GQA ratio $r$, a decode
+step reads the pages listed by the block table, and for each page $p$ and tile
+$t$ loads the stored entries, reconstructs them at the working precision, and
+accumulates
+\begin{equation}
+o_h \;\leftarrow\;
+\operatorname{softmax}_{\text{online}}\!\left(
+\frac{q_h \tilde{K}_p^{\top}}{\sqrt{D}}\right)\tilde{V}_p ,
+\label{eq:attn}
+\end{equation}
+where $\tilde{K}_p$ and $\tilde{V}_p$ are the tiles decoded from page $p$'s
+format with page $p$'s scale and offset. No dense \kvc{} history is
+materialised; a tile exists only for the duration of its accumulation. Query
+vectors are not quantised in the configurations we report, so any
+integer--integer product path is described as a separate configuration with
+its own quality results.
+
+\paragraph{Error sources.} Three are distinct and are reported separately: the
+encoding error of the stored tensor (what $f$ measures), the arithmetic error
+of the decode-and-accumulate path at its working precision, and the error
+introduced by any split reduction across tiles. A correctness check against
+reconstructed pages is not a quality check against an unquantised model, and
+we keep those two tests apart.
+
+\subsection{Ascend: Vector-unit mixed-page reader}
+
+The Ascend backend tiles the context in the unified buffer (UB), decodes
+mixed-format tiles, applies per-page scales, and computes the full attention
+with online softmax; a split over the context is reduced through a
+workspace. Scale handling is folded into the tile conversion rather than
+applied after a dense reconstruction. \pending{a Cube-unit integer path is
+designed but not part of the measured configuration; we therefore do not
+claim integer matrix execution on the NPU.}
+
+\subsection{CUDA: integer and FP8 branches}
+
+The CUDA backend exposes several physical layouts (token-major and transposed
+\kvc{} layouts, tiled variants) and performs integer and FP8 decode inside the
+attention kernel through a per-page format table. One branch also quantises
+the query, which changes the semantics of the comparison and is therefore
+reported as a separate configuration rather than merged into the main
+results. \pending{end-to-end validation on the target GPU is pending; a
+software encoder for a 4-bit format is not evidence that a native low-precision
+matrix instruction is used, and capability announcements are not dispatch.}
+
+\subsection{Runtime integration}
+
+\osys{} is integrated with vLLM: logical blocks come from vLLM's allocator and
+block tables, the format/offset/scale tables live beside the block table, and
+the reader is selected as an attention backend. Prefix sharing, continuous
+batching, and graph capture each interact with conversion (I3, I4), so the
+evaluation states precisely which of them the measured configuration
+supports. \pending{the current mixed-page path is exercised in eager mode on a
+single sequence; the batching, prefix-sharing, and graph replay paths are not
+yet validated and are excluded from claims.}
+
+\subsection{Where the benefit comes from}
+\label{sec:cost}
+
+A four-term accounting organises the ablations and predicts the region of
+non-benefit:
+\begin{equation}
+\Delta T \;\approx\;
+\frac{\Delta B}{W}
+-\frac{C_{\mathrm{enc}}+C_{\mathrm{dec}}}{N}
+-C_{\mathrm{loop}}
+-C_{\mathrm{stall}},
+\label{eq:cost}
+\end{equation}
+where $\Delta B$ is the bytes not read per token and $W$ the achieved
+bandwidth; $C_{\mathrm{enc}}$ and $C_{\mathrm{dec}}$ are encode and decision
+costs amortised over the $N$ tokens a page serves; $C_{\mathrm{loop}}$ is the
+per-element cost of applying scales and computing addresses; and
+$C_{\mathrm{stall}}$ is exposed synchronisation. The first term is the saving
+and the remaining three are the price. The terms
+are not additive in wall-clock time because some of them overlap; the model is
+a hypothesis about \emph{which} term dominates in which regime, not a fitted
+predictor. If the measured crossover is not predicted by this decomposition,
+the decomposition is wrong and will be revised.
+
+% =====================================================================
+\section{Evaluation}
+\label{sec:eval}
+
+\subsection{Methodology}
+
+All numbers in this section are pending. Results are collected on fixed source
+snapshots, with the configuration, model, prompt set, timing boundaries, and
+raw logs recorded per number, and with the GPU platform as specified now:
+an RTX 5090-class Blackwell device for the CUDA backend and an Ascend device
+for the NPU backend. Earlier generations are not used as motivation, as a
+parameter source, or as a performance comparator.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Item & Configuration \\
+\midrule
+GPU device & \tbd{model, driver, clocks, memory} \\
+NPU device & \tbd{model, CANN version, cores} \\
+CUDA backend & \tbd{commit, layouts enabled} \\
+Ascend backend & \tbd{commit, reader variant} \\
+vLLM & \tbd{commit, scheduler flags} \\
+Models & \tbd{family, sizes, tokenizer} \\
+Prompts & \tbd{dataset, split, seed} \\
+Codec set & \tbd{bit widths, scale granularity} \\
+Budget $\tau$ & \tbd{sweep, calibration split} \\
+Timing & \tbd{TTFT/TPOT boundaries, repeats} \\
+\bottomrule
+\end{tabular}
+\caption{Reproduction contract. Every result table refers to one row-identical
+instantiation of this table.}
+\label{tab:platforms}
+\end{table}
+
+Three controls are kept in every performance comparison: the vendor's own
+best-supported path; the \emph{same} custom reader running with a
+high-precision cache; and the same reader with low or mixed precision. Without
+the middle control, a speedup cannot be attributed to compression rather than
+to the kernel rewrite.
+
+\subsection{Claims and the experiments that settle them}
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}p{0.33\columnwidth}p{0.56\columnwidth}@{}}
+\toprule
+Claim & Falsified if \\
+\midrule
+Seal-time $f$ is a sufficient proxy
+& fixed-format or salience-based allocation matches it at equal bits \\
+Capacity follows payload
+& admitted concurrency is unchanged at a 2$\times$ payload cut \\
+Direct read beats staging
+& staging wins at the same kernel, layout, and schedule \\
+Budget is portable
+& one format forced on both backends loses measurable performance \\
+Decision cost is amortisable
+& per-token decision cost exceeds \tbd{c\%} of request time \\
+\bottomrule
+\end{tabular}
+\caption{Pre-registered claims. Each row is an experiment, not a discussion
+point; the right column names the outcome that would refute the claim.}
+\label{tab:claims}
+\end{table}
+
+\subsection{RQ1: does the system have end-to-end value?}
+
+At a fixed real memory budget, measure admitted concurrency, TTFT, TPOT,
+P99 latency, and SLO goodput against (i) the best native path available on the
+device, (ii) a fixed low-precision \kvc{} cache, and (iii) the same reader with
+a high-precision cache. Report the region where the design does not help---a
+short-context, low-concurrency workload is expected to sit there, because the
+decision and conversion costs are amortised over too few bytes saved.
+\needev{RQ1}
+
+\subsection{RQ2: is the criterion worth computing?}
+
+At matched effective bits and matched capacity, compare the page-level
+criterion of Eq.~\ref{eq:f} with fixed allocation, random fallback at the same
+compression rate, key-only and value-only variants, and the mean instead of
+the max. Add one practical salience-based baseline run at a feasible cost, and
+report both quality and selection overhead. \needev{RQ2}
+
+\subsection{RQ3: where does the time go?}
+
+Hold the kernel, layout, scheduling, and graph mode fixed and switch only the
+cache precision. Then disable, one at a time, the fused encode on write, the
+direct read, the scale placement, and the metadata batching. Report per-part
+costs against the model of Eq.~\ref{eq:cost}. \needev{RQ3}
+
+\subsection{RQ4: which K/V asymmetry pays?}
+
+At equal payload: shared versus independent scales; independent bit widths
+(for example $K_{16}V_{8}$ versus $K_{8}V_{8}$) once the backend supports them;
+and, where available, a different quantisation axis per stream. \needev{RQ4}
+
+\subsection{RQ5: is quality acceptable?}
+
+Teacher-forced NLL on held-out text, task accuracy on a small suite of
+knowledge, reasoning, and code tasks, a long-context task, and a long-output
+stability check. Acceptance thresholds are fixed before the final comparison;
+paired differences are reported with intervals, and a non-significant
+difference is not reported as equivalence. \needev{RQ5}
+
+\subsection{RQ6: what is shared across backends?}
+
+Two layers. \emph{Matched semantics}: the same page size, scale granularity,
+rounding mode, budget $\tau$, and lifecycle rules on both devices, which
+isolates architecture. \emph{Each backend's best format}: measured against that
+backend's own strongest baseline, compared on a quality--capacity--latency
+Pareto front rather than by ranking raw milliseconds. A cross-device difference
+in the selected format under a shared budget is a \emph{result}, not a bug, and
+is exactly what the design predicts. \needev{RQ6}
+
+\subsection{RQ7: is the management correct and cheap?}
+
+Allocation and release, conversion boundaries, page reuse, shared pages if
+supported, fragmentation, peak reserved memory including scratch, and the tail
+latency of a conversion batch. Compare a fixed-span pool, a variable-span
+arena, and per-format pools at matched capacity. \needev{RQ7}
+
+\subsection{Threats to validity}
+
+A single model family would make the quality results a property of that
+family; a single device generation would make the performance results a
+property of that device; and a single request shape (batch 1, short context)
+would make the whole evaluation irrelevant to serving. We therefore treat
+model coverage, context length, and concurrency as first-class axes, and we
+will report non-beneficial regions rather than averaging over them.
+
+% =====================================================================
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Paged serving.} \osys{} builds on the paged cache and block-table
+abstraction introduced by PagedAttention~\cite{pagedattention}, and on the
+observation that \kvc{} state can be shared across requests. We change what a
+page \emph{is}---a container with a managed precision and a published
+representation---not how it is addressed.
+
+\paragraph{Asymmetric and low-bit \kvc{} quantisation.}
+KIVI~\cite{kivi} quantises keys per channel and values per token and keeps a
+high-precision residual window; KVQuant~\cite{kvquant} addresses outliers
+before rotary embedding; QAQ~\cite{qaq} analyses the different quantisation
+sensitivity of keys and values and assigns precision in chunks. These works
+establish that keys and values deserve different treatment---we do not claim
+that. Our difference is the decision boundary: a page, sealed once, with the
+decision published and reclaimed as a system property, rather than a token- or
+chunk-level rule applied on append.
+
+\paragraph{Salience- and importance-driven allocation.}
+MiKV~\cite{mikv} retains evicted entries at reduced precision;
+ZipCache~\cite{zipcache} uses normalised attention scores to identify salient
+tokens while remaining compatible with fast attention; VATP~\cite{vatp} folds
+value norms into an attention-based importance estimate for pruning;
+HqeKV~\cite{hqekv} and MixKVQ~\cite{mixkvq} combine key and value importance
+with quantisation-difficulty signals. These criteria are stronger than a
+reconstruction error and cost more. We ask whether a page-level reconstruction
+budget, which needs no attention statistics, is close enough in quality at a
+fraction of the cost---and we treat that as an empirical question
+(Section~\ref{sec:eval}, RQ2).
+
+\paragraph{Planned or mixed-precision allocation.}
+KVTuner~\cite{kvtuner} searches layer-wise precision pairs offline against a
+sensitivity objective. Our decision is online, per page, and lifecycle-aware;
+the offline plan is a good upper bound on quality and a lower bound on cost,
+and we compare against it.
+
+\paragraph{Mixed-format pages and direct consumption.}
+Kitty~\cite{kitty} mixes precision across key channels and co-designs the page
+layout and runtime; Minima-KV~\cite{minimakv} stores pages in mixed formats and
+decodes heterogeneous pages directly without a dense shadow. We explicitly do
+\emph{not} claim to be first to read mixed-format pages directly. Our claim is
+about the decision protocol and the capacity path around that reader: when the
+format is chosen, how it is published atomically with offset and scale, and
+how the freed bytes return to the allocator.
+
+\paragraph{Quantisation and execution co-design.}
+QServe~\cite{qserve} shows that lower precision does not imply lower latency
+unless the dequantisation overhead is engineered away, and co-designs a 4--8--4
+algorithm with kernels; InnerQ~\cite{innerq} reduces decode-side dequantisation
+cost through hardware-friendly grouping and reuse; SageAttention~\cite{sage}
+accelerates low-bit attention compute, which is a different object from cache
+storage. We borrow the accounting discipline---quantisation, kernel, and
+scheduling effects are separated---and apply it across two architectures.
+
+\paragraph{Other relevant work.} RateQuant~\cite{ratequant} calibrates
+distortion curves for mixed-bit allocation, which is close in spirit to a
+rate--distortion view of our action ladder; KVarN~\cite{kvarn} studies error
+accumulation over long generations, which informs our long-output check;
+HiFloat~\cite{hifloat} reports low-bit formats on Ascend hardware, which is
+relevant to format portability but is not evidence that a given format is
+supported by our kernel; TurboQuant~\cite{turboquant} and multi-scale
+dequantisation~\cite{multiscaledq} are stronger codecs and stronger
+dequantisation analyses than the simple symmetric codecs used here and are
+natural future substitutions behind the same interface.
+
+% =====================================================================
+\section{Discussion and Limitations}
+\label{sec:limits}
+
+\paragraph{The proxy may not be enough.} A reconstructed page is not a
+correctly attended page. If RQ2 shows that the reconstruction criterion is no
+better than a fixed format, the paper's first claim fails and the contribution
+must be re-stated around the lifecycle and capacity mechanism---which is why
+that mechanism is developed as an independent contribution rather than as an
+implementation detail.
+
+\paragraph{Capacity is the load-bearing claim.} If freed bytes do not return to
+the allocator in a useful form, the design's benefit reduces to bandwidth,
+which is a much narrower and more workload-dependent claim. We consider closing
+the online reclamation path a prerequisite for any headline result, not a
+follow-up.
+
+\paragraph{Two devices are not all devices.} The cross-backend claim is about
+the \emph{shape} of the split between portable and device-specific decisions,
+demonstrated on two architectures. It does not follow that other accelerators
+behave like either of ours.
+
+\paragraph{Formats we do not exploit.} The codecs behind the interface are
+deliberately simple; native 4-bit matrix paths on newer hardware, if reachable
+from our reader, would change the constant in Eq.~\ref{eq:cost} but not the
+structure of the argument.
+
+\paragraph{What would make us wrong.} A strong native low-precision \kvc{}
+baseline that already manages page-level precision, capacity, and direct
+consumption inside a production scheduler would subsume the system claim. We
+are not aware of one, and identifying it is part of the related-work
+distinction; if it exists, the honest outcome is a measurement paper, not a
+system paper.
+
+% =====================================================================
+\section{Conclusion}
+
+Precision in a \kvc{} cache is currently a property of the deployment. It
+should be a property of the page: decided once, when the page is complete;
+published together with the layout and scales that make it readable; and paid
+for by returning the difference to the allocator that the scheduler actually
+consults. \osys{} is an attempt to build that boundary, with a policy that is
+portable as an error budget and backends that are free to disagree about
+encoding. \tbd{closing sentence with measured result, after evaluation}
+
+% =====================================================================
+% Bibliography is inline so that the draft compiles with a single pass.
+% Migrate to BibTeX before submission if the template requires it.
+% =====================================================================
+\begin{thebibliography}{99}
+\small
+
+\bibitem{pagedattention}
+W.~Kwon, Z.~Li, S.~Zhuang, Y.~Sheng, L.~Zheng, C.~H.~Yu, J.~E.~Gonzalez,
+H.~Zhang, and I.~Stoica.
+\newblock Efficient memory management for large language model serving with
+PagedAttention.
+\newblock In \emph{SOSP}, 2023. arXiv:2309.06180.
+
+\bibitem{kivi}
+Z.~Liu, J.~Yuan, H.~Jin, S.~Zhong, Z.~Xu, V.~Braverman, B.~Chen, and X.~Hu.
+\newblock KIVI: A tuning-free asymmetric 2-bit quantization for KV cache.
+\newblock In \emph{ICML}, 2024. arXiv:2402.02750.
+
+\bibitem{kvquant}
+C.~Hooper, S.~Kim, H.~Mohammadzadeh, M.~W.~Mahoney, Y.~S.~Shao, K.~Keutzer,
+and A.~Gholami.
+\newblock KVQuant: Towards 10 million context length LLM inference with KV
+cache quantization.
+\newblock In \emph{NeurIPS}, 2024. arXiv:2401.18079.
+
+\bibitem{qaq}
+S.~Dong, W.~Cheng, J.~Qin, and W.~Wang.
+\newblock QAQ: Quality adaptive quantization for LLM KV cache.
+\newblock arXiv:2403.04643, 2024.
+
+\bibitem{zipcache}
+Y.~Li, Y.~Huang, B.~Yang, B.~Venkitesh, A.~Locatelli, H.~Ye, T.~Cai,
+P.~Lewis, and D.~Chen.
+\newblock ZipCache: Accurate and efficient KV cache quantization with salient
+token identification.
+\newblock arXiv:2405.14256, 2024.
+
+\bibitem{vatp}
+{TBD authors}.
+\newblock VATP: Value-aware token pruning.
+\newblock arXiv:2406.12335, 2024.
+
+\bibitem{mikv}
+J.~Y.~Yang, B.~Kim, J.~Bae, B.~Kwon, G.~Park, E.~Yang, S.~J.~Kwon, and
+D.~Lee.
+\newblock No token left behind: Reliable KV cache compression via
+importance-aware mixed precision quantization.
+\newblock arXiv:2402.18096, 2024.
+
+\bibitem{kvtuner}
+{TBD authors}.
+\newblock KVTuner: Sensitivity-aware layer-wise mixed-precision KV cache
+quantization.
+\newblock arXiv:2502.04420, 2025.
+
+\bibitem{kitty}
+{TBD authors}.
+\newblock Kitty: Accurate and efficient 2-bit KV cache quantization.
+\newblock arXiv:2511.18643, 2025.
+
+\bibitem{minimakv}
+{TBD authors}.
+\newblock Minima-KV: Mixed-format paged KV cache with direct heterogeneous
+decode.
+\newblock arXiv:2608.23834, 2026.
+
+\bibitem{qserve}
+Y.~Lin, H.~Tang, S.~Yang, Z.~Zhang, G.~Xiao, C.~Gan, and S.~Han.
+\newblock QServe: W4A8KV4 quantization and system co-design for efficient LLM
+serving.
+\newblock In \emph{MLSys}, 2025. arXiv:2405.04532.
+
+\bibitem{innerq}
+{TBD authors}.
+\newblock InnerQ: Hardware-friendly grouping and reuse for low-bit KV decode.
+\newblock arXiv:2602.23200, 2026.
+
+\bibitem{hqekv}
+{TBD authors}.
+\newblock HqeKV: Joint key--value importance for KV cache compression.
+\newblock In \emph{Findings of ACL}, 2026.
+
+\bibitem{mixkvq}
+{TBD authors}.
+\newblock MixKVQ: Key-channel quantisation difficulty and query relevance for
+mixed KV quantisation.
+\newblock In \emph{ACL}, 2026.
+
+\bibitem{sage}
+J.~Zhang, J.~Wei, P.~Zhang, J.~Zhu, and J.~Chen.
+\newblock SageAttention: Accurate 8-bit attention for plug-and-play inference
+acceleration.
+\newblock arXiv:2410.02367, 2024.
+
+\bibitem{ratequant}
+{TBD authors}.
+\newblock RateQuant: Rate--distortion calibrated mixed-bit KV cache allocation.
+\newblock arXiv:2605.06675, 2026.
+
+\bibitem{kvarn}
+{TBD authors}.
+\newblock KVarN: Rotation and dual-axis normalisation for long-generation KV
+quantisation.
+\newblock arXiv:2606.03458, 2026.
+
+\bibitem{hifloat}
+{TBD authors}.
+\newblock HiFloat: Low-bit formats for LLM inference on Ascend.
+\newblock In \emph{ACL Industry Track}, 2026.
+
+\bibitem{turboquant}
+{TBD authors}.
+\newblock TurboQuant: Online vector quantisation with near-optimal distortion
+for KV caches.
+\newblock arXiv:2504.19874, 2025.
+
+\bibitem{multiscaledq}
+{TBD authors}.
+\newblock Multi-scale dequantisation for low-precision KV attention.
+\newblock arXiv:2605.13915, 2026.
+
+\end{thebibliography}
+
+% =====================================================================
+% INTERNAL APPENDIX --- delete before submission (counts against the
+% page limit, and exposes implementation status that reviews should not
+% need).
+% =====================================================================
+\onecolumn
+\appendix
+\section*{Appendix A: Implementation status (internal, not for submission)}
+
+\begin{table*}[h]
+\centering
+\small
+\begin{tabular}{@{}p{0.30\textwidth}p{0.28\textwidth}p{0.34\textwidth}@{}}
+\toprule
+Mechanism & Status & How the paper may use it \\
+\midrule
+Ascend mixed-page reader (FP16/INT8) & implemented and exercised on device &
+described as implemented; results pending re-run under the final harness \\
+Seal-time criterion $f$ (Eq.~\ref{eq:f}) & implemented on Ascend &
+described as implemented; ablations pending \\
+Independent K/V scales & implemented on Ascend and CUDA &
+described as implemented \\
+Independent K/V bit widths & CUDA partial; Ascend not yet &
+design dimension only; not claimed \\
+Online capacity reclamation & not implemented; arena reserves FP16 spans &
+\emph{no capacity claim} until closed \\
+Unified policy across backends & not implemented (CUDA uses magnitude rule) &
+\emph{no "same policy" claim}; present as two policies and compare \\
+Continuous batching / prefix sharing / graph replay on the mixed path &
+not validated &
+excluded from claims; stated explicitly in \S\ref{sec:attn} \\
+GPU end-to-end results on the target device & not run &
+\emph{no GPU numbers anywhere} \\
+Quality on task suites & preliminary, one model, small samples &
+development evidence only; re-run with paired intervals \\
+\bottomrule
+\end{tabular}
+\caption{Implementation status. This table exists to keep the prose honest; it
+must be deleted before submission.}
+\label{tab:status}
+\end{table*}
+
+\end{document}

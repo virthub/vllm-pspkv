@@ -1,0 +1,48 @@
+/plugin/benchmarks/verify_pspkv_group.py:47: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  api.mixed_write(key.npu(), value.npu(), slots, slots[slots % 128 == 127].contiguous(), cache, status, policy)
+GROUP_VERIFIED 2 fp16 1
+GROUP_VERIFIED 2 fp16 3
+GROUP_VERIFIED 2 fp16 8
+GROUP_VERIFIED 2 int8 1
+Traceback (most recent call last):
+  File "/plugin/benchmarks/verify_pspkv_group.py", line 123, in <module>
+    main()
+  File "/plugin/benchmarks/verify_pspkv_group.py", line 117, in main
+    records.extend(one_case(api, group, mode, splits))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/plugin/benchmarks/verify_pspkv_group.py", line 79, in one_case
+    graph = capture(run)
+            ^^^^^^^^^^^^
+  File "/plugin/benchmarks/bench_pspkv_cube_graph.py", line 50, in capture
+    torch.npu.synchronize()
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/npu/utils.py", line 72, in synchronize
+    return torch_npu._C._npu_synchronize()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: npuSynchronizeDevice:../torch_npu/csrc/core/npu/NPUStream.cpp:576 NPU function error: AclrtSynchronizeDeviceWithTimeout, error code is 507015
+[ERROR] 2026-11-27-15:13:20 (PID:506, Device:0, RankID:-1) ERR00100 PTA call acl api failed
+[Error]: The aicore execution is abnormal. 
+        Rectify the fault based on the error information in the ascend log.
+EZ9999: Inner Error!
+EZ9999[PID: 506] 2026-11-27-15:13:20.931.613 (EZ9999):  The error from device(chipId:3, dieId:0), serial number is 2, there is an exception of fftsplus aicore error, core id is 1, error code = 0x8000004000, dump info: pc start: 0x12c04147a59c, current: 0x12c04147ad48, vec error info: 0, mte error info: 0xee00003611, ifu error info: 0x74ef4292493c0, ccu error info: 0xb8243f756b0440b4, cube error info: 0xee060026, biu error info: 0, aic error mask: 0x6500020bd00028c, para base: 0x12c100001080.[FUNC:PrintCoreInfo][FILE:device_error_core_proc.cc][LINE:645]
+        TraceBack (most recent call last):
+       The extend info: errcode:(0x8000004000, 0, 0) errorStr: L0B read/write conflict.L0B read/write conflict in the MTE (same address). fixp_error0 info: 0x3611, fixp_error1 info: 0xee, fsmId:0, tslot:2, thread:0, ctxid:0, blk:3, sublk:0, subErrType:4.[FUNC:PrintCoreInfo][FILE:device_error_core_proc.cc][LINE:658]
+       Kernel task happen error, retCode=0x26, [aicore exception].[FUNC:PreCheckTaskErr][FILE:davinci_kernel_task.cc][LINE:1729]
+       rtDeviceSynchronizeWithTimeout execution failed, reason=aicore exception[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+       wait for compute device to finish failed, runtime result = 507015.[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+
+[W1127 15:13:20.659666748 NPUStream.cpp:596] Warning: NPU warning, error code is 507015[Error]: 
+[Error]: The aicore execution is abnormal. 
+        Rectify the fault based on the error information in the ascend log.
+EE9999: Inner Error!
+EE9999[PID: 506] 2026-11-27-15:13:20.937.607 (EE9999):  rtDeviceSynchronizeWithTimeout execution failed, reason=aicore exception[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+        TraceBack (most recent call last):
+       wait for compute device to finish failed, runtime result = 507015.[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+ (function npuSynchronizeUsedDevices)
+[W1127 15:13:20.660490847 NPUStream.cpp:578] Warning: NPU warning, error code is 507015[Error]: 
+[Error]: The aicore execution is abnormal. 
+        Rectify the fault based on the error information in the ascend log.
+EE9999: Inner Error!
+EE9999[PID: 506] 2026-11-27-15:13:20.938.483 (EE9999):  rtDeviceSynchronizeWithTimeout execution failed, reason=aicore exception[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+        TraceBack (most recent call last):
+       wait for compute device to finish failed, runtime result = 507015.[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+ (function npuSynchronizeDevice)

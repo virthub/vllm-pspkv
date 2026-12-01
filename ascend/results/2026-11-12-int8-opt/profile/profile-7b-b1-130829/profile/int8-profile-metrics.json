@@ -1,0 +1,423 @@
+{
+  "model": "/root/.cache/modelscope/hub/models/Qwen/Qwen2___5-7B",
+  "input": 512,
+  "decode_steps": 16,
+  "runs": {
+    "baseline": {
+      "trace_timing": {
+        "prefill": 0.0560699887573719,
+        "full": 0.7629967443645,
+        "decode_reference": 0.7063485383987427
+      },
+      "prefill": {
+        "stage_ms": 57.329,
+        "computing_ms": 53.94560799999998,
+        "communication_ms": 0.0,
+        "free_ms": 3.3833759999999775,
+        "bubble_ms": 0.0,
+        "core_ms": {
+          "AI_CORE": 39.17386,
+          "AI_VECTOR_CORE": 11.713323999999997,
+          "MIX_AIC": 2.03588,
+          "MIX_AIV": 1.022544
+        },
+        "core_counts": {
+          "AI_CORE": 197,
+          "AI_VECTOR_CORE": 1120,
+          "MIX_AIC": 28,
+          "MIX_AIV": 57
+        },
+        "engine_ms": {
+          "AI_VECTOR_CORE": 11.713323999999984,
+          "MIX_AIV": 1.0225440000000001,
+          "AI_CORE": 39.17385999999998,
+          "MIX_AIC": 2.0358799999999997
+        },
+        "engine_counts": {
+          "AI_VECTOR_CORE": 1120,
+          "MIX_AIV": 57,
+          "AI_CORE": 197,
+          "MIX_AIC": 28
+        },
+        "op_ms": {
+          "MatMulV2": 39.17386,
+          "Transpose": 2.802972,
+          "Mul": 2.691524,
+          "FusedInferAttentionScore": 2.03588,
+          "Add": 1.1073920000000002,
+          "Cast": 1.03816,
+          "ReduceMean": 1.022544,
+          "AsStrided": 0.9782799999999999,
+          "Swish": 0.877648,
+          "Pows": 0.813216,
+          "ViewCopy": 0.512548,
+          "ConcatD": 0.37180799999999997,
+          "Neg": 0.355344,
+          "Rsqrt": 0.077436,
+          "GatherV2": 0.01678,
+          "Triu": 0.01468,
+          "Range": 0.01382,
+          "ArgMaxV2": 0.011456,
+          "Sin": 0.009460000000000001,
+          "Cos": 0.0088,
+          "OnesLike": 0.00826,
+          "TransQuantParamV2": 0.00222,
+          "Fill": 0.00152
+        },
+        "weighted_ratios": {
+          "aic_mac_ratio": 0.4603410156393086,
+          "aic_scalar_ratio": 0.20586933045596606,
+          "aic_mte1_ratio": 0.35666154531060257,
+          "aic_mte2_ratio": 0.7140649879041131,
+          "aic_fixpipe_ratio": 0.0786157482180941,
+          "aiv_vec_ratio": 0.04649212606891006,
+          "cube_utilization(%)": 73.55697668229081
+        }
+      },
+      "full": {
+        "stage_ms": 764.0445,
+        "computing_ms": 302.38716400000186,
+        "communication_ms": 0.0,
+        "free_ms": 461.6573400000105,
+        "bubble_ms": 0.0,
+        "core_ms": {
+          "AI_CORE": 243.75275200000002,
+          "AI_VECTOR_CORE": 43.04820399999999,
+          "MIX_AIC": 9.857124,
+          "MIX_AIV": 5.729083999999999
+        },
+        "core_counts": {
+          "AI_CORE": 3349,
+          "AI_VECTOR_CORE": 16241,
+          "MIX_AIC": 476,
+          "MIX_AIV": 969
+        },
+        "engine_ms": {
+          "AI_VECTOR_CORE": 43.048204000000005,
+          "MIX_AIV": 5.729083999999992,
+          "AI_CORE": 243.7527520000006,
+          "MIX_AIC": 9.857124000000004
+        },
+        "engine_counts": {
+          "AI_VECTOR_CORE": 16241,
+          "MIX_AIV": 969,
+          "AI_CORE": 3349,
+          "MIX_AIC": 476
+        },
+        "op_ms": {
+          "MatMulV2": 243.75275200000002,
+          "Mul": 11.921700000000001,
+          "FusedInferAttentionScore": 9.857124,
+          "ReduceMean": 5.729083999999999,
+          "Add": 5.032,
+          "Cast": 4.463028,
+          "ConcatD": 4.131092,
+          "Slice": 3.572536,
+          "Pows": 2.9411080000000003,
+          "Transpose": 2.7808640000000002,
+          "Swish": 2.39602,
+          "Neg": 1.532288,
+          "Rsqrt": 1.284852,
+          "_Z11WriteDecodeILb0EEvPhS0_S0_S0_S0_S0_S0_jjjj": 1.009588,
+          "AsStrided": 0.9098959999999999,
+          "ViewCopy": 0.486688,
+          "ArgMaxV2": 0.19556800000000002,
+          "GatherV2": 0.143484,
+          "Range": 0.12698399999999999,
+          "Cos": 0.042464,
+          "Sin": 0.042304,
+          "Triu": 0.020399999999999998,
+          "OnesLike": 0.0105,
+          "TransQuantParamV2": 0.0033799999999999998,
+          "Fill": 0.00146
+        },
+        "weighted_ratios": {
+          "aic_mac_ratio": 0.1792957410586368,
+          "aic_scalar_ratio": 0.40949751976905807,
+          "aic_mte1_ratio": 0.29683944682254904,
+          "aic_mte2_ratio": 0.7598394647069038,
+          "aic_fixpipe_ratio": 0.020704835473770312,
+          "aiv_vec_ratio": 0.022517835485900847,
+          "cube_utilization(%)": 73.74861258569764
+        }
+      },
+      "decode_per_step": {
+        "stage_ms": 44.16971875,
+        "computing_ms": 15.527597250000117,
+        "communication_ms": 0.0,
+        "free_ms": 28.642122750000656,
+        "bubble_ms": 0.0,
+        "core_ms": {
+          "AI_CORE": 12.786180750000002,
+          "MIX_AIC": 0.48882775,
+          "MIX_AIV": 0.29415874999999997,
+          "AI_VECTOR_CORE": 1.9584299999999997
+        },
+        "engine_ms": {
+          "AI_CORE": 12.786180750000039,
+          "MIX_AIC": 0.4888277500000003,
+          "MIX_AIV": 0.2941587499999995,
+          "AI_VECTOR_CORE": 1.9584300000000012
+        },
+        "op_ms": {
+          "Neg": 0.07355900000000001,
+          "ConcatD": 0.23495524999999998,
+          "Pows": 0.13299325,
+          "GatherV2": 0.007919,
+          "TransQuantParamV2": 7.249999999999997e-05,
+          "AsStrided": -0.004274,
+          "FusedInferAttentionScore": 0.48882775,
+          "Cast": 0.21405425000000003,
+          "MatMulV2": 12.786180750000002,
+          "OnesLike": 0.00014000000000000004,
+          "Mul": 0.5768860000000001,
+          "Transpose": -0.0013817499999999872,
+          "_Z11WriteDecodeILb0EEvPhS0_S0_S0_S0_S0_S0_jjjj": 0.06309925,
+          "Add": 0.245288,
+          "Swish": 0.09489825,
+          "ReduceMean": 0.29415874999999997,
+          "Rsqrt": 0.0754635,
+          "Slice": 0.2232835,
+          "Sin": 0.00205275,
+          "ArgMaxV2": 0.011507000000000002,
+          "Cos": 0.002104,
+          "ViewCopy": -0.0016162499999999996,
+          "Fill": -3.75000000000001e-06,
+          "Range": 0.007072749999999999,
+          "Triu": 0.00035749999999999985
+        },
+        "core_counts": {
+          "AI_CORE": 197.0,
+          "MIX_AIC": 28.0,
+          "MIX_AIV": 57.0,
+          "AI_VECTOR_CORE": 945.0625
+        },
+        "engine_counts": {
+          "AI_CORE": 197.0,
+          "MIX_AIC": 28.0,
+          "MIX_AIV": 57.0,
+          "AI_VECTOR_CORE": 945.0625
+        },
+        "weighted_ratios": {}
+      }
+    },
+    "int8_fused": {
+      "trace_timing": {
+        "prefill": 0.05988721176981926,
+        "full": 0.7441471815109253,
+        "decode_reference": 0.684085987508297
+      },
+      "prefill": {
+        "stage_ms": 60.953,
+        "computing_ms": 56.88481599999995,
+        "communication_ms": 0.0,
+        "free_ms": 4.068083999999967,
+        "bubble_ms": 0.0,
+        "core_ms": {
+          "AI_CORE": 39.2352,
+          "AI_VECTOR_CORE": 13.793896000000004,
+          "MIX_AIC": 2.0313399999999997,
+          "MIX_AIV": 1.8243800000000001
+        },
+        "core_counts": {
+          "AI_CORE": 197,
+          "AI_VECTOR_CORE": 1568,
+          "MIX_AIC": 28,
+          "MIX_AIV": 141
+        },
+        "engine_ms": {
+          "AI_VECTOR_CORE": 13.793896,
+          "MIX_AIV": 1.82438,
+          "AI_CORE": 39.23520000000002,
+          "MIX_AIC": 2.03134
+        },
+        "engine_counts": {
+          "AI_VECTOR_CORE": 1568,
+          "MIX_AIV": 141,
+          "AI_CORE": 197,
+          "MIX_AIC": 28
+        },
+        "op_ms": {
+          "MatMulV2": 39.2352,
+          "Transpose": 3.213292,
+          "Mul": 2.6862,
+          "FusedInferAttentionScore": 2.0313399999999997,
+          "Cast": 1.7791400000000002,
+          "ReduceMean": 1.336364,
+          "Add": 1.114676,
+          "AsStrided": 0.969664,
+          "Swish": 0.884204,
+          "Pows": 0.815056,
+          "ReduceMax": 0.488016,
+          "Sub": 0.4601,
+          "Abs": 0.39782799999999996,
+          "ConcatD": 0.3693,
+          "_Z12PrefillWritePhS_S_S_S_S_S_jjjj": 0.35500400000000004,
+          "Neg": 0.35404,
+          "ClipByValueV2": 0.148164,
+          "RealDiv": 0.08378000000000001,
+          "Rsqrt": 0.07641200000000001,
+          "GatherV2": 0.0172,
+          "Triu": 0.0152,
+          "Range": 0.012796,
+          "ArgMaxV2": 0.011640000000000001,
+          "Sin": 0.0094,
+          "Cos": 0.00902,
+          "OnesLike": 0.00822,
+          "TransQuantParamV2": 0.00216,
+          "Fill": 0.0014
+        },
+        "weighted_ratios": {
+          "aic_mac_ratio": 0.43730028856909725,
+          "aic_scalar_ratio": 0.1956635481777775,
+          "aic_mte1_ratio": 0.3386980804860125,
+          "aic_mte2_ratio": 0.6780196050911024,
+          "aic_fixpipe_ratio": 0.07411861246066091,
+          "aiv_vec_ratio": 0.04798313876940378,
+          "cube_utilization(%)": 69.74256197274158
+        }
+      },
+      "full": {
+        "stage_ms": 744.5735,
+        "computing_ms": 311.3118200000006,
+        "communication_ms": 0.0,
+        "free_ms": 433.2616600000044,
+        "bubble_ms": 0.0,
+        "core_ms": {
+          "AI_CORE": 244.65592800000002,
+          "MIX_AIC": 14.347164000000001,
+          "AI_VECTOR_CORE": 45.79817600000001,
+          "MIX_AIV": 6.510552
+        },
+        "core_counts": {
+          "AI_CORE": 3349,
+          "MIX_AIC": 476,
+          "AI_VECTOR_CORE": 16689,
+          "MIX_AIV": 1053
+        },
+        "engine_ms": {
+          "AI_VECTOR_CORE": 45.79817599999967,
+          "MIX_AIV": 6.510552000000015,
+          "AI_CORE": 244.65592800000053,
+          "MIX_AIC": 14.347163999999987
+        },
+        "engine_counts": {
+          "AI_VECTOR_CORE": 16689,
+          "MIX_AIV": 1053,
+          "AI_CORE": 3349,
+          "MIX_AIC": 476
+        },
+        "op_ms": {
+          "MatMulV2": 244.65592800000002,
+          "FusedInferAttentionScore": 14.347164000000001,
+          "Mul": 11.82864,
+          "ReduceMean": 6.0136959999999995,
+          "Cast": 5.20288,
+          "Add": 5.047616,
+          "ConcatD": 4.130395999999999,
+          "Slice": 3.6512040000000003,
+          "Transpose": 3.238524,
+          "Pows": 2.909868,
+          "Swish": 2.5734079999999997,
+          "Neg": 1.526448,
+          "_Z11WriteDecodeILb1EEvPhS0_S0_S0_S0_S0_S0_jjjj": 1.4254559999999998,
+          "Rsqrt": 1.283968,
+          "AsStrided": 0.925716,
+          "ReduceMax": 0.496856,
+          "Sub": 0.461412,
+          "Abs": 0.397296,
+          "_Z12PrefillWritePhS_S_S_S_S_S_jjjj": 0.369924,
+          "ArgMaxV2": 0.196548,
+          "ClipByValueV2": 0.15054800000000002,
+          "GatherV2": 0.14183600000000002,
+          "Range": 0.13304,
+          "RealDiv": 0.08333199999999999,
+          "Sin": 0.042603999999999996,
+          "Cos": 0.042308,
+          "Triu": 0.01952,
+          "OnesLike": 0.010544000000000001,
+          "TransQuantParamV2": 0.00366,
+          "Fill": 0.00148
+        },
+        "weighted_ratios": {
+          "aic_mac_ratio": 0.17408171527826963,
+          "aic_scalar_ratio": 0.40888331376559994,
+          "aic_mte1_ratio": 0.28745218028663266,
+          "aic_mte2_ratio": 0.7363779410367387,
+          "aic_fixpipe_ratio": 0.019958636623562964,
+          "aiv_vec_ratio": 0.025355865254329882,
+          "cube_utilization(%)": 72.12481911648601
+        }
+      },
+      "decode_per_step": {
+        "stage_ms": 42.72628125,
+        "computing_ms": 15.90168775000004,
+        "communication_ms": 0.0,
+        "free_ms": 26.824598500000278,
+        "bubble_ms": 0.0,
+        "core_ms": {
+          "AI_CORE": 12.838795500000002,
+          "MIX_AIC": 0.7697390000000001,
+          "MIX_AIV": 0.29288574999999994,
+          "AI_VECTOR_CORE": 2.0002675000000005
+        },
+        "engine_ms": {
+          "AI_CORE": 12.838795500000032,
+          "MIX_AIC": 0.7697389999999992,
+          "MIX_AIV": 0.29288575000000094,
+          "AI_VECTOR_CORE": 2.000267499999979
+        },
+        "op_ms": {
+          "Neg": 0.0732755,
+          "ConcatD": 0.23506849999999996,
+          "Pows": 0.13092575,
+          "GatherV2": 0.0077897500000000015,
+          "ClipByValueV2": 0.00014900000000000156,
+          "TransQuantParamV2": 9.375e-05,
+          "AsStrided": -0.002746749999999999,
+          "_Z12PrefillWritePhS_S_S_S_S_S_jjjj": 0.0009324999999999958,
+          "FusedInferAttentionScore": 0.7697390000000001,
+          "Cast": 0.21398375000000003,
+          "Abs": -3.324999999999856e-05,
+          "MatMulV2": 12.838795500000002,
+          "OnesLike": 0.0001452500000000001,
+          "Mul": 0.5714025,
+          "Sub": 8.199999999999874e-05,
+          "_Z11WriteDecodeILb1EEvPhS0_S0_S0_S0_S0_S0_jjjj": 0.08909099999999999,
+          "Transpose": 0.001576999999999995,
+          "RealDiv": -2.8000000000001114e-05,
+          "Add": 0.24580874999999996,
+          "Swish": 0.10557524999999998,
+          "ReduceMean": 0.29233325,
+          "Rsqrt": 0.07547225,
+          "ReduceMax": 0.0005525000000000009,
+          "Slice": 0.22820025000000002,
+          "Sin": 0.00207525,
+          "ArgMaxV2": 0.01155675,
+          "Cos": 0.0020805,
+          "Fill": 4.9999999999999996e-06,
+          "Range": 0.007515249999999999,
+          "Triu": 0.00026999999999999995
+        },
+        "core_counts": {
+          "AI_CORE": 197.0,
+          "MIX_AIC": 28.0,
+          "MIX_AIV": 57.0,
+          "AI_VECTOR_CORE": 945.0625
+        },
+        "engine_counts": {
+          "AI_CORE": 197.0,
+          "MIX_AIC": 28.0,
+          "MIX_AIV": 57.0,
+          "AI_VECTOR_CORE": 945.0625
+        },
+        "weighted_ratios": {}
+      }
+    }
+  },
+  "notes": {
+    "prefill_from": "outputs=1 trace",
+    "decode_from": "(outputs=1+decode_steps trace - outputs=1 trace)/decode_steps",
+    "profiler_overhead": "trace timings include Level1 profiling; use engine/op deltas, not wall clock"
+  }
+}

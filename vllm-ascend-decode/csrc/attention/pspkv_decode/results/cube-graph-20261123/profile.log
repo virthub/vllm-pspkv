@@ -1,0 +1,23 @@
+/plugin/benchmarks/bench_pspkv_cube_graph.py:177: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  values = torch.randint_like(keys, -64, 64)
+PERFORMANCE {"batch": 16, "context": 32768, "group": 2, "kv_heads": 8, "splits": 8, "ms": {"vector_eager": 5.130454897880554, "vector_graph": 5.139795442422231, "cube_eager": 5.059601118167241, "cube_graph": 5.070580790440242, "fia_int8_eager": 3.5647849241892495, "fia_int8_graph": 3.5072403649489083, "fia_fp16_eager": 2.2296185294787088, "fia_fp16_graph": 2.186086028814316}, "samples_ms": {"vector_eager": [5.128487944602966, 5.130454897880554, 5.13117512067159], "vector_graph": [5.2296606202920275, 5.1326317091782885, 5.139795442422231], "cube_eager": [5.059601118167241, 5.077422906955083, 5.056360115607579], "cube_graph": [5.1086048285166425, 5.070580790440242, 5.064565688371658], "fia_int8_eager": [3.572965661684672, 3.5647849241892495, 3.541638453801473], "fia_int8_graph": [3.547218938668569, 3.5072403649489083, 3.501595308383306], "fia_fp16_eager": [2.2461588184038797, 2.2296185294787088, 2.2220052778720856], "fia_fp16_graph": [2.2319493194421134, 2.18138595422109, 2.186086028814316]}, "cube_vs_vector_graph_pct": 1.346642152540023, "cube_vs_fia_fp16_graph_pct": -131.94790706340186}
+[2026-11-23 04:38:57] [WARNING] [4064] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-23 04:38:57] [INFO] [4193] profiler.py: Start parsing profiling data in sync mode at: /results/profiles/b16-ctx32768/vector_graph/18d18a28dbea_4064_20261123043856996_ascend_pt
+|/[2026-11-23 04:38:59] [ERROR] [4193] profiler.py: Failed to get acl to npu flow events. For details, please check the logs at: /results/profiles/b16-ctx32768/vector_graph/18d18a28dbea_4064_20261123043856996_ascend_pt/logs
+-[2026-11-23 04:38:59] [INFO] [4202] profiler.py: CANN profiling data parsed in a total time of 0:00:02.023322
+\[2026-11-23 04:39:00] [INFO] [4193] profiler.py: All profiling data parsed in a total time of 0:00:03.176819
+PROFILE /results/profiles/b16-ctx32768/vector_graph
+[2026-11-23 04:39:01] [WARNING] [4064] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-23 04:39:02] [INFO] [4468] profiler.py: Start parsing profiling data in sync mode at: /results/profiles/b16-ctx32768/cube_graph/18d18a28dbea_4064_20261123043901726_ascend_pt
+|/[2026-11-23 04:39:03] [ERROR] [4468] profiler.py: Failed to get acl to npu flow events. For details, please check the logs at: /results/profiles/b16-ctx32768/cube_graph/18d18a28dbea_4064_20261123043901726_ascend_pt/logs
+-[2026-11-23 04:39:04] [INFO] [4477] profiler.py: CANN profiling data parsed in a total time of 0:00:02.024113
+\[2026-11-23 04:39:05] [INFO] [4468] profiler.py: All profiling data parsed in a total time of 0:00:03.181325
+PROFILE /results/profiles/b16-ctx32768/cube_graph
+[2026-11-23 04:39:06] [WARNING] [4064] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-23 04:39:07] [INFO] [4743] profiler.py: Start parsing profiling data in sync mode at: /results/profiles/b16-ctx32768/fia_fp16_graph/18d18a28dbea_4064_20261123043906435_ascend_pt
+|/[2026-11-23 04:39:08] [ERROR] [4743] profiler.py: Failed to get acl to npu flow events. For details, please check the logs at: /results/profiles/b16-ctx32768/fia_fp16_graph/18d18a28dbea_4064_20261123043906435_ascend_pt/logs
+-[2026-11-23 04:39:09] [INFO] [4752] profiler.py: CANN profiling data parsed in a total time of 0:00:02.023366
+\[2026-11-23 04:39:10] [INFO] [4743] profiler.py: All profiling data parsed in a total time of 0:00:03.225428
+PROFILE /results/profiles/b16-ctx32768/fia_fp16_graph
+B | Context | Vector graph ms | Cube graph ms | FIA FP16 graph ms | Cube reduction vs FIA
+16 | 32768 | 5.1398 | 5.0706 | 2.1861 | -131.95%

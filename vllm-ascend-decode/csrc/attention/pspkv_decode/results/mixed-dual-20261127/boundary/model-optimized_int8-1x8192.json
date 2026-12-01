@@ -1,0 +1,1929 @@
+{
+  "schema_version": 2,
+  "variant": "optimized_int8",
+  "library": "/assets/libpspkv-mixed-cube.so",
+  "library_sha256": "0c67b4878c2a9c2d0864e767fc515a4f9d88607917a30ccd4e1f2387b6150f5a",
+  "model": "/models/Qwen3-1.7B",
+  "engine": "cube_int8_pair_pv",
+  "graph": true,
+  "cube_optimization": "dual_resident",
+  "kv_policy": "adaptive",
+  "kv_nmse": 5e-05,
+  "q_nmse": 0.0001,
+  "p_nmse": 0.0001,
+  "input_tokens": 8192,
+  "output_tokens": 32,
+  "batch": 1,
+  "splits": 8,
+  "kv_bytes": 4294967296,
+  "cache_capacity": {
+    "available_blocks": 292,
+    "required_blocks": 65,
+    "page_size": 128,
+    "sufficient": true,
+    "allocation": "FP16 reserved spans; no online compressed allocator"
+  },
+  "max_num_batched_tokens": 8232,
+  "prompt_kind": "repeat",
+  "prompt_sha256": "1446d679b5122f47d52fe73613e51299edfd0dc606bb5324198995245fc5c48a",
+  "summary_median": {
+    "ttft_seconds": 0.20396899431943893,
+    "prefill_seconds": 0.20397091284394264,
+    "decode_seconds": 0.2764309458434582,
+    "total_seconds": 0.4797251932322979
+  },
+  "records": [
+    {
+      "round": 0,
+      "ttft_seconds": 0.2087727040052414,
+      "prefill_seconds": 0.20878991112113,
+      "prefill_barrier_seconds": 0.20878991112113,
+      "decode_seconds": 0.27780893072485924,
+      "total_seconds": 0.4865988418459892,
+      "per_request_ttft_seconds": [
+        0.2087727040052414
+      ],
+      "tokens_after_prefill": 31,
+      "first_token_counts": [
+        1
+      ],
+      "scheduler_steps": [
+        {
+          "requests": 1,
+          "decode": false,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 0,
+          "decode": false,
+          "preemptions": 0
+        }
+      ],
+      "tokens": [
+        [
+          5562,
+          13,
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562,
+          13,
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562,
+          13,
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279
+        ]
+      ],
+      "text": [
+        " dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the"
+      ],
+      "repetition_4gram": [
+        0.6206896551724138
+      ]
+    },
+    {
+      "round": 1,
+      "ttft_seconds": 0.20321500673890114,
+      "prefill_seconds": 0.20321715623140335,
+      "prefill_barrier_seconds": 0.20321715623140335,
+      "decode_seconds": 0.2764309458434582,
+      "total_seconds": 0.4796481020748615,
+      "per_request_ttft_seconds": [
+        0.20321500673890114
+      ],
+      "tokens_after_prefill": 31,
+      "first_token_counts": [
+        1
+      ],
+      "scheduler_steps": [
+        {
+          "requests": 1,
+          "decode": false,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 0,
+          "decode": false,
+          "preemptions": 0
+        }
+      ],
+      "tokens": [
+        [
+          5562,
+          13,
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562,
+          13,
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562,
+          13,
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279
+        ]
+      ],
+      "text": [
+        " dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the"
+      ],
+      "repetition_4gram": [
+        0.6206896551724138
+      ]
+    },
+    {
+      "round": 2,
+      "ttft_seconds": 0.20396899431943893,
+      "prefill_seconds": 0.20397091284394264,
+      "prefill_barrier_seconds": 0.20397091284394264,
+      "decode_seconds": 0.27575428038835526,
+      "total_seconds": 0.4797251932322979,
+      "per_request_ttft_seconds": [
+        0.20396899431943893
+      ],
+      "tokens_after_prefill": 31,
+      "first_token_counts": [
+        1
+      ],
+      "scheduler_steps": [
+        {
+          "requests": 1,
+          "decode": false,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 1,
+          "decode": true,
+          "preemptions": 0
+        },
+        {
+          "requests": 0,
+          "decode": false,
+          "preemptions": 0
+        }
+      ],
+      "tokens": [
+        [
+          5562,
+          13,
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562,
+          13,
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279,
+          15678,
+          5562,
+          13,
+          220,
+          785,
+          3974,
+          13876,
+          38835,
+          34208,
+          916,
+          279
+        ]
+      ],
+      "text": [
+        " dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the lazy dog. The quick brown fox jumps over the"
+      ],
+      "repetition_4gram": [
+        0.6206896551724138
+      ]
+    }
+  ],
+  "cache_audit": [
+    [
+      {
+        "layer": "model.layers.0.self_attn.attn",
+        "capture_bindings": 1,
+        "graph": true,
+        "fp16_page_heads": 8,
+        "int8_page_heads": 512,
+        "valid_kv_payload_bytes": 16904192,
+        "active_page_span_bytes": 17301504,
+        "arena_reserved_bytes": 153092096,
+        "metadata_reserved_bytes": 2560256,
+        "kv_nmse_range": {
+          "min": 1.8975209968630224e-05,
+          "max": 2.4396176740992814e-05,
+          "mean": 2.1386142179835588e-05
+        },
+        "page_heads_passing_thresholds": {
+          "1e-05": 0,
+          "3e-05": 512,
+          "5e-05": 512,
+          "0.0001": 512
+        },
+        "int8_qk_tiles": 512,
+        "query_fallback_tiles": 0,
+        "fp16_page_tiles": 8,
+        "max_observed_query_nmse": 0.0,
+        "status_nonzero": false,
+        "int8_pv_tiles": 512,
+        "probability_fallback_tiles": 0,
+        "max_observed_probability_nmse": 0.0,
+        "budget_violation": false,
+        "max_query_nmse_upper_bound": 5.5257232816074975e-06,
+        "max_probability_nmse_upper_bound": 5.309562311595073e-06,
+        "query_certificate_tiles": 512,
+        "probability_certificate_tiles": 512,
+        "query_single_tiles": 0,
+        "probability_single_tiles": 0,
+        "query_pair_tiles": 512,
+        "probability_pair_tiles": 512
+      },
+      {
+        "layer": "model.layers.1.self_attn.attn",
+        "capture_bindings": 1,
+        "graph": true,
+        "fp16_page_heads": 8,
+        "int8_page_heads": 512,
+        "valid_kv_payload_bytes": 16904192,
+        "active_page_span_bytes": 17301504,
+        "arena_reserved_bytes": 153092096,
+        "metadata_reserved_bytes": 2560256,
+        "kv_nmse_range": {
+          "min": 1.600301948201377e-05,
+          "max": 2.4239237973233685e-05,
+          "mean": 1.8624754375196062e-05
+        },
+        "page_heads_passing_thresholds": {
+          "1e-05": 0,
+          "3e-05": 512,
+          "5e-05": 512,
+          "0.0001": 512
+        },
+        "int8_qk_tiles": 512,
+        "query_fallback_tiles": 0,
+        "fp16_page_tiles": 8,
+        "max_observed_query_nmse": 0.0,
+        "status_nonzero": false,
+        "int8_pv_tiles": 512,
+        "probability_fallback_tiles": 0,
+        "max_observed_probability_nmse": 0.0,
+        "budget_violation": false,
+        "max_query_nmse_upper_bound": 5.321327080309857e-06,
+        "max_probability_nmse_upper_bound": 5.231381692283321e-06,
+        "query_certificate_tiles": 512,
+        "probability_certificate_tiles": 512,
+        "query_single_tiles": 0,
+        "probability_single_tiles": 0,
+        "query_pair_tiles": 512,
+        "probability_pair_tiles": 512
+      },
+      {
+        "layer": "model.layers.2.self_attn.attn",
+        "capture_bindings": 1,
+        "graph": true,
+        "fp16_page_heads": 9,
+        "int8_page_heads": 511,
+        "valid_kv_payload_bytes": 16936960,
+        "active_page_span_bytes": 17334272,
+        "arena_reserved_bytes": 153092096,
+        "metadata_reserved_bytes": 2560256,
+        "kv_nmse_range": {
+          "min": 1.3859606951882597e-05,
+          "max": 0.00011665427155094221,
+          "mean": 1.797720142349135e-05
+        },
+        "page_heads_passing_thresholds": {
+          "1e-05": 0,
+          "3e-05": 511,
+          "5e-05": 511,
+          "0.0001": 511
+        },
+        "int8_qk_tiles": 511,
+        "query_fallback_tiles": 0,
+        "fp16_page_tiles": 9,
+        "max_observed_query_nmse": 0.0,
+        "status_nonzero": false,
+        "int8_pv_tiles": 511,
+        "probability_fallback_tiles": 0,
+        "max_observed_probability_nmse": 0.0,
+        "budget_violation": false,
+        "max_query_nmse_upper_bound": 5.337790298653999e-06,
+        "max_probability_nmse_upper_bound": 5.3288176786736585e-06,
+        "query_certificate_tiles": 511,
+        "probability_certificate_tiles": 511,
+        "query_single_tiles": 0,
+        "probability_single_tiles": 0,
+        "query_pair_tiles": 511,
+        "probability_pair_tiles": 511
+      },
+      {
+        "layer": "model.layers.3.self_attn.attn",
+        "capture_bindings": 1,
+        "graph": true,
+        "fp16_page_heads": 8,
+        "int8_page_heads": 512,
+        "valid_kv_payload_bytes": 16904192,
+        "active_page_span_bytes": 17301504,
+        "arena_reserved_bytes": 153092096,
+        "metadata_reserved_bytes": 2560256,
+        "kv_nmse_range": {
+          "min": 1.3635502000397537e-05,
+          "max": 2.921156738011632e-05,
+          "mean": 1.823573802539613e-05
+        },
+        "page_heads_passing_thresholds": {
+          "1e-05": 0,
+          "3e-05": 512,
+          "5e-05": 512,
+          "0.0001": 512
+        },
+        "int8_qk_tiles": 512,
+        "query_fallback_tiles": 0,
+        "fp16_page_tiles": 8,
+        "max_observed_query_nmse": 0.0,
+        "status_nonzero": false,
+        "int8_pv_tiles": 512,
+        "probability_fallback_tiles": 0,
+        "max_observed_probability_nmse": 0.0,
+        "budget_violation": false,
+        "max_query_nmse_upper_bound": 5.3103130994713865e-06,
+        "max_probability_nmse_upper_bound": 5.091276761959307e-06,
+        "query_certificate_tiles": 512,
+        "probability_certificate_tiles": 512,
+        "query_single_tiles": 0,
+        "probability_single_tiles": 0,
+        "query_pair_tiles": 512,
+        "probability_pair_tiles": 512
+      },
+      {
+        "layer": "model.layers.4.self_attn.attn",
+        "capture_bindings": 1,
+        "graph": true,
+        "fp16_page_heads": 8,
+        "int8_page_heads": 512,
+        "valid_kv_payload_bytes": 16904192,
+        "active_page_span_bytes": 17301504,
+        "arena_reserved_bytes": 153092096,
+        "metadata_reserved_bytes": 2560256,
+        "kv_nmse_range": {
+          "min": 1.3505867173080333e-05,
+          "max": 3.4029664675472304e-05,
+          "mean": 1.775271630322095e-05
+        },
+        "page_heads_passing_thresholds": {
+          "1e-05": 0,
+          "3e-05": 510,
+          "5e-05": 512,
+          "0.0001": 512
+        },
+        "int8_qk_tiles": 512,
+        "query_fallback_tiles": 0,
+        "fp16_page_tiles": 8,
+        "max_observed_query_nmse": 0.0,
+        "status_nonzero": false,
+        "int8_pv_tiles": 512,
+        "probability_fallback_tiles": 0,
+        "max_observed_probability_nmse": 0.0,
+        "budget_violation": false,
+        "max_query_nmse_upper_bound": 5.096648237667978e-06,
+        "max_probability_nmse_upper_bound": 5.301344117469853e-06,
+        "query_certificate_tiles": 512,
+        "probability_certificate_tiles": 512,
+        "query_single_tiles": 0,
+        "probability_single_tiles": 0,
+        "query_pair_tiles": 512,
+        "probability_pair_tiles": 512
+      },
+      {
+        "layer": "model.layers.5.self_attn.attn",
+        "capture_bindings": 1,
+        "graph": true,
+        "fp16_page_heads": 8,
+        "int8_page_heads": 512,
+        "valid_kv_payload_bytes": 16904192,
+        "active_page_span_bytes": 17301504,
+        "arena_reserved_bytes": 153092096,
+        "metadata_reserved_bytes": 2560256,
+        "kv_nmse_range": {
+          "min": 1.683188384049572e-05,
+          "max": 3.951849794248119e-05,
+          "mean": 1.921467082866002e-05
+        },
+        "page_heads_passing_thresholds": {
+          "1e-05": 0,
+          "3e-05": 509,
+          "5e-05": 512,
+          "0.0001": 512
+        },
+        "int8_qk_tiles": 512,
+        "query_fallback_tiles": 0,
+        "fp16_page_tiles": 8,
+        "max_observed_query_nmse": 0.0,
+        "status_nonzero": false,
+        "int8_pv_tiles": 512,
+        "probability_fallback_tiles": 0,
+        "max_observed_probability_nmse": 0.0,
+        "budget_violation": false,
+        "max_query_nmse_upper_bound": 5.175643309485167e-06,
+        "max_probability_nmse_upper_bound": 5.255486939859111e-06,
+        "query_certificate_tiles": 512,
+        "probability_certificate_tiles": 512,
+        "query_single_tiles": 0,
+        "probability_single_tiles": 0,
+        "query_pair_tiles": 512,
+        "probability_pair_tiles": 512
+      },
+      {
+        "layer": "model.layers.6.self_attn.attn",
+        "capture_bindings": 1,
+        "graph": true,
+        "fp16_page_heads": 8,
+        "int8_page_heads": 512,
+        "valid_kv_payload_bytes": 16904192,
+        "active_page_span_bytes": 17301504,
+        "arena_reserved_bytes": 153092096,
+        "metadata_reserved_bytes": 2560256,
+        "kv_nmse_range": {
+          "min": 1.4550597370543983e-05,
+          "max": 4.04600468755234e-05,
+          "mean": 1.7967773601412773e-05
+        },
+        "page_heads_passing_thresholds": {
+          "1e-05": 0,
+          "3e-05": 507,
+          "5e-05": 512,
+          "0.0001": 512
+        },
+        "int8_qk_tiles": 512,
+        "query_fallback_tiles": 0,
+        "fp16_page_tiles": 8,
+        "max_observed_query_nmse": 0.0,
+        "status_nonzero": false,
+        "int8_pv_tiles": 512,
+        "probability_fallback_tiles": 0,
+        "max_observed_probability_nmse": 0.0,
+        "budget_violation": false,
+        "max_query_nmse_upper_bound": 5.150964170752559e-06,
+        "max_probability_nmse_upper_bound": 5.645267719955882e-06,
+        "query_certificate_tiles": 512,
+        "probability_certificate_tiles": 512,
+        "query_single_tiles": 0,
+        "probability_single_tiles": 0,
+        "query_pair_tiles": 512,
+        "probability_pair_tiles": 512
+      },
+      {
+        "layer": "model.layers.7.self_attn.attn",
+        "capture_bindings": 1,
+        "graph": true,
+        "fp16_page_heads": 8,
+        "int8_page_heads": 512,
+        "valid_kv_payload_bytes": 16904192,
+        "active_page_span_bytes": 17301504,
+        "arena_reserved_bytes": 153092096,
+        "metadata_reserved_bytes": 2560256,
+        "kv_nmse_range": {
+          "min": 1.5724848708487116e-05,
+          "max": 4.875194645137526e-05,
+          "mean": 1.831161898735445e-05
+        },
+        "page_heads_passing_thresholds": {
+          "1e-05": 0,
+          "3e-05": 504,
+          "5e-05": 512,
+          "0.0001": 512
+        },
+        "int8_qk_tiles": 512,
+        "query_fallback_tiles": 0,
+        "fp16_page_tiles": 8,
+        "max_observed_query_nmse": 0.0,
+        "status_nonzero": false,
+        "int8_pv_tiles": 512,
+        "probability_fallback_tiles": 0,
+        "max_observed_probability_nmse": 0.0,
+        "budget_violation": false,
+        "max_query_nmse_upper_bound": 5.429621978692012e-06,
+        "max_probability_nmse_upper_bound": 5.300797056406736e-06,
+        "query_certificate_tiles": 512,
+        "probability_certificate_tiles": 512,
+        "query_single_tiles": 0,
+        "probability_single_tiles": 0,
+        "query_pair_tiles": 512,
+        "probability_pair_tiles": 512
+      },
+      {
+        "layer": "model.layers.8.self_attn.attn",
+        "capture_bindings": 1,
+        "graph": true,
+        "fp16_page_heads": 13,
+        "int8_page_heads": 507,
+        "valid_kv_payload_bytes": 17068032,
+        "active_page_span_bytes": 17465344,
+        "arena_reserved_bytes": 153092096,
+        "metadata_reserved_bytes": 2560256,
+        "kv_nmse_range": {
+          "min": 1.298313873121515e-05,
+          "max": 0.0002197035646531731,
+          "mean": 1.738403989293147e-05
+        },
+        "page_heads_passing_thresholds": {
+          "1e-05": 0,
+          "3e-05": 506,
+          "5e-05": 507,
+          "0.0001": 508
+        },
+        "int8_qk_tiles": 507,
+        "query_fallback_tiles": 0,
+        "fp16_page_tiles": 13,
+        "max_observed_query_nmse": 0.0,
+        "status_nonzero": false,
+        "int8_pv_tiles": 507,
+        "probability_fallback_tiles": 0,
+        "max_observed_probability_nmse": 0.0,
+        "budget_violation": false,
+        "max_query_nmse_upper_bound": 5.415439318312565e-06,
+        "max_probability_nmse_upper_bound": 5.1872298172384035e-06,
+        "query_certificate_tiles": 507,
+        "probability_certificate_tiles": 507,
+        "query_single_tiles": 0,
+        "probability_single_tiles": 0,
+        "query_pair_tiles": 507,
+        "probability_pair_tiles": 507
+      },
+      {
+        "layer": "model.layers.9.self_attn.attn",
+        "capture_bindings": 1,
+        "graph": true,
+        "fp16_page_heads": 8,
+        "int8_page_heads": 512,
+        "valid_kv_payload_bytes": 16904192,
+        "active_page_span_bytes": 17301504,
+        "arena_reserved_bytes": 153092096,
+        "metadata_reserved_bytes": 2560256,
+        "kv_nmse_range": {
+          "min": 1.4451643437496386e-05,
+          "max": 4.335508492658846e-05,
+          "mean": 1.6782096281531267e-05
+        },
+        "page_heads_passing_thresholds": {
+          "1e-05": 0,
+          "3e-05": 507,
+          "5e-05": 512,
+          "0.0001": 512
+        },
+        "int8_qk_tiles": 512,
+        "query_fallback_tiles": 0,
+        "fp16_page_tiles": 8,
+        "max_observed_query_nmse": 0.0,
+        "status_nonzero": false,
+        "int8_pv_tiles": 512,
+        "probability_fallback_tiles": 0,
+        "max_observed_probability_nmse": 0.0,
+        "budget_violation": false,
+        "max_query_nmse_upper_bound": 5.3109502005099785e-06,
+        "max_probability_nmse_upper_bound": 5.073876764072338e-06,
+        "query_certificate_tiles": 512,
+        "probability_certificate_tiles": 512,
+        "query_single_tiles": 0,
+        "probability_single_tiles": 0,
+        "query_pair_tiles": 512,
+        "probability_pair_tiles": 512
+      },
+      {
+        "layer": "model.layers.10.self_attn.attn",
+        "capture_bindings": 1,
+        "graph": true,
+        "fp16_page_heads": 11,
+        "int8_page_heads": 509,
+        "valid_kv_payload_bytes": 17002496,
+        "active_page_span_bytes": 17399808,
+        "arena_reserved_bytes": 153092096,
+        "metadata_reserved_bytes": 2560256,
+        "kv_nmse_range": {
+          "min": 1.5101335520739667e-05,
+          "max": 0.0001624993165023625,
+          "mean": 1.98359430214623e-05
+        },
+        "page_heads_passing_thresholds": {
+          "1e-05": 0,
+          "3e-05": 504,
+          "5e-05": 509,
+          "0.0001": 509
+        },
+        "int8_qk_tiles": 509,
+        "query_fallback_tiles": 0,
+        "fp16_page_tiles": 11,
+        "max_observed_query_nmse": 0.0,
+        "status_nonzero": false,
+        "int8_pv_tiles": 509,
+        "probability_fallback_tiles": 0,
+        "max_observed_probability_nmse": 0.0,
+        "budget_violation": false,
+        "max_query_nmse_upper_bound": 5.091976618132321e-06,
+        "max_probability_nmse_upper_bound": 5.33524098500493e-06,
+        "query_certificate_tiles": 509,
+        "probability_certificate_tiles": 509,
+        "query_single_tiles": 0,
+        "probability_single_tiles": 0,
+        "query_pair_tiles": 509,
+        "probability_pair_tiles": 509
+      },
+      {
+        "layer": "model.layers.11.self_attn.attn",
+        "capture_bindings": 1,
+        "graph": true,
+        "fp16_page_heads": 10,
+        "int8_page_heads": 510,
+        "valid_kv_payload_bytes": 16969728,
+        "active_page_span_bytes": 17367040,
+        "arena_reserved_bytes": 153092096,
+        "metadata_reserved_bytes": 2560256,
+        "kv_nmse_range": {
+          "min": 1.565734601172153e-05,
+          "max": 0.0001951190788531676,
+          "mean": 2.0044148186570965e-05
+        },
+        "page_heads_passing_thresholds": {
+          "1e-05": 0,
+          "3e-05": 506,
+          "5e-05": 510,
+          "0.0001": 510
+        },
+        "int8_qk_tiles": 510,
+        "query_fallback_tiles": 0,
+        "fp16_page_tiles": 10,
+        "max_observed_query_nmse": 0.0,
+        "status_nonzero": false,
+        "int8_pv_tiles": 510,
+        "probability_fallback_tiles": 0,
+        "max_observed_probability_nmse": 0.0,
+        "budget_violation": false,
+        "max_query_nmse_upper_bound": 5.1538536354200915e-06,
+        "max_probability_nmse_upper_bound": 5.623401648335857e-06,
+        "query_certificate_tiles": 510,
+        "probability_certificate_tiles": 510,
+        "query_single_tiles": 0,
+        "probability_single_tiles": 0,
+        "query_pair_tiles": 510,
+        "probability_pair_tiles": 510
+      },
+      {
+        "layer": "model.layers.12.self_attn.attn",
+        "capture_bindings": 1,
+        "graph": true,
+        "fp16_page_heads": 13,
+        "int8_page_heads": 507,
+        "valid_kv_payload_bytes": 17068032,
+        "active_page_span_bytes": 17465344,
+        "arena_reserved_bytes": 153092096,
+        "metadata_reserved_bytes": 2560256,
+        "kv_nmse_range": {
+          "min": 1.7456477507948875e-05,
+          "max": 0.00024971101083792746,
+          "mean": 2.3297074221773073e-05
+        },
+        "page_heads_passing_thresholds": {
+          "1e-05": 0,
+          "3e-05": 501,
+          "5e-05": 507,
+          "0.0001": 507
+        },
+        "int8_qk_tiles": 507,
+        "query_fallback_tiles": 0,
+        "fp16_page_tiles": 13,
+        "max_observed_query_nmse": 0.0,
+        "status_nonzero": false,
+        "int8_pv_tiles": 507,
+        "probability_fallback_tiles": 0,
+        "max_observed_probability_nmse": 0.0,
+        "budget_violation": false,
+        "max_query_nmse_upper_bound": 4.99959151056828e-06,
+        "max_probability_nmse_upper_bound": 5.267600954539375e-06,
+        "query_certificate_tiles": 507,
+        "probability_certificate_tiles": 507,
+        "query_single_tiles": 0,
+        "probability_single_tiles": 0,
+        "query_pair_tiles": 507,
+        "probability_pair_tiles": 507
+      },
+      {
+        "layer": "model.layers.13.self_attn.attn",
+        "capture_bindings": 1,
+        "graph": true,
+        "fp16_page_heads": 13,
+        "int8_page_heads": 507,
+        "valid_kv_payload_bytes": 17068032,
+        "active_page_span_bytes": 17465344,
+        "arena_reserved_bytes": 153092096,
+        "metadata_reserved_bytes": 2560256,
+        "kv_nmse_range": {
+          "min": 1.5651377907488495e-05,
+          "max": 0.0002255820290884003,
+          "mean": 1.9879698811564595e-05
+        },
+        "page_heads_passing_thresholds": {
+          "1e-05": 0,
+          "3e-05": 505,
+          "5e-05": 507,
+          "0.0001": 507
+        },
+        "int8_qk_tiles": 507,
+        "query_fallback_tiles": 0,
+        "fp16_page_tiles": 13,
+        "max_observed_query_nmse": 0.0,
+        "status_nonzero": false,
+        "int8_pv_tiles": 507,
+        "probability_fallback_tiles": 0,
+        "max_observed_probability_nmse": 0.0,
+        "budget_violation": false,
+        "max_query_nmse_upper_bound": 5.6354010666836984e-06,
+        "max_probability_nmse_upper_bound": 5.207486537983641e-06,
+        "query_certificate_tiles": 507,
+        "probability_certificate_tiles": 507,
+        "query_single_tiles": 0,
+        "probability_single_tiles": 0,
+        "query_pair_tiles": 507,
+        "probability_pair_tiles": 507
+      },
+      {
+        "layer": "model.layers.14.self_attn.attn",
+        "capture_bindings": 1,
+        "graph": true,
+        "fp16_page_heads": 14,
+        "int8_page_heads": 506,
+        "valid_kv_payload_bytes": 17100800,
+        "active_page_span_bytes": 17498112,
+        "arena_reserved_bytes": 153092096,
+        "metadata_reserved_bytes": 2560256,
+        "kv_nmse_range": {
+          "min": 1.5081636774993967e-05,
+          "max": 0.0002274039579788223,
+          "mean": 2.1014058802393265e-05
+        },
+        "page_heads_passing_thresholds": {
+          "1e-05": 0,
+          "3e-05": 504,
+          "5e-05": 506,
+          "0.0001": 507
+        },
+        "int8_qk_tiles": 506,
+        "query_fallback_tiles": 0,
+        "fp16_page_tiles": 14,
+        "max_observed_query_nmse": 0.0,
+        "status_nonzero": false,
+        "int8_pv_tiles": 506,
+        "probability_fallback_tiles": 0,
+        "max_observed_probability_nmse": 0.0,
+        "budget_violation": false,
+        "max_query_nmse_upper_bound": 5.248555680736899e-06,
+        "max_probability_nmse_upper_bound": 5.142950158187887e-06,
+        "query_certificate_tiles": 506,
+        "probability_certificate_tiles": 506,
+        "query_single_tiles": 0,
+        "probability_single_tiles": 0,
+        "query_pair_tiles": 506,
+        "probability_pair_tiles": 506
+      },
+      {
+        "layer": "model.layers.15.self_attn.attn",
+        "capture_bindings": 1,
+        "graph": true,
+        "fp16_page_heads": 8,
+        "int8_page_heads": 512,
+        "valid_kv_payload_bytes": 16904192,
+        "active_page_span_bytes": 17301504,
+        "arena_reserved_bytes": 153092096,
+        "metadata_reserved_bytes": 2560256,
+        "kv_nmse_range": {
+          "min": 1.4526928680425044e-05,
+          "max": 4.2635412683011964e-05,
+          "mean": 1.903603333630599e-05
+        },
+        "page_heads_passing_thresholds": {
+          "1e-05": 0,
+          "3e-05": 505,
+          "5e-05": 512,
+          "0.0001": 512
+        },
+        "int8_qk_tiles": 512,
+        "query_fallback_tiles": 0,
+        "fp16_page_tiles": 8,
+        "max_observed_query_nmse": 0.0,
+        "status_nonzero": false,
+        "int8_pv_tiles": 512,
+        "probability_fallback_tiles": 0,
+        "max_observed_probability_nmse": 0.0,
+        "budget_violation": false,
+        "max_query_nmse_upper_bound": 5.261597834760323e-06,
+        "max_probability_nmse_upper_bound": 5.224874712439487e-06,
+        "query_certificate_tiles": 512,
+        "probability_certificate_tiles": 512,
+        "query_single_tiles": 0,
+        "probability_single_tiles": 0,
+        "query_pair_tiles": 512,
+        "probability_pair_tiles": 512
+      },
+      {
+        "layer": "model.layers.16.self_attn.attn",
+        "capture_bindings": 1,
+        "graph": true,
+        "fp16_page_heads": 8,
+        "int8_page_heads": 512,
+        "valid_kv_payload_bytes": 16904192,
+        "active_page_span_bytes": 17301504,
+        "arena_reserved_bytes": 153092096,
+        "metadata_reserved_bytes": 2560256,
+        "kv_nmse_range": {
+          "min": 1.3086395483696833e-05,
+          "max": 3.57773678842932e-05,
+          "mean": 1.8084212570101954e-05
+        },
+        "page_heads_passing_thresholds": {
+          "1e-05": 0,
+          "3e-05": 506,
+          "5e-05": 512,
+          "0.0001": 512
+        },
+        "int8_qk_tiles": 512,
+        "query_fallback_tiles": 0,
+        "fp16_page_tiles": 8,
+        "max_observed_query_nmse": 0.0,
+        "status_nonzero": false,
+        "int8_pv_tiles": 512,
+        "probability_fallback_tiles": 0,
+        "max_observed_probability_nmse": 0.0,
+        "budget_violation": false,
+        "max_query_nmse_upper_bound": 5.177453203941695e-06,
+        "max_probability_nmse_upper_bound": 5.087140380055644e-06,
+        "query_certificate_tiles": 512,
+        "probability_certificate_tiles": 512,
+        "query_single_tiles": 0,
+        "probability_single_tiles": 0,
+        "query_pair_tiles": 512,
+        "probability_pair_tiles": 512
+      },
+      {
+        "layer": "model.layers.17.self_attn.attn",
+        "capture_bindings": 1,
+        "graph": true,
+        "fp16_page_heads": 8,
+        "int8_page_heads": 512,
+        "valid_kv_payload_bytes": 16904192,
+        "active_page_span_bytes": 17301504,
+        "arena_reserved_bytes": 153092096,
+        "metadata_reserved_bytes": 2560256,
+        "kv_nmse_range": {
+          "min": 1.3057519936410245e-05,
+          "max": 4.113887553103268e-05,
+          "mean": 1.914885433507152e-05
+        },
+        "page_heads_passing_thresholds": {
+          "1e-05": 0,
+          "3e-05": 508,
+          "5e-05": 512,
+          "0.0001": 512
+        },
+        "int8_qk_tiles": 512,
+        "query_fallback_tiles": 0,
+        "fp16_page_tiles": 8,
+        "max_observed_query_nmse": 0.0,
+        "status_nonzero": false,
+        "int8_pv_tiles": 512,
+        "probability_fallback_tiles": 0,
+        "max_observed_probability_nmse": 0.0,
+        "budget_violation": false,
+        "max_query_nmse_upper_bound": 5.300445991451852e-06,
+        "max_probability_nmse_upper_bound": 5.290437911753543e-06,
+        "query_certificate_tiles": 512,
+        "probability_certificate_tiles": 512,
+        "query_single_tiles": 0,
+        "probability_single_tiles": 0,
+        "query_pair_tiles": 512,
+        "probability_pair_tiles": 512
+      },
+      {
+        "layer": "model.layers.18.self_attn.attn",
+        "capture_bindings": 1,
+        "graph": true,
+        "fp16_page_heads": 8,
+        "int8_page_heads": 512,
+        "valid_kv_payload_bytes": 16904192,
+        "active_page_span_bytes": 17301504,
+        "arena_reserved_bytes": 153092096,
+        "metadata_reserved_bytes": 2560256,
+        "kv_nmse_range": {
+          "min": 1.334224725724198e-05,
+          "max": 3.251899761380628e-05,
+          "mean": 1.8042224837699905e-05
+        },
+        "page_heads_passing_thresholds": {
+          "1e-05": 0,
+          "3e-05": 509,
+          "5e-05": 512,
+          "0.0001": 512
+        },
+        "int8_qk_tiles": 512,
+        "query_fallback_tiles": 0,
+        "fp16_page_tiles": 8,
+        "max_observed_query_nmse": 0.0,
+        "status_nonzero": false,
+        "int8_pv_tiles": 512,
+        "probability_fallback_tiles": 0,
+        "max_observed_probability_nmse": 0.0,
+        "budget_violation": false,
+        "max_query_nmse_upper_bound": 5.395054358814377e-06,
+        "max_probability_nmse_upper_bound": 5.190103820496006e-06,
+        "query_certificate_tiles": 512,
+        "probability_certificate_tiles": 512,
+        "query_single_tiles": 0,
+        "probability_single_tiles": 0,
+        "query_pair_tiles": 512,
+        "probability_pair_tiles": 512
+      },
+      {
+        "layer": "model.layers.19.self_attn.attn",
+        "capture_bindings": 1,
+        "graph": true,
+        "fp16_page_heads": 8,
+        "int8_page_heads": 512,
+        "valid_kv_payload_bytes": 16904192,
+        "active_page_span_bytes": 17301504,
+        "arena_reserved_bytes": 153092096,
+        "metadata_reserved_bytes": 2560256,
+        "kv_nmse_range": {
+          "min": 1.5106331375136506e-05,
+          "max": 3.4387732739560306e-05,
+          "mean": 1.8480894141248427e-05
+        },
+        "page_heads_passing_thresholds": {
+          "1e-05": 0,
+          "3e-05": 507,
+          "5e-05": 512,
+          "0.0001": 512
+        },
+        "int8_qk_tiles": 512,
+        "query_fallback_tiles": 0,
+        "fp16_page_tiles": 8,
+        "max_observed_query_nmse": 0.0,
+        "status_nonzero": false,
+        "int8_pv_tiles": 512,
+        "probability_fallback_tiles": 0,
+        "max_observed_probability_nmse": 0.0,
+        "budget_violation": false,
+        "max_query_nmse_upper_bound": 4.968674147676211e-06,
+        "max_probability_nmse_upper_bound": 5.084694748802576e-06,
+        "query_certificate_tiles": 512,
+        "probability_certificate_tiles": 512,
+        "query_single_tiles": 0,
+        "probability_single_tiles": 0,
+        "query_pair_tiles": 512,
+        "probability_pair_tiles": 512
+      },
+      {
+        "layer": "model.layers.20.self_attn.attn",
+        "capture_bindings": 1,
+        "graph": true,
+        "fp16_page_heads": 8,
+        "int8_page_heads": 512,
+        "valid_kv_payload_bytes": 16904192,
+        "active_page_span_bytes": 17301504,
+        "arena_reserved_bytes": 153092096,
+        "metadata_reserved_bytes": 2560256,
+        "kv_nmse_range": {
+          "min": 1.433935176464729e-05,
+          "max": 4.27666018367745e-05,
+          "mean": 1.9495575543260202e-05
+        },
+        "page_heads_passing_thresholds": {
+          "1e-05": 0,
+          "3e-05": 507,
+          "5e-05": 512,
+          "0.0001": 512
+        },
+        "int8_qk_tiles": 512,
+        "query_fallback_tiles": 0,
+        "fp16_page_tiles": 8,
+        "max_observed_query_nmse": 0.0,
+        "status_nonzero": false,
+        "int8_pv_tiles": 512,
+        "probability_fallback_tiles": 0,
+        "max_observed_probability_nmse": 0.0,
+        "budget_violation": false,
+        "max_query_nmse_upper_bound": 5.266884727461729e-06,
+        "max_probability_nmse_upper_bound": 5.341920768842101e-06,
+        "query_certificate_tiles": 512,
+        "probability_certificate_tiles": 512,
+        "query_single_tiles": 0,
+        "probability_single_tiles": 0,
+        "query_pair_tiles": 512,
+        "probability_pair_tiles": 512
+      },
+      {
+        "layer": "model.layers.21.self_attn.attn",
+        "capture_bindings": 1,
+        "graph": true,
+        "fp16_page_heads": 8,
+        "int8_page_heads": 512,
+        "valid_kv_payload_bytes": 16904192,
+        "active_page_span_bytes": 17301504,
+        "arena_reserved_bytes": 153092096,
+        "metadata_reserved_bytes": 2560256,
+        "kv_nmse_range": {
+          "min": 1.6801064703031443e-05,
+          "max": 3.9962447772268206e-05,
+          "mean": 2.0867342755082063e-05
+        },
+        "page_heads_passing_thresholds": {
+          "1e-05": 0,
+          "3e-05": 505,
+          "5e-05": 512,
+          "0.0001": 512
+        },
+        "int8_qk_tiles": 512,
+        "query_fallback_tiles": 0,
+        "fp16_page_tiles": 8,
+        "max_observed_query_nmse": 0.0,
+        "status_nonzero": false,
+        "int8_pv_tiles": 512,
+        "probability_fallback_tiles": 0,
+        "max_observed_probability_nmse": 0.0,
+        "budget_violation": false,
+        "max_query_nmse_upper_bound": 5.413769940787461e-06,
+        "max_probability_nmse_upper_bound": 5.2513519221975e-06,
+        "query_certificate_tiles": 512,
+        "probability_certificate_tiles": 512,
+        "query_single_tiles": 0,
+        "probability_single_tiles": 0,
+        "query_pair_tiles": 512,
+        "probability_pair_tiles": 512
+      },
+      {
+        "layer": "model.layers.22.self_attn.attn",
+        "capture_bindings": 1,
+        "graph": true,
+        "fp16_page_heads": 8,
+        "int8_page_heads": 512,
+        "valid_kv_payload_bytes": 16904192,
+        "active_page_span_bytes": 17301504,
+        "arena_reserved_bytes": 153092096,
+        "metadata_reserved_bytes": 2560256,
+        "kv_nmse_range": {
+          "min": 1.5300482118618675e-05,
+          "max": 4.494036693358794e-05,
+          "mean": 2.0893228793283924e-05
+        },
+        "page_heads_passing_thresholds": {
+          "1e-05": 0,
+          "3e-05": 505,
+          "5e-05": 512,
+          "0.0001": 512
+        },
+        "int8_qk_tiles": 512,
+        "query_fallback_tiles": 0,
+        "fp16_page_tiles": 8,
+        "max_observed_query_nmse": 0.0,
+        "status_nonzero": false,
+        "int8_pv_tiles": 512,
+        "probability_fallback_tiles": 0,
+        "max_observed_probability_nmse": 0.0,
+        "budget_violation": false,
+        "max_query_nmse_upper_bound": 5.218810656515416e-06,
+        "max_probability_nmse_upper_bound": 5.456498456624104e-06,
+        "query_certificate_tiles": 512,
+        "probability_certificate_tiles": 512,
+        "query_single_tiles": 0,
+        "probability_single_tiles": 0,
+        "query_pair_tiles": 512,
+        "probability_pair_tiles": 512
+      },
+      {
+        "layer": "model.layers.23.self_attn.attn",
+        "capture_bindings": 1,
+        "graph": true,
+        "fp16_page_heads": 8,
+        "int8_page_heads": 512,
+        "valid_kv_payload_bytes": 16904192,
+        "active_page_span_bytes": 17301504,
+        "arena_reserved_bytes": 153092096,
+        "metadata_reserved_bytes": 2560256,
+        "kv_nmse_range": {
+          "min": 1.7483895135228522e-05,
+          "max": 4.445602826308459e-05,
+          "mean": 2.107298860209994e-05
+        },
+        "page_heads_passing_thresholds": {
+          "1e-05": 0,
+          "3e-05": 505,
+          "5e-05": 512,
+          "0.0001": 512
+        },
+        "int8_qk_tiles": 512,
+        "query_fallback_tiles": 0,
+        "fp16_page_tiles": 8,
+        "max_observed_query_nmse": 0.0,
+        "status_nonzero": false,
+        "int8_pv_tiles": 512,
+        "probability_fallback_tiles": 0,
+        "max_observed_probability_nmse": 0.0,
+        "budget_violation": false,
+        "max_query_nmse_upper_bound": 5.416819476522505e-06,
+        "max_probability_nmse_upper_bound": 5.143566795595689e-06,
+        "query_certificate_tiles": 512,
+        "probability_certificate_tiles": 512,
+        "query_single_tiles": 0,
+        "probability_single_tiles": 0,
+        "query_pair_tiles": 512,
+        "probability_pair_tiles": 512
+      },
+      {
+        "layer": "model.layers.24.self_attn.attn",
+        "capture_bindings": 1,
+        "graph": true,
+        "fp16_page_heads": 8,
+        "int8_page_heads": 512,
+        "valid_kv_payload_bytes": 16904192,
+        "active_page_span_bytes": 17301504,
+        "arena_reserved_bytes": 153092096,
+        "metadata_reserved_bytes": 2560256,
+        "kv_nmse_range": {
+          "min": 1.7467751604272053e-05,
+          "max": 4.1204843000741675e-05,
+          "mean": 2.150370528397616e-05
+        },
+        "page_heads_passing_thresholds": {
+          "1e-05": 0,
+          "3e-05": 504,
+          "5e-05": 512,
+          "0.0001": 512
+        },
+        "int8_qk_tiles": 512,
+        "query_fallback_tiles": 0,
+        "fp16_page_tiles": 8,
+        "max_observed_query_nmse": 0.0,
+        "status_nonzero": false,
+        "int8_pv_tiles": 512,
+        "probability_fallback_tiles": 0,
+        "max_observed_probability_nmse": 0.0,
+        "budget_violation": false,
+        "max_query_nmse_upper_bound": 5.32890044269152e-06,
+        "max_probability_nmse_upper_bound": 5.087190402264241e-06,
+        "query_certificate_tiles": 512,
+        "probability_certificate_tiles": 512,
+        "query_single_tiles": 0,
+        "probability_single_tiles": 0,
+        "query_pair_tiles": 512,
+        "probability_pair_tiles": 512
+      },
+      {
+        "layer": "model.layers.25.self_attn.attn",
+        "capture_bindings": 1,
+        "graph": true,
+        "fp16_page_heads": 8,
+        "int8_page_heads": 512,
+        "valid_kv_payload_bytes": 16904192,
+        "active_page_span_bytes": 17301504,
+        "arena_reserved_bytes": 153092096,
+        "metadata_reserved_bytes": 2560256,
+        "kv_nmse_range": {
+          "min": 2.128998858097475e-05,
+          "max": 4.669018380809575e-05,
+          "mean": 2.2906126105226576e-05
+        },
+        "page_heads_passing_thresholds": {
+          "1e-05": 0,
+          "3e-05": 504,
+          "5e-05": 512,
+          "0.0001": 512
+        },
+        "int8_qk_tiles": 512,
+        "query_fallback_tiles": 0,
+        "fp16_page_tiles": 8,
+        "max_observed_query_nmse": 0.0,
+        "status_nonzero": false,
+        "int8_pv_tiles": 512,
+        "probability_fallback_tiles": 0,
+        "max_observed_probability_nmse": 0.0,
+        "budget_violation": false,
+        "max_query_nmse_upper_bound": 5.273765509627992e-06,
+        "max_probability_nmse_upper_bound": 5.214620159676997e-06,
+        "query_certificate_tiles": 512,
+        "probability_certificate_tiles": 512,
+        "query_single_tiles": 0,
+        "probability_single_tiles": 0,
+        "query_pair_tiles": 512,
+        "probability_pair_tiles": 512
+      },
+      {
+        "layer": "model.layers.26.self_attn.attn",
+        "capture_bindings": 1,
+        "graph": true,
+        "fp16_page_heads": 8,
+        "int8_page_heads": 512,
+        "valid_kv_payload_bytes": 16904192,
+        "active_page_span_bytes": 17301504,
+        "arena_reserved_bytes": 153092096,
+        "metadata_reserved_bytes": 2560256,
+        "kv_nmse_range": {
+          "min": 1.773877374944277e-05,
+          "max": 4.865303708356805e-05,
+          "mean": 2.1982845282764174e-05
+        },
+        "page_heads_passing_thresholds": {
+          "1e-05": 0,
+          "3e-05": 504,
+          "5e-05": 512,
+          "0.0001": 512
+        },
+        "int8_qk_tiles": 512,
+        "query_fallback_tiles": 0,
+        "fp16_page_tiles": 8,
+        "max_observed_query_nmse": 0.0,
+        "status_nonzero": false,
+        "int8_pv_tiles": 512,
+        "probability_fallback_tiles": 0,
+        "max_observed_probability_nmse": 0.0,
+        "budget_violation": false,
+        "max_query_nmse_upper_bound": 5.237248842604458e-06,
+        "max_probability_nmse_upper_bound": 5.734777460020268e-06,
+        "query_certificate_tiles": 512,
+        "probability_certificate_tiles": 512,
+        "query_single_tiles": 0,
+        "probability_single_tiles": 0,
+        "query_pair_tiles": 512,
+        "probability_pair_tiles": 512
+      },
+      {
+        "layer": "model.layers.27.self_attn.attn",
+        "capture_bindings": 1,
+        "graph": true,
+        "fp16_page_heads": 10,
+        "int8_page_heads": 510,
+        "valid_kv_payload_bytes": 16969728,
+        "active_page_span_bytes": 17367040,
+        "arena_reserved_bytes": 153092096,
+        "metadata_reserved_bytes": 2560256,
+        "kv_nmse_range": {
+          "min": 1.732056261971593e-05,
+          "max": 6.740243406966329e-05,
+          "mean": 2.041588413703721e-05
+        },
+        "page_heads_passing_thresholds": {
+          "1e-05": 0,
+          "3e-05": 504,
+          "5e-05": 510,
+          "0.0001": 512
+        },
+        "int8_qk_tiles": 510,
+        "query_fallback_tiles": 0,
+        "fp16_page_tiles": 10,
+        "max_observed_query_nmse": 0.0,
+        "status_nonzero": false,
+        "int8_pv_tiles": 510,
+        "probability_fallback_tiles": 0,
+        "max_observed_probability_nmse": 0.0,
+        "budget_violation": false,
+        "max_query_nmse_upper_bound": 5.1888000598410144e-06,
+        "max_probability_nmse_upper_bound": 5.16717545906431e-06,
+        "query_certificate_tiles": 510,
+        "probability_certificate_tiles": 510,
+        "query_single_tiles": 0,
+        "probability_single_tiles": 0,
+        "query_pair_tiles": 510,
+        "probability_pair_tiles": 510
+      }
+    ]
+  ],
+  "host_decode_counts_before": [
+    {
+      "model.layers.0.self_attn.attn": 2,
+      "model.layers.1.self_attn.attn": 2,
+      "model.layers.2.self_attn.attn": 2,
+      "model.layers.3.self_attn.attn": 2,
+      "model.layers.4.self_attn.attn": 2,
+      "model.layers.5.self_attn.attn": 2,
+      "model.layers.6.self_attn.attn": 2,
+      "model.layers.7.self_attn.attn": 2,
+      "model.layers.8.self_attn.attn": 2,
+      "model.layers.9.self_attn.attn": 2,
+      "model.layers.10.self_attn.attn": 2,
+      "model.layers.11.self_attn.attn": 2,
+      "model.layers.12.self_attn.attn": 2,
+      "model.layers.13.self_attn.attn": 2,
+      "model.layers.14.self_attn.attn": 2,
+      "model.layers.15.self_attn.attn": 2,
+      "model.layers.16.self_attn.attn": 2,
+      "model.layers.17.self_attn.attn": 2,
+      "model.layers.18.self_attn.attn": 2,
+      "model.layers.19.self_attn.attn": 2,
+      "model.layers.20.self_attn.attn": 2,
+      "model.layers.21.self_attn.attn": 2,
+      "model.layers.22.self_attn.attn": 2,
+      "model.layers.23.self_attn.attn": 2,
+      "model.layers.24.self_attn.attn": 2,
+      "model.layers.25.self_attn.attn": 2,
+      "model.layers.26.self_attn.attn": 2,
+      "model.layers.27.self_attn.attn": 2
+    }
+  ],
+  "host_decode_counts_after": [
+    {
+      "model.layers.0.self_attn.attn": 2,
+      "model.layers.1.self_attn.attn": 2,
+      "model.layers.2.self_attn.attn": 2,
+      "model.layers.3.self_attn.attn": 2,
+      "model.layers.4.self_attn.attn": 2,
+      "model.layers.5.self_attn.attn": 2,
+      "model.layers.6.self_attn.attn": 2,
+      "model.layers.7.self_attn.attn": 2,
+      "model.layers.8.self_attn.attn": 2,
+      "model.layers.9.self_attn.attn": 2,
+      "model.layers.10.self_attn.attn": 2,
+      "model.layers.11.self_attn.attn": 2,
+      "model.layers.12.self_attn.attn": 2,
+      "model.layers.13.self_attn.attn": 2,
+      "model.layers.14.self_attn.attn": 2,
+      "model.layers.15.self_attn.attn": 2,
+      "model.layers.16.self_attn.attn": 2,
+      "model.layers.17.self_attn.attn": 2,
+      "model.layers.18.self_attn.attn": 2,
+      "model.layers.19.self_attn.attn": 2,
+      "model.layers.20.self_attn.attn": 2,
+      "model.layers.21.self_attn.attn": 2,
+      "model.layers.22.self_attn.attn": 2,
+      "model.layers.23.self_attn.attn": 2,
+      "model.layers.24.self_attn.attn": 2,
+      "model.layers.25.self_attn.attn": 2,
+      "model.layers.26.self_attn.attn": 2,
+      "model.layers.27.self_attn.attn": 2
+    }
+  ],
+  "audit_scope": "last-active-decode-batch",
+  "metric_note": "Batch prefill barrier includes early decode; decode is the prefill-free suffix.",
+  "source_sha256": {
+    "benchmarks/pspkv_benchmark_validity.py": "70e6e92ce54c76f7cdf8c236162973daef9a25affd2b655d322286ceaa5d1965",
+    "benchmarks/bench_pspkv_mixed_cube_vllm.py": "0e2d38374a390e4d663a6ed200e8d3eb766811a6c976653d978c72152088da00",
+    "vllm_ascend/attention/pspkv_mixed.py": "6ff6e5b97e55996c5e40a9586b933b388e0d0970d969ee93bbfd98e3051be7fe",
+    "vllm_ascend/ops/pspkv_mixed.py": "9445e16fa8baeff51fe8eb07f382f88249649b8c2f0f07e916d49724f5725c6d"
+  },
+  "validation": {
+    "eligible_for_speedup": true,
+    "issues": [],
+    "concurrency": [
+      {
+        "verified": true,
+        "expected_suffix_tokens": 31,
+        "observed_suffix_tokens": 31,
+        "first_token_counts": [
+          1
+        ],
+        "decode_batch_histogram": {
+          "1": 31
+        },
+        "preemptions": 0
+      },
+      {
+        "verified": true,
+        "expected_suffix_tokens": 31,
+        "observed_suffix_tokens": 31,
+        "first_token_counts": [
+          1
+        ],
+        "decode_batch_histogram": {
+          "1": 31
+        },
+        "preemptions": 0
+      },
+      {
+        "verified": true,
+        "expected_suffix_tokens": 31,
+        "observed_suffix_tokens": 31,
+        "first_token_counts": [
+          1
+        ],
+        "decode_batch_histogram": {
+          "1": 31
+        },
+        "preemptions": 0
+      }
+    ],
+    "quantization": {
+      "status": "int8_compute_active",
+      "fp16_page_heads": 253,
+      "int8_page_heads": 14307,
+      "int8_qk_tiles": 14307,
+      "int8_pv_tiles": 14307,
+      "int8_page_fraction": 0.9826236263736263,
+      "scope": "last-active-decode-batch; not request-wide path counts",
+      "errors_fully_guarded": true
+    }
+  }
+}

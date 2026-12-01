@@ -24,6 +24,7 @@ def main() -> None:
     parser.add_argument("output", type=Path)
     parser.add_argument("--arch", default="dav-2201", help="910B3 target architecture")
     parser.add_argument("--source", default="pspkv_fp8.asc")
+    parser.add_argument("--link-tiling", action="store_true")
     args = parser.parse_args()
     output = args.output.resolve()
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -62,7 +63,7 @@ def main() -> None:
         "-ltorch_cpu",
         "-lc10",
     ]
-    if args.source == "pspkv_cube.asc":
+    if args.source == "pspkv_cube.asc" or args.link_tiling:
         command.extend(
             [f"-L{sdk / 'aarch64-linux/lib64'}", "-ltiling_api", "-lplatform"]
         )

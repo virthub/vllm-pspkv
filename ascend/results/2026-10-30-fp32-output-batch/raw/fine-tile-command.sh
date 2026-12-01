@@ -1,0 +1,5 @@
+set -e
+source /usr/local/Ascend/ascend-toolkit/set_env.sh
+/workspace/pspkv-native-build/.venv/bin/python /run32/check-fine-batch-sweep.py --library /run32/libfp32cube-tile1024.so --backend cube --output /run32/checks-tile1024.json
+/workspace/pspkv-native-build/.venv/bin/python /run32/check-fine-batch-sweep.py --library /run32/libfp32cube-v4.so --backend cube --benchmark --eager-benchmark --benchmark-extra-capacity 512 --benchmark-splits 1,2,4,8,16,32 --benchmark-cases 66048:2,49664:3,33280:4,16896:8,8704:16,74240:2,45568:3,41472:3,25088:6,20992:6,16896:9,14848:10,29184:5,20992:7 --output /run32/micro-real-fine-2048.json
+/workspace/pspkv-native-build/.venv/bin/python /run32/check-fine-batch-sweep.py --library /run32/libfp32cube-tile1024.so --backend cube --benchmark --eager-benchmark --benchmark-extra-capacity 512 --benchmark-splits 1,2,4,8,16,32 --benchmark-cases 66048:2,49664:3,33280:4,16896:8,8704:16,74240:2,45568:3,41472:3,25088:6,20992:6,16896:9,14848:10,29184:5,20992:7 --output /run32/micro-real-fine-1024.json

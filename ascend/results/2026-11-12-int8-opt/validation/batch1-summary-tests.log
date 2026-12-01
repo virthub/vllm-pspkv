@@ -1,0 +1,33 @@
+test_changed_prompt_shape_is_rejected (test_int8_native_summary.NativeSummaryTest.test_changed_prompt_shape_is_rejected) ... ok
+test_complete_table_preserves_latency_and_payload (test_int8_native_summary.NativeSummaryTest.test_complete_table_preserves_latency_and_payload) ... 
+FP16 MODEL; KV CACHE COMPARISON. Times: ms.
+Shape: {'input': 512, 'outputs': 2, 'batch': 1} ; loading excluded; conversions/writes included.
+model     | phase   | baseline | int8_cube
+synthetic | prefill | 900.000  | 900.000  
+synthetic | ttft    | 1000.000 | 1000.000 
+synthetic | decode  | 1000.000 | 1000.000 
+synthetic | total   | 2000.000 | 2000.000 
+ok
+test_conversion_time_cannot_be_hidden (test_int8_native_summary.NativeSummaryTest.test_conversion_time_cannot_be_hidden) ... ok
+test_incorrect_logical_compression_is_rejected (test_int8_native_summary.NativeSummaryTest.test_incorrect_logical_compression_is_rejected) ... ok
+test_missing_candidate_is_rejected (test_int8_native_summary.NativeSummaryTest.test_missing_candidate_is_rejected) ... ok
+test_padding_is_reported_as_allocated_memory (test_int8_native_summary.NativeSummaryTest.test_padding_is_reported_as_allocated_memory) ... Decode excludes first token; total = TTFT + decode. KV payload excludes metadata.
+Cube variants quantize Q/P; folded keeps Q/P floating. See quality fields.
+
+FP16 MODEL; KV CACHE COMPARISON. Times: ms.
+Baseline: native HF SDPA + DynamicCache; no custom writer or graph.
+INT8 graph setup is included in decode/total; loading is excluded.
+Shape: {'input': 512, 'outputs': 2, 'batch': 1} ; loading excluded; conversions/writes included.
+model     | phase   | baseline | int8_cube
+synthetic | prefill | 900.000  | 900.000  
+synthetic | ttft    | 1000.000 | 1000.000 
+synthetic | decode  | 1000.000 | 1000.000 
+synthetic | total   | 2000.000 | 2000.000 
+ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.002s
+
+OK
+Decode excludes first token; total = TTFT + decode. KV payload excludes metadata.
+Cube variants quantize Q/P; folded keeps Q/P floating. See quality fields.

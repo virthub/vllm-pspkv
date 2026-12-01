@@ -1,0 +1,1010 @@
+--- a/benchmarks/bench_pspkv_mixed_cube_vllm.py
++++ b/benchmarks/bench_pspkv_mixed_cube_vllm.py
+@@ -219,6 +219,16 @@
+             "group4_prefetch",
+             "group4_rect",
+             "group4_events",
++            "group4_pbridge",
++            "group4_restore",
++            "group4_bridge_restore",
++            "group4_resident",
++            "group4_softmax",
++            "group4_softmax_bridge",
++            "group4_softmax_resident",
++            "group4_guard",
++            "group4_command",
++            "group4_fused",
+         ),
+         default="none",
+     )
+--- a/benchmarks/capture_pspkv_mixed_opt_environment.py
++++ b/benchmarks/capture_pspkv_mixed_opt_environment.py
+@@ -35,6 +35,7 @@
+             "mixed_cube_quad_worker.h",
+             "mixed_cube_quad_query.h",
+             "mixed_cube_quad.h",
++            "mixed_cube_quad_softmax.h",
+             "mixed_kv.asc",
+             "mixed_attention.asc",
+             "mixed_prefill_quant.h",
+@@ -52,6 +53,7 @@
+             "verify_pspkv_vscale.py",
+             "verify_pspkv_group.py",
+             "verify_pspkv_group_pipeline.py",
++            "verify_pspkv_quad_prefix.py",
+             "run_pspkv_mixed_cube.sh",
+             "run_pspkv_mixed_opt.sh",
+             "summarize_pspkv_mixed_opt.py",
+--- a/benchmarks/run_pspkv_mixed_opt.sh
++++ b/benchmarks/run_pspkv_mixed_opt.sh
+@@ -38,8 +38,8 @@
+ done
+ [[ $CARD =~ ^[0-9]+$ && $ROUNDS =~ ^[1-9][0-9]*$ && $OUT =~ ^[1-9][0-9]*$ && -f $PREVIOUS ]] || exit 2
+ case "$PHASE" in all|build|verify|kernel|model|summary) ;; *) exit 2 ;; esac
+-case "$OPT" in all|certificate|controls|pipeline|cast|rows|adaptive|rows_adaptive|query|rows_query|pmax|rows_pmax|codec|stream|resident|stream_resident|dual|dual_resident|deep|dual_trace|deep_trace|vscale|vscale_trace|vscale_warm|vscale_warm_trace|group2|group2_serial|group2_events|group2_pack|group2_pipe|group2_batch|group2_batch_events|group2_direct|group2_direct_batch|group2_direct_pipe|group2_compact|group2_direct_compact|group2_exchange|group2_direct_exchange|group4|group4_prefetch|group4_rect|group4_events) ;; *) exit 2 ;; esac
+-case "$PREVIOUS_OPT" in none|all|certificate|controls|pipeline|cast|rows|adaptive|rows_adaptive|query|rows_query|pmax|rows_pmax|codec|stream|resident|stream_resident|dual|dual_resident|deep|dual_trace|deep_trace|vscale|vscale_trace|vscale_warm|vscale_warm_trace|group2|group2_serial|group2_events|group2_pack|group2_pipe|group2_batch|group2_batch_events|group2_direct|group2_direct_batch|group2_direct_pipe|group2_compact|group2_direct_compact|group2_exchange|group2_direct_exchange|group4|group4_prefetch|group4_rect|group4_events) ;; *) exit 2 ;; esac
++case "$OPT" in all|certificate|controls|pipeline|cast|rows|adaptive|rows_adaptive|query|rows_query|pmax|rows_pmax|codec|stream|resident|stream_resident|dual|dual_resident|deep|dual_trace|deep_trace|vscale|vscale_trace|vscale_warm|vscale_warm_trace|group2|group2_serial|group2_events|group2_pack|group2_pipe|group2_batch|group2_batch_events|group2_direct|group2_direct_batch|group2_direct_pipe|group2_compact|group2_direct_compact|group2_exchange|group2_direct_exchange|group4|group4_prefetch|group4_rect|group4_events|group4_pbridge|group4_restore|group4_bridge_restore|group4_resident|group4_softmax|group4_softmax_bridge|group4_softmax_resident|group4_guard|group4_command|group4_fused) ;; *) exit 2 ;; esac
++case "$PREVIOUS_OPT" in none|all|certificate|controls|pipeline|cast|rows|adaptive|rows_adaptive|query|rows_query|pmax|rows_pmax|codec|stream|resident|stream_resident|dual|dual_resident|deep|dual_trace|deep_trace|vscale|vscale_trace|vscale_warm|vscale_warm_trace|group2|group2_serial|group2_events|group2_pack|group2_pipe|group2_batch|group2_batch_events|group2_direct|group2_direct_batch|group2_direct_pipe|group2_compact|group2_direct_compact|group2_exchange|group2_direct_exchange|group4|group4_prefetch|group4_rect|group4_events|group4_pbridge|group4_restore|group4_bridge_restore|group4_resident|group4_softmax|group4_softmax_bridge|group4_softmax_resident|group4_guard|group4_command|group4_fused) ;; *) exit 2 ;; esac
+ [[ -z $MODEL_SPLITS || $MODEL_SPLITS =~ ^([1-9]|[12][0-9]|3[0-2])$ ]] || exit 2
+ case "$PREFILL_WRITER" in legacy|direct) ;; *) exit 2 ;; esac
+ mkdir -p "$RUN/assets" "$RUN/results"
+--- a/benchmarks/verify_pspkv_mixed_cube.py
++++ b/benchmarks/verify_pspkv_mixed_cube.py
+@@ -130,6 +130,16 @@
+                     "group4_prefetch",
+                     "group4_rect",
+                     "group4_events",
++                    "group4_pbridge",
++                    "group4_restore",
++                    "group4_bridge_restore",
++                    "group4_resident",
++                    "group4_softmax",
++                    "group4_softmax_bridge",
++                    "group4_softmax_resident",
++                    "group4_guard",
++                    "group4_command",
++                    "group4_fused",
+                 )
+             ) + (
+                 api.MixedComputePolicy(True, 1e-5, True, 1e-5, 2, "rows_adaptive"),
+@@ -162,6 +172,16 @@
+                 api.MixedComputePolicy(True, 0, True, 0, 2, "group4_prefetch"),
+                 api.MixedComputePolicy(True, 0, True, 0, 2, "group4_rect"),
+                 api.MixedComputePolicy(True, 0, True, 0, 2, "group4_events"),
++                api.MixedComputePolicy(True, 0, True, 0, 2, "group4_pbridge"),
++                api.MixedComputePolicy(True, 0, True, 0, 2, "group4_restore"),
++                api.MixedComputePolicy(True, 0, True, 0, 2, "group4_bridge_restore"),
++                api.MixedComputePolicy(True, 0, True, 0, 2, "group4_resident"),
++                api.MixedComputePolicy(True, 0, True, 0, 2, "group4_softmax"),
++                api.MixedComputePolicy(True, 0, True, 0, 2, "group4_softmax_bridge"),
++                api.MixedComputePolicy(True, 0, True, 0, 2, "group4_softmax_resident"),
++                api.MixedComputePolicy(True, 0, True, 0, 2, "group4_guard"),
++                api.MixedComputePolicy(True, 0, True, 0, 2, "group4_command"),
++                api.MixedComputePolicy(True, 0, True, 0, 2, "group4_fused"),
+             )
+         for compute in compute_modes:
+             current_ws = (
+@@ -286,6 +306,16 @@
+             "group4_prefetch",
+             "group4_rect",
+             "group4_events",
++            "group4_pbridge",
++            "group4_restore",
++            "group4_bridge_restore",
++            "group4_resident",
++            "group4_softmax",
++            "group4_softmax_bridge",
++            "group4_softmax_resident",
++            "group4_guard",
++            "group4_command",
++            "group4_fused",
+         )
+         if optimized
+         else ("none",)
+@@ -562,6 +592,16 @@
+                 "group4_prefetch",
+                 "group4_rect",
+                 "group4_events",
++                "group4_pbridge",
++                "group4_restore",
++                "group4_bridge_restore",
++                "group4_resident",
++                "group4_softmax",
++                "group4_softmax_bridge",
++                "group4_softmax_resident",
++                "group4_guard",
++                "group4_command",
++                "group4_fused",
+             )
+         }
+         if args.optimized
+--- a/csrc/attention/pspkv_decode/mixed_cube.asc
++++ b/csrc/attention/pspkv_decode/mixed_cube.asc
+@@ -30,6 +30,9 @@
+ constexpr uint32_t OPT_GROUP_COMPACT_PV = 4194304;
+ constexpr uint32_t OPT_GROUP_COMPACT_QK = 8388608;
+ constexpr uint32_t OPT_GROUP_FOUR = 16777216, OPT_QUAD_PREFETCH = 33554432;
++constexpr uint32_t OPT_QUAD_P_BRIDGE = 67108864, OPT_QUAD_RESTORE = 134217728;
++constexpr uint32_t OPT_QUAD_P_RESIDENT = 268435456, OPT_QUAD_SOFTMAX = 536870912;
++constexpr uint32_t OPT_QUAD_VECTOR_GUARD = 2097152, OPT_QUAD_COMMAND = 1073741824;
+ constexpr uint32_t QUERY_RELAY_OFF = STICKY_OFF + STICKY_BYTES;
+ constexpr uint32_t QUERY_RELAY_HEADER = 128, QUERY_RELAY_DIAG = QUERY_RELAY_HEADER;
+ constexpr uint32_t QUERY_RELAY_HIGH = 64, QUERY_RELAY_LOW = 96;
+@@ -483,7 +486,10 @@
+               optimizations == 1109919 || optimizations == 1634207 || optimizations == 1765279 ||
+               optimizations == 4255647 || optimizations == 5828511 ||
+               optimizations == 12644255 || optimizations == 14217119 ||
+-              optimizations == 22605727 || optimizations == 56160159 || optimizations == 64548767 || optimizations == 64679839,
++              optimizations == 22605727 || optimizations == 56160159 || optimizations == 64548767 || optimizations == 64679839 ||
++              optimizations == 123269023 || optimizations == 190377887 || optimizations == 257486751 || optimizations == 525922207 ||
++              optimizations == 727248799 || optimizations == 794357663 || optimizations == 1062793119 ||
++              optimizations == 729345951 || optimizations == 1800990623 || optimizations == 1803087775,
+               "Unknown mixed Cube specialization");
+   const uint32_t diagnostic_stride = optimizations ? 16 : 8;
+   TORCH_CHECK(scratch.scalar_type() == at::kByte && scratch.numel() >=
+@@ -597,6 +603,16 @@
+     case 56160159: launch(std::integral_constant<uint32_t, 56160159>{}); break;
+     case 64548767: launch(std::integral_constant<uint32_t, 64548767>{}); break;
+     case 64679839: launch(std::integral_constant<uint32_t, 64679839>{}); break;
++    case 123269023: launch(std::integral_constant<uint32_t, 123269023>{}); break;
++    case 190377887: launch(std::integral_constant<uint32_t, 190377887>{}); break;
++    case 257486751: launch(std::integral_constant<uint32_t, 257486751>{}); break;
++    case 525922207: launch(std::integral_constant<uint32_t, 525922207>{}); break;
++    case 727248799: launch(std::integral_constant<uint32_t, 727248799>{}); break;
++    case 794357663: launch(std::integral_constant<uint32_t, 794357663>{}); break;
++    case 1062793119: launch(std::integral_constant<uint32_t, 1062793119>{}); break;
++    case 729345951: launch(std::integral_constant<uint32_t, 729345951>{}); break;
++    case 1800990623: launch(std::integral_constant<uint32_t, 1800990623>{}); break;
++    case 1803087775: launch(std::integral_constant<uint32_t, 1803087775>{}); break;
+     case 223: launch(std::integral_constant<uint32_t, 223>{}); break;
+   }
+   MergeDecode<false><<<std::min<int64_t>(40, q.size(0) * q.size(1)), nullptr, stream>>>(
+--- a/csrc/attention/pspkv_decode/mixed_cube_group_batch.h
++++ b/csrc/attention/pspkv_decode/mixed_cube_group_batch.h
+@@ -5,14 +5,18 @@
+ // QuantizePair can process rows belonging to both pages together. Each row
+ // still has its own scale, reduction and exact reconstruction error. Recover
+ // the SAME per-page certificate/guard decision after the batched instructions.
+-__aicore__ inline float GroupPairError(LocalTensor<float> stats, uint32_t group, float budget) {
++__aicore__ inline float GroupPairError(LocalTensor<float> stats, uint32_t group, float budget, bool cached_certificate = false) {
+   if (budget >= 1.0e-5f) {
+     float upper = 1.0e-30f;
+     for (uint32_t h = 0; h < group; ++h) {
+-      const float maximum = stats.GetValue(h), l1 = stats.GetValue(192 + h);
+-      float bound = 1.0e30f;
+-      if (maximum >= 0.0f && maximum <= 1.0e18f && l1 >= 0.0f && l1 <= 1.0e18f)
+-        bound = 1.01f * (l1 * l1 / (maximum * maximum + 1.0e-20f));
++      float bound;
++      if (cached_certificate) bound = stats.GetValue(224 + h);
++      else {
++        const float maximum = stats.GetValue(h), l1 = stats.GetValue(192 + h);
++        bound = 1.0e30f;
++        if (maximum >= 0.0f && maximum <= 1.0e18f && l1 >= 0.0f && l1 <= 1.0e18f)
++          bound = 1.01f * (l1 * l1 / (maximum * maximum + 1.0e-20f));
++      }
+       upper = bound > upper ? bound : upper;
+     }
+     if (upper <= budget) return -upper;
+--- a/csrc/attention/pspkv_decode/mixed_cube_vector.h
++++ b/csrc/attention/pspkv_decode/mixed_cube_vector.h
+@@ -74,6 +74,7 @@
+   return maximum;
+ }
+ 
++template <bool VectorCertificate = false>
+ __aicore__ inline float QuantizePair(LocalTensor<float> source, LocalTensor<float> residual,
+     LocalTensor<float> work, LocalTensor<int32_t> integers, LocalTensor<half> halfq,
+     LocalTensor<int8_t> bytes, LocalTensor<float> stats, LocalTensor<float> broadcast, uint32_t group,
+@@ -172,14 +173,37 @@
+     pipe_barrier(PIPE_V);
+     WholeReduceSum(stats[192], residual, 64, group, 1, 1, 16);
+     pipe_barrier(PIPE_ALL);
++    if constexpr (VectorCertificate) {
++      // The broadcast buffer is dead after reconstruction. Keep work intact:
++      // failed certificates still need its original pointwise error values.
++      Mul(broadcast, stats, stats, group);
++      Mul(broadcast[32], stats[192], stats[192], group);
++      pipe_barrier(PIPE_V);
++      Adds(broadcast, broadcast, 1.0e-20f, group);
++      pipe_barrier(PIPE_V);
++      Div(stats[224], broadcast[32], broadcast, group);
++      pipe_barrier(PIPE_V);
++      Muls(stats[224], stats[224], 1.01f, group);
++      pipe_barrier(PIPE_ALL);
++    }
+     float upper = 1.0e-30f;
+     for (uint32_t h = 0; h < group; ++h) {
+       const float maximum = stats.GetValue(h), l1 = stats.GetValue(192 + h);
+       float bound = 1.0e30f;
+-      if (maximum >= 0.0f && maximum <= 1.0e18f && l1 >= 0.0f && l1 <= 1.0e18f)
+-        bound = 1.01f * (l1 * l1 / (maximum * maximum + 1.0e-20f));
++      if (maximum >= 0.0f && maximum <= 1.0e18f && l1 >= 0.0f && l1 <= 1.0e18f) {
++        if constexpr (VectorCertificate) {
++          bound = stats.GetValue(224 + h);
++          // Retain the original Scalar decision near the threshold. The
++          // payload encoder and 1.01 certificate formula are unchanged.
++          const float distance = bound >= certificate_budget ? bound - certificate_budget : certificate_budget - bound;
++          if (distance <= certificate_budget * 1.0e-3f)
++            bound = 1.01f * (l1 * l1 / (maximum * maximum + 1.0e-20f));
++        } else bound = 1.01f * (l1 * l1 / (maximum * maximum + 1.0e-20f));
++      }
++      if constexpr (VectorCertificate) stats.SetValue(224 + h, bound);
+       upper = bound > upper ? bound : upper;
+     }
++    if constexpr (VectorCertificate) pipe_barrier(PIPE_ALL);
+     // Internal negative encoding distinguishes a certificate from observed
+     // NMSE; callers store it in separate diagnostics fields.
+     if (upper <= certificate_budget) return -upper;
+--- a/tests/ut/ops/test_pspkv_mixed.py
++++ b/tests/ut/ops/test_pspkv_mixed.py
+@@ -157,6 +157,16 @@
+             ("group4_prefetch", 56160159),
+             ("group4_rect", 64548767),
+             ("group4_events", 64679839),
++            ("group4_pbridge", 123269023),
++            ("group4_restore", 190377887),
++            ("group4_bridge_restore", 257486751),
++            ("group4_resident", 525922207),
++            ("group4_softmax", 727248799),
++            ("group4_softmax_bridge", 794357663),
++            ("group4_softmax_resident", 1062793119),
++            ("group4_guard", 729345951),
++            ("group4_command", 1800990623),
++            ("group4_fused", 1803087775),
+         ):
+             with self.subTest(name=name):
+                 policy = self.api.MixedComputePolicy(int8_components=2, optimization=name)
+@@ -222,6 +232,16 @@
+             "group4_prefetch",
+             "group4_rect",
+             "group4_events",
++            "group4_pbridge",
++            "group4_restore",
++            "group4_bridge_restore",
++            "group4_resident",
++            "group4_softmax",
++            "group4_softmax_bridge",
++            "group4_softmax_resident",
++            "group4_guard",
++            "group4_command",
++            "group4_fused",
+         ):
+             with self.assertRaisesRegex(ValueError, "paired INT8"):
+                 self.api.MixedComputePolicy(optimization=name)
+--- a/vllm_ascend/ops/pspkv_mixed.py
++++ b/vllm_ascend/ops/pspkv_mixed.py
+@@ -97,6 +97,16 @@
+         "group4_prefetch": 56160159,
+         "group4_rect": 64548767,
+         "group4_events": 64679839,
++        "group4_pbridge": 123269023,
++        "group4_restore": 190377887,
++        "group4_bridge_restore": 257486751,
++        "group4_resident": 525922207,
++        "group4_softmax": 727248799,
++        "group4_softmax_bridge": 794357663,
++        "group4_softmax_resident": 1062793119,
++        "group4_guard": 729345951,
++        "group4_command": 1800990623,
++        "group4_fused": 1803087775,
+     }
+ )
+ 
+--- a/csrc/attention/pspkv_decode/mixed_cube_quad.h
++++ b/csrc/attention/pspkv_decode/mixed_cube_quad.h
+@@ -3,6 +3,7 @@
+ #pragma once
+ #include "mixed_cube_quad_worker.h"
+ #include "mixed_cube_quad_query.h"
++#include "mixed_cube_quad_softmax.h"
+ 
+ 
+ __aicore__ inline void QuadStageValue(GlobalTensor<half>& halfarena, GlobalTensor<int8_t>& bytearena,
+@@ -36,6 +37,23 @@
+     }
+   }
+   DataCopy(destination, halfkv, MC_TILE * DIM);
++  pipe_barrier(PIPE_ALL);
++}
++
++// Matrix rows are interleaved [page high rows, page low rows]. Restore
++// every page in one Vector batch, preserving each page's original operands
++// and the separate Mul/Mul/Add rounding sequence.
++__aicore__ inline void QuadRestoreBatch(LocalTensor<float> output, LocalTensor<float> matrix,
++    LocalTensor<float> row_scales, LocalTensor<float> work, uint32_t count, uint32_t group) {
++  const uint32_t rows = 2 * count * group;
++  Brcb(work, row_scales, (rows + 7) / 8, {1, 8});
++  pipe_barrier(PIPE_V);
++  for (uint32_t d = 0; d < DIM; d += 64)
++    Mul(matrix[d], matrix[d], work, 64, rows, {1, 1, 0, 16, 16, 1});
++  pipe_barrier(PIPE_V);
++  for (uint32_t p = 0; p < count; ++p)
++    Add(output[p * group * DIM], matrix[p * 2 * group * DIM],
++        matrix[(p * 2 * group + group) * DIM], group * DIM);
+   pipe_barrier(PIPE_ALL);
+ }
+ 
+@@ -84,9 +102,9 @@
+   pipe.InitBuffer(headerb, HEADER * 4);
+   pipe.InitBuffer(db, 16 * 4);
+   pipe.InitBuffer(matrixb, QUAD_PAGES * ROWS * MC_TILE * 4);
+-  pipe.InitBuffer(packedb, ROWS * QUAD_TOKENS);
++  pipe.InitBuffer(packedb, ROWS * ((Optimizations & OPT_QUAD_P_BRIDGE) ? MC_TILE : QUAD_TOKENS));
+   pipe.InitBuffer(alphab, QUAD_PAGES * 32 * 4);
+-  if constexpr (Optimizations & OPT_GROUP_BATCH) pipe.InitBuffer(gatherb, (QUAD_PAGES * 8 + 8) * sizeof(uint32_t));
++  if constexpr (Optimizations & OPT_GROUP_BATCH) pipe.InitBuffer(gatherb, (QUAD_PAGES * 8 + 8 + ((Optimizations & OPT_QUAD_RESTORE) ? 2 * ROWS : 0)) * sizeof(uint32_t));
+   auto raw = rawb.Get<int8_t>(), qbytes = qbb.Get<int8_t>();
+   auto halfkv = hb.Get<half>(), qhalf = qhb.Get<half>(), prob = pb.Get<half>();
+   auto tile_float = fb.Get<float>(), qwork = qwb.Get<float>();
+@@ -101,7 +119,7 @@
+   GlobalTensor<half> vh, gvh;
+   GlobalTensor<int8_t> vi, gpi;
+   GlobalTensor<float> sv, pg, gs, go, dg, relay_float;
+-  GlobalTensor<int32_t> lg, control_i, budget_errors, go_i;
++  GlobalTensor<int32_t> lg, control_i, budget_errors, go_i, gs_i;
+   GlobalTensor<int64_t> relay_header;
+   vh.SetGlobalBuffer(reinterpret_cast<__gm__ half*>(values));
+   vi.SetGlobalBuffer(reinterpret_cast<__gm__ int8_t*>(values));
+@@ -118,11 +136,23 @@
+       for (uint32_t h = 0; h < 8; ++h) gather_indices.SetValue(p * 8 + h, (p * group + h) * sizeof(float));
+     for (uint32_t h = 0; h < 8; ++h)
+       gather_indices.SetValue(QUAD_PAGES * 8 + h, (h / group * 256 + h % group) * sizeof(float));
++    if constexpr (Optimizations & OPT_QUAD_RESTORE) {
++      for (uint32_t p = 0; p < QUAD_PAGES; ++p)
++        for (uint32_t component = 0; component < 2; ++component)
++          for (uint32_t h = 0; h < group; ++h) {
++            const uint32_t row = (p * 2 + component) * group + h;
++            gather_indices.SetValue(QUAD_PAGES * 8 + 8 + row,
++              p * QUERY_RELAY_HEADER + (component ? QUERY_RELAY_LOW : QUERY_RELAY_HIGH) + h * sizeof(float));
++            gather_indices.SetValue(QUAD_PAGES * 8 + 8 + ROWS + row,
++              (p * 256 + (component ? 160 : 32) + h) * sizeof(float));
++          }
++    }
+     pipe_barrier(PIPE_ALL);
+   }
+   auto bridge = scratch + QUAD_CORE_BASE + core * QUAD_CORE_BYTES;
+   gpi.SetGlobalBuffer(reinterpret_cast<__gm__ int8_t*>(bridge + QUAD_P));
+   gs.SetGlobalBuffer(reinterpret_cast<__gm__ float*>(bridge + QUAD_S));
++  gs_i.SetGlobalBuffer(reinterpret_cast<__gm__ int32_t*>(bridge + QUAD_S));
+   go.SetGlobalBuffer(reinterpret_cast<__gm__ float*>(bridge + QUAD_O));
+   go_i.SetGlobalBuffer(reinterpret_cast<__gm__ int32_t*>(bridge + QUAD_O));
+   for (uint32_t job = core; job < batch * kvheads * splits; job += GetBlockNum()) {
+@@ -153,6 +183,12 @@
+         for (uint32_t p = 0; p < count; ++p)
+           joined_qk &= relay_local[p * QUERY_RELAY_HEADER / 8].GetValue(1) == 1;
+       }
++      bool batch_restore_qk = false;
++      if constexpr (Optimizations & OPT_QUAD_RESTORE) {
++        batch_restore_qk = count >= 2 && !(Optimizations & OPT_GROUP_SERIAL);
++        for (uint32_t p = 0; p < count; ++p)
++          batch_restore_qk &= relay_local[p * QUERY_RELAY_HEADER / 8].GetValue(1) == 1;
++      }
+       for (uint32_t p = 0; p < count; ++p) {
+         auto local = relay_local[p * QUERY_RELAY_HEADER / 8];
+         prepared[p] = {uint64_t(local.GetValue(0)), uint32_t(local.GetValue(3)), uint32_t(local.GetValue(2)),
+@@ -161,7 +197,9 @@
+         const uint32_t rows = group * (prepared[p].mode == 1 ? 2 : 1);
+         // Copy both scores before allowing the next group to overwrite the
+         // shared bridge. The AIV1 producer may then prepare Q_(group+1).
+-        if ((Optimizations & OPT_GROUP_COMPACT_QK) && joined_qk) {
++        if (batch_restore_qk) {
++          // All active score rows are fetched together below.
++        } else if ((Optimizations & OPT_GROUP_COMPACT_QK) && joined_qk) {
+           DataCopy(matrix[p * ROWS * MC_TILE], gs[p * rows * count * MC_TILE + p * MC_TILE],
+             DataCopyParams(rows, MC_TILE * sizeof(float) / 32, (count * MC_TILE - MC_TILE) * sizeof(float) / 32, 0));
+         } else {
+@@ -171,7 +209,19 @@
+           DataCopy(value_scales[p * DIM], sv[prepared[p].scale_index], DIM);
+       }
+       pipe_barrier(PIPE_ALL);
++      if (batch_restore_qk) {
++        DataCopy(qint, gs_i, count * 2 * group * MC_TILE);
++        pipe_barrier(PIPE_ALL);
++      }
+       if (index + 1 < r.count) CrossCoreSetFlag<2, PIPE_MTE3>(0);
++      if (batch_restore_qk) {
++        Cast(tile_float, qint, RoundMode::CAST_NONE, count * 2 * group * MC_TILE);
++        pipe_barrier(PIPE_ALL);
++        Gather(qstats, relay_local.ReinterpretCast<float>(), gather_indices[QUAD_PAGES * 8 + 8],
++               0, count * 2 * group);
++        pipe_barrier(PIPE_ALL);
++        QuadRestoreBatch(scores, tile_float, qstats, work, count, group);
++      }
+       // Every active diagonal is overwritten. Off-diagonal zeros can survive
+       // groups with the SAME count and element-width layout. Reset on every
+       // transition, every job, and whenever strict P guards decide routing
+@@ -186,7 +236,7 @@
+         clear_packed = (int8_pv && !inferred_pv) || signature != packed_signature;
+         packed_signature = signature;
+       }
+-      if (clear_packed)
++      if (clear_packed && !(Optimizations & OPT_QUAD_P_BRIDGE))
+         Duplicate(packed_p.ReinterpretCast<uint16_t>(), uint16_t(0), ROWS * QUAD_TOKENS / 2);
+       bool native_pv[QUAD_PAGES] = {};
+       bool batch_probability = false;
+@@ -195,23 +245,33 @@
+         for (uint32_t p = 0; p < count; ++p)
+           batch_probability &= !prepared[p].error && prepared[p].format == 1;
+       }
++      bool batch_softmax = false;
++      if constexpr (Optimizations & OPT_QUAD_SOFTMAX) {
++        batch_softmax = batch_restore_qk && batch_probability;
++        for (uint32_t p = 0; p < count; ++p) batch_softmax &= prepared[p].valid == MC_TILE;
++      }
++      if (batch_softmax)
++        QuadSoftmaxBatch(scores, state, work, pstats_all, qstats, alphas, gather_indices, count, group, scale);
+       for (uint32_t p = 0; p < count; ++p) {
++        if (batch_softmax) continue;  // P encoding below consumes the whole group.
+         const auto& page = prepared[p];
+         uint32_t error = page.error;
+         auto pstats = pstats_all[p * 256];
+-        auto page_scores = scores[batch_probability ? p * group * MC_TILE : 0];
+-        if (page.mode == 1) {
+-          auto local = relay_local[p * QUERY_RELAY_HEADER / 8].ReinterpretCast<float>();
+-          Adds(qstats[32], local[QUERY_RELAY_HIGH / 4], 0.0f, 8);
+-          Adds(qstats[160], local[QUERY_RELAY_LOW / 4], 0.0f, 8);
++        auto page_scores = scores[(batch_probability || batch_restore_qk) ? p * group * MC_TILE : 0];
++        if (!batch_restore_qk) {
++          if (page.mode == 1) {
++            auto local = relay_local[p * QUERY_RELAY_HEADER / 8].ReinterpretCast<float>();
++            Adds(qstats[32], local[QUERY_RELAY_HIGH / 4], 0.0f, 8);
++            Adds(qstats[160], local[QUERY_RELAY_LOW / 4], 0.0f, 8);
++            pipe_barrier(PIPE_ALL);
++            Cast(tile_float, matrix[p * ROWS * MC_TILE].ReinterpretCast<int32_t>(), RoundMode::CAST_NONE, 2 * group * MC_TILE);
++            pipe_barrier(PIPE_ALL);
++            RestorePair(page_scores, tile_float, qstats, work, group);
++          } else {
++            Adds(page_scores, matrix[p * ROWS * MC_TILE], 0.0f, group * MC_TILE);
++          }
+           pipe_barrier(PIPE_ALL);
+-          Cast(tile_float, matrix[p * ROWS * MC_TILE].ReinterpretCast<int32_t>(), RoundMode::CAST_NONE, 2 * group * MC_TILE);
+-          pipe_barrier(PIPE_ALL);
+-          RestorePair(page_scores, tile_float, qstats, work, group);
+-        } else {
+-          Adds(page_scores, matrix[p * ROWS * MC_TILE], 0.0f, group * MC_TILE);
+-        }
+-        pipe_barrier(PIPE_ALL);
++        }
+         // Update softmax statistics in original page order. PV is pending,
+         // so save each rescale and apply it to acc in that same order later.
+         OnlineSoftmax(page_scores, state, work, acc, prob, group, page.valid, scale, false, false);
+@@ -230,7 +290,7 @@
+           Exp(pstats, pstats, group);
+           pipe_barrier(PIPE_V);
+           bool single = false;
+-          const float measured = QuantizePair(scores, tile_float, qwork, qint, qhalf, qbytes,
++          const float measured = QuantizePair(page_scores, tile_float, qwork, qint, qhalf, qbytes,
+             pstats, work, group, probability_nmse, -1.0f, single, true);
+           const float pe = measured < 0 ? -measured : measured;
+           if (measured < 0) {
+@@ -249,7 +309,9 @@
+         }
+         pipe_barrier(PIPE_ALL);
+         if (native_pv[p]) {
+-          if constexpr (Optimizations & OPT_GROUP_PACK) {
++          if constexpr (Optimizations & OPT_QUAD_P_BRIDGE) {
++            DataCopy(packed_p[p * 2 * group * MC_TILE], qbytes, 2 * group * MC_TILE);
++          } else if constexpr (Optimizations & OPT_GROUP_PACK) {
+             DataCopy(packed_p[p * 2 * group * QUAD_TOKENS + p * MC_TILE], qbytes,
+               DataCopyParams(2 * group, MC_TILE / 32, 0, (QUAD_TOKENS - MC_TILE) / 32));
+           } else {
+@@ -258,9 +320,11 @@
+                        qbytes[row * MC_TILE], MC_TILE);
+           }
+         } else {
+-          Cast(prob, scores, RoundMode::CAST_NONE, group * MC_TILE);
++          Cast(prob, page_scores, RoundMode::CAST_NONE, group * MC_TILE);
+           pipe_barrier(PIPE_ALL);
+-          if constexpr (Optimizations & OPT_GROUP_PACK) {
++          if constexpr (Optimizations & OPT_QUAD_P_BRIDGE) {
++            DataCopy(packed_p.ReinterpretCast<half>()[p * group * MC_TILE], prob, group * MC_TILE);
++          } else if constexpr (Optimizations & OPT_GROUP_PACK) {
+             DataCopy(packed_p.ReinterpretCast<half>()[p * group * QUAD_TOKENS + p * MC_TILE], prob,
+               DataCopyParams(group, MC_TILE * sizeof(half) / 32, 0,
+                              (QUAD_TOKENS - MC_TILE) * sizeof(half) / 32));
+@@ -297,10 +361,10 @@
+         Gather(qstats, pstats_all, gather_indices[QUAD_PAGES * 8], 0, QUAD_PAGES * group);
+         pipe_barrier(PIPE_ALL);
+         bool single = false;
+-        QuantizePair(scores, tile_float, qwork, qint, qhalf, qbytes, qstats, work, QUAD_PAGES * group,
++        QuantizePair<(Optimizations & OPT_QUAD_VECTOR_GUARD) != 0>(scores, tile_float, qwork, qint, qhalf, qbytes, qstats, work, QUAD_PAGES * group,
+                      probability_nmse, -1.0f, single, true);
+         for (uint32_t p = 0; p < QUAD_PAGES; ++p) {
+-          const float measured = GroupPairError(qstats[p * group], group, probability_nmse);
++          const float measured = GroupPairError(qstats[p * group], group, probability_nmse, (Optimizations & OPT_QUAD_VECTOR_GUARD) != 0);
+           const float pe = measured < 0 ? -measured : measured;
+           if (measured < 0) {
+             ++probability_certificates;
+@@ -314,34 +378,54 @@
+           Gather(pstats[32], qstats[32], gather_indices[p * 8], 0, group);
+           Gather(pstats[160], qstats[160], gather_indices[p * 8], 0, group);
+           pipe_barrier(PIPE_ALL);
+-          for (uint32_t component = 0; component < 2; ++component)
+-            DataCopy(packed_p[(p * 2 * group + component * group) * QUAD_TOKENS + p * MC_TILE],
+-              qbytes[(component * QUAD_PAGES * group + p * group) * MC_TILE],
+-              DataCopyParams(group, MC_TILE / 32, 0, (QUAD_TOKENS - MC_TILE) / 32));
+-        }
+-      }
+-      pipe_barrier(PIPE_ALL);
+-      DataCopy(gpi, packed_p, count * 2 * group * QUAD_TOKENS);
++          for (uint32_t component = 0; component < 2; ++component) {
++            if constexpr (Optimizations & OPT_QUAD_P_BRIDGE) {
++              DataCopy(packed_p[(p * 2 * group + component * group) * MC_TILE],
++                qbytes[(component * QUAD_PAGES * group + p * group) * MC_TILE], group * MC_TILE);
++            } else {
++              DataCopy(packed_p[(p * 2 * group + component * group) * QUAD_TOKENS + p * MC_TILE],
++                qbytes[(component * QUAD_PAGES * group + p * group) * MC_TILE],
++                DataCopyParams(group, MC_TILE / 32, 0, (QUAD_TOKENS - MC_TILE) / 32));
++            }
++          }
++        }
++      }
++      pipe_barrier(PIPE_ALL);
++      DataCopy(gpi, packed_p, count * 2 * group * ((Optimizations & OPT_QUAD_P_BRIDGE) ? MC_TILE : QUAD_TOKENS));
+       pipe_barrier(PIPE_ALL);
+       CrossCoreSetFlag<2, PIPE_MTE3>(2);
+       CrossCoreWaitFlag<2, PIPE_MTE2>(3);
+       bool joined_pv = count >= 2 && !(Optimizations & OPT_GROUP_SERIAL);
+       for (uint32_t p = 0; p < count; ++p) joined_pv &= native_pv[p];
++      const bool batch_restore_pv = (Optimizations & OPT_QUAD_RESTORE) && joined_pv &&
++                                    (Optimizations & OPT_GROUP_COMPACT_PV);
++      if (batch_restore_pv) {
++        DataCopy(qint, go_i, count * 2 * group * DIM);
++        pipe_barrier(PIPE_ALL);
++        Cast(tile_float, qint, RoundMode::CAST_NONE, count * 2 * group * DIM);
++        pipe_barrier(PIPE_ALL);
++        Gather(qstats, pstats_all, gather_indices[QUAD_PAGES * 8 + 8 + ROWS], 0, count * 2 * group);
++        pipe_barrier(PIPE_ALL);
++        QuadRestoreBatch(result, tile_float, qstats, work, count, group);
++      }
+       for (uint32_t p = 0; p < count; ++p) {
+         const auto& page = prepared[p];
+         auto pstats = pstats_all[p * 256];
+         const uint32_t output_row = (Optimizations & OPT_GROUP_COMPACT_PV) && joined_pv
+           ? p * group * (native_pv[p] ? 2 : 1) : p * ROWS;
++        auto page_result = result[batch_restore_pv ? p * group * DIM : 0];
+         if (native_pv[p]) {
+-          DataCopy(qint, go_i[output_row * DIM], 2 * group * DIM);
+-          pipe_barrier(PIPE_ALL);
+-          Cast(tile_float, qint, RoundMode::CAST_NONE, 2 * group * DIM);
+-          pipe_barrier(PIPE_ALL);
+-          RestorePair(result, tile_float, pstats, work, group);
++          if (!batch_restore_pv) {
++            DataCopy(qint, go_i[output_row * DIM], 2 * group * DIM);
++            pipe_barrier(PIPE_ALL);
++            Cast(tile_float, qint, RoundMode::CAST_NONE, 2 * group * DIM);
++            pipe_barrier(PIPE_ALL);
++            RestorePair(page_result, tile_float, pstats, work, group);
++          }
+           for (uint32_t d = 0; d < DIM; d += 64)
+-            Mul(result[d], result[d], value_scales[p * DIM + d], 64, group, {1, 1, 1, 16, 16, 0});
++            Mul(page_result[d], page_result[d], value_scales[p * DIM + d], 64, group, {1, 1, 1, 16, 16, 0});
+         } else {
+-          DataCopy(result, go[output_row * DIM], group * DIM);
++          DataCopy(page_result, go[output_row * DIM], group * DIM);
+         }
+         pipe_barrier(PIPE_ALL);
+         Brcb(work, alphas[p * 32], (group + 7) / 8, {1, 8});
+@@ -349,7 +433,7 @@
+         for (uint32_t d = 0; d < DIM; d += 64)
+           Mul(acc[d], acc[d], work, 64, group, {1, 1, 0, 16, 16, 1});
+         pipe_barrier(PIPE_V);
+-        Add(acc, acc, result, group * DIM);
++        Add(acc, acc, page_result, group * DIM);
+         pipe_barrier(PIPE_ALL);
+       }
+     }
+--- a/csrc/attention/pspkv_decode/mixed_cube_quad_worker.h
++++ b/csrc/attention/pspkv_decode/mixed_cube_quad_worker.h
+@@ -18,6 +18,8 @@
+ constexpr uint32_t QUAD_S = QUAD_P + ROWS * QUAD_TOKENS;
+ constexpr uint32_t QUAD_O = QUAD_S + QUAD_PAGES * ROWS * MC_TILE * 4;
+ constexpr uint32_t QUAD_RELAY_DIAG = QUAD_PAGES * QUERY_RELAY_HEADER;
++constexpr uint32_t QUAD_COMMAND_OFF = QUAD_RELAY_DIAG + 64;
++static_assert(QUAD_COMMAND_OFF + 64 <= QUERY_RELAY_BYTES, "Compact command must fit relay slot");
+ constexpr uint32_t QUAD_COUNTER_OFF = STAGE_TRACE_END;
+ constexpr uint32_t QUAD_COUNTER_STRIDE = 64;
+ static_assert(QUAD_O + QUAD_PAGES * ROWS * DIM * 4 <= QUAD_CORE_BYTES, "Quad bridge too small");
+@@ -103,11 +105,12 @@
+ __aicore__ inline void QuadPrefetchKeys(const QuadJob& r, uint32_t index,
+     uint32_t max_pages, uint32_t kvheads, uint32_t blocks, uint64_t arena_bytes,
+     GlobalTensor<int32_t> bt, GlobalTensor<int32_t> fg, GlobalTensor<int64_t> og,
+-    GM_ADDR keys, LocalTensor<half> bank, CubePage* prefetched) {
++    GM_ADDR keys, LocalTensor<half> bank, CubePage* prefetched, bool* clean_p = nullptr) {
+   for (uint32_t p = 0; p < QuadPages(r, index); ++p) {
+     prefetched[p] = ReadCubePage(bt, fg, og, r.seq, r.head, r.begin + index * r.width + p,
+                                 max_pages, kvheads, blocks, arena_bytes);
+     if (prefetched[p].valid) {
++      if (clean_p && prefetched[p].format != 1) *clean_p = false;
+       if (prefetched[p].format == 1) {
+         GlobalTensor<int8_t> source;
+         source.SetGlobalBuffer(reinterpret_cast<__gm__ int8_t*>(keys + prefetched[p].offset));
+@@ -126,6 +129,9 @@
+     GM_ADDR scratch, uint32_t batch, uint32_t heads, uint32_t kvheads, uint32_t max_pages,
+     uint32_t splits, bool int8_pv, bool inferred_pv, GM_ADDR routes, GM_ADDR tables,
+     GM_ADDR formats, GM_ADDR offsets, uint32_t blocks, uint64_t arena_bytes) {
++  static_assert(!(Optimizations & OPT_QUAD_P_RESIDENT) ||
++                ((Optimizations & (OPT_QUAD_P_BRIDGE | OPT_QUAD_PREFETCH)) ==
++                 (OPT_QUAD_P_BRIDGE | OPT_QUAD_PREFETCH)), "Resident P requires the compact prefetch path");
+   TPipe pipe;
+   TBuf<TPosition::A1> ab;
+   TBuf<TPosition::B1> kb0, kb1, vb0, vb1;
+@@ -154,6 +160,9 @@
+   fg.SetGlobalBuffer(reinterpret_cast<__gm__ int32_t*>(formats));
+   og.SetGlobalBuffer(reinterpret_cast<__gm__ int64_t*>(offsets));
+   control.SetGlobalBuffer(reinterpret_cast<__gm__ int64_t*>(routes));
++  // This launch-wide invalidation also protects mutable lengths, formats
++  // and page tables during replay; compact commands only replace per-group
++  // header invalidations, never this coherence boundary.
+   DataCacheCleanAndInvalid<int64_t, CacheLine::ENTIRE_DATA_CACHE, DcciDst::CACHELINE_OUT>(control);
+   const uint32_t core = GetBlockIdx(), group = heads / kvheads;
+   auto bridge = scratch + QUAD_CORE_BASE + core * QUAD_CORE_BYTES;
+@@ -173,33 +182,54 @@
+     uint64_t offset[QUAD_PAGES] = {};
+     bool value_prefetched[QUAD_PAGES] = {};
+   };
++  // INT8 K occupies only the lower 64 KiB of a 128 KiB bank. The
++  // resident specialization reserves separate Q and P areas in its upper
++  // half. FP16 key replacement or serial PV invalidates preserved P zeros.
++  bool clean_p[2] = {false, false};
++  constexpr uint32_t RESIDENT_Q = QUAD_TOKENS * DIM;
++  constexpr uint32_t RESIDENT_P = RESIDENT_Q + ROWS * DIM * 2;
+   for (uint32_t job = core; job < batch * kvheads * splits; job += GetBlockNum()) {
+     const auto r = QuadGeometry(job, lg.GetValue(job / (kvheads * splits)), heads, kvheads, splits, max_pages);
+     CubePage prefetched[QUAD_PAGES];
+     Pending pending[2];
+     if (r.count)
+-      QuadPrefetchKeys(r, 0, max_pages, kvheads, blocks, arena_bytes, bt, fg, og, keys, kb0.Get<half>(), prefetched);
++      QuadPrefetchKeys(r, 0, max_pages, kvheads, blocks, arena_bytes, bt, fg, og, keys, kb0.Get<half>(), prefetched,
++        (Optimizations & OPT_QUAD_P_RESIDENT) ? &clean_p[0] : nullptr);
+     for (uint32_t step = 0; step < 2 * r.count; ++step) {
+       const bool query_stage = step == 0 || ((step & 1) && step + 1 < 2 * r.count);
+       const uint32_t index = query_stage ? (step + 1) / 2 : (step & 1) ? r.count - 1 : step / 2 - 1;
+       auto key_l1 = (index & 1) ? kb1.Get<half>() : kb0.Get<half>();
+       auto value_l1 = vb0.Get<half>();
+       LocalTensor<half> a1;
++      uint32_t a1_bank = 0;
+       if constexpr (Optimizations & OPT_QUAD_PREFETCH) {
+         if (index & 1) value_l1 = vb1.Get<half>();
+         const uint32_t last_query = index + 1 < r.count ? index + 1 : index;
+-        const uint32_t a1_bank = query_stage ? ((index ^ 1) & 1) : (last_query & 1);
++        a1_bank = query_stage ? ((index ^ 1) & 1) : (last_query & 1);
+         a1 = a1_bank ? kb1.Get<half>() : kb0.Get<half>();
+       } else a1 = ab.Get<half>();
++      if constexpr (Optimizations & OPT_QUAD_P_RESIDENT)
++        a1 = a1[(query_stage ? RESIDENT_Q : RESIDENT_P) / sizeof(half)];
+       auto& command = pending[index & 1];
+       if (query_stage) {
+         CrossCoreWaitFlag<2, PIPE_MTE2>(0);
+         command.count = QuadPages(r, index);
+         ++groups;
+         pages += command.count;
++        uint64_t mode_lo = 0, mode_hi = 0;
++        if constexpr (Optimizations & OPT_QUAD_COMMAND) {
++          const uint64_t relay = QUERY_RELAY_OFF + (core * 2 + index % 2) * QUERY_RELAY_BYTES + QUAD_COMMAND_OFF;
++          control.SetGlobalBuffer(reinterpret_cast<__gm__ int64_t*>(scratch + relay));
++          DataCacheCleanAndInvalid<int64_t, CacheLine::SINGLE_CACHE_LINE, DcciDst::CACHELINE_OUT>(control);
++          mode_lo = uint64_t(control.GetValue(4));
++          mode_hi = uint64_t(control.GetValue(5));
++        }
+         for (uint32_t p = 0; p < command.count; ++p) {
+           const uint32_t tile = r.begin + index * r.width + p;
+-          if constexpr (Optimizations & OPT_GROUP_RELAY) {
++          if constexpr (Optimizations & OPT_QUAD_COMMAND) {
++            command.offset[p] = uint64_t(control.GetValue(p));
++            command.mode[p] = uint32_t((p < 2 ? mode_lo : mode_hi) >> ((p & 1) * 32));
++          } else if constexpr (Optimizations & OPT_GROUP_RELAY) {
+             const uint64_t relay = QUERY_RELAY_OFF + (core * 2 + index % 2) * QUERY_RELAY_BYTES +
+                                    p * QUERY_RELAY_HEADER;
+             control.SetGlobalBuffer(reinterpret_cast<__gm__ int64_t*>(scratch + relay));
+@@ -217,6 +247,7 @@
+           }
+           command.valid[p] = r.length - tile * MC_TILE < MC_TILE ? r.length - tile * MC_TILE : MC_TILE;
+           if (command.mode[p] >= 2) {
++            if constexpr (Optimizations & OPT_QUAD_P_RESIDENT) clean_p[index & 1] = false;
+             kh.SetGlobalBuffer(reinterpret_cast<__gm__ half*>(bridge + QUAD_KH + p * MC_TILE * DIM * 2));
+             QuadKeyDma(kh, key_l1, p);
+           }
+@@ -258,7 +289,7 @@
+                 c.ReinterpretCast<int32_t>(), FixpipeParamsV220(n, command.count * rows, ROWS, n, false));
+             } else {
+               for (uint32_t z = 0; z < (joined ? command.count : 1); ++z)
+-                Fixpipe<int32_t, int32_t, CFG_ROW_MAJOR>(scores_i[(joined ? z : p) * ROWS * MC_TILE],
++                Fixpipe<int32_t, int32_t, CFG_ROW_MAJOR>(scores_i[(joined && (Optimizations & OPT_QUAD_RESTORE) ? z * rows : (joined ? z : p) * ROWS) * MC_TILE],
+                   c.ReinterpretCast<int32_t>()[z * MC_TILE * ROWS + z * rows * 16],
+                   FixpipeParamsV220(MC_TILE, rows, ROWS, MC_TILE, false));
+             }
+@@ -303,7 +334,8 @@
+         if (index + 1 < r.count) {
+           auto next = (index & 1) ? kb0.Get<half>() : kb1.Get<half>();
+           QuadPrefetchKeys(r, index + 1, max_pages, kvheads, blocks, arena_bytes,
+-                            bt, fg, og, keys, next, prefetched);
++                            bt, fg, og, keys, next, prefetched,
++                            (Optimizations & OPT_QUAD_P_RESIDENT) ? &clean_p[(index + 1) & 1] : nullptr);
+         }
+         continue;
+       }
+@@ -342,8 +374,30 @@
+         } else pipe_barrier(PIPE_ALL);
+         const uint32_t rows = group * (integer[p] ? 2 : 1), k = joined ? command.count * MC_TILE : MC_TILE;
+         if (integer[p]) {
+-          DataCopy(a1.ReinterpretCast<int8_t>(), pi[p * 2 * group * QUAD_TOKENS + p * MC_TILE],
+-            Nd2NzParams(1, rows * (joined ? command.count : 1), k, 0, QUAD_TOKENS, ROWS, 1, 0));
++          if constexpr (Optimizations & OPT_QUAD_P_BRIDGE) {
++            if (joined) {
++              bool initialize = true;
++              if constexpr (Optimizations & OPT_QUAD_P_RESIDENT) initialize = !clean_p[a1_bank];
++              if (initialize) {
++                // Fill is an MTE2 operation. Each block is 32 bytes; clear
++                // the maximum 16x512-byte tile, including inactive rows.
++                Fill(a1.ReinterpretCast<uint16_t>(),
++                     InitConstValueParams<uint16_t>(1, ROWS * QUAD_TOKENS / 32, 0, uint16_t(0)));
++                pipe_barrier(PIPE_MTE2);
++              }
++              for (uint32_t z = 0; z < command.count; ++z)
++                DataCopy(a1.ReinterpretCast<int8_t>()[z * MC_TILE * ROWS + z * rows * 32],
++                  pi[z * 2 * group * MC_TILE], Nd2NzParams(1, rows, MC_TILE, 0, MC_TILE, ROWS, 1, 0));
++              if constexpr (Optimizations & OPT_QUAD_P_RESIDENT) clean_p[a1_bank] = true;
++            } else {
++              if constexpr (Optimizations & OPT_QUAD_P_RESIDENT) clean_p[a1_bank] = false;
++              DataCopy(a1.ReinterpretCast<int8_t>(), pi[p * 2 * group * MC_TILE],
++                Nd2NzParams(1, rows, MC_TILE, 0, MC_TILE, ROWS, 1, 0));
++            }
++          } else {
++            DataCopy(a1.ReinterpretCast<int8_t>(), pi[p * 2 * group * QUAD_TOKENS + p * MC_TILE],
++              Nd2NzParams(1, rows * (joined ? command.count : 1), k, 0, QUAD_TOKENS, ROWS, 1, 0));
++          }
+           CubeFence<HardEvent::MTE2_MTE1>();
+           LoadData(a2.ReinterpretCast<int8_t>(), a1.ReinterpretCast<int8_t>(), LoadData2dParams(0, k / 32, 1, 0, 0, false, 0));
+           QuadLoadValue(b2.ReinterpretCast<int8_t>(), value_l1.ReinterpretCast<int8_t>(), p, joined, command.count);
+@@ -363,8 +417,13 @@
+                 c.ReinterpretCast<int32_t>()[z * rows * 16], FixpipeParamsV220(DIM, rows, ROWS, DIM, false));
+           }
+         } else {
+-          DataCopy(a1, ph[p * group * QUAD_TOKENS + p * MC_TILE],
+-            Nd2NzParams(1, rows * (joined ? command.count : 1), k, 0, QUAD_TOKENS, ROWS, 1, 0));
++          if constexpr (Optimizations & OPT_QUAD_P_BRIDGE) {
++            if constexpr (Optimizations & OPT_QUAD_P_RESIDENT) clean_p[a1_bank] = false;
++            DataCopy(a1, ph[p * group * MC_TILE], Nd2NzParams(1, rows, MC_TILE, 0, MC_TILE, ROWS, 1, 0));
++          } else {
++            DataCopy(a1, ph[p * group * QUAD_TOKENS + p * MC_TILE],
++              Nd2NzParams(1, rows * (joined ? command.count : 1), k, 0, QUAD_TOKENS, ROWS, 1, 0));
++          }
+           CubeFence<HardEvent::MTE2_MTE1>();
+           LoadData(a2, a1, LoadData2dParams(0, k / 16, 1, 0, 0, false, 0));
+           QuadLoadValue(b2, value_l1, p, joined, command.count);
+--- a/csrc/attention/pspkv_decode/mixed_cube_quad_query.h
++++ b/csrc/attention/pspkv_decode/mixed_cube_quad_query.h
+@@ -11,7 +11,7 @@
+     float query_nmse, GM_ADDR routes) {
+   TPipe pipe;
+   TBuf<TPosition::VECCALC> rawb, halfb, floatb, qrawb, qb, qworkb, qintb;
+-  TBuf<TPosition::VECCALC> qhalfb, qbytesb, metab, statsb, workb, controlb, relayb, countb, gatherb;
++  TBuf<TPosition::VECCALC> qhalfb, qbytesb, metab, statsb, workb, controlb, relayb, countb, gatherb, commandb;
+   pipe.InitBuffer(rawb, MC_TILE * DIM);
+   pipe.InitBuffer(halfb, MC_TILE * DIM * 2);
+   pipe.InitBuffer(floatb, MC_TILE * DIM * 4);
+@@ -25,6 +25,7 @@
+   pipe.InitBuffer(statsb, 256 * 4);
+   pipe.InitBuffer(workb, MAX_GROUP * DIM * 4);
+   pipe.InitBuffer(controlb, CONTROL_BYTES);
++  if constexpr (Optimizations & OPT_QUAD_COMMAND) pipe.InitBuffer(commandb, 64);
+   pipe.InitBuffer(relayb, QUAD_PAGES * QUERY_RELAY_HEADER);
+   pipe.InitBuffer(countb, 16 * 4);
+   if constexpr (Optimizations & OPT_GROUP_BATCH) pipe.InitBuffer(gatherb, QUAD_PAGES * 8 * sizeof(uint32_t));
+@@ -35,6 +36,8 @@
+   auto meta = metab.Get<float>(), counts = countb.Get<float>();
+   auto qint = qintb.Get<int32_t>();
+   auto control_local = controlb.Get<int64_t>(), relay_local = relayb.Get<int64_t>();
++  LocalTensor<int64_t> cube_command;
++  if constexpr (Optimizations & OPT_QUAD_COMMAND) cube_command = commandb.Get<int64_t>();
+   GlobalTensor<half> qg, gqh, gkh;
+   GlobalTensor<int8_t> ki, gqi;
+   GlobalTensor<float> sk, sv;
+@@ -76,6 +79,8 @@
+     for (uint32_t index = 0; index < r.count; ++index) {
+       if (index) CrossCoreWaitFlag<2, PIPE_MTE2>(1);
+       Duplicate(relay_local.ReinterpretCast<int32_t>(), int32_t(0), QUAD_PAGES * QUERY_RELAY_HEADER / 4);
++      if constexpr (Optimizations & OPT_QUAD_COMMAND)
++        Duplicate(cube_command.ReinterpretCast<int32_t>(), int32_t(0), 16);
+       pipe_barrier(PIPE_ALL);
+       const uint32_t count = QuadPages(r, index);
+       PreparedMixedQuery batched[QUAD_PAGES];
+@@ -106,11 +111,11 @@
+               Mul(q[p * group * DIM + d], qraw[d], meta[p * DIM + d], 64, group, {1, 1, 1, 16, 16, 0});
+           pipe_barrier(PIPE_V);
+           bool single = false;
+-          QuantizePair(q, tile_float, qwork, qint, qhalf, qbytes, qstats, work, QUAD_PAGES * group,
++          QuantizePair<(Optimizations & OPT_QUAD_VECTOR_GUARD) != 0>(q, tile_float, qwork, qint, qhalf, qbytes, qstats, work, QUAD_PAGES * group,
+                        query_nmse, -1.0f, single, false);
+           for (uint32_t p = 0; p < QUAD_PAGES; ++p) {
+             auto& page = batched[p];
+-            const float measured = GroupPairError(qstats[p * group], group, query_nmse);
++            const float measured = GroupPairError(qstats[p * group], group, query_nmse, (Optimizations & OPT_QUAD_VECTOR_GUARD) != 0);
+             const float qe = measured < 0 ? -measured : measured;
+             if (measured < 0) {
+               ++query_certificates;
+@@ -185,6 +190,10 @@
+         local.SetValue(4, int64_t(prepared.error));
+         local.SetValue(5, int64_t(prepared.query_single));
+         local.SetValue(6, int64_t(prepared.scale_index));
++        if constexpr (Optimizations & OPT_QUAD_COMMAND) {
++          cube_command.SetValue(p, int64_t(prepared.offset));
++          cube_command.ReinterpretCast<int32_t>().SetValue(8 + p, int32_t(prepared.mode));
++        }
+       }
+       auto relay = scratch + QUERY_RELAY_OFF + (core * 2 + index % 2) * QUERY_RELAY_BYTES;
+       relay_header.SetGlobalBuffer(reinterpret_cast<__gm__ int64_t*>(relay));
+@@ -203,6 +212,8 @@
+       }
+       pipe_barrier(PIPE_ALL);
+       DataCopy(relay_header, relay_local, QUAD_PAGES * QUERY_RELAY_HEADER / 8);
++      if constexpr (Optimizations & OPT_QUAD_COMMAND)
++        DataCopy(relay_header[QUAD_COMMAND_OFF / sizeof(int64_t)], cube_command, 8);
+       pipe_barrier(PIPE_ALL);
+       CrossCoreSetFlag<2, PIPE_MTE3>(0);
+       if (index) {
+--- /dev/null
++++ b/csrc/attention/pspkv_decode/mixed_cube_quad_softmax.h
+@@ -0,0 +1,63 @@
++// SPDX-License-Identifier: Apache-2.0
++// SPDX-FileCopyrightText: Copyright contributors to the vLLM project
++#pragma once
++
++// Batch independent row operations across four complete pages. Prefix maxima
++// and denominator updates retain the original page order, including the
++// separate Mul/Add rounding steps. pstats[0] is the same supplied P maximum
++// as Exp(page_max - prefix_max) in OnlineSoftmax's per-page caller.
++__aicore__ inline void QuadSoftmaxBatch(LocalTensor<float> scores, LocalTensor<float> state,
++    LocalTensor<float> work, LocalTensor<float> pstats_all, LocalTensor<float> stats,
++    LocalTensor<float> alphas, LocalTensor<uint32_t> indices,
++    uint32_t count, uint32_t group, float scale) {
++  const uint32_t rows = count * group;
++  Muls(scores, scores, scale, rows * MC_TILE);
++  pipe_barrier(PIPE_V);
++  Max(work, scores, scores[64], 64, rows, {1, 1, 1, 16, 16, 16});
++  pipe_barrier(PIPE_V);
++  WholeReduceMax(stats, work, 64, rows, 1, 1, 16, ReduceOrder::ORDER_ONLY_VALUE);
++  pipe_barrier(PIPE_V);
++  for (uint32_t p = 0; p < count; ++p)
++    Gather(pstats_all[p * 256 + 64], stats, indices[p * 8], 0, group);
++  pipe_barrier(PIPE_V);
++  for (uint32_t p = 0; p < count; ++p) {
++    auto before = p ? pstats_all[(p - 1) * 256 + 96] : state;
++    Max(pstats_all[p * 256 + 96], before, pstats_all[p * 256 + 64], group);
++    pipe_barrier(PIPE_V);
++  }
++  Gather(stats[32], pstats_all[96], indices[QUAD_PAGES * 8], 0, rows);
++  // Clear unused lanes too: later bulk Exp must never consume stale values.
++  Duplicate(alphas, 0.0f, QUAD_PAGES * 32);
++  pipe_barrier(PIPE_V);
++  for (uint32_t p = 0; p < count; ++p) {
++    auto before = p ? pstats_all[(p - 1) * 256 + 96] : state;
++    Sub(alphas[p * 32], before, pstats_all[p * 256 + 96], group);
++  }
++  Brcb(work, stats[32], (rows + 7) / 8, {1, 8});
++  Sub(stats[64], stats, stats[32], rows);
++  pipe_barrier(PIPE_V);
++  for (uint32_t t = 0; t < MC_TILE; t += 64)
++    Sub(scores[t], scores[t], work, 64, rows, {1, 1, 0, 16, 16, 1});
++  Exp(alphas, alphas, QUAD_PAGES * 32);
++  Exp(stats[64], stats[64], rows);
++  pipe_barrier(PIPE_V);
++  Exp(scores, scores, rows * MC_TILE);
++  pipe_barrier(PIPE_V);
++  Add(work, scores, scores[64], 64, rows, {1, 1, 1, 16, 16, 16});
++  pipe_barrier(PIPE_V);
++  WholeReduceSum(stats, work, 64, rows, 1, 1, 16);
++  pipe_barrier(PIPE_V);
++  for (uint32_t p = 0; p < count; ++p) {
++    Gather(pstats_all[p * 256], stats[64], indices[p * 8], 0, group);
++    Gather(pstats_all[p * 256 + 160], stats, indices[p * 8], 0, group);
++  }
++  pipe_barrier(PIPE_V);
++  for (uint32_t p = 0; p < count; ++p) {
++    Mul(state[32], state[32], alphas[p * 32], group);
++    pipe_barrier(PIPE_V);
++    Add(state[32], state[32], pstats_all[p * 256 + 160], group);
++    pipe_barrier(PIPE_V);
++  }
++  Adds(state, pstats_all[(count - 1) * 256 + 96], 0.0f, group);
++  pipe_barrier(PIPE_ALL);
++}
+--- /dev/null
++++ b/benchmarks/verify_pspkv_quad_prefix.py
+@@ -0,0 +1,95 @@
++# SPDX-License-Identifier: Apache-2.0
++# SPDX-FileCopyrightText: Copyright contributors to the vLLM project
++"""NPU regression for ordered page maxima, rescaling, underflow and replay."""
++
++import argparse
++import json
++from functools import partial
++from pathlib import Path
++
++import torch
++import torch_npu  # noqa: F401
++from bench_pspkv_cube_graph import capture
++from verify_pspkv_mixed import load_apis, reference, unpack
++
++
++def one_case(api, group, splits, names):
++    torch.manual_seed(291129 + group + splits)
++    heads, pages = 2, 12
++    levels = torch.tensor([0, 12, -4, 24, -36, 48, 8, 64, -80, 96, 4, 112])
++    key = torch.zeros(pages, 128, heads, 128, dtype=torch.float16)
++    key[..., 0] = levels[:, None, None] + torch.arange(128)[None, :, None] / 256
++    key[..., 1] = torch.arange(pages)[:, None, None] / 16
++    value = torch.sin(torch.arange(key.numel(), dtype=torch.float32) / 31).reshape_as(key).half()
++    table_cpu = torch.randperm(pages, dtype=torch.int32).view(1, pages)
++    slots = (table_cpu[0].long()[:, None] * 128 + torch.arange(128)).flatten().int().npu()
++    cache = api.make_mixed_cache(pages, heads, torch.device("npu:0"))
++    status = torch.empty(slots.numel(), heads, 8, dtype=torch.int32, device="npu")
++    api.mixed_write(
++        key.flatten(0, 1).npu(),
++        value.flatten(0, 1).npu(),
++        slots,
++        slots[127::128].contiguous(),
++        cache,
++        status,
++        api.MixedPolicy(api.PrecisionPolicy.INT8, 5e-5),
++    )
++    assert not status.cpu().any()
++    assert (cache.formats[..., 0].cpu() == 1).all()
++    dense = unpack(cache, {int(p): 128 for p in table_cpu.flatten()})
++    query = torch.zeros(1, heads * group, 128, dtype=torch.float16)
++    query[0, :, 0] = torch.tensor([1 if h % 2 == 0 else -1 for h in range(heads * group)]) * 128**0.5
++    query[..., 1] = 0.125
++    q, tables = query.npu(), table_cpu.npu()
++    lengths = torch.tensor([pages * 128], dtype=torch.int32, device="npu")
++    base_policy = api.MixedComputePolicy(True, 1e-4, True, 1e-4, 2, "group4_prefetch")
++    baseline = api.make_mixed_cube_workspace(q, heads, splits, policy=base_policy, max_pages=pages)
++    records = []
++    for name in names:
++        print("PREFIX_CHECK", group, splits, name, flush=True)
++        policy = api.MixedComputePolicy(True, 1e-4, True, 1e-4, 2, name)
++        ws = api.make_mixed_cube_workspace(q, heads, splits, policy=policy, max_pages=pages)
++        run = partial(api.mixed_cube_decode, q, lengths, tables, cache, ws, policy)
++        expected, expected_lse = reference(query, table_cpu, [pages * 128], dense, group)
++        actual = run().cpu()
++        torch.testing.assert_close(actual, expected, atol=0.004, rtol=0.03)
++        torch.testing.assert_close(ws.decode.logsumexp[..., 0].cpu(), expected_lse, atol=0.008, rtol=0.005)
++        graph = capture(run)
++        for length in (1536, 1425, 1024, 512, 129, 1, 0):
++            for factor in (1.0, -1.0, 0.125):
++                lengths.fill_(length)
++                q.copy_((query * factor).npu())
++                old = api.mixed_cube_decode(q, lengths, tables, cache, baseline, base_policy).cpu()
++                old_lse = baseline.decode.logsumexp[..., 0].cpu()
++                graph.replay()
++                torch.npu.synchronize()
++                torch.testing.assert_close(ws.decode.output.cpu(), old, atol=0, rtol=0)
++                torch.testing.assert_close(ws.decode.logsumexp[..., 0].cpu(), old_lse, atol=0, rtol=0)
++                assert not ws.decode.status.cpu().any()
++                diagnostics = api.cube_diagnostics(ws)
++                assert not diagnostics["budget_violation"] and not diagnostics["status_nonzero"]
++                records.append(dict(group=group, splits=splits, optimization=name, length=length, query_factor=factor))
++        lengths.fill_(pages * 128)
++        q.copy_(query.npu())
++    return records
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--library", required=True)
++    parser.add_argument("--optimizations", required=True)
++    parser.add_argument("--output", type=Path, required=True)
++    args = parser.parse_args()
++    torch.npu.set_device(0)
++    torch.set_num_threads(4)
++    _, api = load_apis(args.library)
++    records = []
++    for group in (1, 2):
++        for splits in (1, 3):
++            records.extend(one_case(api, group, splits, args.optimizations.split(",")))
++    args.output.write_text(json.dumps(dict(passed=True, cases=records), indent=2) + "\n")
++    print("QUAD_PREFIX_VERIFIED", len(records), flush=True)
++
++
++if __name__ == "__main__":
++    main()

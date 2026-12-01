@@ -1,0 +1,2835 @@
+[
+  {
+    "name": "06b-b8-2k-32-comm-s1",
+    "model": "/root/.cache/modelscope/hub/models/Qwen/Qwen3-0___6B",
+    "shape": [
+      2048,
+      32,
+      8
+    ],
+    "profile": true,
+    "level": "communication",
+    "modes": {
+      "fp32": {
+        "timing_ms": {
+          "ttft_seconds": 510.4860942810774,
+          "prefill_seconds": 508.42565298080444,
+          "decode_seconds": 1816.1301910877228,
+          "total_seconds": 2326.6162853688
+        },
+        "component_scope": "mean across all ranks and rounds; not a critical-path sum",
+        "phases": {
+          "prefill": {
+            "wall_ms": 510.472166351974,
+            "communication_ms": 104.17519998550415,
+            "communication_percent": 20.40761609589398,
+            "components": [
+              {
+                "component": "kv_ring_communication",
+                "measured_ms": 104.17519998550415,
+                "estimated_ms": 104.17519998550415,
+                "percent_of_phase": 20.40761609589398,
+                "counts": [
+                  28,
+                  28,
+                  28,
+                  28
+                ]
+              }
+            ]
+          },
+          "decode": {
+            "wall_ms": 1816.079524345696,
+            "communication_ms": 500.89714486151934,
+            "communication_percent": 27.58123408951403,
+            "components": [
+              {
+                "component": "decode_fp32_stats_allgather",
+                "measured_ms": 500.89714486151934,
+                "estimated_ms": 500.89714486151934,
+                "percent_of_phase": 27.58123408951403,
+                "counts": [
+                  868,
+                  868,
+                  868,
+                  868
+                ]
+              }
+            ]
+          }
+        },
+        "communication_percent_of_request": 26.006537848638473
+      },
+      "fp16": {
+        "timing_ms": {
+          "ttft_seconds": 454.37439903616905,
+          "prefill_seconds": 452.83406414091587,
+          "decode_seconds": 1733.477059751749,
+          "total_seconds": 2187.851458787918
+        },
+        "component_scope": "mean across all ranks and rounds; not a critical-path sum",
+        "phases": {
+          "prefill": {
+            "wall_ms": 454.35814931988716,
+            "communication_ms": 51.008235067129135,
+            "communication_percent": 11.226437809794229,
+            "components": [
+              {
+                "component": "kv_ring_communication",
+                "measured_ms": 51.008235067129135,
+                "estimated_ms": 51.008235067129135,
+                "percent_of_phase": 11.226437809794229,
+                "counts": [
+                  28,
+                  28,
+                  28,
+                  28
+                ]
+              }
+            ]
+          },
+          "decode": {
+            "wall_ms": 1733.4620067849755,
+            "communication_ms": 465.2404449642636,
+            "communication_percent": 26.838802531769222,
+            "components": [
+              {
+                "component": "decode_fp32_stats_allgather",
+                "measured_ms": 465.2404449642636,
+                "estimated_ms": 465.2404449642636,
+                "percent_of_phase": 26.838802531769222,
+                "counts": [
+                  868,
+                  868,
+                  868,
+                  868
+                ]
+              }
+            ]
+          }
+        },
+        "communication_percent_of_request": 23.59614853914248
+      }
+    }
+  },
+  {
+    "name": "06b-b8-2k-32-comm-s8",
+    "model": "/root/.cache/modelscope/hub/models/Qwen/Qwen3-0___6B",
+    "shape": [
+      2048,
+      32,
+      8
+    ],
+    "profile": true,
+    "level": "communication",
+    "modes": {
+      "fp32": {
+        "timing_ms": {
+          "ttft_seconds": 510.3135760873556,
+          "prefill_seconds": 508.47245566546917,
+          "decode_seconds": 1690.13668037951,
+          "total_seconds": 2200.4502564668655
+        },
+        "component_scope": "mean across all ranks and rounds; not a critical-path sum",
+        "phases": {
+          "prefill": {
+            "wall_ms": 510.3286262601614,
+            "communication_ms": 104.10839456319809,
+            "communication_percent": 20.400265477195564,
+            "components": [
+              {
+                "component": "kv_ring_communication",
+                "measured_ms": 104.10839456319809,
+                "estimated_ms": 104.10839456319809,
+                "percent_of_phase": 20.400265477195564,
+                "counts": [
+                  28,
+                  28,
+                  28,
+                  28
+                ]
+              }
+            ]
+          },
+          "decode": {
+            "wall_ms": 1690.061442553997,
+            "communication_ms": 450.8055151432172,
+            "communication_percent": 26.673912781654035,
+            "components": [
+              {
+                "component": "decode_fp32_stats_allgather",
+                "measured_ms": 56.6103699891828,
+                "estimated_ms": 450.8055151432172,
+                "percent_of_phase": 26.673912781654035,
+                "counts": [
+                  109,
+                  109,
+                  109,
+                  109
+                ]
+              }
+            ]
+          }
+        },
+        "communication_percent_of_request": 25.218198324437843
+      },
+      "fp16": {
+        "timing_ms": {
+          "ttft_seconds": 455.155361443758,
+          "prefill_seconds": 453.3942714333534,
+          "decode_seconds": 1722.918801009655,
+          "total_seconds": 2178.074162453413
+        },
+        "component_scope": "mean across all ranks and rounds; not a critical-path sum",
+        "phases": {
+          "prefill": {
+            "wall_ms": 455.1422568038106,
+            "communication_ms": 51.0971200466156,
+            "communication_percent": 11.226626243284866,
+            "components": [
+              {
+                "component": "kv_ring_communication",
+                "measured_ms": 51.0971200466156,
+                "estimated_ms": 51.0971200466156,
+                "percent_of_phase": 11.226626243284866,
+                "counts": [
+                  28,
+                  28,
+                  28,
+                  28
+                ]
+              }
+            ]
+          },
+          "decode": {
+            "wall_ms": 1722.889581695199,
+            "communication_ms": 474.79966451658294,
+            "communication_percent": 27.55833395018933,
+            "components": [
+              {
+                "component": "decode_fp32_stats_allgather",
+                "measured_ms": 59.62346017546952,
+                "estimated_ms": 474.79966451658294,
+                "percent_of_phase": 27.55833395018933,
+                "counts": [
+                  109,
+                  109,
+                  109,
+                  109
+                ]
+              }
+            ]
+          }
+        },
+        "communication_percent_of_request": 24.145035721410927
+      }
+    }
+  },
+  {
+    "name": "06b-b8-2k-32-control",
+    "model": "/root/.cache/modelscope/hub/models/Qwen/Qwen3-0___6B",
+    "shape": [
+      2048,
+      32,
+      8
+    ],
+    "profile": false,
+    "level": "all",
+    "modes": {
+      "fp32": {
+        "timing_ms": {
+          "ttft_seconds": 511.10658422112465,
+          "prefill_seconds": 509.5614939928055,
+          "decode_seconds": 1804.1726853698492,
+          "total_seconds": 2315.279269590974
+        },
+        "component_scope": "mean across all ranks and rounds; not a critical-path sum",
+        "phases": {
+          "prefill": {
+            "wall_ms": 511.09283324331045,
+            "communication_ms": 0,
+            "communication_percent": 0.0,
+            "components": []
+          },
+          "decode": {
+            "wall_ms": 1804.1467620059848,
+            "communication_ms": 0,
+            "communication_percent": 0.0,
+            "components": []
+          }
+        },
+        "communication_percent_of_request": 0.0
+      },
+      "fp16": {
+        "timing_ms": {
+          "ttft_seconds": 456.08446188271046,
+          "prefill_seconds": 454.45981062948704,
+          "decode_seconds": 1823.973000049591,
+          "total_seconds": 2280.0574619323015
+        },
+        "component_scope": "mean across all ranks and rounds; not a critical-path sum",
+        "phases": {
+          "prefill": {
+            "wall_ms": 456.0842774808407,
+            "communication_ms": 0,
+            "communication_percent": 0.0,
+            "components": []
+          },
+          "decode": {
+            "wall_ms": 1823.916146531701,
+            "communication_ms": 0,
+            "communication_percent": 0.0,
+            "components": []
+          }
+        },
+        "communication_percent_of_request": 0.0
+      }
+    }
+  },
+  {
+    "name": "06b-b8-2k-32-profile-v2",
+    "model": "/root/.cache/modelscope/hub/models/Qwen/Qwen3-0___6B",
+    "shape": [
+      2048,
+      32,
+      8
+    ],
+    "profile": true,
+    "level": "all",
+    "modes": {
+      "fp32": {
+        "timing_ms": {
+          "ttft_seconds": 516.5695045143366,
+          "prefill_seconds": 514.6790407598019,
+          "decode_seconds": 3699.413947761059,
+          "total_seconds": 4215.983452275395
+        },
+        "component_scope": "mean across all ranks and rounds; not a critical-path sum",
+        "phases": {
+          "prefill": {
+            "wall_ms": 516.5640311315656,
+            "communication_ms": 107.53217005729675,
+            "communication_percent": 20.81681332355659,
+            "components": [
+              {
+                "component": "embedding",
+                "measured_ms": 0.1800799984484911,
+                "estimated_ms": 0.1800799984484911,
+                "percent_of_phase": 0.03486111838914039,
+                "counts": [
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              },
+              {
+                "component": "kv_pack",
+                "measured_ms": 1.521319994237274,
+                "estimated_ms": 1.521319994237274,
+                "percent_of_phase": 0.29450753489450826,
+                "counts": [
+                  28,
+                  28,
+                  28,
+                  28
+                ]
+              },
+              {
+                "component": "kv_ring_communication",
+                "measured_ms": 107.53217005729675,
+                "estimated_ms": 107.53217005729675,
+                "percent_of_phase": 20.81681332355659,
+                "counts": [
+                  28,
+                  28,
+                  28,
+                  28
+                ]
+              },
+              {
+                "component": "kv_store_cast",
+                "measured_ms": 4.7512000016868114,
+                "estimated_ms": 4.7512000016868114,
+                "percent_of_phase": 0.9197698088422868,
+                "counts": [
+                  28,
+                  28,
+                  28,
+                  28
+                ]
+              },
+              {
+                "component": "lm_head",
+                "measured_ms": 0.6773350089788437,
+                "estimated_ms": 0.6773350089788437,
+                "percent_of_phase": 0.13112314604930958,
+                "counts": [
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              },
+              {
+                "component": "mlp",
+                "measured_ms": 70.02683007717133,
+                "estimated_ms": 70.02683007717133,
+                "percent_of_phase": 13.556272960735035,
+                "counts": [
+                  28,
+                  28,
+                  28,
+                  28
+                ]
+              },
+              {
+                "component": "normalization",
+                "measured_ms": 17.733600033447146,
+                "estimated_ms": 17.733600033447146,
+                "percent_of_phase": 3.4329916457018106,
+                "counts": [
+                  113,
+                  113,
+                  113,
+                  113
+                ]
+              },
+              {
+                "component": "output_projection",
+                "measured_ms": 13.456135027110577,
+                "estimated_ms": 13.456135027110577,
+                "percent_of_phase": 2.604930699033395,
+                "counts": [
+                  28,
+                  28,
+                  28,
+                  28
+                ]
+              },
+              {
+                "component": "prefill_fp32_attention",
+                "measured_ms": 227.68092507123947,
+                "estimated_ms": 227.68092507123947,
+                "percent_of_phase": 44.076031498455336,
+                "counts": [
+                  168,
+                  224,
+                  168,
+                  224
+                ]
+              },
+              {
+                "component": "prefill_tile_cast",
+                "measured_ms": 0.06597500143470825,
+                "estimated_ms": 0.06597500143470825,
+                "percent_of_phase": 0.012771892245417459,
+                "counts": [
+                  56,
+                  56,
+                  56,
+                  56
+                ]
+              },
+              {
+                "component": "qkv_projection",
+                "measured_ms": 27.43093493208289,
+                "estimated_ms": 27.43093493208289,
+                "percent_of_phase": 5.310268094352936,
+                "counts": [
+                  84,
+                  84,
+                  84,
+                  84
+                ]
+              },
+              {
+                "component": "other_host_rope_layout_sync",
+                "measured_ms": 45.50752592843128,
+                "estimated_ms": 45.50752592843128,
+                "percent_of_phase": 8.809658277744235
+              }
+            ]
+          },
+          "decode": {
+            "wall_ms": 3699.3722151964903,
+            "communication_ms": 1405.9137631962076,
+            "communication_percent": 38.004117493798425,
+            "components": [
+              {
+                "component": "decode_fp32_stats_allgather",
+                "measured_ms": 1405.9137631962076,
+                "estimated_ms": 1405.9137631962076,
+                "percent_of_phase": 38.004117493798425,
+                "counts": [
+                  868,
+                  868,
+                  868,
+                  868
+                ]
+              },
+              {
+                "component": "decode_fused_cast_cube",
+                "measured_ms": 552.01005025208,
+                "estimated_ms": 552.01005025208,
+                "percent_of_phase": 14.921722339387799,
+                "counts": [
+                  868,
+                  868,
+                  868,
+                  868
+                ]
+              },
+              {
+                "component": "decode_native_global_softmax_merge",
+                "measured_ms": 11.30388998100534,
+                "estimated_ms": 11.30388998100534,
+                "percent_of_phase": 0.30556238527636076,
+                "counts": [
+                  868,
+                  868,
+                  868,
+                  868
+                ]
+              },
+              {
+                "component": "embedding",
+                "measured_ms": 1.8742500051739626,
+                "estimated_ms": 1.8742500051739626,
+                "percent_of_phase": 0.050664001785892546,
+                "counts": [
+                  31,
+                  31,
+                  31,
+                  31
+                ]
+              },
+              {
+                "component": "kv_store_cast",
+                "measured_ms": 28.281819990021177,
+                "estimated_ms": 28.281819990021177,
+                "percent_of_phase": 0.7645032277055961,
+                "counts": [
+                  448,
+                  420,
+                  448,
+                  420
+                ]
+              },
+              {
+                "component": "lm_head",
+                "measured_ms": 17.671245023608208,
+                "estimated_ms": 17.671245023608208,
+                "percent_of_phase": 0.4776822659535926,
+                "counts": [
+                  31,
+                  31,
+                  31,
+                  31
+                ]
+              },
+              {
+                "component": "mlp",
+                "measured_ms": 153.68457506038249,
+                "estimated_ms": 153.68457506038249,
+                "percent_of_phase": 4.15434203752378,
+                "counts": [
+                  868,
+                  868,
+                  868,
+                  868
+                ]
+              },
+              {
+                "component": "normalization",
+                "measured_ms": 493.942305133678,
+                "estimated_ms": 493.942305133678,
+                "percent_of_phase": 13.352057495178071,
+                "counts": [
+                  3503,
+                  3503,
+                  3503,
+                  3503
+                ]
+              },
+              {
+                "component": "output_projection",
+                "measured_ms": 51.24859997536987,
+                "estimated_ms": 51.24859997536987,
+                "percent_of_phase": 1.3853323481440438,
+                "counts": [
+                  868,
+                  868,
+                  868,
+                  868
+                ]
+              },
+              {
+                "component": "qkv_projection",
+                "measured_ms": 224.40465548005886,
+                "estimated_ms": 224.40465548005886,
+                "percent_of_phase": 6.066019919764676,
+                "counts": [
+                  2604,
+                  2604,
+                  2604,
+                  2604
+                ]
+              },
+              {
+                "component": "other_host_rope_layout_sync",
+                "measured_ms": 759.0370610989048,
+                "estimated_ms": 759.0370610989048,
+                "percent_of_phase": 20.517996485481767
+              }
+            ]
+          }
+        },
+        "communication_percent_of_request": 35.89781483693175
+      },
+      "fp16": {
+        "timing_ms": {
+          "ttft_seconds": 455.95708116889,
+          "prefill_seconds": 454.5839224010706,
+          "decode_seconds": 3510.682063177228,
+          "total_seconds": 3966.639144346118
+        },
+        "component_scope": "mean across all ranks and rounds; not a critical-path sum",
+        "phases": {
+          "prefill": {
+            "wall_ms": 456.0107523575425,
+            "communication_ms": 51.16460010409355,
+            "communication_percent": 11.220042474782948,
+            "components": [
+              {
+                "component": "embedding",
+                "measured_ms": 0.14185000024735928,
+                "estimated_ms": 0.14185000024735928,
+                "percent_of_phase": 0.031106722706428537,
+                "counts": [
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              },
+              {
+                "component": "kv_pack",
+                "measured_ms": 0.6218399996869266,
+                "estimated_ms": 0.6218399996869266,
+                "percent_of_phase": 0.13636520552904924,
+                "counts": [
+                  28,
+                  28,
+                  28,
+                  28
+                ]
+              },
+              {
+                "component": "kv_ring_communication",
+                "measured_ms": 51.16460010409355,
+                "estimated_ms": 51.16460010409355,
+                "percent_of_phase": 11.220042474782948,
+                "counts": [
+                  28,
+                  28,
+                  28,
+                  28
+                ]
+              },
+              {
+                "component": "kv_store_cast",
+                "measured_ms": 5.359954994171858,
+                "estimated_ms": 5.359954994171858,
+                "percent_of_phase": 1.1754010111518818,
+                "counts": [
+                  28,
+                  28,
+                  28,
+                  28
+                ]
+              },
+              {
+                "component": "lm_head",
+                "measured_ms": 0.6597699820995331,
+                "estimated_ms": 0.6597699820995331,
+                "percent_of_phase": 0.14468298799722817,
+                "counts": [
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              },
+              {
+                "component": "mlp",
+                "measured_ms": 69.98217016458511,
+                "estimated_ms": 69.98217016458511,
+                "percent_of_phase": 15.346605272525345,
+                "counts": [
+                  28,
+                  28,
+                  28,
+                  28
+                ]
+              },
+              {
+                "component": "normalization",
+                "measured_ms": 17.42888998799026,
+                "estimated_ms": 17.42888998799026,
+                "percent_of_phase": 3.8220348748103334,
+                "counts": [
+                  113,
+                  113,
+                  113,
+                  113
+                ]
+              },
+              {
+                "component": "output_projection",
+                "measured_ms": 13.463889993727207,
+                "estimated_ms": 13.463889993727207,
+                "percent_of_phase": 2.9525378347154914,
+                "counts": [
+                  28,
+                  28,
+                  28,
+                  28
+                ]
+              },
+              {
+                "component": "prefill_fp32_attention",
+                "measured_ms": 222.09408488869667,
+                "estimated_ms": 222.09408488869667,
+                "percent_of_phase": 48.70369475730262,
+                "counts": [
+                  168,
+                  224,
+                  168,
+                  224
+                ]
+              },
+              {
+                "component": "prefill_tile_cast",
+                "measured_ms": 3.356014992110431,
+                "estimated_ms": 3.356014992110431,
+                "percent_of_phase": 0.7359508465008944,
+                "counts": [
+                  56,
+                  56,
+                  56,
+                  56
+                ]
+              },
+              {
+                "component": "qkv_projection",
+                "measured_ms": 27.421130008995533,
+                "estimated_ms": 27.421130008995533,
+                "percent_of_phase": 6.013263912578877,
+                "counts": [
+                  84,
+                  84,
+                  84,
+                  84
+                ]
+              },
+              {
+                "component": "other_host_rope_layout_sync",
+                "measured_ms": 44.31655724113807,
+                "estimated_ms": 44.31655724113807,
+                "percent_of_phase": 9.718314099398903
+              }
+            ]
+          },
+          "decode": {
+            "wall_ms": 3510.6110218912363,
+            "communication_ms": 1344.2437594495714,
+            "communication_percent": 38.290877316433665,
+            "components": [
+              {
+                "component": "decode_fp32_stats_allgather",
+                "measured_ms": 1344.2437594495714,
+                "estimated_ms": 1344.2437594495714,
+                "percent_of_phase": 38.290877316433665,
+                "counts": [
+                  868,
+                  868,
+                  868,
+                  868
+                ]
+              },
+              {
+                "component": "decode_fused_cast_cube",
+                "measured_ms": 511.50133506953716,
+                "estimated_ms": 511.50133506953716,
+                "percent_of_phase": 14.570151232362427,
+                "counts": [
+                  868,
+                  868,
+                  868,
+                  868
+                ]
+              },
+              {
+                "component": "decode_native_global_softmax_merge",
+                "measured_ms": 11.938184961909428,
+                "estimated_ms": 11.938184961909428,
+                "percent_of_phase": 0.3400600319279488,
+                "counts": [
+                  868,
+                  868,
+                  868,
+                  868
+                ]
+              },
+              {
+                "component": "embedding",
+                "measured_ms": 1.8865199903957546,
+                "estimated_ms": 1.8865199903957546,
+                "percent_of_phase": 0.05373765360593691,
+                "counts": [
+                  31,
+                  31,
+                  31,
+                  31
+                ]
+              },
+              {
+                "component": "kv_store_cast",
+                "measured_ms": 28.049174999818206,
+                "estimated_ms": 28.049174999818206,
+                "percent_of_phase": 0.7989827077084591,
+                "counts": [
+                  448,
+                  420,
+                  448,
+                  420
+                ]
+              },
+              {
+                "component": "lm_head",
+                "measured_ms": 17.625525027513504,
+                "estimated_ms": 17.625525027513504,
+                "percent_of_phase": 0.5020643106742791,
+                "counts": [
+                  31,
+                  31,
+                  31,
+                  31
+                ]
+              },
+              {
+                "component": "mlp",
+                "measured_ms": 156.93317002244294,
+                "estimated_ms": 156.93317002244294,
+                "percent_of_phase": 4.470252302059369,
+                "counts": [
+                  868,
+                  868,
+                  868,
+                  868
+                ]
+              },
+              {
+                "component": "normalization",
+                "measured_ms": 502.4355501779355,
+                "estimated_ms": 502.4355501779355,
+                "percent_of_phase": 14.311911716931357,
+                "counts": [
+                  3503,
+                  3503,
+                  3503,
+                  3503
+                ]
+              },
+              {
+                "component": "output_projection",
+                "measured_ms": 60.04821999743581,
+                "estimated_ms": 60.04821999743581,
+                "percent_of_phase": 1.710477738006036,
+                "counts": [
+                  868,
+                  868,
+                  868,
+                  868
+                ]
+              },
+              {
+                "component": "qkv_projection",
+                "measured_ms": 169.93384504294954,
+                "estimated_ms": 169.93384504294954,
+                "percent_of_phase": 4.8405774374685,
+                "counts": [
+                  2604,
+                  2604,
+                  2604,
+                  2604
+                ]
+              },
+              {
+                "component": "other_host_rope_layout_sync",
+                "measured_ms": 706.0157371517271,
+                "estimated_ms": 706.0157371517271,
+                "percent_of_phase": 20.110907552822024
+              }
+            ]
+          }
+        },
+        "communication_percent_of_request": 35.17860608879993
+      }
+    }
+  },
+  {
+    "name": "06b-b8-2k-32-sampled",
+    "model": "/root/.cache/modelscope/hub/models/Qwen/Qwen3-0___6B",
+    "shape": [
+      2048,
+      32,
+      8
+    ],
+    "profile": true,
+    "level": "sampled",
+    "modes": {
+      "fp32": {
+        "timing_ms": {
+          "ttft_seconds": 512.7496495842934,
+          "prefill_seconds": 510.93002036213875,
+          "decode_seconds": 2367.2928009182215,
+          "total_seconds": 2880.042450502515
+        },
+        "component_scope": "mean across all ranks and rounds; not a critical-path sum",
+        "phases": {
+          "prefill": {
+            "wall_ms": 512.7534307539463,
+            "communication_ms": 105.13400989770889,
+            "communication_percent": 20.50381403457821,
+            "components": [
+              {
+                "component": "embedding",
+                "measured_ms": 0.4061600025743246,
+                "estimated_ms": 0.4061600025743246,
+                "percent_of_phase": 0.07921156216880147,
+                "counts": [
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              },
+              {
+                "component": "kv_pack",
+                "measured_ms": 1.4920700024813414,
+                "estimated_ms": 1.4920700024813414,
+                "percent_of_phase": 0.2909917151187892,
+                "counts": [
+                  28,
+                  28,
+                  28,
+                  28
+                ]
+              },
+              {
+                "component": "kv_ring_communication",
+                "measured_ms": 105.13400989770889,
+                "estimated_ms": 105.13400989770889,
+                "percent_of_phase": 20.50381403457821,
+                "counts": [
+                  28,
+                  28,
+                  28,
+                  28
+                ]
+              },
+              {
+                "component": "kv_store_cast",
+                "measured_ms": 4.763714984059334,
+                "estimated_ms": 4.763714984059334,
+                "percent_of_phase": 0.9290459504200345,
+                "counts": [
+                  28,
+                  28,
+                  28,
+                  28
+                ]
+              },
+              {
+                "component": "lm_head",
+                "measured_ms": 0.6756299883127213,
+                "estimated_ms": 0.6756299883127213,
+                "percent_of_phase": 0.13176508391553485,
+                "counts": [
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              },
+              {
+                "component": "mlp",
+                "measured_ms": 69.9568350315094,
+                "estimated_ms": 69.9568350315094,
+                "percent_of_phase": 13.643367520456321,
+                "counts": [
+                  28,
+                  28,
+                  28,
+                  28
+                ]
+              },
+              {
+                "component": "normalization",
+                "measured_ms": 17.63863499648869,
+                "estimated_ms": 17.63863499648869,
+                "percent_of_phase": 3.4399838086998384,
+                "counts": [
+                  113,
+                  113,
+                  113,
+                  113
+                ]
+              },
+              {
+                "component": "output_projection",
+                "measured_ms": 13.455770030617714,
+                "estimated_ms": 13.455770030617714,
+                "percent_of_phase": 2.6242184300615046,
+                "counts": [
+                  28,
+                  28,
+                  28,
+                  28
+                ]
+              },
+              {
+                "component": "prefill_fp32_attention",
+                "measured_ms": 226.8486247509718,
+                "estimated_ms": 226.8486247509718,
+                "percent_of_phase": 44.24126902815967,
+                "counts": [
+                  168,
+                  224,
+                  168,
+                  224
+                ]
+              },
+              {
+                "component": "prefill_tile_cast",
+                "measured_ms": 0.012139999915234512,
+                "estimated_ms": 0.012139999915234512,
+                "percent_of_phase": 0.0023676096905649183,
+                "counts": [
+                  56,
+                  56,
+                  56,
+                  56
+                ]
+              },
+              {
+                "component": "qkv_projection",
+                "measured_ms": 27.385030012577772,
+                "estimated_ms": 27.385030012577772,
+                "percent_of_phase": 5.340779479975621,
+                "counts": [
+                  84,
+                  84,
+                  84,
+                  84
+                ]
+              },
+              {
+                "component": "other_host_rope_layout_sync",
+                "measured_ms": 44.984811056729086,
+                "estimated_ms": 44.984811056729086,
+                "percent_of_phase": 8.773185776755112
+              }
+            ]
+          },
+          "decode": {
+            "wall_ms": 2367.256749421358,
+            "communication_ms": 778.7375064128241,
+            "communication_percent": 32.89619964556761,
+            "components": [
+              {
+                "component": "decode_fp32_stats_allgather",
+                "measured_ms": 97.79076981451362,
+                "estimated_ms": 778.7375064128241,
+                "percent_of_phase": 32.89619964556761,
+                "counts": [
+                  109,
+                  109,
+                  109,
+                  109
+                ]
+              },
+              {
+                "component": "decode_fused_cast_cube",
+                "measured_ms": 69.45602487027645,
+                "estimated_ms": 553.0993540128436,
+                "percent_of_phase": 23.364569734484476,
+                "counts": [
+                  109,
+                  109,
+                  109,
+                  109
+                ]
+              },
+              {
+                "component": "decode_native_global_softmax_merge",
+                "measured_ms": 2.266395000042394,
+                "estimated_ms": 18.047989541621998,
+                "percent_of_phase": 0.7624010173815565,
+                "counts": [
+                  109,
+                  109,
+                  109,
+                  109
+                ]
+              },
+              {
+                "component": "embedding",
+                "measured_ms": 0.3343250000034459,
+                "estimated_ms": 2.5910187500267057,
+                "percent_of_phase": 0.10945237565211476,
+                "counts": [
+                  4,
+                  4,
+                  4,
+                  4
+                ]
+              },
+              {
+                "component": "kv_store_cast",
+                "measured_ms": 3.53656500170473,
+                "estimated_ms": 28.085041900112664,
+                "percent_of_phase": 1.186396106251578,
+                "counts": [
+                  56,
+                  53,
+                  56,
+                  53
+                ]
+              },
+              {
+                "component": "lm_head",
+                "measured_ms": 2.3016649782657623,
+                "estimated_ms": 17.837903581559658,
+                "percent_of_phase": 0.7535263585548917,
+                "counts": [
+                  4,
+                  4,
+                  4,
+                  4
+                ]
+              },
+              {
+                "component": "mlp",
+                "measured_ms": 19.07366500608623,
+                "estimated_ms": 151.88936903929218,
+                "percent_of_phase": 6.416260892546588,
+                "counts": [
+                  109,
+                  109,
+                  109,
+                  109
+                ]
+              },
+              {
+                "component": "normalization",
+                "measured_ms": 57.44521993584931,
+                "estimated_ms": 459.4306060166213,
+                "percent_of_phase": 19.407721875919144,
+                "counts": [
+                  438,
+                  438,
+                  438,
+                  438
+                ]
+              },
+              {
+                "component": "output_projection",
+                "measured_ms": 6.695759989786893,
+                "estimated_ms": 53.320363955367185,
+                "percent_of_phase": 2.2524115294380542,
+                "counts": [
+                  109,
+                  109,
+                  109,
+                  109
+                ]
+              },
+              {
+                "component": "qkv_projection",
+                "measured_ms": 20.77399002853781,
+                "estimated_ms": 165.93702464513024,
+                "percent_of_phase": 7.009675848878291,
+                "counts": [
+                  326,
+                  326,
+                  326,
+                  326
+                ]
+              },
+              {
+                "component": "other_host_rope_layout_sync",
+                "measured_ms": 138.28057156595833,
+                "estimated_ms": 138.28057156595833,
+                "percent_of_phase": 5.841384615325694
+              }
+            ]
+          }
+        },
+        "communication_percent_of_request": 30.68953084897459
+      },
+      "fp16": {
+        "timing_ms": {
+          "ttft_seconds": 457.1563545614481,
+          "prefill_seconds": 455.6032605469227,
+          "decode_seconds": 2215.426644310355,
+          "total_seconds": 2672.5829988718033
+        },
+        "component_scope": "mean across all ranks and rounds; not a critical-path sum",
+        "phases": {
+          "prefill": {
+            "wall_ms": 457.0422414690256,
+            "communication_ms": 51.519220024347305,
+            "communication_percent": 11.27231037961703,
+            "components": [
+              {
+                "component": "embedding",
+                "measured_ms": 0.16106000170111656,
+                "estimated_ms": 0.16106000170111656,
+                "percent_of_phase": 0.03523963150177046,
+                "counts": [
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              },
+              {
+                "component": "kv_pack",
+                "measured_ms": 0.6292449994944036,
+                "estimated_ms": 0.6292449994944036,
+                "percent_of_phase": 0.13767764604686947,
+                "counts": [
+                  28,
+                  28,
+                  28,
+                  28
+                ]
+              },
+              {
+                "component": "kv_ring_communication",
+                "measured_ms": 51.519220024347305,
+                "estimated_ms": 51.519220024347305,
+                "percent_of_phase": 11.27231037961703,
+                "counts": [
+                  28,
+                  28,
+                  28,
+                  28
+                ]
+              },
+              {
+                "component": "kv_store_cast",
+                "measured_ms": 5.347350001335144,
+                "estimated_ms": 5.347350001335144,
+                "percent_of_phase": 1.1699903239025975,
+                "counts": [
+                  28,
+                  28,
+                  28,
+                  28
+                ]
+              },
+              {
+                "component": "lm_head",
+                "measured_ms": 0.6608700007200241,
+                "estimated_ms": 0.6608700007200241,
+                "percent_of_phase": 0.14459713802292215,
+                "counts": [
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              },
+              {
+                "component": "mlp",
+                "measured_ms": 69.95219999551773,
+                "estimated_ms": 69.95219999551773,
+                "percent_of_phase": 15.305412421109546,
+                "counts": [
+                  28,
+                  28,
+                  28,
+                  28
+                ]
+              },
+              {
+                "component": "normalization",
+                "measured_ms": 17.517759973183274,
+                "estimated_ms": 17.517759973183274,
+                "percent_of_phase": 3.832853592892787,
+                "counts": [
+                  113,
+                  113,
+                  113,
+                  113
+                ]
+              },
+              {
+                "component": "output_projection",
+                "measured_ms": 13.464984990656376,
+                "estimated_ms": 13.464984990656376,
+                "percent_of_phase": 2.9461138969074736,
+                "counts": [
+                  28,
+                  28,
+                  28,
+                  28
+                ]
+              },
+              {
+                "component": "prefill_fp32_attention",
+                "measured_ms": 222.16366532444954,
+                "estimated_ms": 222.16366532444954,
+                "percent_of_phase": 48.60900047452307,
+                "counts": [
+                  168,
+                  224,
+                  168,
+                  224
+                ]
+              },
+              {
+                "component": "prefill_tile_cast",
+                "measured_ms": 3.514664998278022,
+                "estimated_ms": 3.514664998278022,
+                "percent_of_phase": 0.76900222329148,
+                "counts": [
+                  56,
+                  56,
+                  56,
+                  56
+                ]
+              },
+              {
+                "component": "qkv_projection",
+                "measured_ms": 27.404745034873486,
+                "estimated_ms": 27.404745034873486,
+                "percent_of_phase": 5.996107700414983,
+                "counts": [
+                  84,
+                  84,
+                  84,
+                  84
+                ]
+              },
+              {
+                "component": "other_host_rope_layout_sync",
+                "measured_ms": 44.70647612446919,
+                "estimated_ms": 44.70647612446919,
+                "percent_of_phase": 9.781694571769469
+              }
+            ]
+          },
+          "decode": {
+            "wall_ms": 2215.4625626280904,
+            "communication_ms": 711.36091935245,
+            "communication_percent": 32.1089117619121,
+            "components": [
+              {
+                "component": "decode_fp32_stats_allgather",
+                "measured_ms": 89.3298850338906,
+                "estimated_ms": 711.36091935245,
+                "percent_of_phase": 32.1089117619121,
+                "counts": [
+                  109,
+                  109,
+                  109,
+                  109
+                ]
+              },
+              {
+                "component": "decode_fused_cast_cube",
+                "measured_ms": 64.64889985322952,
+                "estimated_ms": 514.8187621339746,
+                "percent_of_phase": 23.237529300575105,
+                "counts": [
+                  109,
+                  109,
+                  109,
+                  109
+                ]
+              },
+              {
+                "component": "decode_native_global_softmax_merge",
+                "measured_ms": 1.8306849966757,
+                "estimated_ms": 14.57829887261016,
+                "percent_of_phase": 0.6580250607041026,
+                "counts": [
+                  109,
+                  109,
+                  109,
+                  109
+                ]
+              },
+              {
+                "component": "embedding",
+                "measured_ms": 0.27360999799566343,
+                "estimated_ms": 2.1204774844663916,
+                "percent_of_phase": 0.09571262995981197,
+                "counts": [
+                  4,
+                  4,
+                  4,
+                  4
+                ]
+              },
+              {
+                "component": "kv_store_cast",
+                "measured_ms": 4.0138000077567995,
+                "estimated_ms": 31.9340755334739,
+                "percent_of_phase": 1.4414179716759525,
+                "counts": [
+                  56,
+                  53,
+                  56,
+                  53
+                ]
+              },
+              {
+                "component": "lm_head",
+                "measured_ms": 2.3296400010585785,
+                "estimated_ms": 18.054710008203983,
+                "percent_of_phase": 0.814940875678197,
+                "counts": [
+                  4,
+                  4,
+                  4,
+                  4
+                ]
+              },
+              {
+                "component": "mlp",
+                "measured_ms": 19.340639987960458,
+                "estimated_ms": 154.01537164724476,
+                "percent_of_phase": 6.951838150880065,
+                "counts": [
+                  109,
+                  109,
+                  109,
+                  109
+                ]
+              },
+              {
+                "component": "normalization",
+                "measured_ms": 59.391890017315745,
+                "estimated_ms": 474.99952221611204,
+                "percent_of_phase": 21.440196292581188,
+                "counts": [
+                  438,
+                  438,
+                  438,
+                  438
+                ]
+              },
+              {
+                "component": "output_projection",
+                "measured_ms": 7.346920014359057,
+                "estimated_ms": 58.505748371226254,
+                "percent_of_phase": 2.640791560107604,
+                "counts": [
+                  109,
+                  109,
+                  109,
+                  109
+                ]
+              },
+              {
+                "component": "qkv_projection",
+                "measured_ms": 21.70044000959024,
+                "estimated_ms": 173.33725700911958,
+                "percent_of_phase": 7.823975901605776,
+                "counts": [
+                  326,
+                  326,
+                  326,
+                  326
+                ]
+              },
+              {
+                "component": "other_host_rope_layout_sync",
+                "measured_ms": 61.73741999920867,
+                "estimated_ms": 61.73741999920867,
+                "percent_of_phase": 2.7866604943200985
+              }
+            ]
+          }
+        },
+        "communication_percent_of_request": 28.54467530845019
+      }
+    }
+  },
+  {
+    "name": "4b-b8-1k-16-comm-s8",
+    "model": "/root/.cache/modelscope/hub/models/Qwen/Qwen3-4B-Instruct-2507",
+    "shape": [
+      1024,
+      16,
+      8
+    ],
+    "profile": true,
+    "level": "communication",
+    "modes": {
+      "fp32": {
+        "timing_ms": {
+          "ttft_seconds": 734.7463294863701,
+          "prefill_seconds": 732.8002266585827,
+          "decode_seconds": 1156.2610547989607,
+          "total_seconds": 1891.0073842853308
+        },
+        "component_scope": "mean across all ranks and rounds; not a critical-path sum",
+        "phases": {
+          "prefill": {
+            "wall_ms": 734.7085382789373,
+            "communication_ms": 67.3020449578762,
+            "communication_percent": 9.160373325119098,
+            "components": [
+              {
+                "component": "kv_ring_communication",
+                "measured_ms": 67.3020449578762,
+                "estimated_ms": 67.3020449578762,
+                "percent_of_phase": 9.160373325119098,
+                "counts": [
+                  36,
+                  36,
+                  36,
+                  36
+                ]
+              }
+            ]
+          },
+          "decode": {
+            "wall_ms": 1156.2717743217945,
+            "communication_ms": 226.29954735323898,
+            "communication_percent": 19.571484176890323,
+            "components": [
+              {
+                "component": "decode_fp32_stats_allgather",
+                "measured_ms": 28.496980037074536,
+                "estimated_ms": 226.29954735323898,
+                "percent_of_phase": 19.571484176890323,
+                "counts": [
+                  68,
+                  68,
+                  68,
+                  68
+                ]
+              }
+            ]
+          }
+        },
+        "communication_percent_of_request": 15.526200201596575
+      },
+      "fp16": {
+        "timing_ms": {
+          "ttft_seconds": 699.9303176999092,
+          "prefill_seconds": 698.2036624103785,
+          "decode_seconds": 1126.3424549251795,
+          "total_seconds": 1826.2727726250887
+        },
+        "component_scope": "mean across all ranks and rounds; not a critical-path sum",
+        "phases": {
+          "prefill": {
+            "wall_ms": 699.9272406101227,
+            "communication_ms": 33.81393501162529,
+            "communication_percent": 4.831064294932981,
+            "components": [
+              {
+                "component": "kv_ring_communication",
+                "measured_ms": 33.81393501162529,
+                "estimated_ms": 33.81393501162529,
+                "percent_of_phase": 4.831064294932981,
+                "counts": [
+                  36,
+                  36,
+                  36,
+                  36
+                ]
+              }
+            ]
+          },
+          "decode": {
+            "wall_ms": 1126.2932308018208,
+            "communication_ms": 208.66274991853382,
+            "communication_percent": 18.52650306439154,
+            "components": [
+              {
+                "component": "decode_fp32_stats_allgather",
+                "measured_ms": 26.276049989741296,
+                "estimated_ms": 208.66274991853382,
+                "percent_of_phase": 18.52650306439154,
+                "counts": [
+                  68,
+                  68,
+                  68,
+                  68
+                ]
+              }
+            ]
+          }
+        },
+        "communication_percent_of_request": 13.277134093261575
+      }
+    }
+  },
+  {
+    "name": "4b-b8-1k-16-control",
+    "model": "/root/.cache/modelscope/hub/models/Qwen/Qwen3-4B-Instruct-2507",
+    "shape": [
+      1024,
+      16,
+      8
+    ],
+    "profile": false,
+    "level": "all",
+    "modes": {
+      "fp32": {
+        "timing_ms": {
+          "ttft_seconds": 735.3091333061457,
+          "prefill_seconds": 733.2914229482412,
+          "decode_seconds": 1138.3377443999052,
+          "total_seconds": 1873.6468777060509
+        },
+        "component_scope": "mean across all ranks and rounds; not a critical-path sum",
+        "phases": {
+          "prefill": {
+            "wall_ms": 735.259935259819,
+            "communication_ms": 0,
+            "communication_percent": 0.0,
+            "components": []
+          },
+          "decode": {
+            "wall_ms": 1138.3565990254283,
+            "communication_ms": 0,
+            "communication_percent": 0.0,
+            "components": []
+          }
+        },
+        "communication_percent_of_request": 0.0
+      },
+      "fp16": {
+        "timing_ms": {
+          "ttft_seconds": 700.4249542951584,
+          "prefill_seconds": 698.7045351415873,
+          "decode_seconds": 1100.1612227410078,
+          "total_seconds": 1800.5861770361662
+        },
+        "component_scope": "mean across all ranks and rounds; not a critical-path sum",
+        "phases": {
+          "prefill": {
+            "wall_ms": 700.4444599151611,
+            "communication_ms": 0,
+            "communication_percent": 0.0,
+            "components": []
+          },
+          "decode": {
+            "wall_ms": 1100.0326052308083,
+            "communication_ms": 0,
+            "communication_percent": 0.0,
+            "components": []
+          }
+        },
+        "communication_percent_of_request": 0.0
+      }
+    }
+  },
+  {
+    "name": "4b-b8-1k-16-profile",
+    "model": "/root/.cache/modelscope/hub/models/Qwen/Qwen3-4B-Instruct-2507",
+    "shape": [
+      1024,
+      16,
+      8
+    ],
+    "profile": true,
+    "level": "all",
+    "modes": {
+      "fp32": {
+        "timing_ms": {
+          "ttft_seconds": 735.6635183095932,
+          "prefill_seconds": 733.9495830237865,
+          "decode_seconds": 2065.8114440739155,
+          "total_seconds": 2801.4749623835087
+        },
+        "component_scope": "mean across all ranks and rounds; not a critical-path sum",
+        "phases": {
+          "prefill": {
+            "wall_ms": 735.6364466249943,
+            "communication_ms": 67.35217514634132,
+            "communication_percent": 9.155633255440845,
+            "components": [
+              {
+                "component": "embedding",
+                "measured_ms": 0.13653000257909298,
+                "estimated_ms": 0.13653000257909298,
+                "percent_of_phase": 0.01855943968049369,
+                "counts": [
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              },
+              {
+                "component": "kv_pack",
+                "measured_ms": 0.6973650013096631,
+                "estimated_ms": 0.6973650013096631,
+                "percent_of_phase": 0.09479750554898202,
+                "counts": [
+                  36,
+                  36,
+                  36,
+                  36
+                ]
+              },
+              {
+                "component": "kv_ring_communication",
+                "measured_ms": 67.35217514634132,
+                "estimated_ms": 67.35217514634132,
+                "percent_of_phase": 9.155633255440845,
+                "counts": [
+                  36,
+                  36,
+                  36,
+                  36
+                ]
+              },
+              {
+                "component": "kv_store_cast",
+                "measured_ms": 3.4545900002121925,
+                "estimated_ms": 3.4545900002121925,
+                "percent_of_phase": 0.46960560696270676,
+                "counts": [
+                  36,
+                  36,
+                  36,
+                  36
+                ]
+              },
+              {
+                "component": "lm_head",
+                "measured_ms": 1.539694994688034,
+                "estimated_ms": 1.539694994688034,
+                "percent_of_phase": 0.20930107551793517,
+                "counts": [
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              },
+              {
+                "component": "mlp",
+                "measured_ms": 327.532999753952,
+                "estimated_ms": 327.532999753952,
+                "percent_of_phase": 44.523759155304425,
+                "counts": [
+                  36,
+                  36,
+                  36,
+                  36
+                ]
+              },
+              {
+                "component": "normalization",
+                "measured_ms": 21.973674984648824,
+                "estimated_ms": 21.973674984648824,
+                "percent_of_phase": 2.987029134494522,
+                "counts": [
+                  145,
+                  145,
+                  145,
+                  145
+                ]
+              },
+              {
+                "component": "output_projection",
+                "measured_ms": 42.238855093717575,
+                "estimated_ms": 42.238855093717575,
+                "percent_of_phase": 5.7418110926265316,
+                "counts": [
+                  36,
+                  36,
+                  36,
+                  36
+                ]
+              },
+              {
+                "component": "prefill_fp32_attention",
+                "measured_ms": 151.46887473762035,
+                "estimated_ms": 151.46887473762035,
+                "percent_of_phase": 20.59018084714809,
+                "counts": [
+                  108,
+                  144,
+                  108,
+                  144
+                ]
+              },
+              {
+                "component": "prefill_tile_cast",
+                "measured_ms": 0.018049999940558337,
+                "estimated_ms": 0.018049999940558337,
+                "percent_of_phase": 0.0024536576488793376,
+                "counts": [
+                  72,
+                  72,
+                  72,
+                  72
+                ]
+              },
+              {
+                "component": "qkv_projection",
+                "measured_ms": 68.80744475871325,
+                "estimated_ms": 68.80744475871325,
+                "percent_of_phase": 9.353457822052317,
+                "counts": [
+                  108,
+                  108,
+                  108,
+                  108
+                ]
+              },
+              {
+                "component": "other_host_rope_layout_sync",
+                "measured_ms": 50.41619215127139,
+                "estimated_ms": 50.41619215127139,
+                "percent_of_phase": 6.853411407574273
+              }
+            ]
+          },
+          "decode": {
+            "wall_ms": 2065.768417902291,
+            "communication_ms": 646.4469840936363,
+            "communication_percent": 31.293293986461396,
+            "components": [
+              {
+                "component": "decode_fp32_stats_allgather",
+                "measured_ms": 646.4469840936363,
+                "estimated_ms": 646.4469840936363,
+                "percent_of_phase": 31.293293986461396,
+                "counts": [
+                  540,
+                  540,
+                  540,
+                  540
+                ]
+              },
+              {
+                "component": "decode_fused_cast_cube",
+                "measured_ms": 333.105635240674,
+                "estimated_ms": 333.105635240674,
+                "percent_of_phase": 16.125023132018356,
+                "counts": [
+                  540,
+                  540,
+                  540,
+                  540
+                ]
+              },
+              {
+                "component": "decode_native_global_softmax_merge",
+                "measured_ms": 8.169075006386265,
+                "estimated_ms": 8.169075006386265,
+                "percent_of_phase": 0.39544969976265054,
+                "counts": [
+                  540,
+                  540,
+                  540,
+                  540
+                ]
+              },
+              {
+                "component": "embedding",
+                "measured_ms": 0.20331000041915104,
+                "estimated_ms": 0.20331000041915104,
+                "percent_of_phase": 0.009841858296275272,
+                "counts": [
+                  15,
+                  15,
+                  15,
+                  15
+                ]
+              },
+              {
+                "component": "kv_store_cast",
+                "measured_ms": 17.714164995471947,
+                "estimated_ms": 17.714164995471947,
+                "percent_of_phase": 0.8575097209328046,
+                "counts": [
+                  288,
+                  252,
+                  288,
+                  252
+                ]
+              },
+              {
+                "component": "lm_head",
+                "measured_ms": 21.09829506278038,
+                "estimated_ms": 21.09829506278038,
+                "percent_of_phase": 1.0213291519000418,
+                "counts": [
+                  15,
+                  15,
+                  15,
+                  15
+                ]
+              },
+              {
+                "component": "mlp",
+                "measured_ms": 192.934560097754,
+                "estimated_ms": 192.934560097754,
+                "percent_of_phase": 9.339602562695372,
+                "counts": [
+                  540,
+                  540,
+                  540,
+                  540
+                ]
+              },
+              {
+                "component": "normalization",
+                "measured_ms": 305.79864003974944,
+                "estimated_ms": 305.79864003974944,
+                "percent_of_phase": 14.803142374994595,
+                "counts": [
+                  2175,
+                  2175,
+                  2175,
+                  2175
+                ]
+              },
+              {
+                "component": "output_projection",
+                "measured_ms": 35.35604999307543,
+                "estimated_ms": 35.35604999307543,
+                "percent_of_phase": 1.7115205018468698,
+                "counts": [
+                  540,
+                  540,
+                  540,
+                  540
+                ]
+              },
+              {
+                "component": "qkv_projection",
+                "measured_ms": 115.2606450309977,
+                "estimated_ms": 115.2606450309977,
+                "percent_of_phase": 5.579553062779442,
+                "counts": [
+                  1620,
+                  1620,
+                  1620,
+                  1620
+                ]
+              },
+              {
+                "component": "other_host_rope_layout_sync",
+                "measured_ms": 389.6810583413462,
+                "estimated_ms": 389.6810583413462,
+                "percent_of_phase": 18.8637339483122
+              }
+            ]
+          }
+        },
+        "communication_percent_of_request": 25.479405271310146
+      },
+      "fp16": {
+        "timing_ms": {
+          "ttft_seconds": 701.4000434428453,
+          "prefill_seconds": 699.5237544178963,
+          "decode_seconds": 2163.7031193822622,
+          "total_seconds": 2865.1031628251076
+        },
+        "component_scope": "mean across all ranks and rounds; not a critical-path sum",
+        "phases": {
+          "prefill": {
+            "wall_ms": 701.324644498527,
+            "communication_ms": 33.87265998125076,
+            "communication_percent": 4.8298117351160474,
+            "components": [
+              {
+                "component": "embedding",
+                "measured_ms": 0.17372500151395798,
+                "estimated_ms": 0.17372500151395798,
+                "percent_of_phase": 0.02477098200907766,
+                "counts": [
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              },
+              {
+                "component": "kv_pack",
+                "measured_ms": 0.4302550002466887,
+                "estimated_ms": 0.4302550002466887,
+                "percent_of_phase": 0.061348906476021085,
+                "counts": [
+                  36,
+                  36,
+                  36,
+                  36
+                ]
+              },
+              {
+                "component": "kv_ring_communication",
+                "measured_ms": 33.87265998125076,
+                "estimated_ms": 33.87265998125076,
+                "percent_of_phase": 4.8298117351160474,
+                "counts": [
+                  36,
+                  36,
+                  36,
+                  36
+                ]
+              },
+              {
+                "component": "kv_store_cast",
+                "measured_ms": 3.993289992213249,
+                "estimated_ms": 3.993289992213249,
+                "percent_of_phase": 0.5693925093803881,
+                "counts": [
+                  36,
+                  36,
+                  36,
+                  36
+                ]
+              },
+              {
+                "component": "lm_head",
+                "measured_ms": 1.5531950294971466,
+                "estimated_ms": 1.5531950294971466,
+                "percent_of_phase": 0.2214659133514035,
+                "counts": [
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              },
+              {
+                "component": "mlp",
+                "measured_ms": 327.38917112350464,
+                "estimated_ms": 327.38917112350464,
+                "percent_of_phase": 46.681543803098485,
+                "counts": [
+                  36,
+                  36,
+                  36,
+                  36
+                ]
+              },
+              {
+                "component": "normalization",
+                "measured_ms": 21.98219999484718,
+                "estimated_ms": 21.98219999484718,
+                "percent_of_phase": 3.134382937671506,
+                "counts": [
+                  145,
+                  145,
+                  145,
+                  145
+                ]
+              },
+              {
+                "component": "output_projection",
+                "measured_ms": 42.245380103588104,
+                "estimated_ms": 42.245380103588104,
+                "percent_of_phase": 6.023655440455127,
+                "counts": [
+                  36,
+                  36,
+                  36,
+                  36
+                ]
+              },
+              {
+                "component": "prefill_fp32_attention",
+                "measured_ms": 149.48556032776833,
+                "estimated_ms": 149.48556032776833,
+                "percent_of_phase": 21.31474510419579,
+                "counts": [
+                  108,
+                  144,
+                  108,
+                  144
+                ]
+              },
+              {
+                "component": "prefill_tile_cast",
+                "measured_ms": 2.0986650087870657,
+                "estimated_ms": 2.0986650087870657,
+                "percent_of_phase": 0.2992430146651539,
+                "counts": [
+                  72,
+                  72,
+                  72,
+                  72
+                ]
+              },
+              {
+                "component": "qkv_projection",
+                "measured_ms": 68.96894995868206,
+                "estimated_ms": 68.96894995868206,
+                "percent_of_phase": 9.834097589426278,
+                "counts": [
+                  108,
+                  108,
+                  108,
+                  108
+                ]
+              },
+              {
+                "component": "other_host_rope_layout_sync",
+                "measured_ms": 49.13159297662787,
+                "estimated_ms": 49.13159297662787,
+                "percent_of_phase": 7.005542064154721
+              }
+            ]
+          },
+          "decode": {
+            "wall_ms": 2163.7450521811843,
+            "communication_ms": 719.5723955780268,
+            "communication_percent": 33.25587711235456,
+            "components": [
+              {
+                "component": "decode_fp32_stats_allgather",
+                "measured_ms": 719.5723955780268,
+                "estimated_ms": 719.5723955780268,
+                "percent_of_phase": 33.25587711235456,
+                "counts": [
+                  540,
+                  540,
+                  540,
+                  540
+                ]
+              },
+              {
+                "component": "decode_fused_cast_cube",
+                "measured_ms": 324.461739808321,
+                "estimated_ms": 324.461739808321,
+                "percent_of_phase": 14.995377550661257,
+                "counts": [
+                  540,
+                  540,
+                  540,
+                  540
+                ]
+              },
+              {
+                "component": "decode_native_global_softmax_merge",
+                "measured_ms": 13.09560995362699,
+                "estimated_ms": 13.09560995362699,
+                "percent_of_phase": 0.6052288803815327,
+                "counts": [
+                  540,
+                  540,
+                  540,
+                  540
+                ]
+              },
+              {
+                "component": "embedding",
+                "measured_ms": 0.20405000261962414,
+                "estimated_ms": 0.20405000261962414,
+                "percent_of_phase": 0.009430408744964178,
+                "counts": [
+                  15,
+                  15,
+                  15,
+                  15
+                ]
+              },
+              {
+                "component": "kv_store_cast",
+                "measured_ms": 18.652015012456104,
+                "estimated_ms": 18.652015012456104,
+                "percent_of_phase": 0.8620246176255265,
+                "counts": [
+                  288,
+                  252,
+                  288,
+                  252
+                ]
+              },
+              {
+                "component": "lm_head",
+                "measured_ms": 21.17480504512787,
+                "estimated_ms": 21.17480504512787,
+                "percent_of_phase": 0.9786182999601732,
+                "counts": [
+                  15,
+                  15,
+                  15,
+                  15
+                ]
+              },
+              {
+                "component": "mlp",
+                "measured_ms": 193.69215016812086,
+                "estimated_ms": 193.69215016812086,
+                "percent_of_phase": 8.951708519119089,
+                "counts": [
+                  540,
+                  540,
+                  540,
+                  540
+                ]
+              },
+              {
+                "component": "normalization",
+                "measured_ms": 311.47098491806537,
+                "estimated_ms": 311.47098491806537,
+                "percent_of_phase": 14.394994669269561,
+                "counts": [
+                  2175,
+                  2175,
+                  2175,
+                  2175
+                ]
+              },
+              {
+                "component": "output_projection",
+                "measured_ms": 40.47559500578791,
+                "estimated_ms": 40.47559500578791,
+                "percent_of_phase": 1.8706268081346318,
+                "counts": [
+                  540,
+                  540,
+                  540,
+                  540
+                ]
+              },
+              {
+                "component": "qkv_projection",
+                "measured_ms": 117.05789997335523,
+                "estimated_ms": 117.05789997335523,
+                "percent_of_phase": 5.40996730901147,
+                "counts": [
+                  1620,
+                  1620,
+                  1620,
+                  1620
+                ]
+              },
+              {
+                "component": "other_host_rope_layout_sync",
+                "measured_ms": 403.88780671567656,
+                "estimated_ms": 403.88780671567656,
+                "percent_of_phase": 18.66614582473723
+              }
+            ]
+          }
+        },
+        "communication_percent_of_request": 26.297309825882508
+      }
+    }
+  },
+  {
+    "name": "4b-b8-1k-16-sampled",
+    "model": "/root/.cache/modelscope/hub/models/Qwen/Qwen3-4B-Instruct-2507",
+    "shape": [
+      1024,
+      16,
+      8
+    ],
+    "profile": true,
+    "level": "sampled",
+    "modes": {
+      "fp32": {
+        "timing_ms": {
+          "ttft_seconds": 735.881732776761,
+          "prefill_seconds": 734.0699192136526,
+          "decode_seconds": 1417.426796630025,
+          "total_seconds": 2153.308529406786
+        },
+        "component_scope": "mean across all ranks and rounds; not a critical-path sum",
+        "phases": {
+          "prefill": {
+            "wall_ms": 735.8667692169547,
+            "communication_ms": 67.24061006307602,
+            "communication_percent": 9.1376065445417,
+            "components": [
+              {
+                "component": "embedding",
+                "measured_ms": 0.13423499837517738,
+                "estimated_ms": 0.13423499837517738,
+                "percent_of_phase": 0.018241752989881385,
+                "counts": [
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              },
+              {
+                "component": "kv_pack",
+                "measured_ms": 0.6827350012026727,
+                "estimated_ms": 0.6827350012026727,
+                "percent_of_phase": 0.09277970276184368,
+                "counts": [
+                  36,
+                  36,
+                  36,
+                  36
+                ]
+              },
+              {
+                "component": "kv_ring_communication",
+                "measured_ms": 67.24061006307602,
+                "estimated_ms": 67.24061006307602,
+                "percent_of_phase": 9.1376065445417,
+                "counts": [
+                  36,
+                  36,
+                  36,
+                  36
+                ]
+              },
+              {
+                "component": "kv_store_cast",
+                "measured_ms": 3.435300001874566,
+                "estimated_ms": 3.435300001874566,
+                "percent_of_phase": 0.46683722456037974,
+                "counts": [
+                  36,
+                  36,
+                  36,
+                  36
+                ]
+              },
+              {
+                "component": "lm_head",
+                "measured_ms": 1.5468750298023224,
+                "estimated_ms": 1.5468750298023224,
+                "percent_of_phase": 0.21021129021064125,
+                "counts": [
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              },
+              {
+                "component": "mlp",
+                "measured_ms": 327.6695647239685,
+                "estimated_ms": 327.6695647239685,
+                "percent_of_phase": 44.52838182550979,
+                "counts": [
+                  36,
+                  36,
+                  36,
+                  36
+                ]
+              },
+              {
+                "component": "normalization",
+                "measured_ms": 22.11246499232948,
+                "estimated_ms": 22.11246499232948,
+                "percent_of_phase": 3.004954961597143,
+                "counts": [
+                  145,
+                  145,
+                  145,
+                  145
+                ]
+              },
+              {
+                "component": "output_projection",
+                "measured_ms": 42.24007511138916,
+                "estimated_ms": 42.24007511138916,
+                "percent_of_phase": 5.740179727960452,
+                "counts": [
+                  36,
+                  36,
+                  36,
+                  36
+                ]
+              },
+              {
+                "component": "prefill_fp32_attention",
+                "measured_ms": 151.5014300197363,
+                "estimated_ms": 151.5014300197363,
+                "percent_of_phase": 20.58816029713516,
+                "counts": [
+                  108,
+                  144,
+                  108,
+                  144
+                ]
+              },
+              {
+                "component": "prefill_tile_cast",
+                "measured_ms": 0.01768999989508302,
+                "estimated_ms": 0.01768999989508302,
+                "percent_of_phase": 0.0024039677608906265,
+                "counts": [
+                  72,
+                  72,
+                  72,
+                  72
+                ]
+              },
+              {
+                "component": "qkv_projection",
+                "measured_ms": 68.7562449797988,
+                "estimated_ms": 68.7562449797988,
+                "percent_of_phase": 9.343572485677427,
+                "counts": [
+                  108,
+                  108,
+                  108,
+                  108
+                ]
+              },
+              {
+                "component": "other_host_rope_layout_sync",
+                "measured_ms": 50.52954429550664,
+                "estimated_ms": 50.52954429550664,
+                "percent_of_phase": 6.866670219294694
+              }
+            ]
+          },
+          "decode": {
+            "wall_ms": 1417.35524777323,
+            "communication_ms": 396.3416549403166,
+            "communication_percent": 27.96346615028227,
+            "components": [
+              {
+                "component": "decode_fp32_stats_allgather",
+                "measured_ms": 49.9096898813732,
+                "estimated_ms": 396.3416549403166,
+                "percent_of_phase": 27.96346615028227,
+                "counts": [
+                  68,
+                  68,
+                  68,
+                  68
+                ]
+              },
+              {
+                "component": "decode_fused_cast_cube",
+                "measured_ms": 41.966925010085106,
+                "estimated_ms": 333.2667574330288,
+                "percent_of_phase": 23.51328348744011,
+                "counts": [
+                  68,
+                  68,
+                  68,
+                  68
+                ]
+              },
+              {
+                "component": "decode_native_global_softmax_merge",
+                "measured_ms": 1.1873550009913743,
+                "estimated_ms": 9.428995596107972,
+                "percent_of_phase": 0.665252808773356,
+                "counts": [
+                  68,
+                  68,
+                  68,
+                  68
+                ]
+              },
+              {
+                "component": "embedding",
+                "measured_ms": 0.19694499694742262,
+                "estimated_ms": 1.4770874771056697,
+                "percent_of_phase": 0.10421434424617847,
+                "counts": [
+                  2,
+                  2,
+                  2,
+                  2
+                ]
+              },
+              {
+                "component": "kv_store_cast",
+                "measured_ms": 2.459639995242469,
+                "estimated_ms": 19.66100746196753,
+                "percent_of_phase": 1.3871615808991025,
+                "counts": [
+                  36,
+                  32,
+                  36,
+                  32
+                ]
+              },
+              {
+                "component": "lm_head",
+                "measured_ms": 2.8120199739933014,
+                "estimated_ms": 21.09014980494976,
+                "percent_of_phase": 1.487993206931286,
+                "counts": [
+                  2,
+                  2,
+                  2,
+                  2
+                ]
+              },
+              {
+                "component": "mlp",
+                "measured_ms": 24.293900050222874,
+                "estimated_ms": 192.92214745765222,
+                "percent_of_phase": 13.611418009757763,
+                "counts": [
+                  68,
+                  68,
+                  68,
+                  68
+                ]
+              },
+              {
+                "component": "normalization",
+                "measured_ms": 35.44836997333914,
+                "estimated_ms": 283.45663489710523,
+                "percent_of_phase": 19.998982989087356,
+                "counts": [
+                  272,
+                  272,
+                  272,
+                  272
+                ]
+              },
+              {
+                "component": "output_projection",
+                "measured_ms": 6.128499995917082,
+                "estimated_ms": 48.66749996757683,
+                "percent_of_phase": 3.43368397189322,
+                "counts": [
+                  68,
+                  68,
+                  68,
+                  68
+                ]
+              },
+              {
+                "component": "qkv_projection",
+                "measured_ms": 14.301349993795156,
+                "estimated_ms": 114.12899995048352,
+                "percent_of_phase": 8.052250847470217,
+                "counts": [
+                  203,
+                  203,
+                  203,
+                  203
+                ]
+              },
+              {
+                "component": "other_host_rope_layout_sync",
+                "measured_ms": -3.0856872130639204,
+                "estimated_ms": -3.0856872130639204,
+                "percent_of_phase": -0.21770739678085385
+              }
+            ]
+          }
+        },
+        "communication_percent_of_request": 21.528836145515324
+      },
+      "fp16": {
+        "timing_ms": {
+          "ttft_seconds": 700.5908861756325,
+          "prefill_seconds": 698.774853721261,
+          "decode_seconds": 1470.6826880574226,
+          "total_seconds": 2171.273574233055
+        },
+        "component_scope": "mean across all ranks and rounds; not a critical-path sum",
+        "phases": {
+          "prefill": {
+            "wall_ms": 700.5819510668516,
+            "communication_ms": 33.83399996161461,
+            "communication_percent": 4.829413591099789,
+            "components": [
+              {
+                "component": "embedding",
+                "measured_ms": 0.16496000066399574,
+                "estimated_ms": 0.16496000066399574,
+                "percent_of_phase": 0.02354613909376246,
+                "counts": [
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              },
+              {
+                "component": "kv_pack",
+                "measured_ms": 0.42317499965429306,
+                "estimated_ms": 0.42317499965429306,
+                "percent_of_phase": 0.060403354526887096,
+                "counts": [
+                  36,
+                  36,
+                  36,
+                  36
+                ]
+              },
+              {
+                "component": "kv_ring_communication",
+                "measured_ms": 33.83399996161461,
+                "estimated_ms": 33.83399996161461,
+                "percent_of_phase": 4.829413591099789,
+                "counts": [
+                  36,
+                  36,
+                  36,
+                  36
+                ]
+              },
+              {
+                "component": "kv_store_cast",
+                "measured_ms": 3.895499998703599,
+                "estimated_ms": 3.895499998703599,
+                "percent_of_phase": 0.5560377330263079,
+                "counts": [
+                  36,
+                  36,
+                  36,
+                  36
+                ]
+              },
+              {
+                "component": "lm_head",
+                "measured_ms": 1.5453400015830994,
+                "estimated_ms": 1.5453400015830994,
+                "percent_of_phase": 0.22057947670930483,
+                "counts": [
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              },
+              {
+                "component": "mlp",
+                "measured_ms": 327.46199917793274,
+                "estimated_ms": 327.46199917793274,
+                "percent_of_phase": 46.741426706650245,
+                "counts": [
+                  36,
+                  36,
+                  36,
+                  36
+                ]
+              },
+              {
+                "component": "normalization",
+                "measured_ms": 22.040180034935474,
+                "estimated_ms": 22.040180034935474,
+                "percent_of_phase": 3.1459817086884008,
+                "counts": [
+                  145,
+                  145,
+                  145,
+                  145
+                ]
+              },
+              {
+                "component": "output_projection",
+                "measured_ms": 42.242565006017685,
+                "estimated_ms": 42.242565006017685,
+                "percent_of_phase": 6.029639350784071,
+                "counts": [
+                  36,
+                  36,
+                  36,
+                  36
+                ]
+              },
+              {
+                "component": "prefill_fp32_attention",
+                "measured_ms": 149.49071007966995,
+                "estimated_ms": 149.49071007966995,
+                "percent_of_phase": 21.338076131139882,
+                "counts": [
+                  108,
+                  144,
+                  108,
+                  144
+                ]
+              },
+              {
+                "component": "prefill_tile_cast",
+                "measured_ms": 2.103980001527816,
+                "estimated_ms": 2.103980001527816,
+                "percent_of_phase": 0.30031889892736446,
+                "counts": [
+                  72,
+                  72,
+                  72,
+                  72
+                ]
+              },
+              {
+                "component": "qkv_projection",
+                "measured_ms": 68.89174505323172,
+                "estimated_ms": 68.89174505323172,
+                "percent_of_phase": 9.833502697053904,
+                "counts": [
+                  108,
+                  108,
+                  108,
+                  108
+                ]
+              },
+              {
+                "component": "other_host_rope_layout_sync",
+                "measured_ms": 48.48779675131664,
+                "estimated_ms": 48.48779675131664,
+                "percent_of_phase": 6.921074212300081
+              }
+            ]
+          },
+          "decode": {
+            "wall_ms": 1470.6108756363392,
+            "communication_ms": 425.0415050247958,
+            "communication_percent": 28.90237737708003,
+            "components": [
+              {
+                "component": "decode_fp32_stats_allgather",
+                "measured_ms": 53.52374507719651,
+                "estimated_ms": 425.0415050247958,
+                "percent_of_phase": 28.90237737708003,
+                "counts": [
+                  68,
+                  68,
+                  68,
+                  68
+                ]
+              },
+              {
+                "component": "decode_fused_cast_cube",
+                "measured_ms": 40.85920502245426,
+                "estimated_ms": 324.4701575312545,
+                "percent_of_phase": 22.063631032978385,
+                "counts": [
+                  68,
+                  68,
+                  68,
+                  68
+                ]
+              },
+              {
+                "component": "decode_native_global_softmax_merge",
+                "measured_ms": 1.3727399967610836,
+                "estimated_ms": 10.901170562514487,
+                "percent_of_phase": 0.7412681861065054,
+                "counts": [
+                  68,
+                  68,
+                  68,
+                  68
+                ]
+              },
+              {
+                "component": "embedding",
+                "measured_ms": 0.17042499483795837,
+                "estimated_ms": 1.2781874612846877,
+                "percent_of_phase": 0.08691540926702387,
+                "counts": [
+                  2,
+                  2,
+                  2,
+                  2
+                ]
+              },
+              {
+                "component": "kv_store_cast",
+                "measured_ms": 2.441984992241487,
+                "estimated_ms": 19.519546813011402,
+                "percent_of_phase": 1.327308748792247,
+                "counts": [
+                  36,
+                  32,
+                  36,
+                  32
+                ]
+              },
+              {
+                "component": "lm_head",
+                "measured_ms": 2.808005005121231,
+                "estimated_ms": 21.060037538409233,
+                "percent_of_phase": 1.432060505420679,
+                "counts": [
+                  2,
+                  2,
+                  2,
+                  2
+                ]
+              },
+              {
+                "component": "mlp",
+                "measured_ms": 24.27145005017519,
+                "estimated_ms": 192.74386804550886,
+                "percent_of_phase": 13.10638124868401,
+                "counts": [
+                  68,
+                  68,
+                  68,
+                  68
+                ]
+              },
+              {
+                "component": "normalization",
+                "measured_ms": 37.41607497120276,
+                "estimated_ms": 299.1910406704633,
+                "percent_of_phase": 20.344677550477254,
+                "counts": [
+                  272,
+                  272,
+                  272,
+                  272
+                ]
+              },
+              {
+                "component": "output_projection",
+                "measured_ms": 5.519219999201596,
+                "estimated_ms": 43.82909999365973,
+                "percent_of_phase": 2.9803329160539973,
+                "counts": [
+                  68,
+                  68,
+                  68,
+                  68
+                ]
+              },
+              {
+                "component": "qkv_projection",
+                "measured_ms": 14.695214983075857,
+                "estimated_ms": 117.27215897824084,
+                "percent_of_phase": 7.9743840414274585,
+                "counts": [
+                  203,
+                  203,
+                  203,
+                  203
+                ]
+              },
+              {
+                "component": "other_host_rope_layout_sync",
+                "measured_ms": 15.30410301719644,
+                "estimated_ms": 15.30410301719644,
+                "percent_of_phase": 1.0406629837124177
+              }
+            ]
+          }
+        },
+        "communication_percent_of_request": 21.133933117962627
+      }
+    }
+  }
+]

@@ -1,0 +1,42 @@
+Running vector-graph: B=8 input=512 output=32
+SUMMARY {"ttft_seconds": 0.08211245015263557, "prefill_seconds": 0.08211245015263557, "decode_seconds": 0.24274612218141556, "total_seconds": 0.32485857233405113}
+sys:1: DeprecationWarning: builtin type swigvarlink has no __module__ attribute
+Running cube-graph: B=8 input=512 output=32
+SUMMARY {"ttft_seconds": 0.08259594440460205, "prefill_seconds": 0.08259594440460205, "decode_seconds": 0.258161935955286, "total_seconds": 0.34063684940338135}
+sys:1: DeprecationWarning: builtin type swigvarlink has no __module__ attribute
+Running vector-graph: B=8 input=32768 output=32
+SUMMARY {"ttft_seconds": 3.0262412540614605, "prefill_seconds": 13.314502317458391, "decode_seconds": 2.182172540575266, "total_seconds": 15.496674858033657}
+sys:1: DeprecationWarning: builtin type swigvarlink has no __module__ attribute
+Running cube-graph: B=8 input=32768 output=32
+SUMMARY {"ttft_seconds": 3.0455191023647785, "prefill_seconds": 13.451415624469519, "decode_seconds": 1.6784184277057648, "total_seconds": 15.129834052175283}
+sys:1: DeprecationWarning: builtin type swigvarlink has no __module__ attribute
+Existing result: model-vector-graph-b1-512.json (use a new run directory to rerun)
+Running cube-graph: B=1 input=512 output=32
+SUMMARY {"ttft_seconds": 0.05407426878809929, "prefill_seconds": 0.05407426878809929, "decode_seconds": 0.1586429625749588, "total_seconds": 0.2127172313630581}
+sys:1: DeprecationWarning: builtin type swigvarlink has no __module__ attribute
+Existing result: model-vector-graph-b1-32768.json (use a new run directory to rerun)
+Running cube-graph: B=1 input=32768 output=32
+SUMMARY {"ttft_seconds": 1.5000725910067558, "prefill_seconds": 1.5000725910067558, "decode_seconds": 0.40159057453274727, "total_seconds": 1.9019544869661331}
+sys:1: DeprecationWarning: builtin type swigvarlink has no __module__ attribute
+Completed results: /root/zhang/pspkv-cube-graph-20261123/results
+MODEL TIMES (seconds); positive percentage = latency reduction
+Model | B | Input | Out | Mode | TTFT | Prefill* | Decode* | Total | Total vs native graph | Tokens equal to C8 eager
+* B>1: prefill ends at the last request's first token; decode is the prefill-free suffix.
+Qwen2.5-1.5B | 1 | 131032 | 32 | cube-graph | 13.2246 | 13.2246 | 0.4001 | 13.6247 | -0.41% | None
+Qwen2.5-1.5B | 1 | 131032 | 32 | native-graph | 13.2851 | 13.2851 | 0.2837 | 13.5688 | +0.00% | None
+Qwen2.5-1.5B | 1 | 131032 | 32 | vector-graph | 13.3097 | 13.3097 | 1.7183 | 15.0281 | -10.75% | None
+Qwen3-1.7B | 1 | 512 | 32 | cube-graph | 0.0541 | 0.0541 | 0.1586 | 0.2127 | +21.96% | True
+Qwen3-1.7B | 1 | 512 | 32 | native-graph | 0.0507 | 0.0507 | 0.2226 | 0.2726 | +0.00% | None
+Qwen3-1.7B | 1 | 512 | 32 | stockc8-graph | 0.0612 | 0.0612 | 0.2793 | 0.3405 | -24.92% | None
+Qwen3-1.7B | 1 | 512 | 32 | vector-eager | 0.0988 | 0.0988 | 1.4088 | 1.5053 | -452.22% | True
+Qwen3-1.7B | 1 | 512 | 32 | vector-graph | 0.0548 | 0.0548 | 0.1479 | 0.2076 | +23.83% | True
+Qwen3-1.7B | 1 | 32768 | 32 | cube-graph | 1.5001 | 1.5001 | 0.4016 | 1.9020 | -7.10% | None
+Qwen3-1.7B | 1 | 32768 | 32 | native-graph | 1.4830 | 1.4830 | 0.2873 | 1.7759 | +0.00% | None
+Qwen3-1.7B | 1 | 32768 | 32 | vector-graph | 1.4965 | 1.4965 | 0.4870 | 1.9832 | -11.67% | None
+Qwen3-1.7B | 8 | 512 | 32 | cube-graph | 0.0826 | 0.0826 | 0.2582 | 0.3406 | -0.83% | None
+Qwen3-1.7B | 8 | 512 | 32 | native-graph | 0.0810 | 0.0810 | 0.2568 | 0.3378 | +0.00% | None
+Qwen3-1.7B | 8 | 512 | 32 | stockc8-graph | 0.0875 | 0.0875 | 0.2827 | 0.3714 | -9.94% | None
+Qwen3-1.7B | 8 | 512 | 32 | vector-graph | 0.0821 | 0.0821 | 0.2427 | 0.3249 | +3.84% | None
+Qwen3-1.7B | 8 | 32768 | 32 | cube-graph | 3.0455 | 13.4514 | 1.6784 | 15.1298 | -12.89% | None
+Qwen3-1.7B | 8 | 32768 | 32 | native-graph | 1.5054 | 12.1400 | 1.2625 | 13.4025 | +0.00% | None
+Qwen3-1.7B | 8 | 32768 | 32 | vector-graph | 3.0262 | 13.3145 | 2.1822 | 15.4967 | -15.63% | None

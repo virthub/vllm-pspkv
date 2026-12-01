@@ -1,0 +1,949 @@
+{
+  "format": "dsh-drawai",
+  "schemaVersion": 1,
+  "id": "46beb54f-c920-4ff5-a778-badf011a3d37",
+  "pages": [
+    {
+      "id": "cf854330-816c-4771-8b0f-ec12946815a6",
+      "name": "inference",
+      "doc": {
+        "nodes": [
+          {
+            "id": "n1",
+            "label": "",
+            "style": "rounded=1;arcSize=12;fillColor=#f4f7fb;strokeColor=#b7c4d8;",
+            "w": 1840,
+            "h": 840,
+            "layer": "1",
+            "x": 30,
+            "y": 105
+          },
+          {
+            "id": "n2",
+            "label": "",
+            "style": "rounded=1;arcSize=12;fillColor=#fbfaf6;strokeColor=#cfc5ae;",
+            "w": 1840,
+            "h": 700,
+            "layer": "1",
+            "x": 30,
+            "y": 955
+          },
+          {
+            "id": "n3",
+            "label": "",
+            "style": "rounded=1;arcSize=12;fillColor=#fdf7f7;strokeColor=#d8b0b0;",
+            "w": 1840,
+            "h": 1050,
+            "layer": "1",
+            "x": 30,
+            "y": 1670
+          },
+          {
+            "id": "n4",
+            "label": "大模型推理全流程概念图：N 卡硬件 → 显存布局 → 请求「我爱你」",
+            "style": "rounded=0;whiteSpace=wrap;html=1;fontSize=28;fontColor=#1f2d3d;fontStyle=1;fillColor=none;strokeColor=none;text=1;align=center;verticalAlign=middle;",
+            "w": 1820,
+            "h": 40,
+            "x": 40,
+            "y": 20
+          },
+          {
+            "id": "n5",
+            "label": "以 NVIDIA H100 SXM（Hopper）单卡 / 8 卡节点为例；数字仅示意，不同 N 卡规格不同。颜色：蓝=硬件与存储，橙=权重，绿=KV Cache，紫=激活/计算，红=请求与控制流。",
+            "style": "rounded=0;whiteSpace=wrap;html=1;fontSize=12;fontColor=#555555;fillColor=none;strokeColor=none;text=1;align=center;verticalAlign=middle;",
+            "w": 1820,
+            "h": 34,
+            "x": 40,
+            "y": 62
+          },
+          {
+            "id": "n6",
+            "label": "① N 卡（GPU）的硬件结构：从 8 卡节点到 1 个 SM",
+            "style": "rounded=0;whiteSpace=wrap;html=1;fontSize=20;fontColor=#1f2d3d;fontStyle=1;fillColor=none;strokeColor=none;text=1;align=center;verticalAlign=middle;",
+            "w": 1000,
+            "h": 28,
+            "x": 55,
+            "y": 112
+          },
+          {
+            "id": "n7",
+            "label": "主机 Host\nCPU + System RAM\nTokenizer / Scheduler\n请求队列 / 采样",
+            "style": "rounded=1;whiteSpace=wrap;fontSize=13;fillColor=#e8eef7;strokeColor=#6c86a8;",
+            "w": 250,
+            "h": 190,
+            "x": 60,
+            "y": 180
+          },
+          {
+            "id": "n8",
+            "label": "PCIe\nGen5 ×16\n~64 GB/s",
+            "style": "rounded=0;whiteSpace=wrap;html=1;fontSize=9;fontColor=#555555;fillColor=none;strokeColor=none;text=1;align=center;verticalAlign=middle;",
+            "w": 80,
+            "h": 70,
+            "x": 300,
+            "y": 190
+          },
+          {
+            "id": "n9",
+            "label": "",
+            "style": "rounded=1;arcSize=10;fillColor=#ffffff;strokeColor=#4a6fa5;",
+            "w": 1460,
+            "h": 750,
+            "layer": "1",
+            "x": 370,
+            "y": 170
+          },
+          {
+            "id": "n10",
+            "label": "GPU 卡（H100 SXM）：132 SM / 80GB HBM3 / 50MB L2 / NVLink 900GB/s",
+            "style": "rounded=0;whiteSpace=wrap;html=1;fontSize=16;fontColor=#1f2d3d;fontStyle=1;fillColor=none;strokeColor=none;text=1;align=center;verticalAlign=middle;",
+            "w": 1250,
+            "h": 26,
+            "x": 390,
+            "y": 178
+          },
+          {
+            "id": "n11",
+            "label": "8 卡节点：GPU0 … GPU7 ↔ NVSwitch / NVLink 全互联（节点内）",
+            "style": "rounded=0;whiteSpace=wrap;html=1;fontSize=12;fontColor=#444444;fillColor=none;strokeColor=none;text=1;align=center;verticalAlign=middle;",
+            "w": 1250,
+            "h": 24,
+            "x": 390,
+            "y": 140
+          },
+          {
+            "id": "n12",
+            "label": "SM 阵列（实际 132 个，图中只画 8 个）",
+            "style": "rounded=0;whiteSpace=wrap;html=1;fontSize=12;fontColor=#333333;fontStyle=1;fillColor=none;strokeColor=none;text=1;align=center;verticalAlign=middle;",
+            "w": 760,
+            "h": 22,
+            "x": 390,
+            "y": 207
+          },
+          {
+            "id": "n13",
+            "label": "SM 0\n4 处理块 / 128 FP32\n4 Tensor Core",
+            "style": "rounded=1;whiteSpace=wrap;fontSize=10;fillColor=#dbe7f7;strokeColor=#5b7db1;",
+            "w": 175,
+            "h": 90,
+            "x": 395,
+            "y": 235
+          },
+          {
+            "id": "n14",
+            "label": "SM 1\n4 处理块 / 128 FP32\n4 Tensor Core",
+            "style": "rounded=1;whiteSpace=wrap;fontSize=10;fillColor=#dbe7f7;strokeColor=#5b7db1;",
+            "w": 175,
+            "h": 90,
+            "x": 585,
+            "y": 235
+          },
+          {
+            "id": "n15",
+            "label": "SM 2\n4 处理块 / 128 FP32\n4 Tensor Core",
+            "style": "rounded=1;whiteSpace=wrap;fontSize=10;fillColor=#dbe7f7;strokeColor=#5b7db1;",
+            "w": 175,
+            "h": 90,
+            "x": 775,
+            "y": 235
+          },
+          {
+            "id": "n16",
+            "label": "SM 3\n4 处理块 / 128 FP32\n4 Tensor Core",
+            "style": "rounded=1;whiteSpace=wrap;fontSize=10;fillColor=#dbe7f7;strokeColor=#5b7db1;",
+            "w": 175,
+            "h": 90,
+            "x": 965,
+            "y": 235
+          },
+          {
+            "id": "n17",
+            "label": "SM 4\n4 处理块 / 128 FP32\n4 Tensor Core",
+            "style": "rounded=1;whiteSpace=wrap;fontSize=10;fillColor=#dbe7f7;strokeColor=#5b7db1;",
+            "w": 175,
+            "h": 90,
+            "x": 395,
+            "y": 340
+          },
+          {
+            "id": "n18",
+            "label": "SM 5\n4 处理块 / 128 FP32\n4 Tensor Core",
+            "style": "rounded=1;whiteSpace=wrap;fontSize=10;fillColor=#dbe7f7;strokeColor=#5b7db1;",
+            "w": 175,
+            "h": 90,
+            "x": 585,
+            "y": 340
+          },
+          {
+            "id": "n19",
+            "label": "SM 6\n4 处理块 / 128 FP32\n4 Tensor Core",
+            "style": "rounded=1;whiteSpace=wrap;fontSize=10;fillColor=#dbe7f7;strokeColor=#5b7db1;",
+            "w": 175,
+            "h": 90,
+            "x": 775,
+            "y": 340
+          },
+          {
+            "id": "n20",
+            "label": "SM 7\n4 处理块 / 128 FP32\n4 Tensor Core",
+            "style": "rounded=1;whiteSpace=wrap;fontSize=10;fillColor=#dbe7f7;strokeColor=#5b7db1;",
+            "w": 175,
+            "h": 90,
+            "x": 965,
+            "y": 340
+          },
+          {
+            "id": "n21",
+            "label": "",
+            "style": "rounded=1;arcSize=10;fillColor=#eef3fb;strokeColor=#6c86a8;",
+            "w": 625,
+            "h": 355,
+            "layer": "1",
+            "x": 1185,
+            "y": 205
+          },
+          {
+            "id": "n22",
+            "label": "1 个 SM 内部（Hopper 架构）",
+            "style": "rounded=0;whiteSpace=wrap;html=1;fontSize=14;fontColor=#1f2d3d;fontStyle=1;fillColor=none;strokeColor=none;text=1;align=center;verticalAlign=middle;",
+            "w": 520,
+            "h": 24,
+            "x": 1200,
+            "y": 210
+          },
+          {
+            "id": "n23",
+            "label": "处理块 0\n32 FP32 CUDA cores\n1 Tensor Core",
+            "style": "rounded=1;fontSize=10;fillColor=#dbe7f7;strokeColor=#5b7db1;",
+            "w": 280,
+            "h": 70,
+            "x": 1200,
+            "y": 245
+          },
+          {
+            "id": "n24",
+            "label": "处理块 1\n32 FP32 CUDA cores\n1 Tensor Core",
+            "style": "rounded=1;fontSize=10;fillColor=#dbe7f7;strokeColor=#5b7db1;",
+            "w": 280,
+            "h": 70,
+            "x": 1500,
+            "y": 245
+          },
+          {
+            "id": "n25",
+            "label": "处理块 2\n32 FP32 CUDA cores\n1 Tensor Core",
+            "style": "rounded=1;fontSize=10;fillColor=#dbe7f7;strokeColor=#5b7db1;",
+            "w": 280,
+            "h": 70,
+            "x": 1200,
+            "y": 325
+          },
+          {
+            "id": "n26",
+            "label": "处理块 3\n32 FP32 CUDA cores\n1 Tensor Core",
+            "style": "rounded=1;fontSize=10;fillColor=#dbe7f7;strokeColor=#5b7db1;",
+            "w": 280,
+            "h": 70,
+            "x": 1500,
+            "y": 325
+          },
+          {
+            "id": "n27",
+            "label": "4× Warp Scheduler\n每周期发射 4 个 warp",
+            "style": "rounded=1;fontSize=9;fillColor=#e8eef7;strokeColor=#6c86a8;",
+            "w": 280,
+            "h": 40,
+            "x": 1200,
+            "y": 405
+          },
+          {
+            "id": "n28",
+            "label": "Shared Memory / L1\n256KB（可配置）",
+            "style": "rounded=1;fontSize=9;fillColor=#e8eef7;strokeColor=#6c86a8;",
+            "w": 280,
+            "h": 40,
+            "x": 1500,
+            "y": 405
+          },
+          {
+            "id": "n29",
+            "label": "Register File 256KB\n64K × 32-bit",
+            "style": "rounded=1;fontSize=9;fillColor=#e8eef7;strokeColor=#6c86a8;",
+            "w": 280,
+            "h": 40,
+            "x": 1200,
+            "y": 455
+          },
+          {
+            "id": "n30",
+            "label": "LSU / SFU / 分支单元\n访存、softmax、特殊函数",
+            "style": "rounded=1;fontSize=9;fillColor=#e8eef7;strokeColor=#6c86a8;",
+            "w": 280,
+            "h": 40,
+            "x": 1500,
+            "y": 455
+          },
+          {
+            "id": "n31",
+            "label": "CUDA core 从寄存器取数；矩阵乘走 Tensor Core；Shared Memory 由软件显式管理。",
+            "style": "rounded=0;whiteSpace=wrap;html=1;fontSize=9;fontColor=#444444;fillColor=none;strokeColor=none;text=1;align=center;verticalAlign=middle;",
+            "w": 580,
+            "h": 30,
+            "x": 1200,
+            "y": 505
+          },
+          {
+            "id": "n32",
+            "label": "L2 Cache 50MB（全 GPU 共享；权重/激活的二级缓存）",
+            "style": "rounded=1;fontSize=12;fillColor=#dfe9f7;strokeColor=#5b7db1;",
+            "w": 770,
+            "h": 42,
+            "x": 390,
+            "y": 520
+          },
+          {
+            "id": "n33",
+            "label": "HBM3 80GB\n全局显存 Global Memory\n5 个堆栈，~3.35 TB/s",
+            "style": "rounded=1;fontSize=13;fillColor=#cfe0f7;strokeColor=#4a6fa5;",
+            "w": 360,
+            "h": 115,
+            "x": 390,
+            "y": 605
+          },
+          {
+            "id": "n34",
+            "label": "内存控制器 / 交叉开关\n把 SM 的访问分发到 HBM 堆栈",
+            "style": "rounded=1;fontSize=12;fillColor=#e6eef9;strokeColor=#6c86a8;",
+            "w": 390,
+            "h": 115,
+            "x": 770,
+            "y": 605
+          },
+          {
+            "id": "n35",
+            "label": "NVLink 4\nGPU ↔ GPU 900GB/s\n（8 卡经 NVSwitch）",
+            "style": "rounded=1;fontSize=12;fillColor=#dbe7f7;strokeColor=#5b7db1;",
+            "w": 300,
+            "h": 95,
+            "x": 1185,
+            "y": 605
+          },
+          {
+            "id": "n36",
+            "label": "PCIe Gen5 ×16\nGPU ↔ CPU / System RAM",
+            "style": "rounded=1;fontSize=12;fillColor=#e8eef7;strokeColor=#6c86a8;",
+            "w": 300,
+            "h": 95,
+            "x": 1505,
+            "y": 605
+          },
+          {
+            "id": "n37",
+            "label": "存储层级（越靠近 SM 越小越快）\n\n寄存器 256KB / SM\nShared Mem / L1 256KB / SM\nL2 50MB / GPU\nHBM 80GB / GPU\n主机 DRAM 1TB 级\n\n权重/激活：HBM → L2 → SMEM → 寄存器",
+            "style": "rounded=1;whiteSpace=wrap;fontSize=10;fillColor=#f0f4fa;strokeColor=#8aa2c0;",
+            "w": 300,
+            "h": 225,
+            "x": 60,
+            "y": 590
+          },
+          {
+            "id": "n38",
+            "label": "数据路径：HBM → L2 → Shared Memory/L1 → 寄存器 → Tensor Core（矩阵乘）/ CUDA Core（逐元素、softmax、LayerNorm）",
+            "style": "rounded=0;whiteSpace=wrap;html=1;fontSize=11;fontColor=#333333;fillColor=none;strokeColor=none;text=1;align=center;verticalAlign=middle;",
+            "w": 1790,
+            "h": 28,
+            "x": 60,
+            "y": 835
+          },
+          {
+            "id": "n39",
+            "label": "② 推理时显存（HBM）的物理布局：权重、KV Cache、激活各占哪一块",
+            "style": "rounded=0;whiteSpace=wrap;html=1;fontSize=20;fontColor=#1f2d3d;fontStyle=1;fillColor=none;strokeColor=none;text=1;align=center;verticalAlign=middle;",
+            "w": 1500,
+            "h": 28,
+            "x": 55,
+            "y": 963
+          },
+          {
+            "id": "n40",
+            "label": "HBM 地址空间（示意，非真实比例）",
+            "style": "rounded=0;whiteSpace=wrap;html=1;fontSize=12;fontColor=#333333;fontStyle=1;fillColor=none;strokeColor=none;text=1;align=center;verticalAlign=middle;",
+            "w": 500,
+            "h": 22,
+            "x": 70,
+            "y": 1015
+          },
+          {
+            "id": "n41",
+            "label": "CUDA Context\n驱动 / 句柄",
+            "style": "rounded=1;whiteSpace=wrap;fontSize=9;fillColor=#e5e7eb;strokeColor=#9aa4b2;",
+            "w": 140,
+            "h": 70,
+            "x": 70,
+            "y": 1045
+          },
+          {
+            "id": "n42",
+            "label": "模型权重（静态，只读）\n~1.0 GiB BF16",
+            "style": "rounded=1;fontSize=12;fillColor=#fde8cf;strokeColor=#d9a35b;",
+            "w": 420,
+            "h": 70,
+            "x": 215,
+            "y": 1045
+          },
+          {
+            "id": "n43",
+            "label": "KV Cache（动态，按 token 增长）",
+            "style": "rounded=1;fontSize=12;fillColor=#d9f0e0;strokeColor=#4c9a6a;",
+            "w": 420,
+            "h": 70,
+            "x": 640,
+            "y": 1045
+          },
+          {
+            "id": "n44",
+            "label": "激活 / Workspace\n（每步临时）",
+            "style": "rounded=1;fontSize=12;fillColor=#eadcf8;strokeColor=#8e6bb0;",
+            "w": 350,
+            "h": 70,
+            "x": 1065,
+            "y": 1045
+          },
+          {
+            "id": "n45",
+            "label": "通信缓冲\nTP / CP",
+            "style": "rounded=1;fontSize=10;fillColor=#fbe3e3;strokeColor=#b56b6b;",
+            "w": 210,
+            "h": 70,
+            "x": 1420,
+            "y": 1045
+          },
+          {
+            "id": "n46",
+            "label": "CUDA Graph\n/ 临时",
+            "style": "rounded=1;fontSize=9;fillColor=#e5e7eb;strokeColor=#9aa4b2;",
+            "w": 180,
+            "h": 70,
+            "x": 1635,
+            "y": 1045
+          },
+          {
+            "id": "n47",
+            "label": "低地址",
+            "style": "rounded=0;whiteSpace=wrap;html=1;fontSize=9;fontColor=#777777;fillColor=none;strokeColor=none;text=1;align=center;verticalAlign=middle;",
+            "w": 100,
+            "h": 20,
+            "x": 70,
+            "y": 1118
+          },
+          {
+            "id": "n48",
+            "label": "高地址",
+            "style": "rounded=0;whiteSpace=wrap;html=1;fontSize=9;fontColor=#777777;fillColor=none;strokeColor=none;text=1;align=center;verticalAlign=middle;",
+            "w": 100,
+            "h": 20,
+            "x": 1715,
+            "y": 1118
+          },
+          {
+            "id": "n49",
+            "label": "权重（加载时分配，所有请求共享）\n\nembedding [151936×1024] BF16 ≈ 296MiB\n  与 lm_head 共享（tie_word_embeddings=true）\n\n每层 ×28：\n  q/k/v/o: [1024×1024] ×4 ≈ 8MiB\n  gate/up: [1024×3072] ×2 ≈ 12MiB\n  down: [3072×1024] ≈ 6MiB\n  合计约 26MiB / 层 → 728MiB\n\n总权重约 1.0GiB；decode 每 token 都要从 HBM 读一遍",
+            "style": "rounded=1;whiteSpace=wrap;fontSize=10;fillColor=#fff4e8;strokeColor=#d9a35b;align=left;verticalAlign=top;spacing=6;",
+            "w": 540,
+            "h": 315,
+            "x": 70,
+            "y": 1160
+          },
+          {
+            "id": "n50",
+            "label": "KV Cache（PagedAttention：按块分配）\n\n每层每 token：K[8×128] + V[8×128] BF16 = 4KiB\n28 层 → 112KiB / token\n「我爱你」1 token → 112KiB（28 层合计）\n\n逻辑块表 block_table[req] = [物理块号, …]\n每个物理块 16 个 token slot\n图中 1 个 token 只占块 0 的 slot 0，其余空闲\n\ndecode 每步追加 1 token → +112KiB",
+            "style": "rounded=1;whiteSpace=wrap;fontSize=10;fillColor=#e6f4ea;strokeColor=#4c9a6a;align=left;verticalAlign=top;spacing=6;",
+            "w": 560,
+            "h": 315,
+            "x": 630,
+            "y": 1160
+          },
+          {
+            "id": "n51",
+            "label": "激活 / Workspace（每步临时，可复用）\n\nX0 [1×1024] BF16 = 2KiB\nQ [1×16×128] BF16 = 4KiB\nK/V [1×8×128] BF16 = 2KiB 各\nattention scores [16×1×1] FP32 = 64B\nsoftmax 后同尺寸\nMLP 中间 [1×3072] BF16 = 6KiB\nlogits（最后 token）[151936] FP32 ≈ 594KiB\n\n框架会复用 workspace；batch/上下文越大，激活越多",
+            "style": "rounded=1;whiteSpace=wrap;fontSize=10;fillColor=#f3e8fd;strokeColor=#8e6bb0;align=left;verticalAlign=top;spacing=6;",
+            "w": 640,
+            "h": 315,
+            "x": 1210,
+            "y": 1160
+          },
+          {
+            "id": "n52",
+            "label": "三者的生命周期不同：权重 = 模型加载时分配、全局共享；KV Cache = 每个请求一份、随 token 增长；激活 = 每层/每步临时，可复用。三者都在 HBM，SM 通过 L2 访问。",
+            "style": "rounded=0;whiteSpace=wrap;html=1;fontSize=11;fontColor=#333333;fillColor=none;strokeColor=none;text=1;align=center;verticalAlign=middle;",
+            "w": 1780,
+            "h": 26,
+            "x": 70,
+            "y": 1490
+          },
+          {
+            "id": "n53",
+            "label": "③ 请求「我爱你」的完整推理数据流：token → 向量 → 每层 KV → logits → 下一个 token",
+            "style": "rounded=0;whiteSpace=wrap;html=1;fontSize=20;fontColor=#1f2d3d;fontStyle=1;fillColor=none;strokeColor=none;text=1;align=center;verticalAlign=middle;",
+            "w": 1500,
+            "h": 28,
+            "x": 55,
+            "y": 1678
+          },
+          {
+            "id": "n54",
+            "label": "HTTP 请求\nprompt = '我爱你'\nmax_tokens = N",
+            "style": "rounded=1;fontSize=11;fillColor=#fde8e8;strokeColor=#b56b6b;",
+            "w": 210,
+            "h": 105,
+            "x": 60,
+            "y": 1740
+          },
+          {
+            "id": "n55",
+            "label": "Tokenizer（CPU）\n「我爱你」→ [118148]\n（Qwen3 单 token）",
+            "style": "rounded=1;fontSize=10;fillColor=#fde8e8;strokeColor=#b56b6b;",
+            "w": 230,
+            "h": 105,
+            "x": 300,
+            "y": 1740
+          },
+          {
+            "id": "n56",
+            "label": "Qwen3 tokenizer 把「我爱你」编码为 1 个 token；换成多字短语（如「我爱北京天安门」）才会切成多个 token。",
+            "style": "rounded=0;whiteSpace=wrap;html=1;fontSize=8;fontColor=#777777;fillColor=none;strokeColor=none;text=1;align=center;verticalAlign=middle;",
+            "w": 230,
+            "h": 38,
+            "x": 300,
+            "y": 1850
+          },
+          {
+            "id": "n57",
+            "label": "Scheduler\n加入 batch\nprefill：1 token 也要走完整模型",
+            "style": "rounded=1;fontSize=10;fillColor=#fde8e8;strokeColor=#b56b6b;",
+            "w": 220,
+            "h": 105,
+            "x": 560,
+            "y": 1740
+          },
+          {
+            "id": "n58",
+            "label": "Embedding Lookup\n权重表 [151936×1024]\nX0 [1×1024] BF16 = 2KiB",
+            "style": "rounded=1;fontSize=10;fillColor=#fff2e0;strokeColor=#d9a35b;",
+            "w": 250,
+            "h": 105,
+            "x": 810,
+            "y": 1740
+          },
+          {
+            "id": "n59",
+            "label": "Transformer ×28\nQKV → Attention → MLP\n（见下方层内细节）",
+            "style": "rounded=1;fontSize=10;fillColor=#f3e8fd;strokeColor=#8e6bb0;",
+            "w": 270,
+            "h": 105,
+            "x": 1090,
+            "y": 1740
+          },
+          {
+            "id": "n60",
+            "label": "Final Norm + LM Head\nlogits [151936]\n只取最后 token",
+            "style": "rounded=1;fontSize=10;fillColor=#fff2e0;strokeColor=#d9a35b;",
+            "w": 230,
+            "h": 105,
+            "x": 1390,
+            "y": 1740
+          },
+          {
+            "id": "n61",
+            "label": "Sampler\nT / top-p\n→ 下一个 token",
+            "style": "rounded=1;fontSize=10;fillColor=#e0f2f1;strokeColor=#4f9e97;",
+            "w": 200,
+            "h": 105,
+            "x": 1650,
+            "y": 1740
+          },
+          {
+            "id": "n62",
+            "label": "",
+            "style": "rounded=1;arcSize=10;fillColor=#faf8fe;strokeColor=#9b7ab8;",
+            "w": 850,
+            "h": 420,
+            "layer": "1",
+            "x": 60,
+            "y": 1900
+          },
+          {
+            "id": "n63",
+            "label": "Transformer 层内部（28 层重复；以「我爱你」1 token 的 prefill 为例）",
+            "style": "rounded=0;whiteSpace=wrap;html=1;fontSize=13;fontColor=#333333;fontStyle=1;fillColor=none;strokeColor=none;text=1;align=center;verticalAlign=middle;",
+            "w": 600,
+            "h": 22,
+            "x": 75,
+            "y": 1906
+          },
+          {
+            "id": "n64",
+            "label": "LayerNorm\nX [1×1024]",
+            "style": "rounded=1;fontSize=9;fillColor=#e8eef7;strokeColor=#6c86a8;",
+            "w": 150,
+            "h": 50,
+            "x": 80,
+            "y": 1940
+          },
+          {
+            "id": "n65",
+            "label": "QKV 线性层\nW_q / W_k / W_v ← HBM",
+            "style": "rounded=1;fontSize=9;fillColor=#fff4e8;strokeColor=#d9a35b;",
+            "w": 230,
+            "h": 50,
+            "x": 260,
+            "y": 1940
+          },
+          {
+            "id": "n66",
+            "label": "拆成 Q / K / V\nQ[1,16,128]\nK/V[1,8,128]",
+            "style": "rounded=1;fontSize=8;fillColor=#fff4e8;strokeColor=#d9a35b;",
+            "w": 170,
+            "h": 50,
+            "x": 520,
+            "y": 1940
+          },
+          {
+            "id": "n67",
+            "label": "Attention\nQ·Kᵀ → 因果 mask\n→ softmax → ·V",
+            "style": "rounded=1;fontSize=9;fillColor=#f3e8fd;strokeColor=#8e6bb0;",
+            "w": 230,
+            "h": 65,
+            "x": 260,
+            "y": 2020
+          },
+          {
+            "id": "n68",
+            "label": "写 KV Cache\nK、V 追加/写入\n（绿色路径）",
+            "style": "rounded=1;fontSize=9;fillColor=#e6f4ea;strokeColor=#4c9a6a;",
+            "w": 200,
+            "h": 65,
+            "x": 520,
+            "y": 2020
+          },
+          {
+            "id": "n69",
+            "label": "O 线性层\n+ 残差",
+            "style": "rounded=1;fontSize=9;fillColor=#fff4e8;strokeColor=#d9a35b;",
+            "w": 230,
+            "h": 50,
+            "x": 260,
+            "y": 2105
+          },
+          {
+            "id": "n70",
+            "label": "LayerNorm",
+            "style": "rounded=1;fontSize=9;fillColor=#e8eef7;strokeColor=#6c86a8;",
+            "w": 150,
+            "h": 50,
+            "x": 80,
+            "y": 2105
+          },
+          {
+            "id": "n71",
+            "label": "MLP：gate/up → SiLU\n→ down + 残差",
+            "style": "rounded=1;fontSize=9;fillColor=#f3e8fd;strokeColor=#8e6bb0;",
+            "w": 230,
+            "h": 50,
+            "x": 260,
+            "y": 2185
+          },
+          {
+            "id": "n72",
+            "label": "输出到下一层\nX [1×1024]",
+            "style": "rounded=1;fontSize=9;fillColor=#e8eef7;strokeColor=#6c86a8;",
+            "w": 200,
+            "h": 50,
+            "x": 520,
+            "y": 2185
+          },
+          {
+            "id": "n73",
+            "label": "→ 下一层",
+            "style": "rounded=1;fontSize=9;fillColor=#f0f0f0;strokeColor=#999999;",
+            "w": 100,
+            "h": 50,
+            "x": 750,
+            "y": 2185
+          },
+          {
+            "id": "n74",
+            "label": "每层还有残差连接；图中只画主路径。Q 只用于当前 token，K/V 写入缓存供后续 token 读取。",
+            "style": "rounded=0;whiteSpace=wrap;html=1;fontSize=8;fontColor=#555555;fillColor=none;strokeColor=none;text=1;align=center;verticalAlign=middle;",
+            "w": 720,
+            "h": 20,
+            "x": 75,
+            "y": 2295
+          },
+          {
+            "id": "n75",
+            "label": "这个请求的 KV Cache（每层各一份）\n\nprefill 后 1 个 token：\n  层 0…27 各存 K/V\n  K[1×8×128] + V[1×8×128]\n  = 4KiB/层；×28 = 112KiB\n\nblock_table = [0]\n物理块 0：slot0='我爱你'；slot1..15 空闲\n\ndecode step 1：追加 '。'\n写 slot1 → KV 变 224KiB\nstep 2：slot2 …\n\n注意：只缓存 K、V；Q 不缓存",
+            "style": "rounded=1;whiteSpace=wrap;fontSize=10;fillColor=#e6f4ea;strokeColor=#4c9a6a;align=left;verticalAlign=top;spacing=6;",
+            "w": 430,
+            "h": 420,
+            "x": 940,
+            "y": 1900
+          },
+          {
+            "id": "n76",
+            "label": "Decode 循环：每次生成 1 个 token\n\n1. 新 token embedding → x [1×1024]\n2. 28 层：Q/K/V 投影\n3. 只算新 token 的 Q；K/V 追加到 cache\n4. Attention 读该层全部历史 K/V\n5. LM Head → logits → sample\n6. 直到 EOS / max_tokens\n\nprefill（1 token）：也要过 28 层，权重读取占主导 → memory-bound；长 prompt 才 compute-bound。\ndecode：每步 1 token，权重 + KV 全量读 → memory-bound（受 HBM 带宽限制）",
+            "style": "rounded=1;whiteSpace=wrap;fontSize=10;fillColor=#eef7f6;strokeColor=#4f9e97;align=left;verticalAlign=top;spacing=6;",
+            "w": 440,
+            "h": 420,
+            "x": 1400,
+            "y": 1900
+          },
+          {
+            "id": "n77",
+            "label": "",
+            "style": "rounded=1;arcSize=10;fillColor=#f7f7f7;strokeColor=#999999;",
+            "w": 850,
+            "h": 220,
+            "x": 60,
+            "y": 2350
+          },
+          {
+            "id": "n78",
+            "label": "一次请求在显存里的对象（prefill 1 token，Qwen3-0.6B 示例）",
+            "style": "rounded=0;whiteSpace=wrap;html=1;fontSize=12;fontColor=#333333;fontStyle=1;fillColor=none;strokeColor=none;text=1;align=center;verticalAlign=middle;",
+            "w": 600,
+            "h": 22,
+            "x": 75,
+            "y": 2356
+          },
+          {
+            "id": "n79",
+            "label": "token ids [1] int32 = 4 B\nX0 [1×1024] BF16 = 2 KiB\n每层 Q/K/V：4 + 2 + 2 = 8 KiB；×28 = 224 KiB\n每层 KV：1 token × 4 KiB = 4 KiB；×28 = 112 KiB\nattention scores [16×1×1] FP32 = 64 B\nMLP 中间 [1×3072] BF16 = 6 KiB\nlogits（最后 token）[151936] FP32 ≈ 594 KiB\n权重 ~1.0 GiB（全模型共享，不按请求复制）",
+            "style": "rounded=0;whiteSpace=wrap;html=1;fontSize=10;fontColor=#222222;fillColor=none;strokeColor=none;text=1;align=left;verticalAlign=top;",
+            "w": 820,
+            "h": 180,
+            "x": 75,
+            "y": 2382
+          },
+          {
+            "id": "n80",
+            "label": "瓶颈与结论\n\n本请求只有 1 个 token：prefill 也接近 memory-bound（GEMV，权重读取占主导）；长 prompt 的 prefill 才是 compute-bound。\ndecode：每步 1 token，但要把权重和 KV 从 HBM 读一遍 → memory-bound；KV 随上下文线性增长。\nbatch 增大可摊薄权重读取；长上下文时 KV 读取占比上升。\n所以：prefill 看 prompt 长度，decode 看 HBM 带宽；KV Cache 是 decode 的核心数据结构。",
+            "style": "rounded=1;whiteSpace=wrap;fontSize=10;fillColor=#fff8e1;strokeColor=#d4a017;align=left;verticalAlign=top;spacing=6;",
+            "w": 860,
+            "h": 220,
+            "x": 950,
+            "y": 2350
+          },
+          {
+            "id": "n81",
+            "label": "图例：灰线 = 控制/请求；蓝线 = 存储层级/数据搬运；橙虚线 = 权重从 HBM 读到 SM；绿线 = KV 写/读；紫线 = 激活/计算；红框 = 请求对象。",
+            "style": "rounded=0;whiteSpace=wrap;html=1;fontSize=10;fontColor=#555555;fillColor=none;strokeColor=none;text=1;align=center;verticalAlign=middle;",
+            "w": 1780,
+            "h": 26,
+            "x": 60,
+            "y": 2595
+          }
+        ],
+        "edges": [
+          {
+            "id": "e1",
+            "layer": "3",
+            "from": "n7",
+            "to": "n9",
+            "style": "rounded=1;html=1;strokeColor=#555555;strokeWidth=2;edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;endArrow=classic;startArrow=classic;drawaiRoutingMode=manual;"
+          },
+          {
+            "id": "e2",
+            "layer": "3",
+            "from": "n16",
+            "to": "n21",
+            "label": "放大",
+            "style": "rounded=1;html=1;fontSize=10;strokeColor=#5b7db1;strokeWidth=2;dashed=1;edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;endArrow=classic;drawaiRoutingMode=manual;"
+          },
+          {
+            "id": "e3",
+            "layer": "3",
+            "from": "n33",
+            "to": "n32",
+            "label": "cache line",
+            "style": "rounded=1;html=1;fontSize=9;strokeColor=#4a6fa5;strokeWidth=2;edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;exitX=0.5;exitY=0;entryX=0.5;entryY=1;endArrow=classic;startArrow=classic;drawaiRoutingMode=manual;"
+          },
+          {
+            "id": "e4",
+            "layer": "3",
+            "from": "n32",
+            "to": "n17",
+            "label": "tile 搬运",
+            "style": "rounded=1;html=1;fontSize=9;strokeColor=#6c86a8;strokeWidth=2;edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;exitX=0.5;exitY=0;entryX=0.5;entryY=1;endArrow=classic;drawaiRoutingMode=manual;"
+          },
+          {
+            "id": "e5",
+            "layer": "3",
+            "from": "n42",
+            "to": "n49",
+            "style": "rounded=1;html=1;fontSize=9;strokeColor=#d9a35b;strokeWidth=2;dashed=1;edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;exitX=0.5;exitY=1;entryX=0.5;entryY=0;endArrow=classic;drawaiRoutingMode=manual;"
+          },
+          {
+            "id": "e6",
+            "layer": "3",
+            "from": "n43",
+            "to": "n50",
+            "style": "rounded=1;html=1;fontSize=9;strokeColor=#4c9a6a;strokeWidth=2;dashed=1;edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;exitX=0.5;exitY=1;entryX=0.5;entryY=0;endArrow=classic;drawaiRoutingMode=manual;"
+          },
+          {
+            "id": "e7",
+            "layer": "3",
+            "from": "n44",
+            "to": "n51",
+            "style": "rounded=1;html=1;fontSize=9;strokeColor=#8e6bb0;strokeWidth=2;dashed=1;edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;exitX=0.5;exitY=1;entryX=0.5;entryY=0;endArrow=classic;drawaiRoutingMode=manual;"
+          },
+          {
+            "id": "e8",
+            "layer": "3",
+            "from": "n54",
+            "to": "n55",
+            "label": "prompt",
+            "style": "rounded=1;html=1;fontSize=9;strokeColor=#555555;strokeWidth=2;edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;endArrow=classic;drawaiRoutingMode=manual;"
+          },
+          {
+            "id": "e9",
+            "layer": "3",
+            "from": "n55",
+            "to": "n57",
+            "label": "token ids",
+            "style": "rounded=1;html=1;fontSize=9;strokeColor=#555555;strokeWidth=2;edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;endArrow=classic;drawaiRoutingMode=manual;"
+          },
+          {
+            "id": "e10",
+            "layer": "3",
+            "from": "n57",
+            "to": "n58",
+            "label": "batch",
+            "style": "rounded=1;html=1;fontSize=9;strokeColor=#555555;strokeWidth=2;edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;endArrow=classic;drawaiRoutingMode=manual;"
+          },
+          {
+            "id": "e11",
+            "layer": "3",
+            "from": "n58",
+            "to": "n59",
+            "label": "X0",
+            "style": "rounded=1;html=1;fontSize=9;strokeColor=#555555;strokeWidth=2;edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;endArrow=classic;drawaiRoutingMode=manual;"
+          },
+          {
+            "id": "e12",
+            "layer": "3",
+            "from": "n59",
+            "to": "n60",
+            "label": "hidden",
+            "style": "rounded=1;html=1;fontSize=9;strokeColor=#555555;strokeWidth=2;edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;endArrow=classic;drawaiRoutingMode=manual;"
+          },
+          {
+            "id": "e13",
+            "layer": "3",
+            "from": "n60",
+            "to": "n61",
+            "label": "logits",
+            "style": "rounded=1;html=1;fontSize=9;strokeColor=#555555;strokeWidth=2;edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;endArrow=classic;drawaiRoutingMode=manual;"
+          },
+          {
+            "id": "e14",
+            "layer": "3",
+            "from": "n64",
+            "to": "n65",
+            "style": "rounded=1;html=1;fontSize=8;strokeColor=#555555;strokeWidth=2;edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;endArrow=classic;drawaiRoutingMode=manual;"
+          },
+          {
+            "id": "e15",
+            "layer": "3",
+            "from": "n65",
+            "to": "n66",
+            "style": "rounded=1;html=1;fontSize=8;strokeColor=#555555;strokeWidth=2;edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;endArrow=classic;drawaiRoutingMode=manual;"
+          },
+          {
+            "id": "e16",
+            "layer": "3",
+            "from": "n66",
+            "to": "n67",
+            "style": "rounded=1;html=1;fontSize=8;strokeColor=#555555;strokeWidth=2;edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;exitX=0.5;exitY=1;entryX=1;entryY=0.5;endArrow=classic;drawaiRoutingMode=manual;"
+          },
+          {
+            "id": "e17",
+            "layer": "3",
+            "from": "n66",
+            "to": "n68",
+            "style": "rounded=1;html=1;fontSize=8;strokeColor=#4c9a6a;strokeWidth=2;edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;exitX=0.5;exitY=1;entryX=0.5;entryY=0;endArrow=classic;drawaiRoutingMode=manual;"
+          },
+          {
+            "id": "e18",
+            "layer": "3",
+            "from": "n67",
+            "to": "n69",
+            "style": "rounded=1;html=1;fontSize=8;strokeColor=#555555;strokeWidth=2;edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;exitX=0.5;exitY=1;entryX=0.5;entryY=0;endArrow=classic;drawaiRoutingMode=manual;"
+          },
+          {
+            "id": "e19",
+            "layer": "3",
+            "from": "n69",
+            "to": "n70",
+            "style": "rounded=1;html=1;fontSize=8;strokeColor=#555555;strokeWidth=2;edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;exitX=0;exitY=0.5;entryX=1;entryY=0.5;endArrow=classic;drawaiRoutingMode=manual;"
+          },
+          {
+            "id": "e20",
+            "layer": "3",
+            "from": "n70",
+            "to": "n71",
+            "style": "rounded=1;html=1;fontSize=8;strokeColor=#555555;strokeWidth=2;edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;exitX=0.5;exitY=1;entryX=0;entryY=0.5;endArrow=classic;drawaiRoutingMode=manual;"
+          },
+          {
+            "id": "e21",
+            "layer": "3",
+            "from": "n71",
+            "to": "n72",
+            "style": "rounded=1;html=1;fontSize=8;strokeColor=#555555;strokeWidth=2;edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;endArrow=classic;drawaiRoutingMode=manual;"
+          },
+          {
+            "id": "e22",
+            "layer": "3",
+            "from": "n72",
+            "to": "n73",
+            "style": "rounded=1;html=1;fontSize=8;strokeColor=#555555;strokeWidth=2;edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;endArrow=classic;drawaiRoutingMode=manual;"
+          },
+          {
+            "id": "e23",
+            "layer": "3",
+            "from": "n68",
+            "to": "n75",
+            "label": "写 K/V（每层）",
+            "style": "rounded=1;html=1;fontSize=8;strokeColor=#4c9a6a;strokeWidth=2;edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;exitX=1;exitY=0.5;entryX=0;entryY=0.5;endArrow=classic;drawaiRoutingMode=manual;"
+          },
+          {
+            "id": "e24",
+            "layer": "3",
+            "from": "n61",
+            "to": "n59",
+            "label": "decode 循环：新 token 回到模型",
+            "style": "rounded=1;html=1;fontSize=9;strokeColor=#4f9e97;strokeWidth=2;dashed=1;edgeStyle=orthogonalEdgeStyle;orthogonalLoop=1;jettySize=auto;exitX=0.5;exitY=1;entryX=0.5;entryY=1;endArrow=classic;drawaiRoutingMode=manual;",
+            "points": [
+              {
+                "x": 1225,
+                "y": 1875
+              }
+            ]
+          }
+        ],
+        "version": 2,
+        "meta": {
+          "pinned": true,
+          "pageIndex": 0,
+          "pageCount": 1,
+          "pageNames": [
+            "inference"
+          ],
+          "layout": "none"
+        },
+        "labels": [],
+        "layers": []
+      }
+    }
+  ]
+}

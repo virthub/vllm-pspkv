@@ -1,0 +1,452 @@
+{
+  "source_profile": "ascend/results/2026-11-20-batch-profile/int8/profile.json",
+  "trace_root": "ascend/results/2026-11-20-batch-profile/int8",
+  "model": "Qwen3-1.7B",
+  "geometry": {
+    "layers": 28,
+    "kv_heads": 8,
+    "head_dim": 128,
+    "context_for_bytes": 512
+  },
+  "decode_steps": 8,
+  "cases": [
+    {
+      "precision": "int8",
+      "batch": 1,
+      "decode_steps": 8,
+      "observed_decode_steps": 8,
+      "prefill_ms": 65.58625,
+      "full_ms": 537.28675,
+      "decode_step_ms": 58.9625625,
+      "decode_computing_ms": 5.058891499999967,
+      "decode_free_ms": 53.90367099999985,
+      "decode_comm_not_overlapped_ms": 0.0,
+      "attention_ms_per_step": 0.6176685000000001,
+      "attention_mte2_ms_per_step": 0.049604750000000024,
+      "attention_mte2_ms": 0.049604750000000024,
+      "attention_vector_ms_per_step": 0.13890300000000022,
+      "attention_share": 0.010475604753439949,
+      "attention_mte2_share": 0.000841292303060947,
+      "kernel_busy_ms_per_step": 5.058891499999967,
+      "estimated_kv_bytes_per_step": 29360128,
+      "estimated_attention_bandwidth_gbs": 591.881382327297,
+      "top_kernels": [
+        [
+          "aclnnMatmul_MatMulCommon_MatMulV2",
+          33914.572
+        ],
+        [
+          "_ZN12_GLOBAL__N_111PagedDecodeIaEEvPhS1_S1_S1_S1_S1_S1_S1_jjjjjjjfb",
+          3851.4800000000005
+        ],
+        [
+          "RmsNorm",
+          3257.084000000006
+        ],
+        [
+          "AddRmsNormBias",
+          2019.4920000000027
+        ],
+        [
+          "FusedInferAttentionScore",
+          1812.772
+        ],
+        [
+          "_triton_rope",
+          1734.1480000000006
+        ],
+        [
+          "aclnnClamp_ClipByValueV2AiCore_ClipByValueV2",
+          1722.3800000000008
+        ],
+        [
+          "SwiGlu",
+          1433.0839999999994
+        ],
+        [
+          "aclnnInplaceCopy_CastAiCore_Cast",
+          1236.2559999999964
+        ],
+        [
+          "aclnnAdd_AddAiCore_Add",
+          1109.8519999999996
+        ],
+        [
+          "aclnnMul_MulAiCore_Mul",
+          1102.5440000000017
+        ],
+        [
+          "_compute_slot_mapping_kernel",
+          1084.2359999999999
+        ]
+      ],
+      "prefill_trace": "ascend/results/2026-11-20-batch-profile/int8/int8/batch-1/prefill/65793c3b0ead_1_20261119163629621_ascend_pt/ASCEND_PROFILER_OUTPUT",
+      "full_trace": "ascend/results/2026-11-20-batch-profile/int8/int8/batch-1/full/65793c3b0ead_1_20261119163634281_ascend_pt/ASCEND_PROFILER_OUTPUT"
+    },
+    {
+      "precision": "int8",
+      "batch": 2,
+      "decode_steps": 8,
+      "observed_decode_steps": 8,
+      "prefill_ms": 62.7055,
+      "full_ms": 549.49375,
+      "decode_step_ms": 60.84853125,
+      "decode_computing_ms": 6.268210500000061,
+      "decode_free_ms": 54.58031999999958,
+      "decode_comm_not_overlapped_ms": 0.0,
+      "attention_ms_per_step": 1.0894690000000002,
+      "attention_mte2_ms_per_step": 0.11621549999999993,
+      "attention_mte2_ms": 0.11621549999999993,
+      "attention_vector_ms_per_step": 0.2667983750000011,
+      "attention_share": 0.017904606366320474,
+      "attention_mte2_share": 0.0019099146292047918,
+      "kernel_busy_ms_per_step": 6.268210500000061,
+      "estimated_kv_bytes_per_step": 58720256,
+      "estimated_attention_bandwidth_gbs": 505.27043294569165,
+      "top_kernels": [
+        [
+          "aclnnMatmul_MatMulCommon_MatMulV2",
+          33530.37199999999
+        ],
+        [
+          "_ZN12_GLOBAL__N_111PagedDecodeIaEEvPhS1_S1_S1_S1_S1_S1_S1_jjjjjjjfb",
+          7313.175999999997
+        ],
+        [
+          "aclnnMatmul_MatMulV3Common_MatMulV3",
+          6048.731999999998
+        ],
+        [
+          "RmsNorm",
+          4968.228000000002
+        ],
+        [
+          "aclnnMul_MulAiCore_Mul",
+          2735.9560000000033
+        ],
+        [
+          "FusedInferAttentionScore",
+          2679.884
+        ],
+        [
+          "aclnnAdd_AddAiCore_Add",
+          2667.6920000000046
+        ],
+        [
+          "_triton_rope",
+          2530.355999999996
+        ],
+        [
+          "AddRmsNormBias",
+          2401.1599999999958
+        ],
+        [
+          "aclnnClamp_ClipByValueV2AiCore_ClipByValueV2",
+          2002.611999999999
+        ],
+        [
+          "SwiGlu",
+          1844.3360000000005
+        ],
+        [
+          "aclnnInplaceCopy_CastAiCore_Cast",
+          1609.0120000000013
+        ]
+      ],
+      "prefill_trace": "ascend/results/2026-11-20-batch-profile/int8/int8/batch-2/prefill/65793c3b0ead_1_20261119163646948_ascend_pt/ASCEND_PROFILER_OUTPUT",
+      "full_trace": "ascend/results/2026-11-20-batch-profile/int8/int8/batch-2/full/65793c3b0ead_1_20261119163651679_ascend_pt/ASCEND_PROFILER_OUTPUT"
+    },
+    {
+      "precision": "int8",
+      "batch": 4,
+      "decode_steps": 8,
+      "observed_decode_steps": 8,
+      "prefill_ms": 63.71125,
+      "full_ms": 639.07075,
+      "decode_step_ms": 71.9199375,
+      "decode_computing_ms": 7.108311499999987,
+      "decode_free_ms": 64.81160299999965,
+      "decode_comm_not_overlapped_ms": 0.0,
+      "attention_ms_per_step": 1.7163804999999974,
+      "attention_mte2_ms_per_step": 0.19235774999999974,
+      "attention_mte2_ms": 0.19235774999999974,
+      "attention_vector_ms_per_step": 0.5285179999999994,
+      "attention_share": 0.02386515561140466,
+      "attention_mte2_share": 0.0026746095267393653,
+      "kernel_busy_ms_per_step": 7.108311499999987,
+      "estimated_kv_bytes_per_step": 117440512,
+      "estimated_attention_bandwidth_gbs": 610.5317409878216,
+      "top_kernels": [
+        [
+          "aclnnMatmul_MatMulCommon_MatMulV2",
+          37743.148000000045
+        ],
+        [
+          "aclnnMatmul_MatMulV3Common_MatMulV3",
+          12515.963999999996
+        ],
+        [
+          "_ZN12_GLOBAL__N_111PagedDecodeIaEEvPhS1_S1_S1_S1_S1_S1_S1_jjjjjjjfb",
+          11884.115999999996
+        ],
+        [
+          "RmsNorm",
+          5971.779999999999
+        ],
+        [
+          "FusedInferAttentionScore",
+          4198.583999999999
+        ],
+        [
+          "_triton_rope",
+          4061.9960000000046
+        ],
+        [
+          "AddRmsNormBias",
+          2912.3200000000124
+        ],
+        [
+          "aclnnMul_MulAiCore_Mul",
+          2720.1320000000073
+        ],
+        [
+          "aclnnAdd_AddAiCore_Add",
+          2625.5440000000035
+        ],
+        [
+          "SwiGlu",
+          2563.9880000000003
+        ],
+        [
+          "aclnnClamp_ClipByValueV2AiCore_ClipByValueV2",
+          2543.7160000000135
+        ],
+        [
+          "aclnnInplaceCopy_CastAiCore_Cast",
+          1970.963999999997
+        ]
+      ],
+      "prefill_trace": "ascend/results/2026-11-20-batch-profile/int8/int8/batch-4/prefill/65793c3b0ead_1_20261119163700741_ascend_pt/ASCEND_PROFILER_OUTPUT",
+      "full_trace": "ascend/results/2026-11-20-batch-profile/int8/int8/batch-4/full/65793c3b0ead_1_20261119163705460_ascend_pt/ASCEND_PROFILER_OUTPUT"
+    },
+    {
+      "precision": "int8",
+      "batch": 8,
+      "decode_steps": 8,
+      "observed_decode_steps": 8,
+      "prefill_ms": 80.10425,
+      "full_ms": 551.539,
+      "decode_step_ms": 58.92934375,
+      "decode_computing_ms": 8.701341499999891,
+      "decode_free_ms": 50.22799600000014,
+      "decode_comm_not_overlapped_ms": 0.0,
+      "attention_ms_per_step": 2.9870514999999966,
+      "attention_mte2_ms_per_step": 0.35669837499999973,
+      "attention_mte2_ms": 0.35669837499999973,
+      "attention_vector_ms_per_step": 1.0559046250000037,
+      "attention_share": 0.05068869445877711,
+      "attention_mte2_share": 0.006052984002558144,
+      "kernel_busy_ms_per_step": 8.701341499999891,
+      "estimated_kv_bytes_per_step": 234881024,
+      "estimated_attention_bandwidth_gbs": 658.4863864322347,
+      "top_kernels": [
+        [
+          "aclnnMatmul_MatMulCommon_MatMulV2",
+          47892.36399999999
+        ],
+        [
+          "aclnnMatmul_MatMulV3Common_MatMulV3",
+          23054.600000000017
+        ],
+        [
+          "_ZN12_GLOBAL__N_111PagedDecodeIaEEvPhS1_S1_S1_S1_S1_S1_S1_jjjjjjjfb",
+          21354.35999999999
+        ],
+        [
+          "FusedInferAttentionScore",
+          7525.051999999999
+        ],
+        [
+          "_triton_rope",
+          7178.3
+        ],
+        [
+          "RmsNorm",
+          6942.3959999999925
+        ],
+        [
+          "AddRmsNormBias",
+          4336.888000000011
+        ],
+        [
+          "SwiGlu",
+          3991.271999999999
+        ],
+        [
+          "aclnnClamp_ClipByValueV2AiCore_ClipByValueV2",
+          3571.420000000022
+        ],
+        [
+          "aclnnMul_MulAiCore_Mul",
+          2918.3999999999996
+        ],
+        [
+          "aclnnAdd_AddAiCore_Add",
+          2624.564
+        ],
+        [
+          "aclnnInplaceCopy_CastAiCore_Cast",
+          2623.1439999999884
+        ]
+      ],
+      "prefill_trace": "ascend/results/2026-11-20-batch-profile/int8/int8/batch-8/prefill/65793c3b0ead_1_20261119163714281_ascend_pt/ASCEND_PROFILER_OUTPUT",
+      "full_trace": "ascend/results/2026-11-20-batch-profile/int8/int8/batch-8/full/65793c3b0ead_1_20261119163718989_ascend_pt/ASCEND_PROFILER_OUTPUT"
+    },
+    {
+      "precision": "int8",
+      "batch": 16,
+      "decode_steps": 8,
+      "observed_decode_steps": 8,
+      "prefill_ms": 150.21575,
+      "full_ms": 636.619,
+      "decode_step_ms": 60.80040625,
+      "decode_computing_ms": 11.817624499999951,
+      "decode_free_ms": 48.982805500000175,
+      "decode_comm_not_overlapped_ms": 0.0,
+      "attention_ms_per_step": 5.528010999999997,
+      "attention_mte2_ms_per_step": 0.6507098749999989,
+      "attention_mte2_ms": 0.6507098749999989,
+      "attention_vector_ms_per_step": 2.1105416249999918,
+      "attention_share": 0.09092062604433661,
+      "attention_mte2_share": 0.01070239353869447,
+      "kernel_busy_ms_per_step": 11.817624499999951,
+      "estimated_kv_bytes_per_step": 469762048,
+      "estimated_attention_bandwidth_gbs": 721.9224204950029,
+      "top_kernels": [
+        [
+          "aclnnMatmul_MatMulV3Common_MatMulV3",
+          89241.94000000002
+        ],
+        [
+          "_ZN12_GLOBAL__N_111PagedDecodeIaEEvPhS1_S1_S1_S1_S1_S1_S1_jjjjjjjfb",
+          40675.352
+        ],
+        [
+          "aclnnMatmul_MatMulCommon_MatMulV2",
+          26649.392
+        ],
+        [
+          "FusedInferAttentionScore",
+          14042.283999999998
+        ],
+        [
+          "_triton_rope",
+          13400.460000000008
+        ],
+        [
+          "SwiGlu",
+          11073.215999999995
+        ],
+        [
+          "RmsNorm",
+          8750.88800000001
+        ],
+        [
+          "AddRmsNormBias",
+          7284.791999999995
+        ],
+        [
+          "aclnnClamp_ClipByValueV2AiCore_ClipByValueV2",
+          5885.224000000001
+        ],
+        [
+          "aclnnInplaceCopy_CastAiCore_Cast",
+          3930.1840000000398
+        ],
+        [
+          "_ZN12_GLOBAL__N_111MergeDecodeILb1EEEvPhS1_S1_S1_S1_S1_jjjj",
+          3536.9959999999996
+        ],
+        [
+          "aclnnMul_MulAiCore_Mul",
+          3161.4639999999877
+        ]
+      ],
+      "prefill_trace": "ascend/results/2026-11-20-batch-profile/int8/int8/batch-16/prefill/65793c3b0ead_1_20261119163727838_ascend_pt/ASCEND_PROFILER_OUTPUT",
+      "full_trace": "ascend/results/2026-11-20-batch-profile/int8/int8/batch-16/full/65793c3b0ead_1_20261119163732685_ascend_pt/ASCEND_PROFILER_OUTPUT"
+    },
+    {
+      "precision": "int8",
+      "batch": 32,
+      "decode_steps": 9,
+      "observed_decode_steps": 9,
+      "prefill_ms": 297.36175,
+      "full_ms": 1019.92875,
+      "decode_step_ms": 80.28522222222222,
+      "decode_computing_ms": 19.417705333333327,
+      "decode_free_ms": 60.8675604444446,
+      "decode_comm_not_overlapped_ms": 0.0,
+      "attention_ms_per_step": 8.156694666666665,
+      "attention_mte2_ms_per_step": 1.2620472222222243,
+      "attention_mte2_ms": 1.2620472222222243,
+      "attention_vector_ms_per_step": 3.0983878888888667,
+      "attention_share": 0.1015964637189354,
+      "attention_mte2_share": 0.015719545730707354,
+      "kernel_busy_ms_per_step": 19.417705333333327,
+      "estimated_kv_bytes_per_step": 939524096,
+      "estimated_attention_bandwidth_gbs": 744.4444862734036,
+      "top_kernels": [
+        [
+          "aclnnMatmul_MatMulV3Common_MatMulV3",
+          173707.97999999992
+        ],
+        [
+          "_ZN12_GLOBAL__N_111PagedDecodeIaEEvPhS1_S1_S1_S1_S1_S1_S1_jjjjjjjfb",
+          65080.439999999995
+        ],
+        [
+          "aclnnMatmul_MatMulCommon_MatMulV2",
+          38184.94399999993
+        ],
+        [
+          "FusedInferAttentionScore",
+          31732.227999999996
+        ],
+        [
+          "_triton_rope",
+          26154.492000000017
+        ],
+        [
+          "aclnnIndex_IndexAiCore_Index",
+          24060.027999999988
+        ],
+        [
+          "SwiGlu",
+          20441.79599999997
+        ],
+        [
+          "AddRmsNormBias",
+          14014.767999999978
+        ],
+        [
+          "RmsNorm",
+          13238.675999999994
+        ],
+        [
+          "aclnnClamp_ClipByValueV2AiCore_ClipByValueV2",
+          11139.571999999975
+        ],
+        [
+          "aclnnInplaceCopy_CastAiCore_Cast",
+          8369.952000000007
+        ],
+        [
+          "aclnnMul_MulAiCore_Mul",
+          6448.436000000019
+        ]
+      ],
+      "prefill_trace": "ascend/results/2026-11-20-batch-profile/int8/int8/batch-32/prefill/65793c3b0ead_1_20261119163741895_ascend_pt/ASCEND_PROFILER_OUTPUT",
+      "full_trace": "ascend/results/2026-11-20-batch-profile/int8/int8/batch-32/full/65793c3b0ead_1_20261119163747825_ascend_pt/ASCEND_PROFILER_OUTPUT"
+    }
+  ]
+}

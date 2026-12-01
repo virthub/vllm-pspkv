@@ -1,0 +1,18 @@
+/plugin/vllm_ascend/ops/pspkv_decode.py:55: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  output = torch.empty_like(query, memory_format=torch.contiguous_format)
+Traceback (most recent call last):
+  File "/plugin/benchmarks/bench_pspkv_cube_graph.py", line 302, in <module>
+    main()
+  File "/plugin/benchmarks/bench_pspkv_cube_graph.py", line 284, in main
+    args.checks = [] if args.skip_verify else verify(api)
+                                              ^^^^^^^^^^^
+  File "/plugin/benchmarks/bench_pspkv_cube_graph.py", line 72, in verify
+    torch.testing.assert_close(actual, expected, atol=0.004, rtol=0.015)
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/torch/testing/_comparison.py", line 1600, in assert_close
+    raise error_metas[0].to_error(msg)
+AssertionError: Tensor-likes are not close!
+
+Mismatched elements: 997 / 1536 (64.9%)
+Greatest absolute difference: 0.50048828125 at index (3, 0, 6) (up to 0.004 allowed)
+Greatest relative difference: 336.0 at index (3, 1, 23) (up to 0.015 allowed)
+[ERROR] 2026-11-23-04:56:35 (PID:1, Device:0, RankID:-1) ERR99999 UNKNOWN applicaiton exception

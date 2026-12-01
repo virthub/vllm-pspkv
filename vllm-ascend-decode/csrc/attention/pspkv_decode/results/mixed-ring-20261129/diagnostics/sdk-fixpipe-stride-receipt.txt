@@ -1,0 +1,74 @@
+        }
+#endif
+        if constexpr (IsEnableRelu(MM_CFG)) {
+            params_.reluEn = true;
+        }
+    }
+
+    __aicore__ inline void SetQuantMode(QuantMode_t quantMode)
+    {
+        params_.quantPre = quantMode;
+    }
+
+    __aicore__ inline void SetQuantScalar(uint64_t scalar)
+    {
+        params_.deqScalar = scalar;
+    }
+
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510 || __NPU_ARCH__ == 5102)
+    __aicore__ inline void SetMcgShfMode(McgShfMode mode) {
+        params_.dualDstCtl = static_cast<uint8_t>(mode);
+    }
+
+    __aicore__ inline void SetSubBlockId(uint8_t id) {
+        params_.subBlockId = id;
+    }
+#endif
+
+    __aicore__ inline void SetNdParams(int32_t ndNum, int32_t baseHeight, int32_t baseWidth, int32_t baseBlockWidth,
+        int32_t baseM, int32_t baseN)
+    {
+#if defined(__NPU_ARCH__) && (__NPU_ARCH__ == 3510 || __NPU_ARCH__ == 5102)
+        params_.params.ndNum = static_cast<uint16_t>(ndNum);
+        params_.params.srcNdStride = static_cast<uint16_t>(baseM * baseBlockWidth);
+        if constexpr ((C_TYPE::layout == LayoutMode::BSNGD) || (C_TYPE::layout == LayoutMode::SBNGD)) {
+            params_.params.dstNdStride = static_cast<uint16_t>(baseWidth);
+        } else {
+            params_.params.dstNdStride = static_cast<uint16_t>(baseHeight * baseWidth);
+        }
+#else
+        constexpr static int32_t fractalSize = 1024;
+        params_.ndNum = static_cast<uint16_t>(ndNum);
+        params_.srcNdStride = static_cast<uint16_t>(baseM * baseN * sizeof(SrcT) / fractalSize);
+        if constexpr ((C_TYPE::layout == LayoutMode::BSNGD) || (C_TYPE::layout == LayoutMode::SBNGD)) {
+            params_.dstNdStride = static_cast<uint16_t>(baseWidth);
+        } else {
+            params_.dstNdStride = static_cast<uint16_t>(baseHeight * baseWidth);
+        }
+#endif
+    }
+
+    template <typename T>
+    __aicore__ inline void FixpipeOut(const T& dst, const LocalTensor<SrcT>& colLocal, const LocalTensor<uint64_t>& quantTensor)
+    {
+        if constexpr (C_TYPE::format == CubeFormat::NZ) {
+            if constexpr (MatmulFeatureTrait<MM_CFG>::IsSupportL0CToUB() && PhyPosIsUB(C_TYPE::pos)) {
+                Fixpipe<DstT, SrcT, CFG_NZ_UB>(dst, colLocal, quantTensor, params_);
+            } else {
+                srcOffset += (self->ctx.splitWi_ * AscendC::BLOCK_CUBE);
+                dstOffset += (self->ctx.tiling_->strideH * self->ctx.tiling_->wi * AscendC::BLOCK_CUBE);
+            }
+        }
+    } else {
+        fixpipeParams.nSize = AscendC::BLOCK_CUBE;
+        fixpipeParams.mSize = self->ctx.splitWi_;
+        fixpipeParams.srcStride = self->ctx.splitWi_;
+        fixpipeParams.dstStride = self->ctx.tiling_->strideW * AscendC::BLOCK_CUBE;
+        fixpipeParams.srcNdStride = self->ctx.splitWi_ * AscendC::BLOCK_CUBE * sizeof(typename Intf::L0cT) / 1024;
+        fixpipeParams.dstNdStride = self->ctx.tiling_->strideH * self->ctx.tiling_->wi * AscendC::BLOCK_CUBE;
+        fixpipeParams.quantPre = fixPipeQuantMode;
+        fixpipeParams.ndNum = self->ctx.baseUseM_ / self->ctx.splitWi_;
+        for (uint32_t nIdx = 0; nIdx < Ceil(self->ctx.baseUseN_, AscendC::BLOCK_CUBE); ++nIdx) {
+            inOneComputeDstOffset = nIdx * hiWi * AscendC::BLOCK_CUBE;
+            dstOffset = inOneComputeDstOffset + outOneComputeDstOffset;
+            Fixpipe(output[dstOffset], useC1Buf[srcOffset], fixpipeParams);

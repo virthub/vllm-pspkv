@@ -1,0 +1,25 @@
+--- a/csrc/attention/pspkv_decode/results/mixed-group-20261127/analyze.py
++++ b/csrc/attention/pspkv_decode/results/mixed-group-20261127/analyze.py
+@@ -5,6 +5,7 @@
+ import json
+ import statistics
+ import sys
++import tarfile
+ import tempfile
+ from pathlib import Path
+ 
+@@ -28,8 +29,13 @@
+ 
+ def sources(folder):
+     environment = read(folder / "environment.json")
++    # Later experiments intentionally change the working tree. The retained
++    # source closure is the authoritative input to this historical library.
++    with tarfile.open(ROOT / "source-closure.tar.gz") as archive:
++        snapshot = {member.name: archive.extractfile(member).read() for member in archive if member.isfile()}
+     for name, digest in environment["source_sha256"].items():
+-        assert hashlib.sha256((PLUGIN / name).read_bytes()).hexdigest() == digest, name
++        contents = snapshot[name] if name in snapshot else (PLUGIN / name).read_bytes()
++        assert hashlib.sha256(contents).hexdigest() == digest, name
+     return environment
+ 
+ 

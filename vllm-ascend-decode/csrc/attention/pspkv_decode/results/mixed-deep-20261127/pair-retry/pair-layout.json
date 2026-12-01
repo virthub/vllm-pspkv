@@ -1,0 +1,128 @@
+{
+  "kind": "preencoded_cube_product_layout_probe_not_attention",
+  "exclusions": [
+    "Q/P encoding",
+    "softmax",
+    "selection",
+    "page lookup",
+    "P packing",
+    "cross-core handshake"
+  ],
+  "library_sha256": "78d9f7b22eeb8dcce53e9e69fa8a77fa5afc7e231c573fd6ef0625bf220f5a9a",
+  "records": [
+    {
+      "jobs": 64,
+      "rows_per_page": 2,
+      "dtype": "torch.float16",
+      "ms": {
+        "one_page": 0.018885210156440735,
+        "two_pages": 0.01578792929649353
+      },
+      "samples_ms": {
+        "one_page": [
+          0.019118115305900574,
+          0.01884862780570984,
+          0.018913596868515015,
+          0.018718093633651733,
+          0.018885210156440735
+        ],
+        "two_pages": [
+          0.015869885683059692,
+          0.015564784407615662,
+          0.01578792929649353,
+          0.015806928277015686,
+          0.01559719443321228
+        ]
+      },
+      "checks": [
+        "initial",
+        "query",
+        "probability"
+      ],
+      "reduction_pct": 16.400563373613753,
+      "physical_mac_per_job": 1048576,
+      "useful_mac_per_job": 131072,
+      "score_export_bytes_per_job": 2048,
+      "p_gm_operand_bytes_per_job": {
+        "one_page": 1024,
+        "two_pages": 2048
+      }
+    },
+    {
+      "jobs": 64,
+      "rows_per_page": 2,
+      "dtype": "torch.int8",
+      "ms": {
+        "one_page": 0.014596283435821533,
+        "two_pages": 0.013643726706504822
+      },
+      "samples_ms": {
+        "one_page": [
+          0.014799535274505615,
+          0.014691129326820374,
+          0.014596283435821533,
+          0.014449059963226318,
+          0.014398470520973206
+        ],
+        "two_pages": [
+          0.013643726706504822,
+          0.013820305466651917,
+          0.013581886887550354,
+          0.013823658227920532,
+          0.01348838210105896
+        ]
+      },
+      "checks": [
+        "initial",
+        "query",
+        "probability"
+      ],
+      "reduction_pct": 6.526022418686317,
+      "physical_mac_per_job": 1048576,
+      "useful_mac_per_job": 131072,
+      "score_export_bytes_per_job": 2048,
+      "p_gm_operand_bytes_per_job": {
+        "one_page": 512,
+        "two_pages": 1024
+      }
+    },
+    {
+      "jobs": 64,
+      "rows_per_page": 4,
+      "dtype": "torch.float16",
+      "ms": {
+        "one_page": 0.019319579005241394,
+        "two_pages": 0.015855878591537476
+      },
+      "samples_ms": {
+        "one_page": [
+          0.01951359212398529,
+          0.019319579005241394,
+          0.019336268305778503,
+          0.01885838806629181,
+          0.0188562273979187
+        ],
+        "two_pages": [
+          0.015657097101211548,
+          0.015872716903686523,
+          0.015857741236686707,
+          0.015855878591537476,
+          0.015590935945510864
+        ]
+      },
+      "checks": [
+        "initial",
+        "query",
+        "probability"
+      ],
+      "reduction_pct": 17.928446643502006,
+      "physical_mac_per_job": 1048576,
+      "useful_mac_per_job": 262144,
+      "score_export_bytes_per_job": 4096,
+      "p_gm_operand_bytes_per_job": {
+        "one_page": 2048,
+        "two_pages": 4096
+      }
+    }
+  ]
+}

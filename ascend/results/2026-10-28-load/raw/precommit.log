@@ -1,0 +1,908 @@
+ruff check..........................................................................................Failed
+- hook id: ruff-check
+- exit code: 1
+
+::error title=Ruff (E741),file=/home/zmh/workspace/vllm-pspkv/ascend/benchmark_load_client.py,line=50,col=67,endLine=50,endColumn=68::ascend/benchmark_load_client.py:50:67: E741 Ambiguous variable name: `l`
+
+ruff format.........................................................................................Passed
+typos...............................................................................................Passed
+clang-format........................................................................................Passed
+markdownlint-cli2...............................................................(no files to check)Skipped
+Lint GitHub Actions workflow files..............................................(no files to check)Skipped
+pip-compile.....................................................................(no files to check)Skipped
+pip-compile-rocm................................................................(no files to check)Skipped
+pip-compile-xpu.................................................................(no files to check)Skipped
+reformat test/nightly-torch.txt to be in sync with test/cuda.in.................(no files to check)Skipped
+Run mypy locally for lowest supported Python version................................................Passed
+Lint shell scripts..................................................................................Failed
+- hook id: shellcheck
+- files were modified by this hook
+
+In ./ascend/results/2026-10-28-load/raw/monitor.sh line 4:
+  read -r sample_uptime sample_idle < /proc/uptime
+                        ^---------^ SC2034 (warning): sample_idle appears unused. Verify use (or export if used externally).
+
+For more information:
+  https://www.shellcheck.net/wiki/SC2034 -- sample_idle appears unused. Verif...
+
+In ./ascend/results/2026-10-28-load/raw/monitor-aot.sh line 6:
+  read -r sample_uptime sample_idle < /proc/uptime
+                        ^---------^ SC2034 (warning): sample_idle appears unused. Verify use (or export if used externally).
+
+For more information:
+  https://www.shellcheck.net/wiki/SC2034 -- sample_idle appears unused. Verif...
+
+In ./ascend/results/2026-10-26-nvidia-strategies/compiled-v9/run_nvidia_strategies.sh line 16:
+cleanup() {
+^-- SC2329 (info): This function is never invoked. Check usage (or ignored if invoked indirectly).
+
+For more information:
+  https://www.shellcheck.net/wiki/SC2329 -- This function is never invoked. C...
+
+In ./ascend/results/2026-10-26-nvidia-strategies/source-v14/run_nvidia_strategies.sh line 16:
+cleanup() {
+^-- SC2329 (info): This function is never invoked. Check usage (or ignored if invoked indirectly).
+
+For more information:
+  https://www.shellcheck.net/wiki/SC2329 -- This function is never invoked. C...
+
+In ./ascend/results/2026-10-27-vector-cube/provenance/serving-pipeline-npu4/run_nvidia_strategies.sh line 16:
+cleanup() {
+^-- SC2329 (info): This function is never invoked. Check usage (or ignored if invoked indirectly).
+
+For more information:
+  https://www.shellcheck.net/wiki/SC2329 -- This function is never invoked. C...
+
+In ./ascend/results/2026-10-28-quality/raw/final11/final11.sh line 3:
+common=(NPU_ID=4 STRATEGY_FORMAT=enhanced SOURCE_ROOT="$R/source-v1" NATIVE_LIBRARY_PATH="$R/libpspkv_native_v9.so" CUBE_LIBRARY_PATH="$R/libpspkv_cube_v11.so" DECODE_PATH=cube ATTENTION_SPLITS=4 KEY_CENTER=1 BENCHMARK_PAIRS=6 QUALITY_WINDOWS=3 QUALITY_LENGTHS=3,135,1024,8192 QUALITY_TEXT_FILE=wikitext600.txt QUALITY_SOURCE_URL=https://huggingface.co/datasets/Salesforce/wikitext QUALITY_SHORT_DECODE_TOKENS=512 RUN_BASELINES=1)
+       ^-- SC2054 (warning): Use spaces, not commas, to separate array elements.
+
+For more information:
+  https://www.shellcheck.net/wiki/SC2054 -- Use spaces, not commas, to separa...
+
+In ./ascend/results/2026-10-28-quality/raw/kernel-and-tail/final11.sh line 3:
+common=(NPU_ID=4 STRATEGY_FORMAT=enhanced SOURCE_ROOT="$R/source-v1" NATIVE_LIBRARY_PATH="$R/libpspkv_native_v9.so" CUBE_LIBRARY_PATH="$R/libpspkv_cube_v11.so" DECODE_PATH=cube ATTENTION_SPLITS=4 KEY_CENTER=1 BENCHMARK_PAIRS=6 QUALITY_WINDOWS=3 QUALITY_LENGTHS=3,135,1024,8192 QUALITY_TEXT_FILE=wikitext600.txt QUALITY_SOURCE_URL=https://huggingface.co/datasets/Salesforce/wikitext QUALITY_SHORT_DECODE_TOKENS=512 RUN_BASELINES=1)
+       ^-- SC2054 (warning): Use spaces, not commas, to separate array elements.
+
+For more information:
+  https://www.shellcheck.net/wiki/SC2054 -- Use spaces, not commas, to separa...
+
+In ./ascend/results/2026-10-28-quality/source/ascend/run_nvidia_strategies.sh line 16:
+cleanup() {
+^-- SC2329 (info): This function is never invoked. Check usage (or ignored if invoked indirectly).
+
+For more information:
+  https://www.shellcheck.net/wiki/SC2329 -- This function is never invoked. C...
+
+In ./ascend/run_nvidia_strategies.sh line 16:
+cleanup() {
+^-- SC2329 (info): This function is never invoked. Check usage (or ignored if invoked indirectly).
+
+For more information:
+  https://www.shellcheck.net/wiki/SC2329 -- This function is never invoked. C...
+
+In ./tests/v1/kv_connector/nixl_integration/spec_decode_acceptance_test.sh line 86:
+  kill $(jobs -pr) 2>/dev/null || true
+       ^---------^ SC2046 (warning): Quote this to prevent word splitting.
+
+
+In ./tests/v1/kv_connector/nixl_integration/spec_decode_acceptance_test.sh line 88:
+  kill -9 $(jobs -pr) 2>/dev/null || true
+          ^---------^ SC2046 (warning): Quote this to prevent word splitting.
+
+
+In ./tests/v1/kv_connector/nixl_integration/spec_decode_acceptance_test.sh line 130:
+  for (( g=0; g<num; g++ )); do ALL_GPUS+=($g); done
+                                           ^-- SC2206 (warning): Quote to prevent word splitting/globbing, or split robustly with mapfile or read -a.
+
+
+In ./tests/v1/kv_connector/nixl_integration/spec_decode_acceptance_test.sh line 184:
+    ${GPU_DEVICE_VAR}=$GPU_ID \
+                      ^-----^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+    ${GPU_DEVICE_VAR}="$GPU_ID" \
+
+
+In ./tests/v1/kv_connector/nixl_integration/spec_decode_acceptance_test.sh line 188:
+    vllm serve $MODEL_NAME \
+               ^---------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+    vllm serve "$MODEL_NAME" \
+
+
+In ./tests/v1/kv_connector/nixl_integration/spec_decode_acceptance_test.sh line 191:
+      --max-model-len $MAX_MODEL_LEN \
+                      ^------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+      --max-model-len "$MAX_MODEL_LEN" \
+
+
+In ./tests/v1/kv_connector/nixl_integration/spec_decode_acceptance_test.sh line 192:
+      --block-size ${BLOCK_SIZE} \
+                   ^-----------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+      --block-size "${BLOCK_SIZE}" \
+
+
+In ./tests/v1/kv_connector/nixl_integration/spec_decode_acceptance_test.sh line 193:
+      --gpu-memory-utilization $GPU_MEMORY_UTILIZATION \
+                               ^---------------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+      --gpu-memory-utilization "$GPU_MEMORY_UTILIZATION" \
+
+
+In ./tests/v1/kv_connector/nixl_integration/spec_decode_acceptance_test.sh line 194:
+      --tensor-parallel-size $PREFILLER_TP_SIZE \
+                             ^----------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+      --tensor-parallel-size "$PREFILLER_TP_SIZE" \
+
+
+In ./tests/v1/kv_connector/nixl_integration/spec_decode_acceptance_test.sh line 197:
+      --attention-backend $ATTENTION_BACKEND &
+                          ^----------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+      --attention-backend "$ATTENTION_BACKEND" &
+
+
+In ./tests/v1/kv_connector/nixl_integration/spec_decode_acceptance_test.sh line 217:
+    ${GPU_DEVICE_VAR}=$GPU_ID \
+                      ^-----^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+    ${GPU_DEVICE_VAR}="$GPU_ID" \
+
+
+In ./tests/v1/kv_connector/nixl_integration/spec_decode_acceptance_test.sh line 221:
+    vllm serve $MODEL_NAME \
+               ^---------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+    vllm serve "$MODEL_NAME" \
+
+
+In ./tests/v1/kv_connector/nixl_integration/spec_decode_acceptance_test.sh line 224:
+      --max-model-len $MAX_MODEL_LEN \
+                      ^------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+      --max-model-len "$MAX_MODEL_LEN" \
+
+
+In ./tests/v1/kv_connector/nixl_integration/spec_decode_acceptance_test.sh line 225:
+      --block-size ${BLOCK_SIZE} \
+                   ^-----------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+      --block-size "${BLOCK_SIZE}" \
+
+
+In ./tests/v1/kv_connector/nixl_integration/spec_decode_acceptance_test.sh line 226:
+      --gpu-memory-utilization $GPU_MEMORY_UTILIZATION \
+                               ^---------------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+      --gpu-memory-utilization "$GPU_MEMORY_UTILIZATION" \
+
+
+In ./tests/v1/kv_connector/nixl_integration/spec_decode_acceptance_test.sh line 227:
+      --tensor-parallel-size $DECODER_TP_SIZE \
+                             ^--------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+      --tensor-parallel-size "$DECODER_TP_SIZE" \
+
+
+In ./tests/v1/kv_connector/nixl_integration/spec_decode_acceptance_test.sh line 230:
+      --attention-backend $ATTENTION_BACKEND &
+                          ^----------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+      --attention-backend "$ATTENTION_BACKEND" &
+
+
+In ./tests/v1/kv_connector/nixl_integration/spec_decode_acceptance_test.sh line 249:
+    --prefiller-hosts ${PREFILL_HOSTS[*]} \
+                      ^-----------------^ SC2048 (warning): Use "${array[@]}" (with quotes) to prevent whitespace problems.
+                      ^-----------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+    --prefiller-hosts "${PREFILL_HOSTS[*]}" \
+
+
+In ./tests/v1/kv_connector/nixl_integration/spec_decode_acceptance_test.sh line 250:
+    --prefiller-ports ${PREFILL_PORTS[*]} \
+                      ^-----------------^ SC2048 (warning): Use "${array[@]}" (with quotes) to prevent whitespace problems.
+                      ^-----------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+    --prefiller-ports "${PREFILL_PORTS[*]}" \
+
+
+In ./tests/v1/kv_connector/nixl_integration/spec_decode_acceptance_test.sh line 251:
+    --decoder-hosts ${DECODE_HOSTS[*]} \
+                    ^----------------^ SC2048 (warning): Use "${array[@]}" (with quotes) to prevent whitespace problems.
+                    ^----------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+    --decoder-hosts "${DECODE_HOSTS[*]}" \
+
+
+In ./tests/v1/kv_connector/nixl_integration/spec_decode_acceptance_test.sh line 252:
+    --decoder-ports ${DECODE_PORTS[*]} &
+                    ^----------------^ SC2048 (warning): Use "${array[@]}" (with quotes) to prevent whitespace problems.
+                    ^----------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+    --decoder-ports "${DECODE_PORTS[*]}" &
+
+For more information:
+  https://www.shellcheck.net/wiki/SC2046 -- Quote this to prevent word splitt...
+  https://www.shellcheck.net/wiki/SC2048 -- Use "${array[@]}" (with quotes) t...
+  https://www.shellcheck.net/wiki/SC2206 -- Quote to prevent word splitting/g...
+
+In ./tests/v1/kv_connector/nixl_integration/run_xpu_disagg_accuracy_test.sh line 85:
+  echo ${BASELINE_BASE_CMD}      
+       ^------------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+  echo "${BASELINE_BASE_CMD}"      
+
+
+In ./tests/v1/kv_connector/nixl_integration/run_xpu_disagg_accuracy_test.sh line 88:
+  wait_for_server ${BASELINE_HOST} ${BASELINE_PORT}
+                  ^--------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+                                   ^--------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+  wait_for_server "${BASELINE_HOST}" "${BASELINE_PORT}"
+
+
+In ./tests/v1/kv_connector/nixl_integration/run_xpu_disagg_accuracy_test.sh line 107:
+      --gpu-memory-utilization ${GPU_MEMORY_UTILIZATION} \
+                                                        ^-- SC2089 (warning): Quotes/backslashes will be treated literally. Use an array.
+
+
+In ./tests/v1/kv_connector/nixl_integration/run_xpu_disagg_accuracy_test.sh line 124:
+      --gpu-memory-utilization ${GPU_MEMORY_UTILIZATION} \
+                                                        ^-- SC2089 (warning): Quotes/backslashes will be treated literally. Use an array.
+
+
+In ./tests/v1/kv_connector/nixl_integration/run_xpu_disagg_accuracy_test.sh line 127:
+  echo ${PREFILL_BASE_CMD}
+       ^-----------------^ SC2090 (warning): Quotes/backslashes in this variable will not be respected.
+       ^-----------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+  echo "${PREFILL_BASE_CMD}"
+
+
+In ./tests/v1/kv_connector/nixl_integration/run_xpu_disagg_accuracy_test.sh line 128:
+  echo ${DECODE_BASE_CMD}
+       ^----------------^ SC2090 (warning): Quotes/backslashes in this variable will not be respected.
+       ^----------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+  echo "${DECODE_BASE_CMD}"
+
+
+In ./tests/v1/kv_connector/nixl_integration/run_xpu_disagg_accuracy_test.sh line 135:
+  wait_for_server ${PREFILL_HOST} ${PREFILL_PORT}
+                  ^-------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+                                  ^-------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+  wait_for_server "${PREFILL_HOST}" "${PREFILL_PORT}"
+
+
+In ./tests/v1/kv_connector/nixl_integration/run_xpu_disagg_accuracy_test.sh line 137:
+  wait_for_server ${DECODE_HOST} ${DECODE_PORT}
+                  ^------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+                                 ^------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+  wait_for_server "${DECODE_HOST}" "${DECODE_PORT}"
+
+
+In ./tests/v1/kv_connector/nixl_integration/run_xpu_disagg_accuracy_test.sh line 147:
+  echo ${PROXY_BASE_CMD} 
+       ^---------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+  echo "${PROXY_BASE_CMD}" 
+
+
+In ./tests/v1/kv_connector/nixl_integration/run_xpu_disagg_accuracy_test.sh line 155:
+  python3 ${EXP_ROOT}/test_disagg_accuracy.py --service_url=${service_url} --model_name=${MODEL_NAME} --mode=${mode} --file_name=${OUTPUT_FILE}
+          ^---------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+                                                            ^------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+                                                                                        ^-----------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+                                                                                                             ^-----^ SC2086 (info): Double quote to prevent globbing and word splitting.
+                                                                                                                                 ^------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+  python3 "${EXP_ROOT}"/test_disagg_accuracy.py --service_url="${service_url}" --model_name="${MODEL_NAME}" --mode="${mode}" --file_name="${OUTPUT_FILE}"
+
+
+In ./tests/v1/kv_connector/nixl_integration/run_xpu_disagg_accuracy_test.sh line 172:
+rm ${OUTPUT_FILE}
+   ^------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+rm "${OUTPUT_FILE}"
+
+For more information:
+  https://www.shellcheck.net/wiki/SC2089 -- Quotes/backslashes will be treate...
+  https://www.shellcheck.net/wiki/SC2090 -- Quotes/backslashes in this variab...
+  https://www.shellcheck.net/wiki/SC2086 -- Double quote to prevent globbing ...
+
+In ./.buildkite/scripts/run-multi-node-test.sh line 60:
+            GPU_DEVICES+='"'
+                         ^-^ SC2089 (warning): Quotes/backslashes will be treated literally. Use an array.
+
+
+In ./.buildkite/scripts/run-multi-node-test.sh line 70:
+        docker run -d $GPU_DEVICES --shm-size=10.24gb -e HF_TOKEN \
+                      ^----------^ SC2090 (warning): Quotes/backslashes in this variable will not be respected.
+                      ^----------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+        docker run -d "$GPU_DEVICES" --shm-size=10.24gb -e HF_TOKEN \
+
+For more information:
+  https://www.shellcheck.net/wiki/SC2089 -- Quotes/backslashes will be treate...
+  https://www.shellcheck.net/wiki/SC2090 -- Quotes/backslashes in this variab...
+  https://www.shellcheck.net/wiki/SC2086 -- Double quote to prevent globbing ...
+
+In ./.buildkite/scripts/tool_call/run-bfcl-eval.sh line 76:
+cleanup() {
+^-- SC2329 (info): This function is never invoked. Check usage (or ignored if invoked indirectly).
+
+For more information:
+  https://www.shellcheck.net/wiki/SC2329 -- This function is never invoked. C...
+
+In ./.buildkite/scripts/hardware_ci/run-intel-test.sh line 361:
+    -v ${HOME}/.cache/huggingface:/root/.cache/huggingface \
+       ^-----^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+    -v "${HOME}"/.cache/huggingface:/root/.cache/huggingface \
+
+For more information:
+  https://www.shellcheck.net/wiki/SC2086 -- Double quote to prevent globbing ...
+
+In ./.buildkite/scripts/publish-release-images.sh line 32:
+docker pull public.ecr.aws/q9t5s3a7/vllm-release-repo:${COMMIT}-x86_64
+                                                      ^-------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+docker pull public.ecr.aws/q9t5s3a7/vllm-release-repo:"${COMMIT}"-x86_64
+
+
+In ./.buildkite/scripts/publish-release-images.sh line 33:
+docker pull public.ecr.aws/q9t5s3a7/vllm-release-repo:${COMMIT}-aarch64
+                                                      ^-------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+docker pull public.ecr.aws/q9t5s3a7/vllm-release-repo:"${COMMIT}"-aarch64
+
+
+In ./.buildkite/scripts/publish-release-images.sh line 35:
+docker tag public.ecr.aws/q9t5s3a7/vllm-release-repo:${COMMIT}-x86_64 vllm/vllm-openai:latest-x86_64
+                                                     ^-------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+docker tag public.ecr.aws/q9t5s3a7/vllm-release-repo:"${COMMIT}"-x86_64 vllm/vllm-openai:latest-x86_64
+
+
+In ./.buildkite/scripts/publish-release-images.sh line 36:
+docker tag public.ecr.aws/q9t5s3a7/vllm-release-repo:${COMMIT}-x86_64 vllm/vllm-openai:v${RELEASE_VERSION}-x86_64
+                                                     ^-------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+                                                                                        ^----------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+docker tag public.ecr.aws/q9t5s3a7/vllm-release-repo:"${COMMIT}"-x86_64 vllm/vllm-openai:v"${RELEASE_VERSION}"-x86_64
+
+
+In ./.buildkite/scripts/publish-release-images.sh line 38:
+docker push vllm/vllm-openai:v${RELEASE_VERSION}-x86_64
+                              ^----------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+docker push vllm/vllm-openai:v"${RELEASE_VERSION}"-x86_64
+
+
+In ./.buildkite/scripts/publish-release-images.sh line 40:
+docker tag public.ecr.aws/q9t5s3a7/vllm-release-repo:${COMMIT}-aarch64 vllm/vllm-openai:latest-aarch64
+                                                     ^-------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+docker tag public.ecr.aws/q9t5s3a7/vllm-release-repo:"${COMMIT}"-aarch64 vllm/vllm-openai:latest-aarch64
+
+
+In ./.buildkite/scripts/publish-release-images.sh line 41:
+docker tag public.ecr.aws/q9t5s3a7/vllm-release-repo:${COMMIT}-aarch64 vllm/vllm-openai:v${RELEASE_VERSION}-aarch64
+                                                     ^-------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+                                                                                         ^----------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+docker tag public.ecr.aws/q9t5s3a7/vllm-release-repo:"${COMMIT}"-aarch64 vllm/vllm-openai:v"${RELEASE_VERSION}"-aarch64
+
+
+In ./.buildkite/scripts/publish-release-images.sh line 43:
+docker push vllm/vllm-openai:v${RELEASE_VERSION}-aarch64
+                              ^----------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+docker push vllm/vllm-openai:v"${RELEASE_VERSION}"-aarch64
+
+
+In ./.buildkite/scripts/publish-release-images.sh line 46:
+docker manifest rm vllm/vllm-openai:v${RELEASE_VERSION} || true
+                                     ^----------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+docker manifest rm vllm/vllm-openai:v"${RELEASE_VERSION}" || true
+
+
+In ./.buildkite/scripts/publish-release-images.sh line 48:
+docker manifest create vllm/vllm-openai:v${RELEASE_VERSION} vllm/vllm-openai:v${RELEASE_VERSION}-x86_64 vllm/vllm-openai:v${RELEASE_VERSION}-aarch64
+                                         ^----------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+                                                                              ^----------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+                                                                                                                          ^----------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+docker manifest create vllm/vllm-openai:v"${RELEASE_VERSION}" vllm/vllm-openai:v"${RELEASE_VERSION}"-x86_64 vllm/vllm-openai:v"${RELEASE_VERSION}"-aarch64
+
+
+In ./.buildkite/scripts/publish-release-images.sh line 50:
+docker manifest push vllm/vllm-openai:v${RELEASE_VERSION}
+                                       ^----------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+docker manifest push vllm/vllm-openai:v"${RELEASE_VERSION}"
+
+
+In ./.buildkite/scripts/publish-release-images.sh line 54:
+docker pull public.ecr.aws/q9t5s3a7/vllm-release-repo:${COMMIT}-x86_64-cu129
+                                                      ^-------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+docker pull public.ecr.aws/q9t5s3a7/vllm-release-repo:"${COMMIT}"-x86_64-cu129
+
+
+In ./.buildkite/scripts/publish-release-images.sh line 55:
+docker pull public.ecr.aws/q9t5s3a7/vllm-release-repo:${COMMIT}-aarch64-cu129
+                                                      ^-------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+docker pull public.ecr.aws/q9t5s3a7/vllm-release-repo:"${COMMIT}"-aarch64-cu129
+
+
+In ./.buildkite/scripts/publish-release-images.sh line 57:
+docker tag public.ecr.aws/q9t5s3a7/vllm-release-repo:${COMMIT}-x86_64-cu129 vllm/vllm-openai:latest-x86_64-cu129
+                                                     ^-------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+docker tag public.ecr.aws/q9t5s3a7/vllm-release-repo:"${COMMIT}"-x86_64-cu129 vllm/vllm-openai:latest-x86_64-cu129
+
+
+In ./.buildkite/scripts/publish-release-images.sh line 58:
+docker tag public.ecr.aws/q9t5s3a7/vllm-release-repo:${COMMIT}-x86_64-cu129 vllm/vllm-openai:v${RELEASE_VERSION}-x86_64-cu129
+                                                     ^-------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+                                                                                              ^----------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+docker tag public.ecr.aws/q9t5s3a7/vllm-release-repo:"${COMMIT}"-x86_64-cu129 vllm/vllm-openai:v"${RELEASE_VERSION}"-x86_64-cu129
+
+
+In ./.buildkite/scripts/publish-release-images.sh line 60:
+docker push vllm/vllm-openai:v${RELEASE_VERSION}-x86_64-cu129
+                              ^----------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+docker push vllm/vllm-openai:v"${RELEASE_VERSION}"-x86_64-cu129
+
+
+In ./.buildkite/scripts/publish-release-images.sh line 62:
+docker tag public.ecr.aws/q9t5s3a7/vllm-release-repo:${COMMIT}-aarch64-cu129 vllm/vllm-openai:latest-aarch64-cu129
+                                                     ^-------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+docker tag public.ecr.aws/q9t5s3a7/vllm-release-repo:"${COMMIT}"-aarch64-cu129 vllm/vllm-openai:latest-aarch64-cu129
+
+
+In ./.buildkite/scripts/publish-release-images.sh line 63:
+docker tag public.ecr.aws/q9t5s3a7/vllm-release-repo:${COMMIT}-aarch64-cu129 vllm/vllm-openai:v${RELEASE_VERSION}-aarch64-cu129
+                                                     ^-------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+                                                                                               ^----------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+docker tag public.ecr.aws/q9t5s3a7/vllm-release-repo:"${COMMIT}"-aarch64-cu129 vllm/vllm-openai:v"${RELEASE_VERSION}"-aarch64-cu129
+
+
+In ./.buildkite/scripts/publish-release-images.sh line 65:
+docker push vllm/vllm-openai:v${RELEASE_VERSION}-aarch64-cu129
+                              ^----------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+docker push vllm/vllm-openai:v"${RELEASE_VERSION}"-aarch64-cu129
+
+
+In ./.buildkite/scripts/publish-release-images.sh line 68:
+docker manifest rm vllm/vllm-openai:v${RELEASE_VERSION}-cu129 || true
+                                     ^----------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+docker manifest rm vllm/vllm-openai:v"${RELEASE_VERSION}"-cu129 || true
+
+
+In ./.buildkite/scripts/publish-release-images.sh line 70:
+docker manifest create vllm/vllm-openai:v${RELEASE_VERSION}-cu129 vllm/vllm-openai:v${RELEASE_VERSION}-x86_64-cu129 vllm/vllm-openai:v${RELEASE_VERSION}-aarch64-cu129
+                                         ^----------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+                                                                                    ^----------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+                                                                                                                                      ^----------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+docker manifest create vllm/vllm-openai:v"${RELEASE_VERSION}"-cu129 vllm/vllm-openai:v"${RELEASE_VERSION}"-x86_64-cu129 vllm/vllm-openai:v"${RELEASE_VERSION}"-aarch64-cu129
+
+
+In ./.buildkite/scripts/publish-release-images.sh line 72:
+docker manifest push vllm/vllm-openai:v${RELEASE_VERSION}-cu129
+                                       ^----------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+docker manifest push vllm/vllm-openai:v"${RELEASE_VERSION}"-cu129
+
+
+In ./.buildkite/scripts/publish-release-images.sh line 76:
+docker pull public.ecr.aws/q9t5s3a7/vllm-release-repo:${COMMIT}-x86_64-ubuntu2404
+                                                      ^-------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+docker pull public.ecr.aws/q9t5s3a7/vllm-release-repo:"${COMMIT}"-x86_64-ubuntu2404
+
+
+In ./.buildkite/scripts/publish-release-images.sh line 77:
+docker pull public.ecr.aws/q9t5s3a7/vllm-release-repo:${COMMIT}-aarch64-ubuntu2404
+                                                      ^-------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+docker pull public.ecr.aws/q9t5s3a7/vllm-release-repo:"${COMMIT}"-aarch64-ubuntu2404
+
+
+In ./.buildkite/scripts/publish-release-images.sh line 79:
+docker tag public.ecr.aws/q9t5s3a7/vllm-release-repo:${COMMIT}-x86_64-ubuntu2404 vllm/vllm-openai:latest-x86_64-ubuntu2404
+                                                     ^-------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+docker tag public.ecr.aws/q9t5s3a7/vllm-release-repo:"${COMMIT}"-x86_64-ubuntu2404 vllm/vllm-openai:latest-x86_64-ubuntu2404
+
+
+In ./.buildkite/scripts/publish-release-images.sh line 80:
+docker tag public.ecr.aws/q9t5s3a7/vllm-release-repo:${COMMIT}-x86_64-ubuntu2404 vllm/vllm-openai:v${RELEASE_VERSION}-x86_64-ubuntu2404
+                                                     ^-------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+                                                                                                   ^----------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+docker tag public.ecr.aws/q9t5s3a7/vllm-release-repo:"${COMMIT}"-x86_64-ubuntu2404 vllm/vllm-openai:v"${RELEASE_VERSION}"-x86_64-ubuntu2404
+
+
+In ./.buildkite/scripts/publish-release-images.sh line 82:
+docker push vllm/vllm-openai:v${RELEASE_VERSION}-x86_64-ubuntu2404
+                              ^----------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+docker push vllm/vllm-openai:v"${RELEASE_VERSION}"-x86_64-ubuntu2404
+
+
+In ./.buildkite/scripts/publish-release-images.sh line 84:
+docker tag public.ecr.aws/q9t5s3a7/vllm-release-repo:${COMMIT}-aarch64-ubuntu2404 vllm/vllm-openai:latest-aarch64-ubuntu2404
+                                                     ^-------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+docker tag public.ecr.aws/q9t5s3a7/vllm-release-repo:"${COMMIT}"-aarch64-ubuntu2404 vllm/vllm-openai:latest-aarch64-ubuntu2404
+
+
+In ./.buildkite/scripts/publish-release-images.sh line 85:
+docker tag public.ecr.aws/q9t5s3a7/vllm-release-repo:${COMMIT}-aarch64-ubuntu2404 vllm/vllm-openai:v${RELEASE_VERSION}-aarch64-ubuntu2404
+                                                     ^-------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+                                                                                                    ^----------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+docker tag public.ecr.aws/q9t5s3a7/vllm-release-repo:"${COMMIT}"-aarch64-ubuntu2404 vllm/vllm-openai:v"${RELEASE_VERSION}"-aarch64-ubuntu2404
+
+
+In ./.buildkite/scripts/publish-release-images.sh line 87:
+docker push vllm/vllm-openai:v${RELEASE_VERSION}-aarch64-ubuntu2404
+                              ^----------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+docker push vllm/vllm-openai:v"${RELEASE_VERSION}"-aarch64-ubuntu2404
+
+
+In ./.buildkite/scripts/publish-release-images.sh line 90:
+docker manifest rm vllm/vllm-openai:v${RELEASE_VERSION}-ubuntu2404 || true
+                                     ^----------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+docker manifest rm vllm/vllm-openai:v"${RELEASE_VERSION}"-ubuntu2404 || true
+
+
+In ./.buildkite/scripts/publish-release-images.sh line 92:
+docker manifest create vllm/vllm-openai:v${RELEASE_VERSION}-ubuntu2404 vllm/vllm-openai:v${RELEASE_VERSION}-x86_64-ubuntu2404 vllm/vllm-openai:v${RELEASE_VERSION}-aarch64-ubuntu2404
+                                         ^----------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+                                                                                         ^----------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+                                                                                                                                                ^----------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+docker manifest create vllm/vllm-openai:v"${RELEASE_VERSION}"-ubuntu2404 vllm/vllm-openai:v"${RELEASE_VERSION}"-x86_64-ubuntu2404 vllm/vllm-openai:v"${RELEASE_VERSION}"-aarch64-ubuntu2404
+
+
+In ./.buildkite/scripts/publish-release-images.sh line 94:
+docker manifest push vllm/vllm-openai:v${RELEASE_VERSION}-ubuntu2404
+                                       ^----------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+docker manifest push vllm/vllm-openai:v"${RELEASE_VERSION}"-ubuntu2404
+
+
+In ./.buildkite/scripts/publish-release-images.sh line 98:
+docker pull public.ecr.aws/q9t5s3a7/vllm-release-repo:${COMMIT}-x86_64-cu129-ubuntu2404
+                                                      ^-------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+docker pull public.ecr.aws/q9t5s3a7/vllm-release-repo:"${COMMIT}"-x86_64-cu129-ubuntu2404
+
+
+In ./.buildkite/scripts/publish-release-images.sh line 99:
+docker pull public.ecr.aws/q9t5s3a7/vllm-release-repo:${COMMIT}-aarch64-cu129-ubuntu2404
+                                                      ^-------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+docker pull public.ecr.aws/q9t5s3a7/vllm-release-repo:"${COMMIT}"-aarch64-cu129-ubuntu2404
+
+
+In ./.buildkite/scripts/publish-release-images.sh line 101:
+docker tag public.ecr.aws/q9t5s3a7/vllm-release-repo:${COMMIT}-x86_64-cu129-ubuntu2404 vllm/vllm-openai:latest-x86_64-cu129-ubuntu2404
+                                                     ^-------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+docker tag public.ecr.aws/q9t5s3a7/vllm-release-repo:"${COMMIT}"-x86_64-cu129-ubuntu2404 vllm/vllm-openai:latest-x86_64-cu129-ubuntu2404
+
+
+In ./.buildkite/scripts/publish-release-images.sh line 102:
+docker tag public.ecr.aws/q9t5s3a7/vllm-release-repo:${COMMIT}-x86_64-cu129-ubuntu2404 vllm/vllm-openai:v${RELEASE_VERSION}-x86_64-cu129-ubuntu2404
+                                                     ^-------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+                                                                                                         ^----------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+docker tag public.ecr.aws/q9t5s3a7/vllm-release-repo:"${COMMIT}"-x86_64-cu129-ubuntu2404 vllm/vllm-openai:v"${RELEASE_VERSION}"-x86_64-cu129-ubuntu2404
+
+
+In ./.buildkite/scripts/publish-release-images.sh line 104:
+docker push vllm/vllm-openai:v${RELEASE_VERSION}-x86_64-cu129-ubuntu2404
+                              ^----------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+docker push vllm/vllm-openai:v"${RELEASE_VERSION}"-x86_64-cu129-ubuntu2404
+
+
+In ./.buildkite/scripts/publish-release-images.sh line 106:
+docker tag public.ecr.aws/q9t5s3a7/vllm-release-repo:${COMMIT}-aarch64-cu129-ubuntu2404 vllm/vllm-openai:latest-aarch64-cu129-ubuntu2404
+                                                     ^-------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+docker tag public.ecr.aws/q9t5s3a7/vllm-release-repo:"${COMMIT}"-aarch64-cu129-ubuntu2404 vllm/vllm-openai:latest-aarch64-cu129-ubuntu2404
+
+
+In ./.buildkite/scripts/publish-release-images.sh line 107:
+docker tag public.ecr.aws/q9t5s3a7/vllm-release-repo:${COMMIT}-aarch64-cu129-ubuntu2404 vllm/vllm-openai:v${RELEASE_VERSION}-aarch64-cu129-ubuntu2404
+                                                     ^-------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+                                                                                                          ^----------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+docker tag public.ecr.aws/q9t5s3a7/vllm-release-repo:"${COMMIT}"-aarch64-cu129-ubuntu2404 vllm/vllm-openai:v"${RELEASE_VERSION}"-aarch64-cu129-ubuntu2404
+
+
+In ./.buildkite/scripts/publish-release-images.sh line 109:
+docker push vllm/vllm-openai:v${RELEASE_VERSION}-aarch64-cu129-ubuntu2404
+                              ^----------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+docker push vllm/vllm-openai:v"${RELEASE_VERSION}"-aarch64-cu129-ubuntu2404
+
+
+In ./.buildkite/scripts/publish-release-images.sh line 112:
+docker manifest rm vllm/vllm-openai:v${RELEASE_VERSION}-cu129-ubuntu2404 || true
+                                     ^----------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+docker manifest rm vllm/vllm-openai:v"${RELEASE_VERSION}"-cu129-ubuntu2404 || true
+
+
+In ./.buildkite/scripts/publish-release-images.sh line 114:
+docker manifest create vllm/vllm-openai:v${RELEASE_VERSION}-cu129-ubuntu2404 vllm/vllm-openai:v${RELEASE_VERSION}-x86_64-cu129-ubuntu2404 vllm/vllm-openai:v${RELEASE_VERSION}-aarch64-cu129-ubuntu2404
+                                         ^----------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+                                                                                               ^----------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+                                                                                                                                                            ^----------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+docker manifest create vllm/vllm-openai:v"${RELEASE_VERSION}"-cu129-ubuntu2404 vllm/vllm-openai:v"${RELEASE_VERSION}"-x86_64-cu129-ubuntu2404 vllm/vllm-openai:v"${RELEASE_VERSION}"-aarch64-cu129-ubuntu2404
+
+
+In ./.buildkite/scripts/publish-release-images.sh line 116:
+docker manifest push vllm/vllm-openai:v${RELEASE_VERSION}-cu129-ubuntu2404
+                                       ^----------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+docker manifest push vllm/vllm-openai:v"${RELEASE_VERSION}"-cu129-ubuntu2404
+
+
+In ./.buildkite/scripts/publish-release-images.sh line 120:
+docker pull public.ecr.aws/q9t5s3a7/vllm-release-repo:${COMMIT}-rocm
+                                                      ^-------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+docker pull public.ecr.aws/q9t5s3a7/vllm-release-repo:"${COMMIT}"-rocm
+
+
+In ./.buildkite/scripts/publish-release-images.sh line 121:
+docker pull public.ecr.aws/q9t5s3a7/vllm-release-repo:${ROCM_BASE_CACHE_KEY}-rocm-base
+                                                      ^--------------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+docker pull public.ecr.aws/q9t5s3a7/vllm-release-repo:"${ROCM_BASE_CACHE_KEY}"-rocm-base
+
+
+In ./.buildkite/scripts/publish-release-images.sh line 123:
+docker tag public.ecr.aws/q9t5s3a7/vllm-release-repo:${COMMIT}-rocm vllm/vllm-openai-rocm:latest
+                                                     ^-------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+docker tag public.ecr.aws/q9t5s3a7/vllm-release-repo:"${COMMIT}"-rocm vllm/vllm-openai-rocm:latest
+
+
+In ./.buildkite/scripts/publish-release-images.sh line 124:
+docker tag public.ecr.aws/q9t5s3a7/vllm-release-repo:${COMMIT}-rocm vllm/vllm-openai-rocm:v${RELEASE_VERSION}
+                                                     ^-------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+                                                                                           ^----------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+docker tag public.ecr.aws/q9t5s3a7/vllm-release-repo:"${COMMIT}"-rocm vllm/vllm-openai-rocm:v"${RELEASE_VERSION}"
+
+
+In ./.buildkite/scripts/publish-release-images.sh line 126:
+docker push vllm/vllm-openai-rocm:v${RELEASE_VERSION}
+                                   ^----------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+docker push vllm/vllm-openai-rocm:v"${RELEASE_VERSION}"
+
+
+In ./.buildkite/scripts/publish-release-images.sh line 128:
+docker tag public.ecr.aws/q9t5s3a7/vllm-release-repo:${ROCM_BASE_CACHE_KEY}-rocm-base vllm/vllm-openai-rocm:latest-base
+                                                     ^--------------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+docker tag public.ecr.aws/q9t5s3a7/vllm-release-repo:"${ROCM_BASE_CACHE_KEY}"-rocm-base vllm/vllm-openai-rocm:latest-base
+
+
+In ./.buildkite/scripts/publish-release-images.sh line 129:
+docker tag public.ecr.aws/q9t5s3a7/vllm-release-repo:${ROCM_BASE_CACHE_KEY}-rocm-base vllm/vllm-openai-rocm:v${RELEASE_VERSION}-base
+                                                     ^--------------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+                                                                                                             ^----------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+docker tag public.ecr.aws/q9t5s3a7/vllm-release-repo:"${ROCM_BASE_CACHE_KEY}"-rocm-base vllm/vllm-openai-rocm:v"${RELEASE_VERSION}"-base
+
+
+In ./.buildkite/scripts/publish-release-images.sh line 131:
+docker push vllm/vllm-openai-rocm:v${RELEASE_VERSION}-base
+                                   ^----------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+docker push vllm/vllm-openai-rocm:v"${RELEASE_VERSION}"-base
+
+
+In ./.buildkite/scripts/publish-release-images.sh line 151:
+  docker tag "${CPU_X86_TAG}" vllm/vllm-openai-cpu:v${RELEASE_VERSION}-x86_64
+                                                    ^----------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+  docker tag "${CPU_X86_TAG}" vllm/vllm-openai-cpu:v"${RELEASE_VERSION}"-x86_64
+
+
+In ./.buildkite/scripts/publish-release-images.sh line 153:
+  docker push vllm/vllm-openai-cpu:v${RELEASE_VERSION}-x86_64
+                                    ^----------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+  docker push vllm/vllm-openai-cpu:v"${RELEASE_VERSION}"-x86_64
+
+
+In ./.buildkite/scripts/publish-release-images.sh line 157:
+  docker tag "${CPU_ARM_TAG}" vllm/vllm-openai-cpu:v${RELEASE_VERSION}-arm64
+                                                    ^----------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+  docker tag "${CPU_ARM_TAG}" vllm/vllm-openai-cpu:v"${RELEASE_VERSION}"-arm64
+
+
+In ./.buildkite/scripts/publish-release-images.sh line 159:
+  docker push vllm/vllm-openai-cpu:v${RELEASE_VERSION}-arm64
+                                    ^----------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+  docker push vllm/vllm-openai-cpu:v"${RELEASE_VERSION}"-arm64
+
+
+In ./.buildkite/scripts/publish-release-images.sh line 162:
+  docker manifest rm vllm/vllm-openai-cpu:v${RELEASE_VERSION} || true
+                                           ^----------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+  docker manifest rm vllm/vllm-openai-cpu:v"${RELEASE_VERSION}" || true
+
+
+In ./.buildkite/scripts/publish-release-images.sh line 164:
+  docker manifest create vllm/vllm-openai-cpu:v${RELEASE_VERSION} vllm/vllm-openai-cpu:v${RELEASE_VERSION}-x86_64 vllm/vllm-openai-cpu:v${RELEASE_VERSION}-arm64
+                                               ^----------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+                                                                                        ^----------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+                                                                                                                                        ^----------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+  docker manifest create vllm/vllm-openai-cpu:v"${RELEASE_VERSION}" vllm/vllm-openai-cpu:v"${RELEASE_VERSION}"-x86_64 vllm/vllm-openai-cpu:v"${RELEASE_VERSION}"-arm64
+
+
+In ./.buildkite/scripts/publish-release-images.sh line 166:
+  docker manifest push vllm/vllm-openai-cpu:v${RELEASE_VERSION}
+                                             ^----------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+  docker manifest push vllm/vllm-openai-cpu:v"${RELEASE_VERSION}"
+
+For more information:
+  https://www.shellcheck.net/wiki/SC2086 -- Double quote to prevent globbing ...
+
+In ./vllm/utils/numa_wrapper.sh line 19:
+    *[![:alnum:]\ \-\_=,./]*)
+                  ^-- SC1001 (info): This \- will be a regular '-' in this context.
+                    ^-- SC1001 (info): This \_ will be a regular '_' in this context.
+
+
+In ./vllm/utils/numa_wrapper.sh line 25:
+exec numactl ${_VLLM_INTERNAL_NUMACTL_ARGS} "${_VLLM_INTERNAL_NUMACTL_PYTHON_EXECUTABLE}" "$@"
+             ^----------------------------^ SC2086 (info): Double quote to prevent globbing and word splitting.
+
+Did you mean:
+exec numactl "${_VLLM_INTERNAL_NUMACTL_ARGS}" "${_VLLM_INTERNAL_NUMACTL_PYTHON_EXECUTABLE}" "$@"
+
+For more information:
+  https://www.shellcheck.net/wiki/SC1001 -- This \- will be a regular '-' in ...
+  https://www.shellcheck.net/wiki/SC2086 -- Double quote to prevent globbing ...
+
+Lint PNG exports from excalidraw................................................(no files to check)Skipped
+Check SPDX headers..................................................................................Passed
+Check root lazy imports.............................................................................Passed
+Check for spaces in all filenames...................................................................Passed
+Update Dockerfile dependency graph..................................................................Passed
+Check for forbidden imports.........................................................................Passed
+Prevent new 'torch.cuda' APIs call..................................................................Passed
+Validate configuration has default values and that each field has a docstring.......................Passed
+Validate docker/versions.json matches Dockerfile................................(no files to check)Skipped
+Check attention backend documentation is up to date.................................................Passed
+Check for boolean ops in with-statements............................................................Passed
+Suggestion..........................................................................................Passed
+- hook id: suggestion
+- duration: 0s
+
+To bypass all the pre-commit hooks, add --no-verify to git commit. To skip a specific hook, prefix the commit command with SKIP=<hook-id>.
+

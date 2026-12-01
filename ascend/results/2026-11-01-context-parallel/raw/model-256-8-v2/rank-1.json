@@ -1,0 +1,130 @@
+{
+  "complete": true,
+  "startup": {
+    "python_imports_complete_ns": 1793509482491442236,
+    "hccl_ready_ns": 1793509486295544404,
+    "model_loaded_ns": 1793509490729625330,
+    "warmup_complete_ns": 1793509493410228758
+  },
+  "rank": 1,
+  "world_size": 2,
+  "compute_dtype": "float32",
+  "allow_hf32": false,
+  "model": "/root/.cache/modelscope/hub/models/Qwen/Qwen3-4B-Instruct-2507",
+  "prompt_sha256": "23c6265e9030bc7f4512506c9142f9d77cfe1d807df40708b90b533c857e9d1b",
+  "arguments": {
+    "model": "/root/.cache/modelscope/hub/models/Qwen/Qwen3-4B-Instruct-2507",
+    "library": "/cpassets/libcp-fp32-cube-v2.so",
+    "text": "/run32/text.txt",
+    "input": 256,
+    "outputs": 8,
+    "batch": 1,
+    "modes": "fp32,fp16",
+    "rounds": 1,
+    "query_tile": 256,
+    "kv_tile": 4096,
+    "splits": 4,
+    "profile": true,
+    "warmup_input": 256,
+    "reference": true,
+    "progress_every": 16,
+    "output_dir": "/results"
+  },
+  "library_sha256": "174a17aa6ba2a45e85296ce6594d178b2612e2dbf4b542dd97bbec225d25dab2",
+  "cases": [
+    {
+      "mode": "fp32",
+      "rank": 1,
+      "world_size": 2,
+      "input_tokens": 256,
+      "output_tokens": 8,
+      "batch": 1,
+      "ttft_seconds": 0.14465247839689255,
+      "prefill_seconds": 0.14362593740224838,
+      "decode_seconds": 0.581671666353941,
+      "total_seconds": 0.7263241447508335,
+      "kv_sent_bytes": 37748736,
+      "kv_received_bytes": 37748736,
+      "collective_tensor_bytes": 4644864,
+      "local_kv_bytes": 75497472,
+      "token_ids": [
+        [
+          279,
+          220,
+          17,
+          15,
+          15,
+          22,
+          12425,
+          4013
+        ]
+      ],
+      "first_token_ids": [
+        [
+          279
+        ]
+      ],
+      "profile_ms": {
+        "kv_store_cast": 4.893679986707866,
+        "kv_pack": 2.518240017350763,
+        "prefill_fp32_attention": 36.790420174598694,
+        "kv_ring_communication": 45.40652014315128,
+        "decode_fused_cast_cube": 26.359279975295067,
+        "decode_fp32_stats_allgather": 389.016000688076,
+        "decode_native_global_softmax_merge": 2.066420000977814
+      },
+      "prefill_includes_kv_cast_and_ring": true,
+      "round": 0
+    },
+    {
+      "mode": "fp16",
+      "rank": 1,
+      "world_size": 2,
+      "input_tokens": 256,
+      "output_tokens": 8,
+      "batch": 1,
+      "ttft_seconds": 0.1383821777999401,
+      "prefill_seconds": 0.13742020353674889,
+      "decode_seconds": 0.5535189881920815,
+      "total_seconds": 0.6919011659920216,
+      "kv_sent_bytes": 18874368,
+      "kv_received_bytes": 18874368,
+      "collective_tensor_bytes": 4644864,
+      "local_kv_bytes": 37748736,
+      "token_ids": [
+        [
+          279,
+          220,
+          17,
+          15,
+          15,
+          22,
+          12425,
+          4013
+        ]
+      ],
+      "first_token_ids": [
+        [
+          279
+        ]
+      ],
+      "profile_ms": {
+        "kv_store_cast": 9.442799961194396,
+        "kv_pack": 3.326860010623932,
+        "prefill_fp32_attention": 39.946399971842766,
+        "kv_ring_communication": 18.114080011844635,
+        "decode_fused_cast_cube": 30.693359926342964,
+        "decode_fp32_stats_allgather": 281.7448204308748,
+        "decode_native_global_softmax_merge": 6.418940032366663
+      },
+      "prefill_includes_kv_cast_and_ring": true,
+      "round": 0
+    }
+  ],
+  "timing_scope": "request excludes startup/model loading; worker main wall excludes Python imports",
+  "caveats": [
+    "prefill: bounded FP32 GM Cast tiles; decode: native fused Cast/Cube",
+    "no ring communication/compute overlap yet"
+  ],
+  "worker_main_wall_seconds": 12.755535915493965
+}

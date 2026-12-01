@@ -1,0 +1,39 @@
+INFO 11-08 22:39:51 [nixl_utils.py:20] Setting UCX_RCACHE_MAX_UNRELEASED to '1024' to avoid a rare memory leak in UCX when using NIXL.
+WARNING 11-08 22:39:51 [nixl_utils.py:34] NIXL is not available
+WARNING 11-08 22:39:51 [nixl_utils.py:44] NIXL agent config is not available
+Namespace(subparser='bench', bench_type='serve', dispatch_function=<function BenchmarkServingSubcommand.cmd at 0x7f4a2b523d80>, trust_remote_code=True, seed=0, num_prompts=16, dataset_name='random', no_stream=False, dataset_path=None, no_oversample=False, skip_chat_template=False, enable_multimodal_chat=False, disable_shuffle=False, custom_output_len=256, spec_bench_output_len=256, spec_bench_category=None, sonnet_input_len=550, sonnet_output_len=150, sonnet_prefix_len=200, sharegpt_output_len=None, blazedit_min_distance=0.0, blazedit_max_distance=1.0, asr_max_audio_len_sec=inf, asr_min_audio_len_sec=0.0, random_input_len=1024, random_output_len=128, random_range_ratio='0.0', random_prefix_len=0, random_batch_size=1, no_reranker=False, random_mm_base_items_per_request=1, random_mm_num_mm_items_range_ratio=0.0, random_mm_limit_mm_per_prompt={'image': 255, 'video': 1}, random_mm_bucket_config={(256, 256, 1): 0.5, (720, 1280, 1): 0.5, (720, 1280, 16): 0.0}, hf_subset=None, hf_split=None, hf_name=None, hf_output_len=None, prefix_repetition_prefix_len=256, prefix_repetition_suffix_len=256, prefix_repetition_num_prefixes=10, prefix_repetition_output_len=128, speed_bench_dataset_subset='qualitative', speed_bench_output_len=4096, speed_bench_category=None, label=None, backend='vllm', base_url='http://127.0.0.1:25107', host='127.0.0.1', port=8000, endpoint='/v1/completions', header=None, max_concurrency=4, model='/tmp/models/Llama-3.1-8B', input_len=None, output_len=None, tokenizer='/tmp/models/Llama-3.1-8B', tokenizer_mode='auto', use_beam_search=False, logprobs=None, request_rate=inf, burstiness=1.0, disable_tqdm=False, num_warmups=0, profile=False, save_result=True, save_detailed=False, append_result=False, metadata=None, result_dir='/tmp/pspkv-results/t12-llama31-8b/base', result_filename='bench.json', ignore_eos=False, percentile_metrics=None, metric_percentiles='99', goodput=None, request_id_prefix='bench-27ed1ab3-', top_p=None, top_k=None, min_p=None, temperature=None, frequency_penalty=None, presence_penalty=None, repetition_penalty=None, served_model_name='llama31-8b', lora_modules=None, lora_assignment='random', ramp_up_strategy=None, ramp_up_start_rps=None, ramp_up_end_rps=None, ready_check_timeout_sec=0, extra_body=None, skip_tokenizer_init=False, insecure=False, plot_timeline=False, timeline_itl_thresholds='25,50', plot_dataset_stats=False)
+INFO 11-08 22:39:51 [utils.py:90] Sampling input_len from [1023, 1023] and output_len from [128, 128]
+WARNING: vllm bench serve no longer sets temperature==0 (greedy) in requests by default. The default will be determined on the server side and can be model/API specific. For the old behavior, include --temperature=0.
+Starting initial single prompt test run...
+Skipping endpoint ready check.
+Starting main benchmark run...
+Traffic request rate: inf
+Burstiness factor: 1.0 (Poisson process)
+Maximum request concurrency: 4
+  0%|          | 0/16 [00:00<?, ?it/s]  6%|▋         | 1/16 [00:04<01:03,  4.22s/it] 31%|███▏      | 5/16 [00:08<00:16,  1.51s/it] 50%|█████     | 8/16 [00:08<00:06,  1.21it/s] 56%|█████▋    | 9/16 [00:12<00:09,  1.41s/it] 75%|███████▌  | 12/16 [00:12<00:03,  1.23it/s] 81%|████████▏ | 13/16 [00:16<00:04,  1.36s/it]100%|██████████| 16/16 [00:16<00:00,  1.05s/it]
+tip: install termplotlib and gnuplot to plot the metrics
+============ Serving Benchmark Result ============
+Successful requests:                     16        
+Failed requests:                         0         
+Maximum request concurrency:             4         
+Benchmark duration (s):                  16.80     
+Total input tokens:                      16384     
+Total generated tokens:                  2048      
+Request throughput (req/s):              0.95      
+Output token throughput (tok/s):         121.90    
+Peak output token throughput (tok/s):    144.00    
+Peak concurrent requests:                8.00      
+Total token throughput (tok/s):          1097.08   
+---------------Time to First Token----------------
+Mean TTFT (ms):                          439.77    
+Median TTFT (ms):                        460.30    
+P99 TTFT (ms):                           683.38    
+-----Time per Output Token (excl. 1st token)------
+Mean TPOT (ms):                          29.53     
+Median TPOT (ms):                        29.21     
+P99 TPOT (ms):                           31.28     
+---------------Inter-token Latency----------------
+Mean ITL (ms):                           29.53     
+Median ITL (ms):                         28.25     
+P99 ITL (ms):                            37.99     
+==================================================

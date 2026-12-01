@@ -1,0 +1,52 @@
+{
+  "date": "2026-11-23",
+  "hardware": "Ascend 910B3, 64 GiB",
+  "model_cards": [
+    1,
+    4
+  ],
+  "operator_cards": [
+    1,
+    2,
+    3
+  ],
+  "platform": "Linux-4.19.90-52.22.v2207.ky10.aarch64-aarch64-with-glibc2.35",
+  "versions": {
+    "torch": "2.10.0+cpu",
+    "torch-npu": "2.10.0",
+    "vllm": "0.20.2+empty",
+    "vllm-ascend": "0.20.2rc1"
+  },
+  "sha256": {
+    "/plugin/csrc/attention/pspkv_decode/paged_decode.asc": "25b8bcd6bfdfef092f07670fb7dc81b095c598f3845b776215f17174470d3b65",
+    "/plugin/csrc/attention/pspkv_decode/mixed_kv.asc": "f8dcf421339d54c3340d80a63287962a7f90e3a979031d203115db547902424e",
+    "/plugin/csrc/attention/pspkv_decode/mixed_attention.asc": "60c518ad2f83da3ffe7c5ec1432e956688b3c8065207da5dec7b12b0f2248e35",
+    "/plugin/csrc/attention/pspkv_decode/paged_quant_write.asc": "e5441c58fea7962d44d939261865facc0eefe0681f64df08a82bb4ba0bf1a88c",
+    "/plugin/csrc/attention/pspkv_decode/paged_decode_mmad.asc": "6cfd07676c530dd8fd81fee2d8a29456543f9e47d7ac675f53069480a4f2d078",
+    "/plugin/csrc/attention/pspkv_decode/paged_decode_mmad256.asc": "18d0c8b003c45e6726da0ba74132832aeef4d6247b18c86051dcf8eb03f52570",
+    "/plugin/csrc/attention/pspkv_decode/paged_decode_mmad256_meta.asc": "cda00c0a6e9e3cb2e407c282ed4f815d8fb86cb340bdd91f708149d52c2f8558",
+    "/plugin/csrc/attention/pspkv_decode/paged_decode_cube.asc": "319082cae0ba9a3734d442a36e9275db190c8beb8580545a2312fd7052945d22",
+    "/plugin/csrc/attention/pspkv_decode/pspkv_mmad.h": "d1f81bce2d968f19a27400316b48d2eb5a59f5e4bc650618292a618366b708ab",
+    "/plugin/vllm_ascend/attention/pspkv_decode_opt.py": "0c5fd129e0d4807f171833bf1f3821d894d7688fa34f7aa89fc98843d9f31e68",
+    "/plugin/benchmarks/bench_pspkv_cube_graph.py": "091712e1739a10f99c5120f5d3f614af0cb12d83e80feb2eaa527a5eecfabf2a",
+    "/plugin/benchmarks/bench_pspkv_graph_vllm.py": "bded452f938abbfcba518af9c31639bec4304ba96fdac33467c7852fefe02683",
+    "/assets/libpspkv-cube.so": "6b3b1d8fd5ae80928b231a75058137ffed7910614f7accc7aa7ad84a4805a700",
+    "/assets/libpspkv-write.so": "68a51ac155b2595ed0e028288b6cf601fe68fae1fa8a59c58eefb209ee998e9f",
+    "/assets/libpspkv-mmad2.so": "1f37ab80f461c69d7a36f19b0bf3cc8f6ad147e6087a9217bb857188efa0bdf7",
+    "/assets/libpspkv-mmad256.so": "23c03e70b9c942535be5583bac0f1acccbc1e9dfa94b181a7ef27bc3eb07728a",
+    "/assets/libpspkv-mmad-opt128.so": "c45ddc7c989a1fe106c81beabc40779ce74ed57dce946a23ef49f7ed1b488b27",
+    "/assets/libpspkv-mmad-opt256.so": "ad1afe12faadfb2541fab39d0d21a53ee2bd29b948c719bed5d6d1b1810166ed",
+    "/assets/libpspkv-mmad-ordered.so": "1ede6f6afa41b472663b13ab9f919d9bdc0975e8025fcb49cfce64aac4c24555",
+    "/assets/libpspkv-pipe.so": "54ddf4feaaaa14906042a74eee28c5617979770b538350c1f38cd9e2d96f5620",
+    "/assets/libpspkv-meta.so": "5ad050a03c5c85c508bd09eb313501cfe90eb3352e85674a9e64af98bf87c8d8",
+    "/assets/libpspkv-tight.so": "7f61745cf150b0c2d6bf49e452defba3d43c1a9535f3de57ca3a8b92a41be7ce",
+    "/assets/libpspkv-mmad.so": "54ddf4feaaaa14906042a74eee28c5617979770b538350c1f38cd9e2d96f5620"
+  },
+  "notes": [
+    "libpspkv-pipe.so: final pipeline model/operator runs",
+    "libpspkv-mmad.so: rebuilt default source and regression validation",
+    "libpspkv-tight.so: FAILED experimental variant, excluded from valid performance results",
+    "Old reports/scripts and other services preserved"
+  ],
+  "cann_install_info": "package_name=Ascend-cann-toolkit\nversion=9.0.0\ninnerversion=V100R001C10SPC001B250\ncompatible_version=[V100R001C21],[V100R001C22],[V100R001C23],[V100R001C25],[V100R001C10]\narch=aarch64\nos=linux\npath=/usr/local/Ascend/cann-9.0.0\n"
+}

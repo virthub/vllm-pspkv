@@ -1,0 +1,810 @@
+Building /assets/libpspkv-mixed-opt-r3.so for dav-2201
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:309:94: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+    if (tokens > 1) ResetPages<int32_t><<<std::min<uint32_t>(40, tokens), nullptr, stream>>>(RESET_ARGS);
+                                                                                             ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:297:21: note: expanded from macro 'RESET_ARGS'
+#define RESET_ARGS (GM_ADDR) slots.const_data_ptr(), (GM_ADDR)formats.mutable_data_ptr(), tokens, pages, heads
+                    ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:309:94: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+    if (tokens > 1) ResetPages<int32_t><<<std::min<uint32_t>(40, tokens), nullptr, stream>>>(RESET_ARGS);
+                                                                                             ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:297:55: note: expanded from macro 'RESET_ARGS'
+#define RESET_ARGS (GM_ADDR) slots.const_data_ptr(), (GM_ADDR)formats.mutable_data_ptr(), tokens, pages, heads
+                                                      ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:310:87: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+    ScatterHalf<int32_t><<<std::min<uint32_t>(40, tokens * heads), nullptr, stream>>>(WRITE_ARGS);
+                                                                                      ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:299:4: note: expanded from macro 'WRITE_ARGS'
+  (GM_ADDR) key.const_data_ptr(), (GM_ADDR)value.const_data_ptr(), (GM_ADDR)k.mutable_data_ptr(),             \
+   ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:310:87: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+    ScatterHalf<int32_t><<<std::min<uint32_t>(40, tokens * heads), nullptr, stream>>>(WRITE_ARGS);
+                                                                                      ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:299:36: note: expanded from macro 'WRITE_ARGS'
+  (GM_ADDR) key.const_data_ptr(), (GM_ADDR)value.const_data_ptr(), (GM_ADDR)k.mutable_data_ptr(),             \
+                                   ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:310:87: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+    ScatterHalf<int32_t><<<std::min<uint32_t>(40, tokens * heads), nullptr, stream>>>(WRITE_ARGS);
+                                                                                      ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:299:69: note: expanded from macro 'WRITE_ARGS'
+  (GM_ADDR) key.const_data_ptr(), (GM_ADDR)value.const_data_ptr(), (GM_ADDR)k.mutable_data_ptr(),             \
+                                                                    ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:310:87: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+    ScatterHalf<int32_t><<<std::min<uint32_t>(40, tokens * heads), nullptr, stream>>>(WRITE_ARGS);
+                                                                                      ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:300:8: note: expanded from macro 'WRITE_ARGS'
+      (GM_ADDR)v.mutable_data_ptr(), (GM_ADDR)slots.const_data_ptr(), (GM_ADDR)formats.mutable_data_ptr(),    \
+       ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:310:87: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+    ScatterHalf<int32_t><<<std::min<uint32_t>(40, tokens * heads), nullptr, stream>>>(WRITE_ARGS);
+                                                                                      ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:300:39: note: expanded from macro 'WRITE_ARGS'
+      (GM_ADDR)v.mutable_data_ptr(), (GM_ADDR)slots.const_data_ptr(), (GM_ADDR)formats.mutable_data_ptr(),    \
+                                      ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:310:87: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+    ScatterHalf<int32_t><<<std::min<uint32_t>(40, tokens * heads), nullptr, stream>>>(WRITE_ARGS);
+                                                                                      ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:300:72: note: expanded from macro 'WRITE_ARGS'
+      (GM_ADDR)v.mutable_data_ptr(), (GM_ADDR)slots.const_data_ptr(), (GM_ADDR)formats.mutable_data_ptr(),    \
+                                                                       ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:310:87: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+    ScatterHalf<int32_t><<<std::min<uint32_t>(40, tokens * heads), nullptr, stream>>>(WRITE_ARGS);
+                                                                                      ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:301:8: note: expanded from macro 'WRITE_ARGS'
+      (GM_ADDR)offsets.const_data_ptr(), (GM_ADDR)status.mutable_data_ptr(), tokens, pages, heads, k.numel(), \
+       ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:310:87: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+    ScatterHalf<int32_t><<<std::min<uint32_t>(40, tokens * heads), nullptr, stream>>>(WRITE_ARGS);
+                                                                                      ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:301:43: note: expanded from macro 'WRITE_ARGS'
+      (GM_ADDR)offsets.const_data_ptr(), (GM_ADDR)status.mutable_data_ptr(), tokens, pages, heads, k.numel(), \
+                                          ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:312:95: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      SealPages<int32_t><<<std::min<int64_t>(40, closing.numel() * heads), nullptr, stream>>>(SEAL_ARGS);
+                                                                                              ^~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:304:4: note: expanded from macro 'SEAL_ARGS'
+  (GM_ADDR) k.mutable_data_ptr(), (GM_ADDR)v.mutable_data_ptr(), (GM_ADDR)closing.const_data_ptr(),                 \
+   ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:312:95: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      SealPages<int32_t><<<std::min<int64_t>(40, closing.numel() * heads), nullptr, stream>>>(SEAL_ARGS);
+                                                                                              ^~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:304:36: note: expanded from macro 'SEAL_ARGS'
+  (GM_ADDR) k.mutable_data_ptr(), (GM_ADDR)v.mutable_data_ptr(), (GM_ADDR)closing.const_data_ptr(),                 \
+                                   ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:312:95: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      SealPages<int32_t><<<std::min<int64_t>(40, closing.numel() * heads), nullptr, stream>>>(SEAL_ARGS);
+                                                                                              ^~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:304:67: note: expanded from macro 'SEAL_ARGS'
+  (GM_ADDR) k.mutable_data_ptr(), (GM_ADDR)v.mutable_data_ptr(), (GM_ADDR)closing.const_data_ptr(),                 \
+                                                                  ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:312:95: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      SealPages<int32_t><<<std::min<int64_t>(40, closing.numel() * heads), nullptr, stream>>>(SEAL_ARGS);
+                                                                                              ^~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:305:8: note: expanded from macro 'SEAL_ARGS'
+      (GM_ADDR)formats.mutable_data_ptr(), (GM_ADDR)offsets.const_data_ptr(), (GM_ADDR)sk.mutable_data_ptr(),       \
+       ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:312:95: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      SealPages<int32_t><<<std::min<int64_t>(40, closing.numel() * heads), nullptr, stream>>>(SEAL_ARGS);
+                                                                                              ^~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:305:45: note: expanded from macro 'SEAL_ARGS'
+      (GM_ADDR)formats.mutable_data_ptr(), (GM_ADDR)offsets.const_data_ptr(), (GM_ADDR)sk.mutable_data_ptr(),       \
+                                            ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:312:95: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      SealPages<int32_t><<<std::min<int64_t>(40, closing.numel() * heads), nullptr, stream>>>(SEAL_ARGS);
+                                                                                              ^~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:305:80: note: expanded from macro 'SEAL_ARGS'
+      (GM_ADDR)formats.mutable_data_ptr(), (GM_ADDR)offsets.const_data_ptr(), (GM_ADDR)sk.mutable_data_ptr(),       \
+                                                                               ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:312:95: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      SealPages<int32_t><<<std::min<int64_t>(40, closing.numel() * heads), nullptr, stream>>>(SEAL_ARGS);
+                                                                                              ^~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:306:8: note: expanded from macro 'SEAL_ARGS'
+      (GM_ADDR)sv.mutable_data_ptr(), (GM_ADDR)errors.mutable_data_ptr(), closing.numel(), pages, heads, k.numel(), \
+       ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:312:95: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      SealPages<int32_t><<<std::min<int64_t>(40, closing.numel() * heads), nullptr, stream>>>(SEAL_ARGS);
+                                                                                              ^~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:306:40: note: expanded from macro 'SEAL_ARGS'
+      (GM_ADDR)sv.mutable_data_ptr(), (GM_ADDR)errors.mutable_data_ptr(), closing.numel(), pages, heads, k.numel(), \
+                                       ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:314:94: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+    if (tokens > 1) ResetPages<int64_t><<<std::min<uint32_t>(40, tokens), nullptr, stream>>>(RESET_ARGS);
+                                                                                             ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:297:21: note: expanded from macro 'RESET_ARGS'
+#define RESET_ARGS (GM_ADDR) slots.const_data_ptr(), (GM_ADDR)formats.mutable_data_ptr(), tokens, pages, heads
+                    ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:314:94: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+    if (tokens > 1) ResetPages<int64_t><<<std::min<uint32_t>(40, tokens), nullptr, stream>>>(RESET_ARGS);
+                                                                                             ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:297:55: note: expanded from macro 'RESET_ARGS'
+#define RESET_ARGS (GM_ADDR) slots.const_data_ptr(), (GM_ADDR)formats.mutable_data_ptr(), tokens, pages, heads
+                                                      ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:315:87: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+    ScatterHalf<int64_t><<<std::min<uint32_t>(40, tokens * heads), nullptr, stream>>>(WRITE_ARGS);
+                                                                                      ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:299:4: note: expanded from macro 'WRITE_ARGS'
+  (GM_ADDR) key.const_data_ptr(), (GM_ADDR)value.const_data_ptr(), (GM_ADDR)k.mutable_data_ptr(),             \
+   ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:315:87: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+    ScatterHalf<int64_t><<<std::min<uint32_t>(40, tokens * heads), nullptr, stream>>>(WRITE_ARGS);
+                                                                                      ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:299:36: note: expanded from macro 'WRITE_ARGS'
+  (GM_ADDR) key.const_data_ptr(), (GM_ADDR)value.const_data_ptr(), (GM_ADDR)k.mutable_data_ptr(),             \
+                                   ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:315:87: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+    ScatterHalf<int64_t><<<std::min<uint32_t>(40, tokens * heads), nullptr, stream>>>(WRITE_ARGS);
+                                                                                      ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:299:69: note: expanded from macro 'WRITE_ARGS'
+  (GM_ADDR) key.const_data_ptr(), (GM_ADDR)value.const_data_ptr(), (GM_ADDR)k.mutable_data_ptr(),             \
+                                                                    ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:315:87: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+    ScatterHalf<int64_t><<<std::min<uint32_t>(40, tokens * heads), nullptr, stream>>>(WRITE_ARGS);
+                                                                                      ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:300:8: note: expanded from macro 'WRITE_ARGS'
+      (GM_ADDR)v.mutable_data_ptr(), (GM_ADDR)slots.const_data_ptr(), (GM_ADDR)formats.mutable_data_ptr(),    \
+       ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:315:87: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+    ScatterHalf<int64_t><<<std::min<uint32_t>(40, tokens * heads), nullptr, stream>>>(WRITE_ARGS);
+                                                                                      ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:300:39: note: expanded from macro 'WRITE_ARGS'
+      (GM_ADDR)v.mutable_data_ptr(), (GM_ADDR)slots.const_data_ptr(), (GM_ADDR)formats.mutable_data_ptr(),    \
+                                      ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:315:87: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+    ScatterHalf<int64_t><<<std::min<uint32_t>(40, tokens * heads), nullptr, stream>>>(WRITE_ARGS);
+                                                                                      ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:300:72: note: expanded from macro 'WRITE_ARGS'
+      (GM_ADDR)v.mutable_data_ptr(), (GM_ADDR)slots.const_data_ptr(), (GM_ADDR)formats.mutable_data_ptr(),    \
+                                                                       ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:315:87: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+    ScatterHalf<int64_t><<<std::min<uint32_t>(40, tokens * heads), nullptr, stream>>>(WRITE_ARGS);
+                                                                                      ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:301:8: note: expanded from macro 'WRITE_ARGS'
+      (GM_ADDR)offsets.const_data_ptr(), (GM_ADDR)status.mutable_data_ptr(), tokens, pages, heads, k.numel(), \
+       ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:315:87: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+    ScatterHalf<int64_t><<<std::min<uint32_t>(40, tokens * heads), nullptr, stream>>>(WRITE_ARGS);
+                                                                                      ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:301:43: note: expanded from macro 'WRITE_ARGS'
+      (GM_ADDR)offsets.const_data_ptr(), (GM_ADDR)status.mutable_data_ptr(), tokens, pages, heads, k.numel(), \
+                                          ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:317:95: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      SealPages<int64_t><<<std::min<int64_t>(40, closing.numel() * heads), nullptr, stream>>>(SEAL_ARGS);
+                                                                                              ^~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:304:4: note: expanded from macro 'SEAL_ARGS'
+  (GM_ADDR) k.mutable_data_ptr(), (GM_ADDR)v.mutable_data_ptr(), (GM_ADDR)closing.const_data_ptr(),                 \
+   ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:317:95: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      SealPages<int64_t><<<std::min<int64_t>(40, closing.numel() * heads), nullptr, stream>>>(SEAL_ARGS);
+                                                                                              ^~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:304:36: note: expanded from macro 'SEAL_ARGS'
+  (GM_ADDR) k.mutable_data_ptr(), (GM_ADDR)v.mutable_data_ptr(), (GM_ADDR)closing.const_data_ptr(),                 \
+                                   ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:317:95: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      SealPages<int64_t><<<std::min<int64_t>(40, closing.numel() * heads), nullptr, stream>>>(SEAL_ARGS);
+                                                                                              ^~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:304:67: note: expanded from macro 'SEAL_ARGS'
+  (GM_ADDR) k.mutable_data_ptr(), (GM_ADDR)v.mutable_data_ptr(), (GM_ADDR)closing.const_data_ptr(),                 \
+                                                                  ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:317:95: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      SealPages<int64_t><<<std::min<int64_t>(40, closing.numel() * heads), nullptr, stream>>>(SEAL_ARGS);
+                                                                                              ^~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:305:8: note: expanded from macro 'SEAL_ARGS'
+      (GM_ADDR)formats.mutable_data_ptr(), (GM_ADDR)offsets.const_data_ptr(), (GM_ADDR)sk.mutable_data_ptr(),       \
+       ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:317:95: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      SealPages<int64_t><<<std::min<int64_t>(40, closing.numel() * heads), nullptr, stream>>>(SEAL_ARGS);
+                                                                                              ^~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:305:45: note: expanded from macro 'SEAL_ARGS'
+      (GM_ADDR)formats.mutable_data_ptr(), (GM_ADDR)offsets.const_data_ptr(), (GM_ADDR)sk.mutable_data_ptr(),       \
+                                            ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:317:95: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      SealPages<int64_t><<<std::min<int64_t>(40, closing.numel() * heads), nullptr, stream>>>(SEAL_ARGS);
+                                                                                              ^~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:305:80: note: expanded from macro 'SEAL_ARGS'
+      (GM_ADDR)formats.mutable_data_ptr(), (GM_ADDR)offsets.const_data_ptr(), (GM_ADDR)sk.mutable_data_ptr(),       \
+                                                                               ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:317:95: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      SealPages<int64_t><<<std::min<int64_t>(40, closing.numel() * heads), nullptr, stream>>>(SEAL_ARGS);
+                                                                                              ^~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:306:8: note: expanded from macro 'SEAL_ARGS'
+      (GM_ADDR)sv.mutable_data_ptr(), (GM_ADDR)errors.mutable_data_ptr(), closing.numel(), pages, heads, k.numel(), \
+       ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:317:95: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      SealPages<int64_t><<<std::min<int64_t>(40, closing.numel() * heads), nullptr, stream>>>(SEAL_ARGS);
+                                                                                              ^~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:306:40: note: expanded from macro 'SEAL_ARGS'
+      (GM_ADDR)sv.mutable_data_ptr(), (GM_ADDR)errors.mutable_data_ptr(), closing.numel(), pages, heads, k.numel(), \
+                                       ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:346:8: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)q.const_data_ptr(), (GM_ADDR)k.const_data_ptr(), (GM_ADDR)v.const_data_ptr(),
+       ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:346:37: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)q.const_data_ptr(), (GM_ADDR)k.const_data_ptr(), (GM_ADDR)v.const_data_ptr(),
+                                    ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:346:66: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)q.const_data_ptr(), (GM_ADDR)k.const_data_ptr(), (GM_ADDR)v.const_data_ptr(),
+                                                                 ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:347:8: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)formats.const_data_ptr(), (GM_ADDR)offsets.const_data_ptr(), (GM_ADDR)sk.const_data_ptr(),
+       ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:347:43: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)formats.const_data_ptr(), (GM_ADDR)offsets.const_data_ptr(), (GM_ADDR)sk.const_data_ptr(),
+                                          ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:347:78: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)formats.const_data_ptr(), (GM_ADDR)offsets.const_data_ptr(), (GM_ADDR)sk.const_data_ptr(),
+                                                                             ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:348:8: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)sv.const_data_ptr(), (GM_ADDR)lengths.const_data_ptr(), (GM_ADDR)tables.const_data_ptr(),
+       ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:348:38: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)sv.const_data_ptr(), (GM_ADDR)lengths.const_data_ptr(), (GM_ADDR)tables.const_data_ptr(),
+                                     ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:348:73: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)sv.const_data_ptr(), (GM_ADDR)lengths.const_data_ptr(), (GM_ADDR)tables.const_data_ptr(),
+                                                                        ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:349:8: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)partials.mutable_data_ptr(), q.size(0), q.size(1), formats.size(1), formats.size(0), tables.size(1),
+       ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:352:8: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)partials.const_data_ptr(), (GM_ADDR)sv.const_data_ptr(), (GM_ADDR)sv.const_data_ptr(),
+       ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:352:44: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)partials.const_data_ptr(), (GM_ADDR)sv.const_data_ptr(), (GM_ADDR)sv.const_data_ptr(),
+                                           ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:352:74: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)partials.const_data_ptr(), (GM_ADDR)sv.const_data_ptr(), (GM_ADDR)sv.const_data_ptr(),
+                                                                         ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:353:8: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)out.mutable_data_ptr(), (GM_ADDR)lse.mutable_data_ptr(), (GM_ADDR)status.mutable_data_ptr(),
+       ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:353:41: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)out.mutable_data_ptr(), (GM_ADDR)lse.mutable_data_ptr(), (GM_ADDR)status.mutable_data_ptr(),
+                                        ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+In file included from /plugin/csrc/attention/pspkv_decode/mixed_cube.asc:4:
+/plugin/csrc/attention/pspkv_decode/mixed_kv.asc:353:74: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)out.mutable_data_ptr(), (GM_ADDR)lse.mutable_data_ptr(), (GM_ADDR)status.mutable_data_ptr(),
+                                                                         ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_cube.asc:429:8: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)q.const_data_ptr(), (GM_ADDR)k.const_data_ptr(), (GM_ADDR)v.const_data_ptr(),
+       ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_cube.asc:429:37: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)q.const_data_ptr(), (GM_ADDR)k.const_data_ptr(), (GM_ADDR)v.const_data_ptr(),
+                                    ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_cube.asc:429:66: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)q.const_data_ptr(), (GM_ADDR)k.const_data_ptr(), (GM_ADDR)v.const_data_ptr(),
+                                                                 ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_cube.asc:430:8: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)formats.const_data_ptr(), (GM_ADDR)offsets.const_data_ptr(), (GM_ADDR)sk.const_data_ptr(),
+       ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_cube.asc:430:43: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)formats.const_data_ptr(), (GM_ADDR)offsets.const_data_ptr(), (GM_ADDR)sk.const_data_ptr(),
+                                          ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_cube.asc:430:78: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)formats.const_data_ptr(), (GM_ADDR)offsets.const_data_ptr(), (GM_ADDR)sk.const_data_ptr(),
+                                                                             ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_cube.asc:431:8: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)sv.const_data_ptr(), (GM_ADDR)lengths.const_data_ptr(), (GM_ADDR)tables.const_data_ptr(),
+       ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_cube.asc:431:38: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)sv.const_data_ptr(), (GM_ADDR)lengths.const_data_ptr(), (GM_ADDR)tables.const_data_ptr(),
+                                     ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_cube.asc:431:73: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)sv.const_data_ptr(), (GM_ADDR)lengths.const_data_ptr(), (GM_ADDR)tables.const_data_ptr(),
+                                                                        ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_cube.asc:432:8: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)partials.mutable_data_ptr(), (GM_ADDR)diagnostics.mutable_data_ptr(), (GM_ADDR)scratch.mutable_data_ptr(),
+       ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_cube.asc:432:46: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)partials.mutable_data_ptr(), (GM_ADDR)diagnostics.mutable_data_ptr(), (GM_ADDR)scratch.mutable_data_ptr(),
+                                             ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_cube.asc:432:87: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)partials.mutable_data_ptr(), (GM_ADDR)diagnostics.mutable_data_ptr(), (GM_ADDR)scratch.mutable_data_ptr(),
+                                                                                      ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_cube.asc:435:17: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      routes ? (GM_ADDR)routes->mutable_data_ptr() : (GM_ADDR)scratch.mutable_data_ptr());
+                ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_cube.asc:435:55: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      routes ? (GM_ADDR)routes->mutable_data_ptr() : (GM_ADDR)scratch.mutable_data_ptr());
+                                                      ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_cube.asc:446:8: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)partials.const_data_ptr(), (GM_ADDR)sv.const_data_ptr(), (GM_ADDR)sv.const_data_ptr(),
+       ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_cube.asc:446:44: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)partials.const_data_ptr(), (GM_ADDR)sv.const_data_ptr(), (GM_ADDR)sv.const_data_ptr(),
+                                           ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_cube.asc:446:74: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)partials.const_data_ptr(), (GM_ADDR)sv.const_data_ptr(), (GM_ADDR)sv.const_data_ptr(),
+                                                                         ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_cube.asc:447:8: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)out.mutable_data_ptr(), (GM_ADDR)lse.mutable_data_ptr(), (GM_ADDR)status.mutable_data_ptr(),
+       ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_cube.asc:447:41: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)out.mutable_data_ptr(), (GM_ADDR)lse.mutable_data_ptr(), (GM_ADDR)status.mutable_data_ptr(),
+                                        ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+/plugin/csrc/attention/pspkv_decode/mixed_cube.asc:447:74: warning: 'cce_global' attribute ignored when parsing type [-Wignored-attributes]
+      (GM_ADDR)out.mutable_data_ptr(), (GM_ADDR)lse.mutable_data_ptr(), (GM_ADDR)status.mutable_data_ptr(),
+                                                                         ^~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/impl/utils/kernel_utils_macros.h:23:17: note: expanded from macro 'GM_ADDR'
+#define GM_ADDR __gm__ uint8_t*
+                ^~~~~~
+/usr/local/Ascend/cann-9.0.0/tools/bisheng_compiler/lib/clang/15.0.5/include/__clang_cce_defines.h:61:31: note: expanded from macro '__gm__'
+#define __gm__ __attribute__((cce_global))
+                              ^~~~~~~~~~
+72 warnings generated.

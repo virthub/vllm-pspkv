@@ -1,0 +1,20 @@
+WRITER HEAD TILE CHECKS PASSED 8
+/plugin/vllm_ascend/ops/pspkv_decode.py:55: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  output = torch.empty_like(query, memory_format=torch.contiguous_format)
+VERIFIED 1 MixedPolicy(mode=<PrecisionPolicy.FP16: 0>, max_nmse=1e-05) cases 320 max_abs 6.103515625e-05
+Traceback (most recent call last):
+  File "/plugin/benchmarks/verify_pspkv_mixed_cube.py", line 556, in <module>
+    main()
+  File "/plugin/benchmarks/verify_pspkv_mixed_cube.py", line 495, in main
+    records.extend(verify_case(base, api, group, policy, args.int8_pair, args.optimized))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/plugin/benchmarks/verify_pspkv_mixed_cube.py", line 214, in verify_case
+    torch.testing.assert_close(output, baseline, atol=0, rtol=0)
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/torch/testing/_comparison.py", line 1600, in assert_close
+    raise error_metas[0].to_error(msg)
+AssertionError: Tensor-likes are not equal!
+
+Mismatched elements: 15 / 768 (2.0%)
+Greatest absolute difference: 1.52587890625e-05 at index (0, 0, 37)
+Greatest relative difference: 0.0016002655029296875 at index (0, 0, 115)
+[ERROR] 2026-11-28-12:10:05 (PID:887, Device:0, RankID:-1) ERR99999 UNKNOWN applicaiton exception

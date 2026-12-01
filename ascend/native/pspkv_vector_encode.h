@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: Copyright contributors to the vLLM project
 #pragma once
+#include "pspkv_center.h"
 
 // 910B has no native float-to-FP8 conversion. Encode the normal and gradual
 // underflow paths in SIMD, including RNE ties, finite saturation and NaNs.
@@ -22,6 +23,10 @@ class PspkvVectorEncoder {
   }
 
   __aicore__ inline void Encode(uint32_t code) {
+    if (code == 3) {
+      EncodeFiniteFP4();
+      return;
+    }
     const uint32_t mantissa = code == 2 ? 2 : 3;
     const uint32_t bias = code == 2 ? 15 : 7;
     const uint32_t shift = 23 - mantissa;
@@ -91,10 +96,88 @@ class PspkvVectorEncoder {
     pipe_barrier(PIPE_ALL);
   }
 
+  __aicore__ inline void EncodeCount(uint32_t code, uint32_t elements) {
+    const uint32_t allocated = count;
+    count = elements;
+    Encode(code);
+    count = allocated;
+  }
+
   AscendC::LocalTensor<float> real;
   AscendC::LocalTensor<uint8_t> bytes;
 
  private:
+  __aicore__ inline void EncodeFiniteFP4() {
+    auto magnitude = magBuf.Get<uint32_t>();
+    auto result = resultBuf.Get<float>();
+    auto mask = maskBuf.Get<uint8_t>();
+    auto integer = integerBuf.Get<int32_t>();
+    auto offsets = workBuf.Get<uint32_t>();
+    auto even = subBuf.Get<uint32_t>();
+    auto odd = magBuf.Get<uint32_t>();
+    auto halves = halfBuf.Get<half>();
+    AscendC::ShiftLeft(magnitude, real.ReinterpretCast<uint32_t>(),
+                       static_cast<uint32_t>(1), count);
+    pipe_barrier(PIPE_V);
+    AscendC::ShiftRight(magnitude, magnitude, static_cast<uint32_t>(1), count);
+    AscendC::Duplicate(result, 0.0f, count);
+    pipe_barrier(PIPE_V);
+    const float midpoints[7] = {.25f, .75f, 1.25f, 1.75f, 2.5f, 3.5f, 5.f};
+    for (uint32_t i = 0; i < 7; ++i) {
+      AscendC::Compares(mask, magnitude.ReinterpretCast<float>(), midpoints[i],
+                        i & 1 ? AscendC::CMPMODE::LT : AscendC::CMPMODE::LE,
+                        count);
+      pipe_barrier(PIPE_V);
+      AscendC::Select(result, mask, result,
+                      static_cast<float>(static_cast<int32_t>(i + 1)),
+                      AscendC::SELMODE::VSEL_TENSOR_SCALAR_MODE, count);
+      pipe_barrier(PIPE_V);
+    }
+    AscendC::Compare(mask, magnitude.ReinterpretCast<float>(),
+                     magnitude.ReinterpretCast<float>(), AscendC::CMPMODE::EQ,
+                     count);
+    pipe_barrier(PIPE_V);
+    AscendC::Select(result, mask, result, 0.0f,
+                    AscendC::SELMODE::VSEL_TENSOR_SCALAR_MODE, count);
+    pipe_barrier(PIPE_V);
+    AscendC::ShiftRight(offsets, real.ReinterpretCast<uint32_t>(),
+                        static_cast<uint32_t>(31), count);
+    pipe_barrier(PIPE_V);
+    AscendC::ShiftLeft(offsets, offsets, static_cast<uint32_t>(3), count);
+    pipe_barrier(PIPE_V);
+    AscendC::Cast(subBuf.Get<float>(), offsets.ReinterpretCast<int32_t>(),
+                  AscendC::RoundMode::CAST_NONE, count);
+    pipe_barrier(PIPE_V);
+    AscendC::Select(subBuf.Get<float>(), mask, subBuf.Get<float>(), 0.0f,
+                    AscendC::SELMODE::VSEL_TENSOR_SCALAR_MODE, count);
+    pipe_barrier(PIPE_V);
+    AscendC::Add(result, result, subBuf.Get<float>(), count);
+    pipe_barrier(PIPE_V);
+    AscendC::Cast(integer, result, AscendC::RoundMode::CAST_RINT, count);
+    AscendC::CreateVecIndex(offsets.ReinterpretCast<int32_t>(), 0, count / 2);
+    pipe_barrier(PIPE_V);
+    AscendC::ShiftLeft(offsets, offsets, static_cast<uint32_t>(3), count / 2);
+    pipe_barrier(PIPE_V);
+    AscendC::Gather(even, integer.ReinterpretCast<uint32_t>(), offsets, 0,
+                    count / 2);
+    AscendC::Gather(odd, integer.ReinterpretCast<uint32_t>(), offsets, 4,
+                    count / 2);
+    pipe_barrier(PIPE_V);
+    AscendC::ShiftLeft(odd, odd, static_cast<uint32_t>(4), count / 2);
+    pipe_barrier(PIPE_V);
+    AscendC::Add(even.ReinterpretCast<int32_t>(),
+                 even.ReinterpretCast<int32_t>(),
+                 odd.ReinterpretCast<int32_t>(), count / 2);
+    pipe_barrier(PIPE_V);
+    AscendC::Cast(result, even.ReinterpretCast<int32_t>(),
+                  AscendC::RoundMode::CAST_NONE, count / 2);
+    pipe_barrier(PIPE_V);
+    AscendC::Cast(halves, result, AscendC::RoundMode::CAST_NONE, count / 2);
+    pipe_barrier(PIPE_V);
+    AscendC::Cast(bytes, halves, AscendC::RoundMode::CAST_RINT, count / 2);
+    pipe_barrier(PIPE_ALL);
+  }
+
   uint32_t count;
   AscendC::TBuf<AscendC::TPosition::VECCALC> realBuf, magBuf, workBuf,
       integerBuf, resultBuf, subBuf, halfBuf, byteBuf, maskBuf;
@@ -106,7 +189,7 @@ __global__ __vector__ void PspkvPrefillScatterVec(
     GM_ADDR key, GM_ADDR value, GM_ADDR key_cache, GM_ADDR value_cache,
     GM_ADDR slots, GM_ADDR offsets, GM_ADDR scales, uint32_t tokens,
     uint32_t heads, uint32_t code, uint32_t kt, uint32_t kh, uint32_t vt,
-    uint32_t vh) {
+    uint32_t vh, GM_ADDR centers, bool channel_scaled, uint32_t scale_groups) {
   constexpr uint32_t rows = 16, dim = 128, count = rows * dim;
   AscendC::GlobalTensor<bfloat16_t> k, v;
   AscendC::GlobalTensor<uint8_t> ko, vo;
@@ -121,8 +204,10 @@ __global__ __vector__ void PspkvPrefillScatterVec(
   offset.SetGlobalBuffer(reinterpret_cast<__gm__ int32_t*>(offsets));
   scale.SetGlobalBuffer(reinterpret_cast<__gm__ float*>(scales));
   AscendC::TPipe pipe;
-  AscendC::TBuf<AscendC::TPosition::VECCALC> rawBuf;
+  AscendC::TBuf<AscendC::TPosition::VECCALC> rawBuf, centerBuf;
   pipe.InitBuffer(rawBuf, count * 2);
+  pipe.InitBuffer(centerBuf, dim * 4);
+  auto center = centerBuf.Get<float>();
   auto raw = rawBuf.Get<bfloat16_t>();
   PspkvVectorEncoder encoder;
   encoder.Init(pipe, count);
@@ -147,7 +232,7 @@ __global__ __vector__ void PspkvPrefillScatterVec(
         raw, (stream ? v : k)[first * stride + head * (stream ? vh : kh)],
         copy);
     pipe_barrier(PIPE_ALL);
-    const uint32_t row_bytes = code == 0 ? 256 : 128;
+    const uint32_t row_bytes = code == 0 ? 256 : code == 3 ? 64 : 128;
     const uint32_t base =
         offset.GetValue(page) + (head * 128 + within) * row_bytes;
     if (code == 0) {
@@ -156,11 +241,27 @@ __global__ __vector__ void PspkvPrefillScatterVec(
     } else {
       AscendC::Cast(encoder.real, raw, AscendC::RoundMode::CAST_NONE, count);
       pipe_barrier(PIPE_V);
-      AscendC::Muls(encoder.real, encoder.real,
-                    1.0f / scale.GetValue(page * heads + head), count);
+      if (centers != nullptr && stream == 0) {
+        PspkvLoadCenter(center, centers, head);
+        PspkvSubtractCenter(encoder.real, center, rows);
+      }
+      if (channel_scaled) {
+        PspkvLoadCenter(center, scales, head * 2 + stream);
+        PspkvDivideRows(encoder.real, center, rows);
+      } else {
+        const uint32_t index =
+            scale_groups
+                ? (((page * heads + head) * 2 + stream) * scale_groups +
+                   within / (128 / scale_groups)) *
+                      16
+                : page * heads + head;
+        AscendC::Muls(encoder.real, encoder.real, 1.0f / scale.GetValue(index),
+                      count);
+      }
       pipe_barrier(PIPE_V);
       encoder.Encode(code);
-      AscendC::DataCopy((stream ? vo : ko)[base], encoder.bytes, valid * dim);
+      AscendC::DataCopy((stream ? vo : ko)[base], encoder.bytes,
+                        valid * (code == 3 ? dim / 2 : dim));
     }
     pipe_barrier(PIPE_ALL);
   }

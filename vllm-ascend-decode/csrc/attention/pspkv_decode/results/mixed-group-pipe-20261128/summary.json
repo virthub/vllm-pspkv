@@ -1,0 +1,206 @@
+{
+  "matrix": [
+    {
+      "batch": 1,
+      "input": 512,
+      "old_total_seconds": 0.22176387906074524,
+      "new_total_seconds": 0.22378790006041527,
+      "native_total_seconds": 0.2806353382766247,
+      "old_decode_seconds": 0.16803262382745743,
+      "new_decode_seconds": 0.17280595377087593,
+      "native_decode_seconds": 0.2287212498486042,
+      "fp16_decode_seconds": 0.1694137267768383,
+      "total_reduction_pct": -0.9126919172962378,
+      "decode_reduction_pct": -2.840716186351977,
+      "total_slower_than_native_pct": -20.256692747716045
+    },
+    {
+      "batch": 1,
+      "input": 32768,
+      "old_total_seconds": 1.906092718243599,
+      "new_total_seconds": 1.9042002111673355,
+      "native_total_seconds": 1.7586314976215363,
+      "old_decode_seconds": 0.4381880983710289,
+      "new_decode_seconds": 0.42994486168026924,
+      "native_decode_seconds": 0.28940869867801666,
+      "fp16_decode_seconds": 0.4162917360663414,
+      "total_reduction_pct": 0.09928725177689168,
+      "decode_reduction_pct": 1.8812096269624878,
+      "total_slower_than_native_pct": 8.277385782221792
+    },
+    {
+      "batch": 8,
+      "input": 512,
+      "old_total_seconds": 0.3438897654414177,
+      "new_total_seconds": 0.33858489245176315,
+      "native_total_seconds": 0.3169652298092842,
+      "old_decode_seconds": 0.26573991775512695,
+      "new_decode_seconds": 0.2603318728506565,
+      "native_decode_seconds": 0.23669100925326347,
+      "fp16_decode_seconds": 0.24952109530568123,
+      "total_reduction_pct": 1.542608569011994,
+      "decode_reduction_pct": 2.035089402508894,
+      "total_slower_than_native_pct": 6.820830996348515
+    },
+    {
+      "batch": 8,
+      "input": 32768,
+      "old_total_seconds": 14.779606811702251,
+      "new_total_seconds": 14.712440762668848,
+      "native_total_seconds": 13.574860125780106,
+      "old_decode_seconds": 2.5453535467386246,
+      "new_decode_seconds": 2.4579518139362335,
+      "native_decode_seconds": 1.3946257308125496,
+      "fp16_decode_seconds": 2.315232317894697,
+      "total_reduction_pct": 0.45445085169805166,
+      "decode_reduction_pct": 3.433775748535184,
+      "total_slower_than_native_pct": 8.380054205703047
+    }
+  ],
+  "main_models": 20,
+  "inverse_models": 4,
+  "quality": [
+    {
+      "task": "arithmetic",
+      "variant": "native",
+      "rounds": "2",
+      "output": "192",
+      "equal_native_rounds": "2",
+      "equal_old_rounds": "2",
+      "repeated_4gram_fraction": "0.8571428571428572"
+    },
+    {
+      "task": "arithmetic",
+      "variant": "optimized_int8",
+      "rounds": "2",
+      "output": "192",
+      "equal_native_rounds": "2",
+      "equal_old_rounds": "2",
+      "repeated_4gram_fraction": "0.8571428571428572"
+    },
+    {
+      "task": "arithmetic",
+      "variant": "previous_int8",
+      "rounds": "2",
+      "output": "192",
+      "equal_native_rounds": "2",
+      "equal_old_rounds": "2",
+      "repeated_4gram_fraction": "0.8571428571428572"
+    },
+    {
+      "task": "retrieval",
+      "variant": "native",
+      "rounds": "2",
+      "output": "192",
+      "equal_native_rounds": "2",
+      "equal_old_rounds": "2",
+      "repeated_4gram_fraction": "0.9047619047619048"
+    },
+    {
+      "task": "retrieval",
+      "variant": "optimized_int8",
+      "rounds": "2",
+      "output": "192",
+      "equal_native_rounds": "2",
+      "equal_old_rounds": "2",
+      "repeated_4gram_fraction": "0.9047619047619048"
+    },
+    {
+      "task": "retrieval",
+      "variant": "previous_int8",
+      "rounds": "2",
+      "output": "192",
+      "equal_native_rounds": "2",
+      "equal_old_rounds": "2",
+      "repeated_4gram_fraction": "0.9047619047619048"
+    }
+  ],
+  "validation_checks": 4480,
+  "focused_exact_checks": 900,
+  "replay_mutations": 60,
+  "poisoned_page_control_cases": 36,
+  "experiment": {
+    "remote": "/root/zhang/pspkv-group-pipe-20261128",
+    "model": "Qwen3-1.7B",
+    "model_dtype": "float16",
+    "primary_card": 3,
+    "quality_card": 4,
+    "library_sha256": {
+      "libpspkv-mixed-cube-previous.so": "d88f1e5baf89e4d50a0ef816a383441b6790897bc09ccf585eb44e2920b1a5b5",
+      "libpspkv-mixed-cube.so": "cfcbb82d19e476c8e1c2ac0667859e3145c18df2c7f82dec18f8ed0acc2f1743"
+    },
+    "previous_preset": "group2",
+    "new_preset": "group2_direct_batch",
+    "fixed": {
+      "kv_nmse": 5e-05,
+      "q_nmse": 0.0001,
+      "p_nmse": 0.0001,
+      "prefill_writer": "direct",
+      "prefill_engine": "native",
+      "graph": true,
+      "output_tokens": 32
+    },
+    "shapes": [
+      {
+        "batch": 1,
+        "input": 512,
+        "splits": 8,
+        "rounds": 3
+      },
+      {
+        "batch": 1,
+        "input": 32768,
+        "splits": 5,
+        "rounds": 3
+      },
+      {
+        "batch": 8,
+        "input": 512,
+        "splits": 1,
+        "rounds": 5
+      },
+      {
+        "batch": 8,
+        "input": 32768,
+        "splits": 8,
+        "rounds": 3
+      }
+    ],
+    "old_scratch_bytes": 6291456,
+    "new_scratch_bytes": 6291456,
+    "limitations": [
+      "Native FP16 prefill and model weights unchanged.",
+      "Per-page/channel scales, Q/P guards and softmax order retained.",
+      "Full-model long input 32K/output32;128K attention-only.",
+      "No allocator capacity gain.",
+      "R1 overly broad drain removal and R3 unaligned metadata rejected; failed sources/libraries retained.",
+      "Operator micro measurements do not predict total gain."
+    ],
+    "container_repo_digest": "quay.io/ascend/vllm-ascend@sha256:a926b560b81785a9f820f975748a39807f0b1753675ab40ec30cb4ae3dabb71e",
+    "accepted_revision": 5,
+    "quality_inputs": {
+      "arithmetic": 4096,
+      "retrieval": 32768
+    },
+    "outcome": {
+      "correctness_passed": true,
+      "stable_full_model_gain_established": false,
+      "performance_promoted": false,
+      "recommended_preset": "group2"
+    }
+  },
+  "inverse": [
+    {
+      "batch": 1,
+      "decode_reduction_pct": 0.3766792593793644,
+      "total_reduction_pct": -0.16165954018161344
+    },
+    {
+      "batch": 8,
+      "decode_reduction_pct": -0.18729462704600852,
+      "total_reduction_pct": 0.0727052233182146
+    }
+  ],
+  "stable_long_total_gain_established": false,
+  "recommendation": "Keep the existing group2 configuration; group2_direct_batch remains experimental."
+}

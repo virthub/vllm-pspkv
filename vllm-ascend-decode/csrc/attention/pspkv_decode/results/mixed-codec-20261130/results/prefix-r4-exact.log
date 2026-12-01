@@ -1,0 +1,19 @@
+PREFIX_CHECK 1 1 group4_unity
+/plugin/vllm_ascend/ops/pspkv_decode.py:55: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  output = torch.empty_like(query, memory_format=torch.contiguous_format)
+PREFIX_CHECK 1 1 group4_fixed2_unity
+PREFIX_CHECK 1 1 group4_vscale_batch_unity
+PREFIX_CHECK 1 1 group4_fixed2_vscale_batch_unity
+PREFIX_CHECK 1 3 group4_unity
+PREFIX_CHECK 1 3 group4_fixed2_unity
+PREFIX_CHECK 1 3 group4_vscale_batch_unity
+PREFIX_CHECK 1 3 group4_fixed2_vscale_batch_unity
+PREFIX_CHECK 2 1 group4_unity
+PREFIX_CHECK 2 1 group4_fixed2_unity
+PREFIX_CHECK 2 1 group4_vscale_batch_unity
+PREFIX_CHECK 2 1 group4_fixed2_vscale_batch_unity
+PREFIX_CHECK 2 3 group4_unity
+PREFIX_CHECK 2 3 group4_fixed2_unity
+PREFIX_CHECK 2 3 group4_vscale_batch_unity
+PREFIX_CHECK 2 3 group4_fixed2_vscale_batch_unity
+QUAD_PREFIX_VERIFIED 336

@@ -1,0 +1,1154 @@
+=== 2026-11-13T13:31:09+00:00 adaptive_1e-4 mmlupro limit=500 card=7 ===
+INFO 11-13 13:31:18 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+INFO 11-13 13:31:18 [__init__.py:46] - ascend -> vllm_ascend:register
+INFO 11-13 13:31:18 [__init__.py:49] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 11-13 13:31:18 [__init__.py:238] Platform plugin ascend is activated
+2026-11-13 13:31:25,953 - 1 - ServiceProfiler - INFO - VLLM_USE_V1 not set, auto-detected via vLLM 0.20.2+empty: default 1
+INFO 11-13 13:31:27 [nixl_utils.py:20] Setting UCX_RCACHE_MAX_UNRELEASED to '1024' to avoid a rare memory leak in UCX when using NIXL.
+WARNING 11-13 13:31:27 [nixl_utils.py:34] NIXL is not available
+WARNING 11-13 13:31:27 [nixl_utils.py:44] NIXL agent config is not available
+WARNING 11-13 13:31:27 [registry.py:945] Model architecture DeepseekV4ForCausalLM is already registered, and will be overwritten by the new model class vllm_ascend.models.deepseek_v4:AscendDeepseekV4ForCausalLM.
+WARNING 11-13 13:31:27 [registry.py:945] Model architecture DeepSeekV4MTPModel is already registered, and will be overwritten by the new model class vllm_ascend.models.deepseek_v4_mtp:DeepSeekV4MTP.
+INFO 11-13 13:31:27 [__init__.py:110] Registered model loader `<class 'vllm_ascend.model_loader.netloader.netloader.ModelNetLoaderElastic'>` with load format `netloader`
+INFO 11-13 13:31:27 [__init__.py:110] Registered model loader `<class 'vllm_ascend.model_loader.rfork.rfork_loader.RForkModelLoader'>` with load format `rfork`
+INFO 11-13 13:31:27 [utils.py:233] non-default args: {'dtype': 'float16', 'max_model_len': 4096, 'block_size': 128, 'enable_prefix_caching': False, 'kv_cache_memory_bytes': 2147483648, 'max_num_seqs': 1, 'disable_log_stats': True, 'enforce_eager': True, 'enable_chunked_prefill': False, 'model': '/models/Qwen3-1.7B'}
+WARNING 11-13 13:31:29 [arg_utils.py:1467] The global random seed is set to 0. Since VLLM_ENABLE_V1_MULTIPROCESSING is set to False, this may affect the random state of the Python process that launched vLLM.
+INFO 11-13 13:31:29 [model.py:555] Resolved architecture: Qwen3ForCausalLM
+WARNING 11-13 13:31:29 [model.py:2018] Casting torch.bfloat16 to torch.float16.
+INFO 11-13 13:31:29 [model.py:1680] Using max model len 4096
+WARNING 11-13 13:31:29 [arg_utils.py:2280] This model does not officially support disabling chunked prefill. Disabling this manually may cause the engine to crash or produce incorrect outputs.
+INFO 11-13 13:31:29 [vllm.py:840] Asynchronous scheduling is enabled.
+WARNING 11-13 13:31:29 [vllm.py:896] Enforce eager set, disabling torch.compile and CUDAGraphs. This is equivalent to setting -cc.mode=none -cc.cudagraph_mode=none
+WARNING 11-13 13:31:29 [vllm.py:914] Inductor compilation was disabled by user settings, optimizations settings that are only active during inductor compilation will be ignored.
+INFO 11-13 13:31:29 [kernel.py:205] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'])
+INFO 11-13 13:31:29 [vllm.py:1089] Cudagraph is disabled under eager mode
+INFO 11-13 13:31:29 [utils.py:169] No quantization signature detected from model files for "/models/Qwen3-1.7B". The model will be loaded as float. To force a quantization method, pass "--quantization <method>" explicitly.
+WARNING 11-13 13:31:29 [platform.py:848] Parameter '--disable-cascade-attn' is a GPU-specific feature. Resetting to False for Ascend.
+WARNING 11-13 13:31:29 [platform.py:937] Ignored parameter 'disable_flashinfer_prefill'. This is a GPU-specific feature not supported on Ascend. Resetting to False.
+INFO 11-13 13:31:29 [ascend_config.py:688] Dynamic EPLB is False
+INFO 11-13 13:31:29 [ascend_config.py:689] The number of redundant experts is 0
+INFO 11-13 13:31:29 [platform.py:338] Compilation disabled, using eager mode by default
+INFO 11-13 13:31:29 [platform.py:581] Set PYTORCH_NPU_ALLOC_CONF=expandable_segments:True
+INFO 11-13 13:31:29 [compilation.py:303] Enabled custom fusions: norm_quant, act_quant
+INFO 11-13 13:31:30 [core.py:109] Initializing a V1 LLM engine (v0.20.2) with config: model='/models/Qwen3-1.7B', speculative_config=None, tokenizer='/models/Qwen3-1.7B', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.float16, max_seq_len=4096, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=True, quantization=None, quantization_config=None, enforce_eager=True, enable_return_routed_experts=False, kv_cache_dtype=auto, device_config=npu, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, kv_cache_metrics=False, kv_cache_metrics_sample=0.01, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False), seed=0, served_model_name=/models/Qwen3-1.7B, enable_prefix_caching=False, enable_chunked_prefill=False, pooler_config=None, compilation_config={'mode': <CompilationMode.NONE: 0>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'vllm_ascend.compilation.compiler_interface.AscendCompiler', 'custom_ops': ['all'], 'ir_enable_torch_wrap': False, 'splitting_ops': [], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'compile_sizes': [], 'compile_ranges_endpoints': [4096], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'size_asserts': False, 'alignment_asserts': False, 'scalar_asserts': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.NONE: 0>, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': True, 'fuse_act_quant': True, 'fuse_attn_quant': False, 'enable_sp': False, 'fuse_gemm_comms': False, 'fuse_allreduce_rms': False}, 'max_cudagraph_capture_size': 0, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': True, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['native']), enable_flashinfer_autotune=True, moe_backend='auto')
+`Qwen2VLImageProcessorFast` is deprecated. The `Fast` suffix for image processors has been removed; use `Qwen2VLImageProcessor` instead.
+INFO 11-13 13:31:35 [parallel_state.py:1402] world_size=1 rank=0 local_rank=0 distributed_init_method=tcp://100.102.0.10:50035 backend=hccl
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+INFO 11-13 13:31:35 [parallel_state.py:1715] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, EP rank N/A, EPLB rank N/A
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+INFO 11-13 13:31:35 [model_runner_v1.py:3374] Starting to load model /models/Qwen3-1.7B...
+INFO 11-13 13:31:36 [weight_utils.py:904] Filesystem type for checkpoints: XFS. Checkpoint size: 3.78 GiB. Available RAM: 770.18 GiB.
+INFO 11-13 13:31:36 [weight_utils.py:927] Auto-prefetch is disabled because the filesystem (XFS) is not a recognized network FS (NFS/Lustre). If you want to force prefetching, start vLLM with --safetensors-load-strategy=prefetch.
+Loading safetensors checkpoint shards:   0% Completed | 0/2 [00:00<?, ?it/s]
+Loading safetensors checkpoint shards:  50% Completed | 1/2 [00:01<00:01,  1.75s/it]
+Loading safetensors checkpoint shards: 100% Completed | 2/2 [00:01<00:00,  1.14it/s]
+
+INFO 11-13 13:31:37 [default_loader.py:384] Loading weights took 1.77 seconds
+INFO 11-13 13:31:38 [model_runner_v1.py:3421] Loading model weights took 3.2343 GB
+INFO 11-13 13:31:59 [worker.py:343] Initial free memory 60.56 GiB, reserved 2.00 GiB for KV Cache as specified by kv_cache_memory_bytes, skipping memory profiling. This does not respect the gpu_memory_utilization config. Only use kv_cache_memory_bytes when you want manual control of KV cache memory size. If OOM'ed, check the difference of initial free memory between the current run and the previous run where kv_cache_memory_bytes is suggested and update it correspondingly.
+INFO 11-13 13:31:59 [kv_cache_utils.py:1708] GPU KV cache size: 18,688 tokens
+INFO 11-13 13:31:59 [kv_cache_utils.py:1709] Maximum concurrency for 4,096 tokens per request: 4.56x
+INFO 11-13 13:32:01 [cpu_binding.py:328] [cpu_bind_mode] mode=topo_affinity rank=0 visible_npus=[0]
+INFO 11-13 13:32:01 [cpu_binding.py:388] The CPU allocation plan is as follows:
+INFO 11-13 13:32:01 [cpu_binding.py:393] NPU0: main=[50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79 80 81 82 83 84 85 86 87 88 89 90 91 92 93]  acl=[94]  release=[[95]]
+INFO 11-13 13:32:01 [cpu_binding.py:415] [migrate] NPU:0 -> NUMA [2]
+INFO 11-13 13:32:01 [core.py:306] init engine (profile, create kv cache, warmup model) took 23.05 s
+CONFIGURED_LAYERS [28] mode=adaptive_1e-4
+SAMPLE 1/500 id=6475 correct=False sec=7.8
+SAMPLE 2/500 id=7059 correct=False sec=0.7
+SAMPLE 3/500 id=740 correct=False sec=2.7
+SAMPLE 4/500 id=4369 correct=False sec=0.7
+SAMPLE 5/500 id=8563 correct=False sec=0.7
+SAMPLE 6/500 id=8145 correct=False sec=0.7
+SAMPLE 7/500 id=6800 correct=False sec=0.7
+SAMPLE 8/500 id=5111 correct=False sec=0.7
+SAMPLE 9/500 id=7991 correct=False sec=0.7
+SAMPLE 10/500 id=6026 correct=False sec=0.7
+SAMPLE 11/500 id=9748 correct=False sec=0.7
+SAMPLE 12/500 id=3700 correct=False sec=0.8
+SAMPLE 13/500 id=8455 correct=True sec=0.7
+SAMPLE 14/500 id=2382 correct=False sec=0.7
+SAMPLE 15/500 id=4749 correct=True sec=0.7
+SAMPLE 16/500 id=2390 correct=False sec=0.7
+SAMPLE 17/500 id=1646 correct=False sec=0.7
+SAMPLE 18/500 id=10333 correct=True sec=0.7
+SAMPLE 19/500 id=4231 correct=False sec=0.7
+SAMPLE 20/500 id=8913 correct=False sec=0.7
+SAMPLE 21/500 id=11777 correct=True sec=0.7
+SAMPLE 22/500 id=10055 correct=False sec=0.7
+SAMPLE 23/500 id=2510 correct=False sec=0.7
+SAMPLE 24/500 id=5223 correct=False sec=0.7
+SAMPLE 25/500 id=1712 correct=False sec=0.7
+SAMPLE 26/500 id=12182 correct=True sec=0.7
+SAMPLE 27/500 id=1292 correct=False sec=0.7
+SAMPLE 28/500 id=11429 correct=False sec=0.7
+SAMPLE 29/500 id=5557 correct=False sec=0.7
+SAMPLE 30/500 id=7918 correct=False sec=0.7
+SAMPLE 31/500 id=9360 correct=True sec=0.7
+SAMPLE 32/500 id=1744 correct=False sec=0.7
+SAMPLE 33/500 id=5955 correct=False sec=0.7
+SAMPLE 34/500 id=7287 correct=False sec=0.7
+SAMPLE 35/500 id=5322 correct=True sec=0.7
+SAMPLE 36/500 id=10208 correct=False sec=0.7
+SAMPLE 37/500 id=10702 correct=False sec=0.7
+SAMPLE 38/500 id=3471 correct=True sec=0.7
+SAMPLE 39/500 id=9241 correct=False sec=0.7
+SAMPLE 40/500 id=7998 correct=False sec=0.7
+SAMPLE 41/500 id=7433 correct=False sec=0.7
+SAMPLE 42/500 id=8729 correct=False sec=0.7
+SAMPLE 43/500 id=4395 correct=False sec=0.7
+SAMPLE 44/500 id=1101 correct=False sec=0.7
+SAMPLE 45/500 id=9178 correct=False sec=0.7
+SAMPLE 46/500 id=302 correct=False sec=0.7
+SAMPLE 47/500 id=1620 correct=False sec=0.7
+SAMPLE 48/500 id=12016 correct=True sec=0.7
+SAMPLE 49/500 id=6700 correct=False sec=0.7
+SAMPLE 50/500 id=11860 correct=True sec=0.7
+SAMPLE 51/500 id=11168 correct=False sec=0.7
+SAMPLE 52/500 id=10449 correct=False sec=0.7
+SAMPLE 53/500 id=88 correct=True sec=0.7
+SAMPLE 54/500 id=10225 correct=False sec=0.7
+SAMPLE 55/500 id=8272 correct=False sec=0.7
+SAMPLE 56/500 id=5607 correct=True sec=0.7
+SAMPLE 57/500 id=4122 correct=True sec=0.7
+SAMPLE 58/500 id=12189 correct=False sec=0.7
+SAMPLE 59/500 id=5474 correct=True sec=0.7
+SAMPLE 60/500 id=11752 correct=True sec=0.7
+SAMPLE 61/500 id=1112 correct=False sec=0.7
+SAMPLE 62/500 id=3251 correct=True sec=0.7
+SAMPLE 63/500 id=9487 correct=False sec=0.7
+SAMPLE 64/500 id=3755 correct=False sec=0.7
+SAMPLE 65/500 id=4034 correct=False sec=0.7
+SAMPLE 66/500 id=2437 correct=False sec=0.7
+SAMPLE 67/500 id=9085 correct=False sec=0.7
+SAMPLE 68/500 id=7522 correct=True sec=0.7
+SAMPLE 69/500 id=1586 correct=False sec=0.8
+SAMPLE 70/500 id=1406 correct=False sec=0.7
+SAMPLE 71/500 id=5386 correct=True sec=0.7
+SAMPLE 72/500 id=8509 correct=False sec=0.7
+SAMPLE 73/500 id=8201 correct=False sec=0.7
+SAMPLE 74/500 id=1881 correct=False sec=0.7
+SAMPLE 75/500 id=5080 correct=True sec=0.7
+SAMPLE 76/500 id=9220 correct=False sec=0.7
+SAMPLE 77/500 id=4908 correct=False sec=0.7
+SAMPLE 78/500 id=11800 correct=False sec=0.7
+SAMPLE 79/500 id=2144 correct=False sec=0.7
+SAMPLE 80/500 id=9158 correct=False sec=0.7
+SAMPLE 81/500 id=5600 correct=False sec=0.7
+SAMPLE 82/500 id=9041 correct=False sec=0.7
+SAMPLE 83/500 id=3450 correct=True sec=0.7
+SAMPLE 84/500 id=10077 correct=False sec=0.7
+SAMPLE 85/500 id=9154 correct=False sec=0.7
+SAMPLE 86/500 id=9818 correct=False sec=0.7
+SAMPLE 87/500 id=4851 correct=False sec=0.7
+SAMPLE 88/500 id=7470 correct=True sec=0.7
+SAMPLE 89/500 id=1593 correct=False sec=0.7
+SAMPLE 90/500 id=9963 correct=True sec=0.7
+SAMPLE 91/500 id=6470 correct=True sec=0.7
+SAMPLE 92/500 id=5336 correct=False sec=0.7
+SAMPLE 93/500 id=9620 correct=False sec=0.7
+SAMPLE 94/500 id=4092 correct=False sec=0.7
+SAMPLE 95/500 id=4895 correct=True sec=0.7
+SAMPLE 96/500 id=3132 correct=True sec=0.7
+SAMPLE 97/500 id=3223 correct=True sec=0.7
+SAMPLE 98/500 id=3179 correct=False sec=0.7
+SAMPLE 99/500 id=615 correct=True sec=0.7
+SAMPLE 100/500 id=10239 correct=True sec=0.7
+SAMPLE 101/500 id=10972 correct=True sec=0.7
+SAMPLE 102/500 id=4387 correct=True sec=0.7
+SAMPLE 103/500 id=7990 correct=False sec=0.7
+SAMPLE 104/500 id=1214 correct=False sec=0.7
+SAMPLE 105/500 id=1562 correct=False sec=0.7
+SAMPLE 106/500 id=11342 correct=False sec=0.7
+SAMPLE 107/500 id=2233 correct=False sec=0.7
+SAMPLE 108/500 id=2553 correct=True sec=0.7
+SAMPLE 109/500 id=710 correct=True sec=0.7
+SAMPLE 110/500 id=1402 correct=False sec=0.7
+SAMPLE 111/500 id=11681 correct=True sec=0.7
+SAMPLE 112/500 id=9046 correct=False sec=0.7
+SAMPLE 113/500 id=11421 correct=False sec=0.7
+SAMPLE 114/500 id=6575 correct=False sec=0.7
+SAMPLE 115/500 id=11779 correct=False sec=0.7
+SAMPLE 116/500 id=8782 correct=False sec=0.7
+SAMPLE 117/500 id=4647 correct=False sec=0.7
+SAMPLE 118/500 id=8737 correct=False sec=0.7
+SAMPLE 119/500 id=3982 correct=False sec=0.7
+SAMPLE 120/500 id=3646 correct=False sec=0.7
+SAMPLE 121/500 id=11354 correct=True sec=0.7
+SAMPLE 122/500 id=9854 correct=False sec=0.7
+SAMPLE 123/500 id=7040 correct=True sec=0.7
+SAMPLE 124/500 id=9687 correct=False sec=0.7
+SAMPLE 125/500 id=4641 correct=False sec=0.7
+SAMPLE 126/500 id=7565 correct=False sec=0.7
+SAMPLE 127/500 id=8256 correct=False sec=0.7
+SAMPLE 128/500 id=11034 correct=False sec=0.7
+SAMPLE 129/500 id=10715 correct=False sec=0.7
+SAMPLE 130/500 id=11696 correct=True sec=0.7
+SAMPLE 131/500 id=6014 correct=True sec=0.7
+SAMPLE 132/500 id=1439 correct=False sec=0.7
+SAMPLE 133/500 id=5457 correct=True sec=0.7
+SAMPLE 134/500 id=1985 correct=False sec=0.7
+SAMPLE 135/500 id=8153 correct=False sec=0.7
+SAMPLE 136/500 id=9808 correct=True sec=0.7
+SAMPLE 137/500 id=10530 correct=True sec=0.7
+SAMPLE 138/500 id=5644 correct=False sec=0.7
+SAMPLE 139/500 id=3240 correct=True sec=0.7
+SAMPLE 140/500 id=4107 correct=True sec=0.7
+SAMPLE 141/500 id=337 correct=False sec=0.7
+SAMPLE 142/500 id=12209 correct=False sec=0.7
+SAMPLE 143/500 id=4572 correct=False sec=0.7
+SAMPLE 144/500 id=2016 correct=False sec=0.7
+SAMPLE 145/500 id=11780 correct=False sec=0.7
+SAMPLE 146/500 id=3735 correct=False sec=0.7
+SAMPLE 147/500 id=6257 correct=True sec=0.7
+SAMPLE 148/500 id=2911 correct=True sec=0.7
+SAMPLE 149/500 id=5597 correct=False sec=0.7
+SAMPLE 150/500 id=7152 correct=True sec=0.7
+SAMPLE 151/500 id=1099 correct=False sec=0.7
+SAMPLE 152/500 id=1742 correct=True sec=0.7
+SAMPLE 153/500 id=2500 correct=False sec=0.7
+SAMPLE 154/500 id=11654 correct=False sec=0.7
+SAMPLE 155/500 id=3707 correct=False sec=0.7
+SAMPLE 156/500 id=818 correct=False sec=0.7
+SAMPLE 157/500 id=9591 correct=True sec=0.7
+SAMPLE 158/500 id=10598 correct=False sec=0.7
+SAMPLE 159/500 id=8941 correct=False sec=0.7
+SAMPLE 160/500 id=10059 correct=False sec=0.7
+SAMPLE 161/500 id=11372 correct=False sec=0.7
+SAMPLE 162/500 id=1296 correct=False sec=0.7
+SAMPLE 163/500 id=511 correct=True sec=0.7
+SAMPLE 164/500 id=2138 correct=False sec=0.7
+SAMPLE 165/500 id=10611 correct=False sec=0.7
+SAMPLE 166/500 id=3208 correct=True sec=0.7
+SAMPLE 167/500 id=10132 correct=False sec=0.7
+SAMPLE 168/500 id=9625 correct=False sec=0.7
+SAMPLE 169/500 id=2060 correct=False sec=0.7
+SAMPLE 170/500 id=6574 correct=False sec=0.7
+SAMPLE 171/500 id=1591 correct=False sec=0.7
+SAMPLE 172/500 id=6226 correct=False sec=0.7
+SAMPLE 173/500 id=1997 correct=False sec=0.7
+SAMPLE 174/500 id=672 correct=False sec=0.7
+SAMPLE 175/500 id=10118 correct=False sec=0.7
+SAMPLE 176/500 id=428 correct=True sec=0.7
+SAMPLE 177/500 id=3309 correct=False sec=0.7
+SAMPLE 178/500 id=3150 correct=True sec=0.7
+SAMPLE 179/500 id=11990 correct=False sec=0.7
+SAMPLE 180/500 id=2129 correct=False sec=0.7
+SAMPLE 181/500 id=8034 correct=False sec=0.8
+SAMPLE 182/500 id=3571 correct=False sec=0.7
+SAMPLE 183/500 id=12138 correct=False sec=0.7
+SAMPLE 184/500 id=1080 correct=False sec=0.7
+SAMPLE 185/500 id=11352 correct=True sec=0.7
+SAMPLE 186/500 id=447 correct=True sec=0.7
+SAMPLE 187/500 id=9105 correct=False sec=0.7
+SAMPLE 188/500 id=7144 correct=True sec=0.7
+SAMPLE 189/500 id=10369 correct=True sec=0.7
+SAMPLE 190/500 id=1757 correct=True sec=0.7
+SAMPLE 191/500 id=4385 correct=False sec=0.7
+SAMPLE 192/500 id=1229 correct=False sec=0.7
+SAMPLE 193/500 id=3741 correct=True sec=0.7
+SAMPLE 194/500 id=1263 correct=True sec=0.7
+SAMPLE 195/500 id=10811 correct=True sec=0.7
+SAMPLE 196/500 id=5074 correct=False sec=0.7
+SAMPLE 197/500 id=5897 correct=True sec=0.8
+SAMPLE 198/500 id=7319 correct=False sec=0.8
+SAMPLE 199/500 id=3072 correct=True sec=0.7
+SAMPLE 200/500 id=8438 correct=False sec=0.7
+SAMPLE 201/500 id=7836 correct=False sec=0.7
+SAMPLE 202/500 id=722 correct=False sec=0.7
+SAMPLE 203/500 id=9966 correct=False sec=0.7
+SAMPLE 204/500 id=1748 correct=False sec=0.7
+SAMPLE 205/500 id=3387 correct=True sec=0.7
+SAMPLE 206/500 id=4389 correct=True sec=0.7
+SAMPLE 207/500 id=6034 correct=True sec=0.7
+SAMPLE 208/500 id=12211 correct=True sec=0.7
+SAMPLE 209/500 id=7887 correct=False sec=0.7
+SAMPLE 210/500 id=9524 correct=False sec=0.7
+SAMPLE 211/500 id=2893 correct=False sec=0.7
+SAMPLE 212/500 id=11655 correct=False sec=0.7
+SAMPLE 213/500 id=11241 correct=False sec=0.7
+SAMPLE 214/500 id=3453 correct=False sec=0.7
+SAMPLE 215/500 id=1031 correct=True sec=0.7
+SAMPLE 216/500 id=11300 correct=False sec=0.7
+SAMPLE 217/500 id=2702 correct=False sec=0.7
+SAMPLE 218/500 id=2767 correct=False sec=0.7
+SAMPLE 219/500 id=5763 correct=True sec=0.7
+SAMPLE 220/500 id=8862 correct=True sec=0.7
+SAMPLE 221/500 id=4234 correct=False sec=0.7
+SAMPLE 222/500 id=2017 correct=False sec=0.7
+SAMPLE 223/500 id=9971 correct=False sec=0.7
+SAMPLE 224/500 id=7426 correct=False sec=0.7
+SAMPLE 225/500 id=11125 correct=False sec=0.7
+SAMPLE 226/500 id=2982 correct=False sec=0.7
+SAMPLE 227/500 id=288 correct=True sec=0.7
+SAMPLE 228/500 id=7910 correct=False sec=0.7
+SAMPLE 229/500 id=11384 correct=True sec=0.7
+SAMPLE 230/500 id=6882 correct=True sec=0.7
+SAMPLE 231/500 id=9513 correct=False sec=0.7
+SAMPLE 232/500 id=8519 correct=False sec=0.7
+SAMPLE 233/500 id=5244 correct=True sec=0.7
+SAMPLE 234/500 id=10845 correct=False sec=0.7
+SAMPLE 235/500 id=6010 correct=True sec=0.7
+SAMPLE 236/500 id=6531 correct=False sec=0.7
+SAMPLE 237/500 id=10989 correct=False sec=0.7
+SAMPLE 238/500 id=4238 correct=False sec=0.7
+SAMPLE 239/500 id=2617 correct=False sec=0.7
+SAMPLE 240/500 id=9373 correct=False sec=0.7
+SAMPLE 241/500 id=11542 correct=False sec=0.7
+SAMPLE 242/500 id=275 correct=True sec=0.7
+SAMPLE 243/500 id=7686 correct=False sec=0.7
+SAMPLE 244/500 id=1382 correct=False sec=0.7
+SAMPLE 245/500 id=5654 correct=True sec=0.7
+SAMPLE 246/500 id=825 correct=False sec=0.7
+SAMPLE 247/500 id=9107 correct=True sec=0.7
+SAMPLE 248/500 id=4733 correct=True sec=0.7
+SAMPLE 249/500 id=2310 correct=True sec=0.7
+SAMPLE 250/500 id=4059 correct=True sec=0.7
+SAMPLE 251/500 id=8078 correct=False sec=0.7
+SAMPLE 252/500 id=5929 correct=False sec=0.7
+SAMPLE 253/500 id=10196 correct=True sec=0.7
+SAMPLE 254/500 id=4855 correct=False sec=0.7
+SAMPLE 255/500 id=11254 correct=True sec=0.7
+SAMPLE 256/500 id=6045 correct=False sec=0.7
+SAMPLE 257/500 id=9862 correct=False sec=0.7
+SAMPLE 258/500 id=10589 correct=False sec=0.7
+SAMPLE 259/500 id=10377 correct=True sec=0.7
+SAMPLE 260/500 id=2269 correct=False sec=0.7
+SAMPLE 261/500 id=11949 correct=False sec=0.7
+SAMPLE 262/500 id=5225 correct=False sec=0.7
+SAMPLE 263/500 id=6521 correct=True sec=0.7
+SAMPLE 264/500 id=6956 correct=True sec=0.7
+SAMPLE 265/500 id=10876 correct=True sec=0.7
+SAMPLE 266/500 id=1410 correct=False sec=0.7
+SAMPLE 267/500 id=94 correct=False sec=0.7
+SAMPLE 268/500 id=9934 correct=False sec=0.7
+SAMPLE 269/500 id=3271 correct=True sec=0.7
+SAMPLE 270/500 id=11669 correct=True sec=0.7
+SAMPLE 271/500 id=5628 correct=True sec=0.7
+SAMPLE 272/500 id=2734 correct=True sec=0.7
+SAMPLE 273/500 id=4047 correct=False sec=0.7
+SAMPLE 274/500 id=3778 correct=False sec=0.7
+SAMPLE 275/500 id=10651 correct=False sec=0.7
+SAMPLE 276/500 id=7525 correct=True sec=0.7
+SAMPLE 277/500 id=6367 correct=False sec=0.7
+SAMPLE 278/500 id=11862 correct=False sec=0.7
+SAMPLE 279/500 id=11260 correct=True sec=0.8
+SAMPLE 280/500 id=9497 correct=False sec=0.7
+SAMPLE 281/500 id=591 correct=False sec=0.7
+SAMPLE 282/500 id=6756 correct=False sec=0.7
+SAMPLE 283/500 id=11722 correct=False sec=0.7
+SAMPLE 284/500 id=9486 correct=False sec=0.7
+SAMPLE 285/500 id=7020 correct=False sec=0.7
+SAMPLE 286/500 id=11066 correct=False sec=0.7
+SAMPLE 287/500 id=11840 correct=True sec=0.7
+SAMPLE 288/500 id=843 correct=False sec=0.7
+SAMPLE 289/500 id=2831 correct=False sec=0.7
+SAMPLE 290/500 id=7478 correct=True sec=0.7
+SAMPLE 291/500 id=1127 correct=False sec=0.7
+SAMPLE 292/500 id=4374 correct=False sec=0.7
+SAMPLE 293/500 id=11717 correct=False sec=0.7
+SAMPLE 294/500 id=2693 correct=False sec=0.7
+SAMPLE 295/500 id=7495 correct=False sec=0.7
+SAMPLE 296/500 id=8831 correct=False sec=0.7
+SAMPLE 297/500 id=8168 correct=False sec=0.7
+SAMPLE 298/500 id=9387 correct=True sec=0.7
+SAMPLE 299/500 id=10091 correct=True sec=0.7
+SAMPLE 300/500 id=71 correct=True sec=0.7
+SAMPLE 301/500 id=714 correct=False sec=0.7
+SAMPLE 302/500 id=8289 correct=False sec=0.7
+SAMPLE 303/500 id=5486 correct=False sec=0.7
+SAMPLE 304/500 id=5254 correct=False sec=0.7
+SAMPLE 305/500 id=7832 correct=False sec=0.7
+SAMPLE 306/500 id=893 correct=False sec=0.7
+SAMPLE 307/500 id=6968 correct=False sec=0.7
+SAMPLE 308/500 id=3200 correct=False sec=0.7
+SAMPLE 309/500 id=9176 correct=False sec=0.7
+SAMPLE 310/500 id=10578 correct=True sec=0.7
+SAMPLE 311/500 id=1457 correct=False sec=0.7
+SAMPLE 312/500 id=12112 correct=True sec=0.7
+SAMPLE 313/500 id=2238 correct=True sec=0.7
+SAMPLE 314/500 id=313 correct=False sec=0.7
+SAMPLE 315/500 id=6749 correct=False sec=0.7
+SAMPLE 316/500 id=11338 correct=False sec=0.7
+SAMPLE 317/500 id=7008 correct=True sec=0.7
+SAMPLE 318/500 id=125 correct=False sec=0.7
+SAMPLE 319/500 id=3619 correct=False sec=0.8
+SAMPLE 320/500 id=306 correct=False sec=0.7
+SAMPLE 321/500 id=11977 correct=False sec=0.7
+SAMPLE 322/500 id=108 correct=False sec=0.7
+SAMPLE 323/500 id=11293 correct=False sec=0.7
+SAMPLE 324/500 id=8844 correct=False sec=0.7
+SAMPLE 325/500 id=10228 correct=False sec=0.7
+SAMPLE 326/500 id=1695 correct=False sec=0.7
+SAMPLE 327/500 id=3241 correct=True sec=0.7
+SAMPLE 328/500 id=2047 correct=True sec=0.7
+SAMPLE 329/500 id=10165 correct=False sec=0.7
+SAMPLE 330/500 id=10850 correct=False sec=0.7
+SAMPLE 331/500 id=3373 correct=True sec=0.7
+SAMPLE 332/500 id=5096 correct=True sec=0.7
+SAMPLE 333/500 id=4719 correct=True sec=0.7
+SAMPLE 334/500 id=11505 correct=False sec=0.7
+SAMPLE 335/500 id=3104 correct=True sec=0.7
+SAMPLE 336/500 id=1735 correct=False sec=0.7
+SAMPLE 337/500 id=7975 correct=False sec=0.7
+SAMPLE 338/500 id=6664 correct=True sec=0.7
+SAMPLE 339/500 id=10488 correct=False sec=0.7
+SAMPLE 340/500 id=1422 correct=False sec=0.7
+SAMPLE 341/500 id=431 correct=False sec=0.7
+SAMPLE 342/500 id=4632 correct=False sec=0.7
+SAMPLE 343/500 id=7604 correct=False sec=0.7
+SAMPLE 344/500 id=1992 correct=False sec=0.7
+SAMPLE 345/500 id=4329 correct=False sec=0.7
+SAMPLE 346/500 id=2286 correct=True sec=0.7
+SAMPLE 347/500 id=10921 correct=False sec=0.7
+SAMPLE 348/500 id=8721 correct=False sec=0.7
+SAMPLE 349/500 id=10875 correct=False sec=0.7
+SAMPLE 350/500 id=10776 correct=False sec=0.7
+SAMPLE 351/500 id=5844 correct=True sec=0.7
+SAMPLE 352/500 id=1981 correct=False sec=0.8
+SAMPLE 353/500 id=2637 correct=False sec=0.7
+SAMPLE 354/500 id=4693 correct=False sec=0.7
+SAMPLE 355/500 id=377 correct=False sec=0.7
+SAMPLE 356/500 id=770 correct=False sec=0.7
+SAMPLE 357/500 id=743 correct=True sec=0.7
+SAMPLE 358/500 id=3491 correct=False sec=0.8
+SAMPLE 359/500 id=11379 correct=False sec=0.7
+SAMPLE 360/500 id=4381 correct=True sec=0.7
+SAMPLE 361/500 id=9337 correct=False sec=0.7
+SAMPLE 362/500 id=5298 correct=False sec=0.7
+SAMPLE 363/500 id=6172 correct=True sec=0.7
+SAMPLE 364/500 id=765 correct=False sec=0.7
+SAMPLE 365/500 id=11714 correct=False sec=0.7
+SAMPLE 366/500 id=10152 correct=False sec=0.7
+SAMPLE 367/500 id=10950 correct=False sec=0.7
+SAMPLE 368/500 id=8287 correct=False sec=0.7
+SAMPLE 369/500 id=11896 correct=False sec=0.7
+SAMPLE 370/500 id=10763 correct=False sec=0.7
+SAMPLE 371/500 id=7697 correct=False sec=0.7
+SAMPLE 372/500 id=10698 correct=False sec=0.7
+SAMPLE 373/500 id=7309 correct=False sec=0.7
+SAMPLE 374/500 id=6264 correct=True sec=0.7
+SAMPLE 375/500 id=9002 correct=True sec=0.7
+SAMPLE 376/500 id=3039 correct=False sec=0.7
+SAMPLE 377/500 id=3526 correct=False sec=0.7
+SAMPLE 378/500 id=6316 correct=False sec=0.7
+SAMPLE 379/500 id=9809 correct=False sec=0.8
+SAMPLE 380/500 id=4907 correct=False sec=0.7
+SAMPLE 381/500 id=216 correct=True sec=0.7
+SAMPLE 382/500 id=2369 correct=False sec=0.7
+SAMPLE 383/500 id=2577 correct=False sec=0.7
+SAMPLE 384/500 id=4578 correct=False sec=0.7
+SAMPLE 385/500 id=5611 correct=False sec=0.7
+SAMPLE 386/500 id=5681 correct=False sec=0.7
+SAMPLE 387/500 id=6177 correct=False sec=0.7
+SAMPLE 388/500 id=11996 correct=False sec=0.7
+SAMPLE 389/500 id=1627 correct=False sec=0.7
+SAMPLE 390/500 id=5695 correct=False sec=0.7
+SAMPLE 391/500 id=10368 correct=True sec=0.7
+SAMPLE 392/500 id=660 correct=False sec=0.7
+SAMPLE 393/500 id=752 correct=False sec=0.7
+SAMPLE 394/500 id=4549 correct=False sec=0.7
+SAMPLE 395/500 id=2800 correct=True sec=0.7
+SAMPLE 396/500 id=2551 correct=False sec=0.7
+SAMPLE 397/500 id=9749 correct=False sec=0.7
+SAMPLE 398/500 id=4882 correct=True sec=0.7
+SAMPLE 399/500 id=6073 correct=True sec=0.7
+SAMPLE 400/500 id=6633 correct=False sec=0.7
+SAMPLE 401/500 id=9175 correct=False sec=0.7
+SAMPLE 402/500 id=2224 correct=True sec=0.7
+SAMPLE 403/500 id=4946 correct=False sec=0.7
+SAMPLE 404/500 id=1978 correct=False sec=0.7
+SAMPLE 405/500 id=8015 correct=False sec=0.7
+SAMPLE 406/500 id=12193 correct=True sec=0.7
+SAMPLE 407/500 id=4052 correct=False sec=0.7
+SAMPLE 408/500 id=867 correct=False sec=0.7
+SAMPLE 409/500 id=5186 correct=True sec=0.7
+SAMPLE 410/500 id=3060 correct=False sec=0.7
+SAMPLE 411/500 id=8757 correct=True sec=0.7
+SAMPLE 412/500 id=12163 correct=False sec=0.7
+SAMPLE 413/500 id=1245 correct=True sec=0.7
+SAMPLE 414/500 id=5100 correct=True sec=0.7
+SAMPLE 415/500 id=6771 correct=False sec=0.7
+SAMPLE 416/500 id=5529 correct=False sec=0.8
+SAMPLE 417/500 id=5042 correct=False sec=0.7
+SAMPLE 418/500 id=6961 correct=False sec=0.7
+SAMPLE 419/500 id=1875 correct=False sec=0.7
+SAMPLE 420/500 id=1722 correct=False sec=0.7
+SAMPLE 421/500 id=9377 correct=True sec=0.7
+SAMPLE 422/500 id=8067 correct=False sec=0.7
+SAMPLE 423/500 id=7949 correct=False sec=0.7
+SAMPLE 424/500 id=5674 correct=False sec=0.7
+SAMPLE 425/500 id=5786 correct=False sec=0.7
+SAMPLE 426/500 id=2136 correct=True sec=0.7
+SAMPLE 427/500 id=8032 correct=False sec=0.7
+SAMPLE 428/500 id=1996 correct=False sec=0.7
+SAMPLE 429/500 id=11686 correct=True sec=0.7
+SAMPLE 430/500 id=8340 correct=False sec=0.7
+SAMPLE 431/500 id=7159 correct=False sec=0.7
+SAMPLE 432/500 id=696 correct=False sec=0.7
+SAMPLE 433/500 id=5088 correct=False sec=0.7
+SAMPLE 434/500 id=5640 correct=False sec=0.7
+SAMPLE 435/500 id=11481 correct=True sec=0.7
+SAMPLE 436/500 id=2658 correct=True sec=0.7
+SAMPLE 437/500 id=2846 correct=False sec=0.7
+SAMPLE 438/500 id=10473 correct=False sec=0.7
+SAMPLE 439/500 id=9437 correct=False sec=0.8
+SAMPLE 440/500 id=10676 correct=False sec=0.7
+SAMPLE 441/500 id=1515 correct=False sec=0.7
+SAMPLE 442/500 id=1160 correct=False sec=0.7
+SAMPLE 443/500 id=1478 correct=False sec=0.8
+SAMPLE 444/500 id=3365 correct=False sec=0.7
+SAMPLE 445/500 id=3744 correct=True sec=0.7
+SAMPLE 446/500 id=1081 correct=False sec=0.7
+SAMPLE 447/500 id=6468 correct=True sec=0.7
+SAMPLE 448/500 id=199 correct=False sec=0.8
+SAMPLE 449/500 id=1699 correct=False sec=0.7
+SAMPLE 450/500 id=6617 correct=False sec=0.7
+SAMPLE 451/500 id=9306 correct=True sec=0.7
+SAMPLE 452/500 id=8690 correct=False sec=0.7
+SAMPLE 453/500 id=4887 correct=True sec=0.7
+SAMPLE 454/500 id=7531 correct=True sec=0.7
+SAMPLE 455/500 id=8190 correct=True sec=0.7
+SAMPLE 456/500 id=9772 correct=True sec=0.7
+SAMPLE 457/500 id=11929 correct=False sec=0.7
+SAMPLE 458/500 id=11351 correct=False sec=0.7
+SAMPLE 459/500 id=3680 correct=False sec=0.7
+SAMPLE 460/500 id=7101 correct=False sec=0.7
+SAMPLE 461/500 id=1460 correct=False sec=0.7
+SAMPLE 462/500 id=6196 correct=False sec=0.7
+SAMPLE 463/500 id=3729 correct=False sec=0.7
+SAMPLE 464/500 id=4402 correct=True sec=0.7
+SAMPLE 465/500 id=9778 correct=False sec=0.7
+SAMPLE 466/500 id=2847 correct=False sec=0.7
+SAMPLE 467/500 id=7238 correct=False sec=0.7
+SAMPLE 468/500 id=3265 correct=True sec=0.7
+SAMPLE 469/500 id=6033 correct=False sec=0.7
+SAMPLE 470/500 id=1980 correct=True sec=0.7
+SAMPLE 471/500 id=11725 correct=True sec=0.7
+SAMPLE 472/500 id=526 correct=False sec=0.7
+SAMPLE 473/500 id=8802 correct=False sec=0.7
+SAMPLE 474/500 id=7582 correct=False sec=0.7
+SAMPLE 475/500 id=11312 correct=True sec=0.7
+SAMPLE 476/500 id=3425 correct=False sec=0.7
+SAMPLE 477/500 id=8330 correct=False sec=0.7
+SAMPLE 478/500 id=6685 correct=True sec=0.7
+SAMPLE 479/500 id=3516 correct=True sec=0.7
+SAMPLE 480/500 id=10712 correct=False sec=0.7
+SAMPLE 481/500 id=766 correct=False sec=0.7
+SAMPLE 482/500 id=3658 correct=False sec=0.7
+SAMPLE 483/500 id=10419 correct=False sec=0.7
+SAMPLE 484/500 id=1809 correct=False sec=0.7
+SAMPLE 485/500 id=3364 correct=True sec=0.7
+SAMPLE 486/500 id=7693 correct=False sec=0.7
+SAMPLE 487/500 id=6356 correct=True sec=0.7
+SAMPLE 488/500 id=6086 correct=False sec=0.7
+SAMPLE 489/500 id=9141 correct=False sec=0.7
+SAMPLE 490/500 id=2582 correct=False sec=0.7
+SAMPLE 491/500 id=1811 correct=True sec=0.7
+SAMPLE 492/500 id=9962 correct=False sec=0.7
+SAMPLE 493/500 id=8178 correct=False sec=0.7
+SAMPLE 494/500 id=2534 correct=True sec=0.7
+SAMPLE 495/500 id=9428 correct=False sec=0.7
+SAMPLE 496/500 id=6816 correct=True sec=0.7
+SAMPLE 497/500 id=10667 correct=True sec=0.7
+SAMPLE 498/500 id=11361 correct=True sec=0.7
+SAMPLE 499/500 id=7104 correct=False sec=0.7
+SAMPLE 500/500 id=8727 correct=False sec=0.7
+ACCURACY mmlupro adaptive_1e-4 151/500 = 0.3020
+sys:1: DeprecationWarning: builtin type swigvarlink has no __module__ attribute
+=== 2026-11-13T13:38:19+00:00 adaptive_1e-4 gsm8k limit=300 card=7 ===
+INFO 11-13 13:38:28 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+INFO 11-13 13:38:28 [__init__.py:46] - ascend -> vllm_ascend:register
+INFO 11-13 13:38:28 [__init__.py:49] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 11-13 13:38:28 [__init__.py:238] Platform plugin ascend is activated
+2026-11-13 13:38:35,472 - 1 - ServiceProfiler - INFO - VLLM_USE_V1 not set, auto-detected via vLLM 0.20.2+empty: default 1
+INFO 11-13 13:38:36 [nixl_utils.py:20] Setting UCX_RCACHE_MAX_UNRELEASED to '1024' to avoid a rare memory leak in UCX when using NIXL.
+WARNING 11-13 13:38:36 [nixl_utils.py:34] NIXL is not available
+WARNING 11-13 13:38:36 [nixl_utils.py:44] NIXL agent config is not available
+WARNING 11-13 13:38:36 [registry.py:945] Model architecture DeepseekV4ForCausalLM is already registered, and will be overwritten by the new model class vllm_ascend.models.deepseek_v4:AscendDeepseekV4ForCausalLM.
+WARNING 11-13 13:38:36 [registry.py:945] Model architecture DeepSeekV4MTPModel is already registered, and will be overwritten by the new model class vllm_ascend.models.deepseek_v4_mtp:DeepSeekV4MTP.
+INFO 11-13 13:38:37 [__init__.py:110] Registered model loader `<class 'vllm_ascend.model_loader.netloader.netloader.ModelNetLoaderElastic'>` with load format `netloader`
+INFO 11-13 13:38:37 [__init__.py:110] Registered model loader `<class 'vllm_ascend.model_loader.rfork.rfork_loader.RForkModelLoader'>` with load format `rfork`
+INFO 11-13 13:38:37 [utils.py:233] non-default args: {'dtype': 'float16', 'max_model_len': 4096, 'block_size': 128, 'enable_prefix_caching': False, 'kv_cache_memory_bytes': 2147483648, 'max_num_seqs': 1, 'disable_log_stats': True, 'enforce_eager': True, 'enable_chunked_prefill': False, 'model': '/models/Qwen3-1.7B'}
+WARNING 11-13 13:38:38 [arg_utils.py:1467] The global random seed is set to 0. Since VLLM_ENABLE_V1_MULTIPROCESSING is set to False, this may affect the random state of the Python process that launched vLLM.
+INFO 11-13 13:38:38 [model.py:555] Resolved architecture: Qwen3ForCausalLM
+WARNING 11-13 13:38:38 [model.py:2018] Casting torch.bfloat16 to torch.float16.
+INFO 11-13 13:38:38 [model.py:1680] Using max model len 4096
+WARNING 11-13 13:38:38 [arg_utils.py:2280] This model does not officially support disabling chunked prefill. Disabling this manually may cause the engine to crash or produce incorrect outputs.
+INFO 11-13 13:38:39 [vllm.py:840] Asynchronous scheduling is enabled.
+WARNING 11-13 13:38:39 [vllm.py:896] Enforce eager set, disabling torch.compile and CUDAGraphs. This is equivalent to setting -cc.mode=none -cc.cudagraph_mode=none
+WARNING 11-13 13:38:39 [vllm.py:914] Inductor compilation was disabled by user settings, optimizations settings that are only active during inductor compilation will be ignored.
+INFO 11-13 13:38:39 [kernel.py:205] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'])
+INFO 11-13 13:38:39 [vllm.py:1089] Cudagraph is disabled under eager mode
+INFO 11-13 13:38:39 [utils.py:169] No quantization signature detected from model files for "/models/Qwen3-1.7B". The model will be loaded as float. To force a quantization method, pass "--quantization <method>" explicitly.
+WARNING 11-13 13:38:39 [platform.py:848] Parameter '--disable-cascade-attn' is a GPU-specific feature. Resetting to False for Ascend.
+WARNING 11-13 13:38:39 [platform.py:937] Ignored parameter 'disable_flashinfer_prefill'. This is a GPU-specific feature not supported on Ascend. Resetting to False.
+INFO 11-13 13:38:39 [ascend_config.py:688] Dynamic EPLB is False
+INFO 11-13 13:38:39 [ascend_config.py:689] The number of redundant experts is 0
+INFO 11-13 13:38:39 [platform.py:338] Compilation disabled, using eager mode by default
+INFO 11-13 13:38:39 [platform.py:581] Set PYTORCH_NPU_ALLOC_CONF=expandable_segments:True
+INFO 11-13 13:38:39 [compilation.py:303] Enabled custom fusions: norm_quant, act_quant
+INFO 11-13 13:38:40 [core.py:109] Initializing a V1 LLM engine (v0.20.2) with config: model='/models/Qwen3-1.7B', speculative_config=None, tokenizer='/models/Qwen3-1.7B', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.float16, max_seq_len=4096, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=True, quantization=None, quantization_config=None, enforce_eager=True, enable_return_routed_experts=False, kv_cache_dtype=auto, device_config=npu, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, kv_cache_metrics=False, kv_cache_metrics_sample=0.01, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False), seed=0, served_model_name=/models/Qwen3-1.7B, enable_prefix_caching=False, enable_chunked_prefill=False, pooler_config=None, compilation_config={'mode': <CompilationMode.NONE: 0>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'vllm_ascend.compilation.compiler_interface.AscendCompiler', 'custom_ops': ['all'], 'ir_enable_torch_wrap': False, 'splitting_ops': [], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'compile_sizes': [], 'compile_ranges_endpoints': [4096], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'size_asserts': False, 'alignment_asserts': False, 'scalar_asserts': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.NONE: 0>, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': True, 'fuse_act_quant': True, 'fuse_attn_quant': False, 'enable_sp': False, 'fuse_gemm_comms': False, 'fuse_allreduce_rms': False}, 'max_cudagraph_capture_size': 0, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': True, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['native']), enable_flashinfer_autotune=True, moe_backend='auto')
+`Qwen2VLImageProcessorFast` is deprecated. The `Fast` suffix for image processors has been removed; use `Qwen2VLImageProcessor` instead.
+INFO 11-13 13:38:44 [parallel_state.py:1402] world_size=1 rank=0 local_rank=0 distributed_init_method=tcp://100.102.0.10:56717 backend=hccl
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+INFO 11-13 13:38:44 [parallel_state.py:1715] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, EP rank N/A, EPLB rank N/A
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+INFO 11-13 13:38:44 [model_runner_v1.py:3374] Starting to load model /models/Qwen3-1.7B...
+INFO 11-13 13:38:45 [weight_utils.py:904] Filesystem type for checkpoints: XFS. Checkpoint size: 3.78 GiB. Available RAM: 769.32 GiB.
+INFO 11-13 13:38:45 [weight_utils.py:927] Auto-prefetch is disabled because the filesystem (XFS) is not a recognized network FS (NFS/Lustre). If you want to force prefetching, start vLLM with --safetensors-load-strategy=prefetch.
+Loading safetensors checkpoint shards:   0% Completed | 0/2 [00:00<?, ?it/s]
+Loading safetensors checkpoint shards:  50% Completed | 1/2 [00:01<00:01,  1.51s/it]
+Loading safetensors checkpoint shards: 100% Completed | 2/2 [00:01<00:00,  1.32it/s]
+
+INFO 11-13 13:38:47 [default_loader.py:384] Loading weights took 1.53 seconds
+INFO 11-13 13:38:47 [model_runner_v1.py:3421] Loading model weights took 3.2343 GB
+INFO 11-13 13:39:09 [worker.py:343] Initial free memory 60.56 GiB, reserved 2.00 GiB for KV Cache as specified by kv_cache_memory_bytes, skipping memory profiling. This does not respect the gpu_memory_utilization config. Only use kv_cache_memory_bytes when you want manual control of KV cache memory size. If OOM'ed, check the difference of initial free memory between the current run and the previous run where kv_cache_memory_bytes is suggested and update it correspondingly.
+INFO 11-13 13:39:09 [kv_cache_utils.py:1708] GPU KV cache size: 18,688 tokens
+INFO 11-13 13:39:09 [kv_cache_utils.py:1709] Maximum concurrency for 4,096 tokens per request: 4.56x
+INFO 11-13 13:39:10 [cpu_binding.py:328] [cpu_bind_mode] mode=topo_affinity rank=0 visible_npus=[0]
+INFO 11-13 13:39:10 [cpu_binding.py:388] The CPU allocation plan is as follows:
+INFO 11-13 13:39:10 [cpu_binding.py:393] NPU0: main=[50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79 80 81 82 83 84 85 86 87 88 89 90 91 92 93]  acl=[94]  release=[[95]]
+INFO 11-13 13:39:10 [cpu_binding.py:415] [migrate] NPU:0 -> NUMA [2]
+INFO 11-13 13:39:10 [core.py:306] init engine (profile, create kv cache, warmup model) took 22.74 s
+CONFIGURED_LAYERS [28] mode=adaptive_1e-4
+SAMPLE 1/300 id=788 correct=False sec=9.6
+SAMPLE 2/300 id=861 correct=False sec=4.9
+SAMPLE 3/300 id=82 correct=True sec=4.5
+SAMPLE 4/300 id=530 correct=False sec=3.8
+SAMPLE 5/300 id=1047 correct=False sec=8.2
+SAMPLE 6/300 id=995 correct=False sec=2.3
+SAMPLE 7/300 id=829 correct=False sec=3.9
+SAMPLE 8/300 id=621 correct=True sec=3.0
+SAMPLE 9/300 id=976 correct=True sec=7.8
+SAMPLE 10/300 id=733 correct=True sec=1.8
+SAMPLE 11/300 id=1194 correct=True sec=3.0
+SAMPLE 12/300 id=447 correct=True sec=2.8
+SAMPLE 13/300 id=1033 correct=True sec=3.8
+SAMPLE 14/300 id=285 correct=True sec=2.2
+SAMPLE 15/300 id=577 correct=False sec=8.4
+SAMPLE 16/300 id=286 correct=True sec=4.4
+SAMPLE 17/300 id=194 correct=True sec=2.7
+SAMPLE 18/300 id=1266 correct=True sec=4.7
+SAMPLE 19/300 id=513 correct=True sec=5.2
+SAMPLE 20/300 id=1090 correct=True sec=4.9
+SAMPLE 21/300 id=1232 correct=True sec=1.9
+SAMPLE 22/300 id=300 correct=True sec=3.1
+SAMPLE 23/300 id=635 correct=False sec=3.4
+SAMPLE 24/300 id=202 correct=True sec=2.6
+SAMPLE 25/300 id=151 correct=True sec=5.8
+SAMPLE 26/300 id=676 correct=True sec=7.5
+SAMPLE 27/300 id=966 correct=True sec=6.6
+SAMPLE 28/300 id=1146 correct=True sec=4.8
+SAMPLE 29/300 id=206 correct=False sec=3.9
+SAMPLE 30/300 id=724 correct=False sec=7.0
+SAMPLE 31/300 id=889 correct=True sec=3.9
+SAMPLE 32/300 id=647 correct=True sec=3.1
+SAMPLE 33/300 id=1251 correct=False sec=3.8
+SAMPLE 34/300 id=1311 correct=True sec=3.5
+SAMPLE 35/300 id=418 correct=False sec=4.0
+SAMPLE 36/300 id=1131 correct=True sec=5.8
+SAMPLE 37/300 id=906 correct=True sec=3.5
+SAMPLE 38/300 id=1067 correct=False sec=3.8
+SAMPLE 39/300 id=533 correct=True sec=5.9
+SAMPLE 40/300 id=127 correct=True sec=2.1
+SAMPLE 41/300 id=1123 correct=False sec=3.2
+SAMPLE 42/300 id=28 correct=False sec=1.8
+SAMPLE 43/300 id=191 correct=True sec=2.4
+SAMPLE 44/300 id=816 correct=True sec=2.9
+SAMPLE 45/300 id=1280 correct=True sec=2.2
+SAMPLE 46/300 id=2 correct=False sec=8.1
+SAMPLE 47/300 id=1253 correct=False sec=8.2
+SAMPLE 48/300 id=1010 correct=True sec=3.9
+SAMPLE 49/300 id=682 correct=True sec=4.6
+SAMPLE 50/300 id=499 correct=True sec=4.8
+SAMPLE 51/300 id=666 correct=True sec=4.4
+SAMPLE 52/300 id=128 correct=True sec=6.1
+SAMPLE 53/300 id=391 correct=True sec=4.7
+SAMPLE 54/300 id=1162 correct=True sec=2.2
+SAMPLE 55/300 id=454 correct=False sec=2.4
+SAMPLE 56/300 id=488 correct=True sec=3.4
+SAMPLE 57/300 id=291 correct=True sec=3.8
+SAMPLE 58/300 id=1112 correct=True sec=3.3
+SAMPLE 59/300 id=917 correct=True sec=1.9
+SAMPLE 60/300 id=186 correct=False sec=8.3
+SAMPLE 61/300 id=164 correct=False sec=2.7
+SAMPLE 62/300 id=655 correct=True sec=2.2
+SAMPLE 63/300 id=1040 correct=True sec=4.5
+SAMPLE 64/300 id=1002 correct=True sec=2.8
+SAMPLE 65/300 id=223 correct=True sec=3.5
+SAMPLE 66/300 id=617 correct=True sec=3.2
+SAMPLE 67/300 id=1128 correct=False sec=3.5
+SAMPLE 68/300 id=596 correct=True sec=4.6
+SAMPLE 69/300 id=255 correct=False sec=4.8
+SAMPLE 70/300 id=1121 correct=True sec=2.4
+SAMPLE 71/300 id=681 correct=False sec=8.3
+SAMPLE 72/300 id=1106 correct=True sec=3.2
+SAMPLE 73/300 id=416 correct=False sec=5.4
+SAMPLE 74/300 id=1235 correct=True sec=5.0
+SAMPLE 75/300 id=1120 correct=False sec=2.5
+SAMPLE 76/300 id=1203 correct=False sec=5.2
+SAMPLE 77/300 id=589 correct=False sec=3.9
+SAMPLE 78/300 id=911 correct=True sec=2.8
+SAMPLE 79/300 id=187 correct=True sec=1.9
+SAMPLE 80/300 id=1221 correct=True sec=3.8
+SAMPLE 81/300 id=649 correct=False sec=3.2
+SAMPLE 82/300 id=1178 correct=True sec=2.5
+SAMPLE 83/300 id=495 correct=True sec=2.4
+SAMPLE 84/300 id=594 correct=True sec=2.8
+SAMPLE 85/300 id=376 correct=True sec=3.3
+SAMPLE 86/300 id=387 correct=True sec=2.2
+SAMPLE 87/300 id=382 correct=True sec=3.2
+SAMPLE 88/300 id=67 correct=False sec=3.7
+SAMPLE 89/300 id=1254 correct=True sec=4.2
+SAMPLE 90/300 id=532 correct=False sec=4.1
+SAMPLE 91/300 id=975 correct=True sec=4.4
+SAMPLE 92/300 id=141 correct=False sec=8.4
+SAMPLE 93/300 id=183 correct=True sec=3.9
+SAMPLE 94/300 id=266 correct=False sec=8.3
+SAMPLE 95/300 id=306 correct=True sec=5.0
+SAMPLE 96/300 id=79 correct=True sec=2.4
+SAMPLE 97/300 id=1107 correct=True sec=4.0
+SAMPLE 98/300 id=801 correct=True sec=6.2
+SAMPLE 99/300 id=1074 correct=True sec=3.5
+SAMPLE 100/300 id=564 correct=False sec=2.6
+SAMPLE 101/300 id=1068 correct=False sec=2.5
+SAMPLE 102/300 id=482 correct=True sec=2.2
+SAMPLE 103/300 id=440 correct=True sec=3.8
+SAMPLE 104/300 id=1207 correct=True sec=2.5
+SAMPLE 105/300 id=858 correct=False sec=2.7
+SAMPLE 106/300 id=1187 correct=False sec=3.0
+SAMPLE 107/300 id=563 correct=False sec=3.2
+SAMPLE 108/300 id=922 correct=True sec=1.9
+SAMPLE 109/300 id=1008 correct=True sec=3.0
+SAMPLE 110/300 id=1313 correct=True sec=3.5
+SAMPLE 111/300 id=731 correct=False sec=4.3
+SAMPLE 112/300 id=168 correct=True sec=2.2
+SAMPLE 113/300 id=664 correct=True sec=3.5
+SAMPLE 114/300 id=236 correct=False sec=2.2
+SAMPLE 115/300 id=996 correct=True sec=4.0
+SAMPLE 116/300 id=1202 correct=False sec=4.2
+SAMPLE 117/300 id=1290 correct=True sec=4.3
+SAMPLE 118/300 id=686 correct=True sec=3.5
+SAMPLE 119/300 id=389 correct=False sec=2.3
+SAMPLE 120/300 id=497 correct=False sec=3.8
+SAMPLE 121/300 id=33 correct=True sec=4.0
+SAMPLE 122/300 id=555 correct=True sec=3.6
+SAMPLE 123/300 id=239 correct=True sec=6.9
+SAMPLE 124/300 id=451 correct=True sec=3.7
+SAMPLE 125/300 id=761 correct=True sec=4.2
+SAMPLE 126/300 id=349 correct=True sec=4.0
+SAMPLE 127/300 id=872 correct=True sec=3.5
+SAMPLE 128/300 id=299 correct=False sec=7.9
+SAMPLE 129/300 id=448 correct=True sec=7.6
+SAMPLE 130/300 id=92 correct=True sec=3.6
+SAMPLE 131/300 id=1175 correct=False sec=7.6
+SAMPLE 132/300 id=1298 correct=False sec=5.6
+SAMPLE 133/300 id=1094 correct=False sec=8.3
+SAMPLE 134/300 id=1233 correct=True sec=5.9
+SAMPLE 135/300 id=54 correct=False sec=2.1
+SAMPLE 136/300 id=254 correct=True sec=3.0
+SAMPLE 137/300 id=1300 correct=False sec=3.5
+SAMPLE 138/300 id=386 correct=True sec=2.6
+SAMPLE 139/300 id=1241 correct=True sec=4.3
+SAMPLE 140/300 id=1179 correct=False sec=4.0
+SAMPLE 141/300 id=245 correct=False sec=4.6
+SAMPLE 142/300 id=758 correct=True sec=2.6
+SAMPLE 143/300 id=237 correct=True sec=1.7
+SAMPLE 144/300 id=74 correct=False sec=7.3
+SAMPLE 145/300 id=1240 correct=True sec=5.3
+SAMPLE 146/300 id=44 correct=True sec=5.9
+SAMPLE 147/300 id=398 correct=True sec=3.3
+SAMPLE 148/300 id=378 correct=True sec=2.8
+SAMPLE 149/300 id=253 correct=True sec=2.5
+SAMPLE 150/300 id=981 correct=True sec=3.7
+SAMPLE 151/300 id=431 correct=True sec=2.5
+SAMPLE 152/300 id=125 correct=False sec=4.3
+SAMPLE 153/300 id=46 correct=True sec=5.9
+SAMPLE 154/300 id=1114 correct=True sec=3.2
+SAMPLE 155/300 id=871 correct=True sec=4.0
+SAMPLE 156/300 id=1270 correct=True sec=4.4
+SAMPLE 157/300 id=207 correct=True sec=4.1
+SAMPLE 158/300 id=143 correct=False sec=3.2
+SAMPLE 159/300 id=452 correct=True sec=4.2
+SAMPLE 160/300 id=147 correct=False sec=8.3
+SAMPLE 161/300 id=616 correct=True sec=2.8
+SAMPLE 162/300 id=717 correct=True sec=4.2
+SAMPLE 163/300 id=893 correct=True sec=3.8
+SAMPLE 164/300 id=369 correct=False sec=6.3
+SAMPLE 165/300 id=1031 correct=False sec=4.1
+SAMPLE 166/300 id=956 correct=False sec=3.0
+SAMPLE 167/300 id=80 correct=False sec=1.7
+SAMPLE 168/300 id=408 correct=True sec=5.2
+SAMPLE 169/300 id=734 correct=True sec=3.1
+SAMPLE 170/300 id=963 correct=False sec=8.1
+SAMPLE 171/300 id=1166 correct=False sec=8.0
+SAMPLE 172/300 id=346 correct=True sec=3.5
+SAMPLE 173/300 id=118 correct=True sec=3.9
+SAMPLE 174/300 id=324 correct=True sec=8.3
+SAMPLE 175/300 id=331 correct=False sec=8.3
+SAMPLE 176/300 id=701 correct=True sec=5.7
+SAMPLE 177/300 id=1084 correct=True sec=4.4
+SAMPLE 178/300 id=240 correct=True sec=3.7
+SAMPLE 179/300 id=1222 correct=True sec=2.3
+SAMPLE 180/300 id=905 correct=True sec=3.2
+SAMPLE 181/300 id=358 correct=True sec=3.8
+SAMPLE 182/300 id=27 correct=True sec=3.6
+SAMPLE 183/300 id=965 correct=True sec=4.7
+SAMPLE 184/300 id=839 correct=True sec=3.2
+SAMPLE 185/300 id=1165 correct=False sec=7.7
+SAMPLE 186/300 id=1041 correct=True sec=4.2
+SAMPLE 187/300 id=637 correct=True sec=4.0
+SAMPLE 188/300 id=795 correct=True sec=4.0
+SAMPLE 189/300 id=314 correct=True sec=6.4
+SAMPLE 190/300 id=1148 correct=True sec=1.7
+SAMPLE 191/300 id=25 correct=True sec=4.8
+SAMPLE 192/300 id=937 correct=True sec=3.5
+SAMPLE 193/300 id=161 correct=True sec=7.0
+SAMPLE 194/300 id=687 correct=False sec=8.4
+SAMPLE 195/300 id=93 correct=False sec=3.1
+SAMPLE 196/300 id=575 correct=True sec=4.5
+SAMPLE 197/300 id=276 correct=True sec=5.0
+SAMPLE 198/300 id=491 correct=True sec=2.7
+SAMPLE 199/300 id=986 correct=True sec=2.8
+SAMPLE 200/300 id=721 correct=False sec=8.5
+SAMPLE 201/300 id=1249 correct=False sec=8.4
+SAMPLE 202/300 id=735 correct=True sec=5.5
+SAMPLE 203/300 id=1208 correct=True sec=2.6
+SAMPLE 204/300 id=1297 correct=True sec=7.6
+SAMPLE 205/300 id=1271 correct=False sec=3.1
+SAMPLE 206/300 id=271 correct=True sec=3.1
+SAMPLE 207/300 id=794 correct=True sec=2.4
+SAMPLE 208/300 id=848 correct=True sec=4.8
+SAMPLE 209/300 id=165 correct=True sec=3.6
+SAMPLE 210/300 id=3 correct=False sec=2.2
+SAMPLE 211/300 id=1217 correct=False sec=6.4
+SAMPLE 212/300 id=393 correct=False sec=4.8
+SAMPLE 213/300 id=684 correct=True sec=2.4
+SAMPLE 214/300 id=327 correct=False sec=4.9
+SAMPLE 215/300 id=490 correct=True sec=1.8
+SAMPLE 216/300 id=456 correct=True sec=4.7
+SAMPLE 217/300 id=1305 correct=True sec=3.8
+SAMPLE 218/300 id=775 correct=True sec=4.2
+SAMPLE 219/300 id=1163 correct=True sec=2.7
+SAMPLE 220/300 id=64 correct=False sec=4.1
+SAMPLE 221/300 id=823 correct=False sec=4.7
+SAMPLE 222/300 id=856 correct=True sec=2.7
+SAMPLE 223/300 id=95 correct=True sec=4.3
+SAMPLE 224/300 id=339 correct=True sec=3.9
+SAMPLE 225/300 id=912 correct=False sec=3.3
+SAMPLE 226/300 id=130 correct=True sec=3.5
+SAMPLE 227/300 id=322 correct=False sec=3.6
+SAMPLE 228/300 id=914 correct=True sec=3.2
+SAMPLE 229/300 id=1080 correct=False sec=2.6
+SAMPLE 230/300 id=997 correct=True sec=4.9
+SAMPLE 231/300 id=1149 correct=True sec=1.8
+SAMPLE 232/300 id=1236 correct=True sec=5.7
+SAMPLE 233/300 id=0 correct=True sec=5.0
+SAMPLE 234/300 id=1012 correct=False sec=8.4
+SAMPLE 235/300 id=667 correct=True sec=2.3
+SAMPLE 236/300 id=639 correct=False sec=2.7
+SAMPLE 237/300 id=102 correct=False sec=2.4
+SAMPLE 238/300 id=850 correct=True sec=3.5
+SAMPLE 239/300 id=385 correct=True sec=6.0
+SAMPLE 240/300 id=1296 correct=True sec=2.7
+SAMPLE 241/300 id=170 correct=True sec=4.1
+SAMPLE 242/300 id=267 correct=False sec=3.7
+SAMPLE 243/300 id=30 correct=True sec=3.6
+SAMPLE 244/300 id=822 correct=True sec=3.8
+SAMPLE 245/300 id=855 correct=False sec=8.3
+SAMPLE 246/300 id=6 correct=True sec=3.4
+SAMPLE 247/300 id=437 correct=False sec=3.5
+SAMPLE 248/300 id=29 correct=False sec=4.0
+SAMPLE 249/300 id=4 correct=False sec=4.2
+SAMPLE 250/300 id=1082 correct=True sec=2.0
+SAMPLE 251/300 id=200 correct=True sec=2.0
+SAMPLE 252/300 id=390 correct=False sec=2.9
+SAMPLE 253/300 id=243 correct=False sec=5.8
+SAMPLE 254/300 id=1245 correct=True sec=5.9
+SAMPLE 255/300 id=406 correct=False sec=3.8
+SAMPLE 256/300 id=619 correct=True sec=3.4
+SAMPLE 257/300 id=573 correct=True sec=3.3
+SAMPLE 258/300 id=373 correct=True sec=3.7
+SAMPLE 259/300 id=205 correct=False sec=4.9
+SAMPLE 260/300 id=974 correct=True sec=3.1
+SAMPLE 261/300 id=812 correct=False sec=8.5
+SAMPLE 262/300 id=1285 correct=True sec=2.3
+SAMPLE 263/300 id=166 correct=True sec=3.2
+SAMPLE 264/300 id=562 correct=True sec=2.9
+SAMPLE 265/300 id=927 correct=True sec=6.1
+SAMPLE 266/300 id=525 correct=False sec=4.3
+SAMPLE 267/300 id=273 correct=True sec=5.3
+SAMPLE 268/300 id=1066 correct=True sec=4.9
+SAMPLE 269/300 id=710 correct=False sec=5.0
+SAMPLE 270/300 id=235 correct=False sec=3.3
+SAMPLE 271/300 id=316 correct=True sec=5.0
+SAMPLE 272/300 id=570 correct=False sec=7.9
+SAMPLE 273/300 id=38 correct=False sec=3.0
+SAMPLE 274/300 id=86 correct=True sec=3.1
+SAMPLE 275/300 id=83 correct=True sec=2.5
+SAMPLE 276/300 id=421 correct=True sec=4.3
+SAMPLE 277/300 id=531 correct=False sec=5.5
+SAMPLE 278/300 id=1143 correct=True sec=3.2
+SAMPLE 279/300 id=644 correct=False sec=3.2
+SAMPLE 280/300 id=751 correct=True sec=4.6
+SAMPLE 281/300 id=1244 correct=False sec=7.9
+SAMPLE 282/300 id=939 correct=True sec=4.3
+SAMPLE 283/300 id=891 correct=True sec=4.6
+SAMPLE 284/300 id=762 correct=True sec=3.7
+SAMPLE 285/300 id=1101 correct=True sec=3.3
+SAMPLE 286/300 id=365 correct=True sec=1.7
+SAMPLE 287/300 id=425 correct=True sec=5.5
+SAMPLE 288/300 id=769 correct=False sec=5.1
+SAMPLE 289/300 id=18 correct=True sec=2.9
+SAMPLE 290/300 id=283 correct=True sec=3.5
+SAMPLE 291/300 id=309 correct=True sec=4.9
+SAMPLE 292/300 id=691 correct=True sec=5.4
+SAMPLE 293/300 id=752 correct=False sec=3.0
+SAMPLE 294/300 id=692 correct=True sec=3.4
+SAMPLE 295/300 id=73 correct=False sec=2.7
+SAMPLE 296/300 id=84 correct=True sec=3.5
+SAMPLE 297/300 id=552 correct=False sec=4.8
+SAMPLE 298/300 id=335 correct=True sec=2.6
+SAMPLE 299/300 id=592 correct=True sec=3.9
+SAMPLE 300/300 id=739 correct=True sec=3.5
+ACCURACY gsm8k adaptive_1e-4 199/300 = 0.6633
+sys:1: DeprecationWarning: builtin type swigvarlink has no __module__ attribute
+=== 2026-11-13T14:00:22+00:00 adaptive_1e-4 humaneval limit=164 card=7 ===
+INFO 11-13 14:00:30 [__init__.py:44] Available plugins for group vllm.platform_plugins:
+INFO 11-13 14:00:30 [__init__.py:46] - ascend -> vllm_ascend:register
+INFO 11-13 14:00:30 [__init__.py:49] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 11-13 14:00:30 [__init__.py:238] Platform plugin ascend is activated
+2026-11-13 14:00:38,110 - 1 - ServiceProfiler - INFO - VLLM_USE_V1 not set, auto-detected via vLLM 0.20.2+empty: default 1
+INFO 11-13 14:00:39 [nixl_utils.py:20] Setting UCX_RCACHE_MAX_UNRELEASED to '1024' to avoid a rare memory leak in UCX when using NIXL.
+WARNING 11-13 14:00:39 [nixl_utils.py:34] NIXL is not available
+WARNING 11-13 14:00:39 [nixl_utils.py:44] NIXL agent config is not available
+WARNING 11-13 14:00:39 [registry.py:945] Model architecture DeepseekV4ForCausalLM is already registered, and will be overwritten by the new model class vllm_ascend.models.deepseek_v4:AscendDeepseekV4ForCausalLM.
+WARNING 11-13 14:00:39 [registry.py:945] Model architecture DeepSeekV4MTPModel is already registered, and will be overwritten by the new model class vllm_ascend.models.deepseek_v4_mtp:DeepSeekV4MTP.
+INFO 11-13 14:00:39 [__init__.py:110] Registered model loader `<class 'vllm_ascend.model_loader.netloader.netloader.ModelNetLoaderElastic'>` with load format `netloader`
+INFO 11-13 14:00:39 [__init__.py:110] Registered model loader `<class 'vllm_ascend.model_loader.rfork.rfork_loader.RForkModelLoader'>` with load format `rfork`
+INFO 11-13 14:00:39 [utils.py:233] non-default args: {'dtype': 'float16', 'max_model_len': 4096, 'block_size': 128, 'enable_prefix_caching': False, 'kv_cache_memory_bytes': 2147483648, 'max_num_seqs': 1, 'disable_log_stats': True, 'enforce_eager': True, 'enable_chunked_prefill': False, 'model': '/models/Qwen3-1.7B'}
+WARNING 11-13 14:00:41 [arg_utils.py:1467] The global random seed is set to 0. Since VLLM_ENABLE_V1_MULTIPROCESSING is set to False, this may affect the random state of the Python process that launched vLLM.
+INFO 11-13 14:00:41 [model.py:555] Resolved architecture: Qwen3ForCausalLM
+WARNING 11-13 14:00:41 [model.py:2018] Casting torch.bfloat16 to torch.float16.
+INFO 11-13 14:00:41 [model.py:1680] Using max model len 4096
+WARNING 11-13 14:00:41 [arg_utils.py:2280] This model does not officially support disabling chunked prefill. Disabling this manually may cause the engine to crash or produce incorrect outputs.
+INFO 11-13 14:00:41 [vllm.py:840] Asynchronous scheduling is enabled.
+WARNING 11-13 14:00:41 [vllm.py:896] Enforce eager set, disabling torch.compile and CUDAGraphs. This is equivalent to setting -cc.mode=none -cc.cudagraph_mode=none
+WARNING 11-13 14:00:41 [vllm.py:914] Inductor compilation was disabled by user settings, optimizations settings that are only active during inductor compilation will be ignored.
+INFO 11-13 14:00:41 [kernel.py:205] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'])
+INFO 11-13 14:00:41 [vllm.py:1089] Cudagraph is disabled under eager mode
+INFO 11-13 14:00:41 [utils.py:169] No quantization signature detected from model files for "/models/Qwen3-1.7B". The model will be loaded as float. To force a quantization method, pass "--quantization <method>" explicitly.
+WARNING 11-13 14:00:41 [platform.py:848] Parameter '--disable-cascade-attn' is a GPU-specific feature. Resetting to False for Ascend.
+WARNING 11-13 14:00:41 [platform.py:937] Ignored parameter 'disable_flashinfer_prefill'. This is a GPU-specific feature not supported on Ascend. Resetting to False.
+INFO 11-13 14:00:41 [ascend_config.py:688] Dynamic EPLB is False
+INFO 11-13 14:00:41 [ascend_config.py:689] The number of redundant experts is 0
+INFO 11-13 14:00:41 [platform.py:338] Compilation disabled, using eager mode by default
+INFO 11-13 14:00:41 [platform.py:581] Set PYTORCH_NPU_ALLOC_CONF=expandable_segments:True
+INFO 11-13 14:00:41 [compilation.py:303] Enabled custom fusions: norm_quant, act_quant
+INFO 11-13 14:00:42 [core.py:109] Initializing a V1 LLM engine (v0.20.2) with config: model='/models/Qwen3-1.7B', speculative_config=None, tokenizer='/models/Qwen3-1.7B', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.float16, max_seq_len=4096, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=True, quantization=None, quantization_config=None, enforce_eager=True, enable_return_routed_experts=False, kv_cache_dtype=auto, device_config=npu, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, kv_cache_metrics=False, kv_cache_metrics_sample=0.01, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False), seed=0, served_model_name=/models/Qwen3-1.7B, enable_prefix_caching=False, enable_chunked_prefill=False, pooler_config=None, compilation_config={'mode': <CompilationMode.NONE: 0>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'vllm_ascend.compilation.compiler_interface.AscendCompiler', 'custom_ops': ['all'], 'ir_enable_torch_wrap': False, 'splitting_ops': [], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'compile_sizes': [], 'compile_ranges_endpoints': [4096], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'size_asserts': False, 'alignment_asserts': False, 'scalar_asserts': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.NONE: 0>, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': True, 'fuse_act_quant': True, 'fuse_attn_quant': False, 'enable_sp': False, 'fuse_gemm_comms': False, 'fuse_allreduce_rms': False}, 'max_cudagraph_capture_size': 0, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': True, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['native']), enable_flashinfer_autotune=True, moe_backend='auto')
+`Qwen2VLImageProcessorFast` is deprecated. The `Fast` suffix for image processors has been removed; use `Qwen2VLImageProcessor` instead.
+INFO 11-13 14:00:47 [parallel_state.py:1402] world_size=1 rank=0 local_rank=0 distributed_init_method=tcp://100.102.0.10:36925 backend=hccl
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+INFO 11-13 14:00:47 [parallel_state.py:1715] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, EP rank N/A, EPLB rank N/A
+[Gloo] Rank 0 is connected to 0 peer ranks. Expected number of connected peer ranks is : 0
+INFO 11-13 14:00:47 [model_runner_v1.py:3374] Starting to load model /models/Qwen3-1.7B...
+INFO 11-13 14:00:48 [weight_utils.py:904] Filesystem type for checkpoints: XFS. Checkpoint size: 3.78 GiB. Available RAM: 769.38 GiB.
+INFO 11-13 14:00:48 [weight_utils.py:927] Auto-prefetch is disabled because the filesystem (XFS) is not a recognized network FS (NFS/Lustre). If you want to force prefetching, start vLLM with --safetensors-load-strategy=prefetch.
+Loading safetensors checkpoint shards:   0% Completed | 0/2 [00:00<?, ?it/s]
+Loading safetensors checkpoint shards:  50% Completed | 1/2 [00:01<00:01,  1.56s/it]
+Loading safetensors checkpoint shards: 100% Completed | 2/2 [00:01<00:00,  1.28it/s]
+
+INFO 11-13 14:00:49 [default_loader.py:384] Loading weights took 1.58 seconds
+INFO 11-13 14:00:50 [model_runner_v1.py:3421] Loading model weights took 3.2343 GB
+INFO 11-13 14:01:11 [worker.py:343] Initial free memory 60.56 GiB, reserved 2.00 GiB for KV Cache as specified by kv_cache_memory_bytes, skipping memory profiling. This does not respect the gpu_memory_utilization config. Only use kv_cache_memory_bytes when you want manual control of KV cache memory size. If OOM'ed, check the difference of initial free memory between the current run and the previous run where kv_cache_memory_bytes is suggested and update it correspondingly.
+INFO 11-13 14:01:11 [kv_cache_utils.py:1708] GPU KV cache size: 18,688 tokens
+INFO 11-13 14:01:11 [kv_cache_utils.py:1709] Maximum concurrency for 4,096 tokens per request: 4.56x
+INFO 11-13 14:01:12 [cpu_binding.py:328] [cpu_bind_mode] mode=topo_affinity rank=0 visible_npus=[0]
+INFO 11-13 14:01:12 [cpu_binding.py:388] The CPU allocation plan is as follows:
+INFO 11-13 14:01:12 [cpu_binding.py:393] NPU0: main=[50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79 80 81 82 83 84 85 86 87 88 89 90 91 92 93]  acl=[94]  release=[[95]]
+INFO 11-13 14:01:12 [cpu_binding.py:415] [migrate] NPU:0 -> NUMA [2]
+INFO 11-13 14:01:12 [core.py:306] init engine (profile, create kv cache, warmup model) took 22.26 s
+CONFIGURED_LAYERS [28] mode=adaptive_1e-4
+SAMPLE 1/164 id=HumanEval/0 correct=False sec=9.1
+SAMPLE 2/164 id=HumanEval/1 correct=False sec=0.5
+SAMPLE 3/164 id=HumanEval/2 correct=False sec=18.2
+SAMPLE 4/164 id=HumanEval/3 correct=False sec=1.5
+SAMPLE 5/164 id=HumanEval/4 correct=True sec=2.7
+SAMPLE 6/164 id=HumanEval/5 correct=False sec=1.9
+SAMPLE 7/164 id=HumanEval/6 correct=True sec=4.7
+SAMPLE 8/164 id=HumanEval/7 correct=False sec=0.9
+SAMPLE 9/164 id=HumanEval/8 correct=False sec=1.9
+SAMPLE 10/164 id=HumanEval/9 correct=False sec=2.7
+SAMPLE 11/164 id=HumanEval/10 correct=False sec=3.7
+SAMPLE 12/164 id=HumanEval/11 correct=False sec=1.8
+SAMPLE 13/164 id=HumanEval/12 correct=False sec=2.6
+SAMPLE 14/164 id=HumanEval/13 correct=False sec=1.1
+SAMPLE 15/164 id=HumanEval/14 correct=False sec=1.4
+SAMPLE 16/164 id=HumanEval/15 correct=False sec=0.8
+SAMPLE 17/164 id=HumanEval/16 correct=True sec=1.3
+SAMPLE 18/164 id=HumanEval/17 correct=False sec=3.2
+SAMPLE 19/164 id=HumanEval/18 correct=False sec=2.8
+SAMPLE 20/164 id=HumanEval/19 correct=False sec=2.7
+SAMPLE 21/164 id=HumanEval/20 correct=False sec=4.5
+SAMPLE 22/164 id=HumanEval/21 correct=False sec=1.7
+SAMPLE 23/164 id=HumanEval/22 correct=False sec=0.9
+SAMPLE 24/164 id=HumanEval/23 correct=False sec=0.3
+SAMPLE 25/164 id=HumanEval/24 correct=True sec=4.5
+SAMPLE 26/164 id=HumanEval/25 correct=False sec=4.1
+SAMPLE 27/164 id=HumanEval/26 correct=False sec=1.9
+SAMPLE 28/164 id=HumanEval/27 correct=False sec=0.3
+SAMPLE 29/164 id=HumanEval/28 correct=False sec=0.5
+SAMPLE 30/164 id=HumanEval/29 correct=False sec=0.8
+SAMPLE 31/164 id=HumanEval/30 correct=False sec=0.7
+SAMPLE 32/164 id=HumanEval/31 correct=False sec=3.2
+SAMPLE 33/164 id=HumanEval/32 correct=False sec=16.3
+SAMPLE 34/164 id=HumanEval/33 correct=False sec=16.4
+SAMPLE 35/164 id=HumanEval/34 correct=True sec=1.3
+SAMPLE 36/164 id=HumanEval/35 correct=True sec=1.7
+SAMPLE 37/164 id=HumanEval/36 correct=False sec=2.0
+SAMPLE 38/164 id=HumanEval/37 correct=False sec=5.2
+SAMPLE 39/164 id=HumanEval/38 correct=False sec=4.4
+SAMPLE 40/164 id=HumanEval/39 correct=False sec=1.8
+SAMPLE 41/164 id=HumanEval/40 correct=True sec=2.7
+SAMPLE 42/164 id=HumanEval/41 correct=False sec=0.6
+SAMPLE 43/164 id=HumanEval/42 correct=False sec=1.0
+SAMPLE 44/164 id=HumanEval/43 correct=True sec=2.1
+SAMPLE 45/164 id=HumanEval/44 correct=False sec=2.0
+SAMPLE 46/164 id=HumanEval/45 correct=False sec=0.6
+SAMPLE 47/164 id=HumanEval/46 correct=False sec=5.3
+SAMPLE 48/164 id=HumanEval/47 correct=False sec=2.4
+SAMPLE 49/164 id=HumanEval/48 correct=False sec=0.5
+SAMPLE 50/164 id=HumanEval/49 correct=False sec=2.0
+SAMPLE 51/164 id=HumanEval/50 correct=False sec=1.5
+SAMPLE 52/164 id=HumanEval/51 correct=False sec=1.3
+SAMPLE 53/164 id=HumanEval/52 correct=False sec=1.0
+SAMPLE 54/164 id=HumanEval/53 correct=False sec=0.4
+SAMPLE 55/164 id=HumanEval/54 correct=True sec=1.1
+SAMPLE 56/164 id=HumanEval/55 correct=False sec=2.4
+SAMPLE 57/164 id=HumanEval/56 correct=False sec=2.3
+SAMPLE 58/164 id=HumanEval/57 correct=True sec=7.5
+SAMPLE 59/164 id=HumanEval/58 correct=True sec=1.8
+SAMPLE 60/164 id=HumanEval/59 correct=False sec=16.6
+SAMPLE 61/164 id=HumanEval/60 correct=False sec=1.0
+SAMPLE 62/164 id=HumanEval/61 correct=True sec=2.4
+SAMPLE 63/164 id=HumanEval/62 correct=False sec=1.7
+SAMPLE 64/164 id=HumanEval/63 correct=False sec=3.6
+SAMPLE 65/164 id=HumanEval/64 correct=False sec=2.3
+SAMPLE 66/164 id=HumanEval/65 correct=False sec=2.4
+SAMPLE 67/164 id=HumanEval/66 correct=True sec=1.5
+SAMPLE 68/164 id=HumanEval/67 correct=False sec=16.2
+SAMPLE 69/164 id=HumanEval/68 correct=False sec=16.6
+SAMPLE 70/164 id=HumanEval/69 correct=True sec=2.1
+SAMPLE 71/164 id=HumanEval/70 correct=False sec=17.5
+SAMPLE 72/164 id=HumanEval/71 correct=False sec=4.4
+SAMPLE 73/164 id=HumanEval/72 correct=False sec=2.9
+SAMPLE 74/164 id=HumanEval/73 correct=True sec=13.6
+SAMPLE 75/164 id=HumanEval/74 correct=False sec=16.7
+SAMPLE 76/164 id=HumanEval/75 correct=False sec=0.8
+SAMPLE 77/164 id=HumanEval/76 correct=False sec=3.4
+SAMPLE 78/164 id=HumanEval/77 correct=False sec=16.5
+SAMPLE 79/164 id=HumanEval/78 correct=False sec=16.1
+SAMPLE 80/164 id=HumanEval/79 correct=False sec=2.4
+SAMPLE 81/164 id=HumanEval/80 correct=False sec=3.2
+SAMPLE 82/164 id=HumanEval/81 correct=False sec=11.1
+SAMPLE 83/164 id=HumanEval/82 correct=True sec=2.8
+SAMPLE 84/164 id=HumanEval/83 correct=False sec=3.5
+SAMPLE 85/164 id=HumanEval/84 correct=False sec=1.9
+SAMPLE 86/164 id=HumanEval/85 correct=True sec=2.2
+SAMPLE 87/164 id=HumanEval/86 correct=True sec=2.6
+SAMPLE 88/164 id=HumanEval/87 correct=False sec=4.0
+SAMPLE 89/164 id=HumanEval/88 correct=True sec=4.3
+SAMPLE 90/164 id=HumanEval/89 correct=False sec=16.2
+SAMPLE 91/164 id=HumanEval/90 correct=False sec=16.2
+SAMPLE 92/164 id=HumanEval/91 correct=False sec=2.6
+SAMPLE 93/164 id=HumanEval/92 correct=False sec=16.0
+SAMPLE 94/164 id=HumanEval/93 correct=False sec=6.2
+SAMPLE 95/164 id=HumanEval/94 correct=False sec=0.5
+SAMPLE 96/164 id=HumanEval/95 correct=False sec=3.6
+SAMPLE 97/164 id=HumanEval/96 correct=False sec=2.0
+SAMPLE 98/164 id=HumanEval/97 correct=True sec=2.1
+SAMPLE 99/164 id=HumanEval/98 correct=False sec=3.0
+SAMPLE 100/164 id=HumanEval/99 correct=False sec=16.2
+SAMPLE 101/164 id=HumanEval/100 correct=False sec=0.5
+SAMPLE 102/164 id=HumanEval/101 correct=False sec=16.6
+SAMPLE 103/164 id=HumanEval/102 correct=False sec=16.7
+SAMPLE 104/164 id=HumanEval/103 correct=False sec=16.6
+SAMPLE 105/164 id=HumanEval/104 correct=True sec=2.0
+SAMPLE 106/164 id=HumanEval/105 correct=False sec=0.9
+SAMPLE 107/164 id=HumanEval/106 correct=False sec=16.5
+SAMPLE 108/164 id=HumanEval/107 correct=False sec=3.0
+SAMPLE 109/164 id=HumanEval/108 correct=False sec=4.9
+SAMPLE 110/164 id=HumanEval/109 correct=False sec=16.3
+SAMPLE 111/164 id=HumanEval/110 correct=False sec=5.9
+SAMPLE 112/164 id=HumanEval/111 correct=False sec=7.8
+SAMPLE 113/164 id=HumanEval/112 correct=False sec=15.9
+SAMPLE 114/164 id=HumanEval/113 correct=False sec=16.5
+SAMPLE 115/164 id=HumanEval/114 correct=False sec=0.5
+SAMPLE 116/164 id=HumanEval/115 correct=False sec=16.7
+SAMPLE 117/164 id=HumanEval/116 correct=True sec=1.1
+SAMPLE 118/164 id=HumanEval/117 correct=False sec=2.7
+SAMPLE 119/164 id=HumanEval/118 correct=False sec=16.2
+SAMPLE 120/164 id=HumanEval/119 correct=False sec=0.5
+SAMPLE 121/164 id=HumanEval/120 correct=False sec=4.3
+SAMPLE 122/164 id=HumanEval/121 correct=False sec=2.3
+SAMPLE 123/164 id=HumanEval/122 correct=True sec=2.3
+SAMPLE 124/164 id=HumanEval/123 correct=False sec=16.4
+SAMPLE 125/164 id=HumanEval/124 correct=False sec=16.5
+SAMPLE 126/164 id=HumanEval/125 correct=False sec=16.4
+SAMPLE 127/164 id=HumanEval/126 correct=False sec=1.9
+SAMPLE 128/164 id=HumanEval/127 correct=False sec=0.9
+SAMPLE 129/164 id=HumanEval/128 correct=True sec=7.8
+SAMPLE 130/164 id=HumanEval/129 correct=False sec=3.9
+SAMPLE 131/164 id=HumanEval/130 correct=False sec=0.5
+SAMPLE 132/164 id=HumanEval/131 correct=False sec=2.0
+SAMPLE 133/164 id=HumanEval/132 correct=False sec=0.5
+SAMPLE 134/164 id=HumanEval/133 correct=False sec=16.6
+SAMPLE 135/164 id=HumanEval/134 correct=False sec=16.3
+SAMPLE 136/164 id=HumanEval/135 correct=False sec=4.5
+SAMPLE 137/164 id=HumanEval/136 correct=True sec=4.8
+SAMPLE 138/164 id=HumanEval/137 correct=False sec=3.9
+SAMPLE 139/164 id=HumanEval/138 correct=False sec=16.2
+SAMPLE 140/164 id=HumanEval/139 correct=False sec=16.7
+SAMPLE 141/164 id=HumanEval/140 correct=False sec=2.0
+SAMPLE 142/164 id=HumanEval/141 correct=False sec=0.5
+SAMPLE 143/164 id=HumanEval/142 correct=True sec=3.3
+SAMPLE 144/164 id=HumanEval/143 correct=False sec=4.2
+SAMPLE 145/164 id=HumanEval/144 correct=False sec=16.3
+SAMPLE 146/164 id=HumanEval/145 correct=False sec=0.5
+SAMPLE 147/164 id=HumanEval/146 correct=False sec=16.5
+SAMPLE 148/164 id=HumanEval/147 correct=False sec=16.5
+SAMPLE 149/164 id=HumanEval/148 correct=False sec=16.3
+SAMPLE 150/164 id=HumanEval/149 correct=True sec=2.7
+SAMPLE 151/164 id=HumanEval/150 correct=False sec=1.5
+SAMPLE 152/164 id=HumanEval/151 correct=False sec=16.4
+SAMPLE 153/164 id=HumanEval/152 correct=False sec=16.7
+SAMPLE 154/164 id=HumanEval/153 correct=False sec=4.8
+SAMPLE 155/164 id=HumanEval/154 correct=False sec=16.3
+SAMPLE 156/164 id=HumanEval/155 correct=False sec=4.3
+SAMPLE 157/164 id=HumanEval/156 correct=False sec=6.5
+SAMPLE 158/164 id=HumanEval/157 correct=True sec=3.7
+SAMPLE 159/164 id=HumanEval/158 correct=False sec=3.2
+SAMPLE 160/164 id=HumanEval/159 correct=False sec=16.4
+SAMPLE 161/164 id=HumanEval/160 correct=False sec=16.7
+SAMPLE 162/164 id=HumanEval/161 correct=False sec=2.8
+SAMPLE 163/164 id=HumanEval/162 correct=False sec=1.1
+SAMPLE 164/164 id=HumanEval/163 correct=False sec=2.4
+ACCURACY humaneval adaptive_1e-4 28/164 = 0.1707
+sys:1: DeprecationWarning: builtin type swigvarlink has no __module__ attribute
+ALL_DONE adaptive_1e-4 2026-11-13T14:17:58+00:00

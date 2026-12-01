@@ -1,0 +1,8 @@
+/plugin/benchmarks/bench_pspkv_pair_layout.py:41: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  result = torch.empty_like(score)
+{"jobs": 64, "rows_per_page": 4, "dtype": "torch.float16", "ms": {"one_page": 0.08991360664367676, "two_pages": 0.06708130240440369}, "samples_ms": {"one_page": [0.08991360664367676], "two_pages": [0.06708130240440369]}, "checks": ["initial", "query", "probability"], "reduction_pct": 25.39360291680477, "physical_mac_per_job": 1048576, "useful_mac_per_job": 262144, "score_export_bytes_per_job": 4096, "p_gm_operand_bytes_per_job": {"one_page": 2048, "two_pages": 4096}}
+{"jobs": 64, "rows_per_page": 4, "dtype": "torch.int8", "ms": {"one_page": 0.08674710988998413, "two_pages": 0.06461143493652344}, "samples_ms": {"one_page": [0.08674710988998413], "two_pages": [0.06461143493652344]}, "checks": ["initial", "query", "probability"], "reduction_pct": 25.51747831314953, "physical_mac_per_job": 1048576, "useful_mac_per_job": 262144, "score_export_bytes_per_job": 4096, "p_gm_operand_bytes_per_job": {"one_page": 1024, "two_pages": 2048}}
+PRE-ENCODED PRODUCTS ONLY; packing/attention/synchronization excluded
+Jobs | Rows/page | Dtype | One-page us | Two-page us | reduction%
+64 | 4 | torch.float16 | 89.914 | 67.081 | +25.39
+64 | 4 | torch.int8 | 86.747 | 64.611 | +25.52

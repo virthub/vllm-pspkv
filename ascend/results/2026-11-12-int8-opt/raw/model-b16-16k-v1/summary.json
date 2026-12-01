@@ -1,0 +1,80 @@
+{
+  "models": {
+    "/root/.cache/modelscope/hub/models/Qwen/Qwen3-0___6B": {
+      "baseline": {
+        "prefill_seconds": 7.493042570849259,
+        "ttft_seconds": 7.493643831461668,
+        "decode_seconds": 12.27492913727959,
+        "total_seconds": 19.768572968741257,
+        "stdev_seconds": {
+          "prefill_seconds": 0.00675508381091659,
+          "ttft_seconds": 0.006810716911203481,
+          "decode_seconds": 0.3065556960771794,
+          "total_seconds": 0.3025513839431251
+        },
+        "kv_payload_bytes": 30534533120,
+        "metadata_bytes": 0,
+        "corpus_mean_nll": 2.5252519327258436
+      },
+      "int8_fused": {
+        "prefill_seconds": 8.479305272301039,
+        "ttft_seconds": 8.479902426401773,
+        "decode_seconds": 12.396035072704157,
+        "total_seconds": 20.87593749910593,
+        "stdev_seconds": {
+          "prefill_seconds": 0.003349597830261891,
+          "ttft_seconds": 0.0033247687461853367,
+          "decode_seconds": 0.11617124335126622,
+          "total_seconds": 0.11305199851293897
+        },
+        "kv_payload_bytes": 15267266560,
+        "metadata_bytes": 458752,
+        "all_tokens_equal_rounds": [
+          true,
+          true,
+          true
+        ],
+        "token_match_fraction": 1.0,
+        "latency_reduction_percent": {
+          "prefill_seconds": -13.162379529094226,
+          "ttft_seconds": -13.161268631414668,
+          "decode_seconds": -0.9866120942137346,
+          "total_seconds": -5.601641211612374
+        },
+        "corpus_mean_nll": 2.520562920558877
+      },
+      "int8_cube_opt": {
+        "prefill_seconds": 8.469438104579845,
+        "ttft_seconds": 8.470141313970089,
+        "decode_seconds": 12.960315980017185,
+        "total_seconds": 21.430457293987274,
+        "stdev_seconds": {
+          "prefill_seconds": 0.0085061592620387,
+          "ttft_seconds": 0.008370709618582923,
+          "decode_seconds": 0.24556240876014415,
+          "total_seconds": 0.24304150859753576
+        },
+        "kv_payload_bytes": 15267266560,
+        "metadata_bytes": 458752,
+        "all_tokens_equal_rounds": [
+          false,
+          false,
+          false
+        ],
+        "token_match_fraction": 0.025634765625,
+        "latency_reduction_percent": {
+          "prefill_seconds": -13.030695134832548,
+          "ttft_seconds": -13.031010072945381,
+          "decode_seconds": -5.583631767421293,
+          "total_seconds": -8.406698489940801
+        },
+        "corpus_mean_nll": 2.5812606500459987
+      }
+    }
+  },
+  "shape": {
+    "input": 16384,
+    "outputs": 256,
+    "batch": 16
+  }
+}

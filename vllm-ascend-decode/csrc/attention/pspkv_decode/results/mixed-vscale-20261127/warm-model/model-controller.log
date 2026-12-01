@@ -1,0 +1,53 @@
+c7a1ad3cc2fe384abd11ddcdc4ab2ef219f51d05813cc0818aa7e0b69adc8acb
+Running previous_int8: 1x32768; output=32; optimization=deep
+SUMMARY {"ttft_seconds": 1.478354338556528, "prefill_seconds": 1.478356558829546, "decode_seconds": 0.5053179152309895, "total_seconds": 1.9836744740605354}
+Running optimized_int8: 1x32768; output=32; optimization=vscale_warm
+SUMMARY {"ttft_seconds": 1.4824529848992825, "prefill_seconds": 1.4824555143713951, "decode_seconds": 0.5027099885046482, "total_seconds": 1.9846616350114346}
+Running optimized_fp16: 1x32768; output=32; optimization=vscale_warm
+SUMMARY {"ttft_seconds": 1.4764353036880493, "prefill_seconds": 1.4764389023184776, "decode_seconds": 0.439757052809, "total_seconds": 1.9161959551274776}
+Running native: 1x32768; output=32; optimization=none
+SUMMARY {"ttft_seconds": 1.4915059842169285, "prefill_seconds": 1.4915119670331478, "decode_seconds": 0.290288545191288, "total_seconds": 1.781511377543211}
+Times are milliseconds. Positive reduction means lower latency.
+
+('/models/Qwen3-1.7B', 1, 32768, 32, 'repeat')
+
+| Variant | TTFT | Prefill barrier | Decode suffix | Total | Total vs native | Decode vs same-version FP16 | Token equal rounds | Actual path | INT8 page fraction | INT8 QK | INT8 PV | Comparison validity |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| native | 1491.506 | 1491.512 | 290.289 | 1781.511 | +0.00% | n/a | 3/3 | native_fp16 | n/a | 0 | 0 | verified |
+| optimized_fp16 | 1476.435 | 1476.439 | 439.757 | 1916.196 | -7.56% | +0.00% | 3/3 | fp16_control | 0.0% | 0 | 0 | verified |
+| optimized_int8 | 1482.453 | 1482.456 | 502.710 | 1984.662 | -11.40% | -14.32% | 3/3 | int8_compute_active | 99.6% | 57315 | 57315 | verified |
+| previous_int8 | 1478.354 | 1478.357 | 505.318 | 1983.674 | -11.35% | n/a | 3/3 | int8_compute_active | 99.6% | 57315 | 57315 | verified |
+
+Prefill is an all-first-token barrier, not a pure device prefill timer. Path counts describe the last active decode batch. Queued, unverified or all-FP16 fallback rows retain their timings but have no quantization speedup claim.
+
+Running previous_int8: 8x32768; output=32; optimization=deep
+SUMMARY {"ttft_seconds": 12.635244145989418, "prefill_seconds": 12.635254364460707, "decode_seconds": 3.0650159791111946, "total_seconds": 15.704143445938826}
+Running optimized_int8: 8x32768; output=32; optimization=vscale_warm
+SUMMARY {"ttft_seconds": 12.630130872130394, "prefill_seconds": 12.630140412598848, "decode_seconds": 3.028874594718218, "total_seconds": 15.659015007317066}
+Running optimized_fp16: 8x32768; output=32; optimization=vscale_warm
+SUMMARY {"ttft_seconds": 12.511312570422888, "prefill_seconds": 12.511324129998684, "decode_seconds": 2.507030878216028, "total_seconds": 15.018355008214712}
+Running native: 8x32768; output=32; optimization=none
+SUMMARY {"ttft_seconds": 12.539012618362904, "prefill_seconds": 12.539024639874697, "decode_seconds": 1.4067807532846928, "total_seconds": 13.93447583541274}
+Times are milliseconds. Positive reduction means lower latency.
+
+('/models/Qwen3-1.7B', 1, 32768, 32, 'repeat')
+
+| Variant | TTFT | Prefill barrier | Decode suffix | Total | Total vs native | Decode vs same-version FP16 | Token equal rounds | Actual path | INT8 page fraction | INT8 QK | INT8 PV | Comparison validity |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| native | 1491.506 | 1491.512 | 290.289 | 1781.511 | +0.00% | n/a | 3/3 | native_fp16 | n/a | 0 | 0 | verified |
+| optimized_fp16 | 1476.435 | 1476.439 | 439.757 | 1916.196 | -7.56% | +0.00% | 3/3 | fp16_control | 0.0% | 0 | 0 | verified |
+| optimized_int8 | 1482.453 | 1482.456 | 502.710 | 1984.662 | -11.40% | -14.32% | 3/3 | int8_compute_active | 99.6% | 57315 | 57315 | verified |
+| previous_int8 | 1478.354 | 1478.357 | 505.318 | 1983.674 | -11.35% | n/a | 3/3 | int8_compute_active | 99.6% | 57315 | 57315 | verified |
+
+('/models/Qwen3-1.7B', 8, 32768, 32, 'repeat')
+
+| Variant | TTFT | Prefill barrier | Decode suffix | Total | Total vs native | Decode vs same-version FP16 | Token equal rounds | Actual path | INT8 page fraction | INT8 QK | INT8 PV | Comparison validity |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| native | 12539.013 | 12539.025 | 1406.781 | 13934.476 | +0.00% | n/a | 3/3 | native_fp16 | n/a | 0 | 0 | verified |
+| optimized_fp16 | 12511.313 | 12511.324 | 2507.031 | 15018.355 | -7.78% | +0.00% | 3/3 | fp16_control | 0.0% | 0 | 0 | verified |
+| optimized_int8 | 12630.131 | 12630.140 | 3028.875 | 15659.015 | -12.38% | -20.82% | 3/3 | int8_compute_active | 99.6% | 458520 | 458520 | verified |
+| previous_int8 | 12635.244 | 12635.254 | 3065.016 | 15704.143 | -12.70% | n/a | 3/3 | int8_compute_active | 99.6% | 458520 | 458520 | verified |
+
+Prefill is an all-first-token barrier, not a pure device prefill timer. Path counts describe the last active decode batch. Queued, unverified or all-FP16 fallback rows retain their timings but have no quantization speedup claim.
+
+{"torch": "2.10.0+cpu", "torch-npu": "2.10.0", "vllm": "0.20.2+empty", "vllm-ascend": "0.20.2rc1"}

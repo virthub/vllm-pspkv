@@ -1,0 +1,113 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: Copyright contributors to the vLLM project
+set -euo pipefail
+SOURCE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+CARD=2
+RUN=/root/zhang/pspkv-mixed-opt-$(date +%Y%m%d-%H%M%S)
+PREVIOUS=/root/zhang/pspkv-mixed-int8-cube-20261123/assets/libpspkv-mixed-cube-pair-fixed.so
+PHASE=all
+OPT=all
+PREVIOUS_OPT=none
+ROUNDS=3
+MODEL_SPLITS=
+PREFILL_WRITER=legacy
+OUT=32
+SHAPES=1x512,1x32768,8x512,8x32768
+VARIANTS=native,previous_fp16,previous_int8,optimized_fp16,optimized_int8
+BUILD=true
+CONTAINER=
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --card) CARD=$2; shift 2 ;;
+    --run-dir) RUN=$2; shift 2 ;;
+    --previous-library) PREVIOUS=$2; shift 2 ;;
+    --phase) PHASE=$2; shift 2 ;;
+    --optimization) OPT=$2; shift 2 ;;
+    --previous-optimization) PREVIOUS_OPT=$2; shift 2 ;;
+    --rounds) ROUNDS=$2; shift 2 ;;
+    --model-splits) MODEL_SPLITS=$2; shift 2 ;;
+    --prefill-writer) PREFILL_WRITER=$2; shift 2 ;;
+    --output-tokens) OUT=$2; shift 2 ;;
+    --shapes) SHAPES=$2; shift 2 ;;
+    --variants) VARIANTS=$2; shift 2 ;;
+    --skip-build) BUILD=false; shift ;;
+    --container) CONTAINER=$2; shift 2 ;;
+    *) echo "Usage: $0 [--card N] [--run-dir DIR] [--phase all|build|verify|kernel|model|summary] [--optimization all|certificate|controls|pipeline|cast] [--skip-build]" >&2; exit 2 ;;
+  esac
+done
+[[ $CARD =~ ^[0-9]+$ && $ROUNDS =~ ^[1-9][0-9]*$ && $OUT =~ ^[1-9][0-9]*$ && -f $PREVIOUS ]] || exit 2
+case "$PHASE" in all|build|verify|kernel|model|summary) ;; *) exit 2 ;; esac
+case "$OPT" in all|certificate|controls|pipeline|cast|rows|adaptive|rows_adaptive|query|rows_query|pmax|rows_pmax|codec|stream|resident|stream_resident|dual|dual_resident|deep|dual_trace|deep_trace|vscale|vscale_trace|vscale_warm|vscale_warm_trace|group2|group2_serial) ;; *) exit 2 ;; esac
+case "$PREVIOUS_OPT" in none|all|certificate|controls|pipeline|cast|rows|adaptive|rows_adaptive|query|rows_query|pmax|rows_pmax|codec|stream|resident|stream_resident|dual|dual_resident|deep|dual_trace|deep_trace|vscale|vscale_trace|vscale_warm|vscale_warm_trace|group2|group2_serial) ;; *) exit 2 ;; esac
+[[ -z $MODEL_SPLITS || $MODEL_SPLITS =~ ^([1-9]|[12][0-9]|3[0-2])$ ]] || exit 2
+case "$PREFILL_WRITER" in legacy|direct) ;; *) exit 2 ;; esac
+mkdir -p "$RUN/assets" "$RUN/results"
+if [[ -f $RUN/assets/libpspkv-mixed-cube-previous.so ]]; then
+  cmp -s "$PREVIOUS" "$RUN/assets/libpspkv-mixed-cube-previous.so" || { echo 'Previous library changed'; exit 2; }
+else
+  cp "$PREVIOUS" "$RUN/assets/libpspkv-mixed-cube-previous.so"
+fi
+RUNNER=(bash "$SOURCE/run_pspkv_mixed_cube.sh" --card "$CARD" --run-dir "$RUN")
+if [[ -n $CONTAINER ]]; then RUNNER+=(--container "$CONTAINER"); fi
+if [[ $PHASE == all || $PHASE == build ]]; then
+  if $BUILD; then
+    [[ ! -f $RUN/assets/libpspkv-mixed-cube.so ]] || { echo 'Choose a fresh run directory or use --skip-build'; exit 2; }
+    "${RUNNER[@]}" build
+  fi
+fi
+if [[ $PHASE == all || $PHASE == verify ]]; then
+  "${RUNNER[@]}" verify --optimized --output /results/verify-optimized.json
+fi
+if [[ $PHASE == all || $PHASE == kernel ]]; then
+  for family in previous optimized; do
+    file="$RUN/results/kernel-$family.json"
+    [[ ! -f $file ]] || { echo "Results preserved: $file"; exit 2; }
+    library=/assets/libpspkv-mixed-cube-previous.so; extra=()
+    if [[ $family == optimized ]]; then
+      library=/assets/libpspkv-mixed-cube.so
+      extra=(--optimizations "certificate,controls,pipeline,cast,all,$OPT")
+    fi
+    "${RUNNER[@]}" kernel --library "$library" --kv-heads 8 --group 2 --kv-nmse 4.5e-5 \
+      --q-nmse 1e-4 --p-nmse 1e-4 --int8-pair --int8-pv \
+      --shapes 1x512,1x32768,1x131072,16x512,16x32768,8x131072 \
+      --rounds 5 --iterations 10 "${extra[@]}" --output "/results/kernel-$family.json" \
+      > "$RUN/results/kernel-$family.log" 2>&1
+  done
+fi
+if [[ $PHASE == all || $PHASE == model ]]; then
+  IFS=, read -r -a CASES <<< "$SHAPES"
+  IFS=, read -r -a MODEL_VARIANTS <<< "$VARIANTS"
+  for variant in "${MODEL_VARIANTS[@]}"; do
+    case "$variant" in native|previous_fp16|previous_int8|optimized_fp16|optimized_int8) ;; *) exit 2 ;; esac
+  done
+  for shape in "${CASES[@]}"; do
+    [[ $shape =~ ^([1-9][0-9]*)x([1-9][0-9]*)$ ]] || exit 2
+    batch=${BASH_REMATCH[1]}; input=${BASH_REMATCH[2]}
+    splits=8; bytes=4294967296
+    if (( input >= 32768 )); then bytes=8589934592; fi
+    if (( batch > 1 && input >= 32768 )); then bytes=34359738368; fi
+    if (( batch > 1 && input < 32768 )); then splits=1; fi
+    if [[ -n $MODEL_SPLITS ]]; then splits=$MODEL_SPLITS; fi
+    for variant in "${MODEL_VARIANTS[@]}"; do
+      file="$RUN/results/model-$variant-$shape.json"
+      [[ ! -f $file ]] || { echo "Results preserved: $file"; exit 2; }
+      engine=cube_int8_pair_pv; policy=adaptive; optimization=$PREVIOUS_OPT; writer=$PREFILL_WRITER
+      library=/assets/libpspkv-mixed-cube-previous.so
+      if [[ $variant == native ]]; then engine=native; policy=fp16; optimization=none; writer=legacy; fi
+      if [[ $variant == *_fp16 ]]; then engine=cube_fp16; policy=fp16; fi
+      if [[ $variant == optimized_* ]]; then
+        library=/assets/libpspkv-mixed-cube.so; optimization=$OPT
+      fi
+      echo "Running $variant: $shape; output=$OUT; optimization=$optimization"
+      "${RUNNER[@]}" model --library "$library" --variant "$variant" --engine "$engine" --kv-policy "$policy" \
+        --cube-optimization "$optimization" --prefill-writer "$writer" --prefill-engine native --graph --input "$input" --batch "$batch" --output-tokens "$OUT" \
+        --rounds "$ROUNDS" --splits "$splits" --kv-bytes "$bytes" --kv-nmse 5e-5 --q-nmse 1e-4 --p-nmse 1e-4 \
+        --output "/results/model-$variant-$shape.json" > "$RUN/results/model-$variant-$shape.log" 2>&1
+      grep '^SUMMARY' "$RUN/results/model-$variant-$shape.log" || tail -n 2 "$RUN/results/model-$variant-$shape.log"
+    done
+  done
+fi
+if [[ $PHASE == all || $PHASE == kernel || $PHASE == model || $PHASE == summary ]]; then
+  "${RUNNER[@]}" opt-summary
+fi

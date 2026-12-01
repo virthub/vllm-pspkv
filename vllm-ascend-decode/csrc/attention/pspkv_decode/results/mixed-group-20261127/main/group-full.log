@@ -1,0 +1,407 @@
+/plugin/benchmarks/verify_pspkv_group.py:47: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  api.mixed_write(key.npu(), value.npu(), slots, slots[slots % 128 == 127].contiguous(), cache, status, policy)
+GROUP_CHECK 1 fp16 1 group2_serial 0.0001 0.0001
+GROUP_CHECK 1 fp16 1 group2 0.0001 0.0001
+GROUP_CHECK 1 fp16 1 group2_serial 0.0 0.0001
+GROUP_CHECK 1 fp16 1 group2 0.0 0.0001
+GROUP_CHECK 1 fp16 1 group2_serial 0.0001 0.0
+GROUP_CHECK 1 fp16 1 group2 0.0001 0.0
+GROUP_CHECK 1 fp16 1 group2_serial 0.0 0.0
+GROUP_CHECK 1 fp16 1 group2 0.0 0.0
+GROUP_VERIFIED 1 fp16 1
+GROUP_CHECK 1 fp16 3 group2_serial 0.0001 0.0001
+GROUP_CHECK 1 fp16 3 group2 0.0001 0.0001
+GROUP_CHECK 1 fp16 3 group2_serial 0.0 0.0001
+GROUP_CHECK 1 fp16 3 group2 0.0 0.0001
+GROUP_CHECK 1 fp16 3 group2_serial 0.0001 0.0
+GROUP_CHECK 1 fp16 3 group2 0.0001 0.0
+GROUP_CHECK 1 fp16 3 group2_serial 0.0 0.0
+GROUP_CHECK 1 fp16 3 group2 0.0 0.0
+GROUP_VERIFIED 1 fp16 3
+GROUP_CHECK 1 fp16 8 group2_serial 0.0001 0.0001
+GROUP_CHECK 1 fp16 8 group2 0.0001 0.0001
+GROUP_CHECK 1 fp16 8 group2_serial 0.0 0.0001
+GROUP_CHECK 1 fp16 8 group2 0.0 0.0001
+GROUP_CHECK 1 fp16 8 group2_serial 0.0001 0.0
+GROUP_CHECK 1 fp16 8 group2 0.0001 0.0
+GROUP_CHECK 1 fp16 8 group2_serial 0.0 0.0
+GROUP_CHECK 1 fp16 8 group2 0.0 0.0
+GROUP_VERIFIED 1 fp16 8
+GROUP_CHECK 1 int8 1 group2_serial 0.0001 0.0001
+GROUP_CHECK 1 int8 1 group2 0.0001 0.0001
+GROUP_CHECK 1 int8 1 group2_serial 0.0 0.0001
+GROUP_CHECK 1 int8 1 group2 0.0 0.0001
+GROUP_CHECK 1 int8 1 group2_serial 0.0001 0.0
+GROUP_CHECK 1 int8 1 group2 0.0001 0.0
+GROUP_CHECK 1 int8 1 group2_serial 0.0 0.0
+GROUP_CHECK 1 int8 1 group2 0.0 0.0
+GROUP_VERIFIED 1 int8 1
+GROUP_CHECK 1 int8 3 group2_serial 0.0001 0.0001
+GROUP_CHECK 1 int8 3 group2 0.0001 0.0001
+GROUP_CHECK 1 int8 3 group2_serial 0.0 0.0001
+GROUP_CHECK 1 int8 3 group2 0.0 0.0001
+GROUP_CHECK 1 int8 3 group2_serial 0.0001 0.0
+GROUP_CHECK 1 int8 3 group2 0.0001 0.0
+GROUP_CHECK 1 int8 3 group2_serial 0.0 0.0
+GROUP_CHECK 1 int8 3 group2 0.0 0.0
+GROUP_VERIFIED 1 int8 3
+GROUP_CHECK 1 int8 8 group2_serial 0.0001 0.0001
+GROUP_CHECK 1 int8 8 group2 0.0001 0.0001
+GROUP_CHECK 1 int8 8 group2_serial 0.0 0.0001
+GROUP_CHECK 1 int8 8 group2 0.0 0.0001
+GROUP_CHECK 1 int8 8 group2_serial 0.0001 0.0
+GROUP_CHECK 1 int8 8 group2 0.0001 0.0
+GROUP_CHECK 1 int8 8 group2_serial 0.0 0.0
+GROUP_CHECK 1 int8 8 group2 0.0 0.0
+GROUP_VERIFIED 1 int8 8
+GROUP_CHECK 1 mixed 1 group2_serial 0.0001 0.0001
+GROUP_CHECK 1 mixed 1 group2 0.0001 0.0001
+GROUP_CHECK 1 mixed 1 group2_serial 0.0 0.0001
+GROUP_CHECK 1 mixed 1 group2 0.0 0.0001
+GROUP_CHECK 1 mixed 1 group2_serial 0.0001 0.0
+GROUP_CHECK 1 mixed 1 group2 0.0001 0.0
+GROUP_CHECK 1 mixed 1 group2_serial 0.0 0.0
+GROUP_CHECK 1 mixed 1 group2 0.0 0.0
+GROUP_VERIFIED 1 mixed 1
+GROUP_CHECK 1 mixed 3 group2_serial 0.0001 0.0001
+GROUP_CHECK 1 mixed 3 group2 0.0001 0.0001
+GROUP_CHECK 1 mixed 3 group2_serial 0.0 0.0001
+GROUP_CHECK 1 mixed 3 group2 0.0 0.0001
+GROUP_CHECK 1 mixed 3 group2_serial 0.0001 0.0
+GROUP_CHECK 1 mixed 3 group2 0.0001 0.0
+GROUP_CHECK 1 mixed 3 group2_serial 0.0 0.0
+GROUP_CHECK 1 mixed 3 group2 0.0 0.0
+GROUP_VERIFIED 1 mixed 3
+GROUP_CHECK 1 mixed 8 group2_serial 0.0001 0.0001
+GROUP_CHECK 1 mixed 8 group2 0.0001 0.0001
+GROUP_CHECK 1 mixed 8 group2_serial 0.0 0.0001
+GROUP_CHECK 1 mixed 8 group2 0.0 0.0001
+GROUP_CHECK 1 mixed 8 group2_serial 0.0001 0.0
+GROUP_CHECK 1 mixed 8 group2 0.0001 0.0
+GROUP_CHECK 1 mixed 8 group2_serial 0.0 0.0
+GROUP_CHECK 1 mixed 8 group2 0.0 0.0
+GROUP_VERIFIED 1 mixed 8
+GROUP_CHECK 2 fp16 1 group2_serial 0.0001 0.0001
+GROUP_CHECK 2 fp16 1 group2 0.0001 0.0001
+GROUP_CHECK 2 fp16 1 group2_serial 0.0 0.0001
+GROUP_CHECK 2 fp16 1 group2 0.0 0.0001
+GROUP_CHECK 2 fp16 1 group2_serial 0.0001 0.0
+GROUP_CHECK 2 fp16 1 group2 0.0001 0.0
+GROUP_CHECK 2 fp16 1 group2_serial 0.0 0.0
+GROUP_CHECK 2 fp16 1 group2 0.0 0.0
+GROUP_VERIFIED 2 fp16 1
+GROUP_CHECK 2 fp16 3 group2_serial 0.0001 0.0001
+GROUP_CHECK 2 fp16 3 group2 0.0001 0.0001
+GROUP_CHECK 2 fp16 3 group2_serial 0.0 0.0001
+GROUP_CHECK 2 fp16 3 group2 0.0 0.0001
+GROUP_CHECK 2 fp16 3 group2_serial 0.0001 0.0
+GROUP_CHECK 2 fp16 3 group2 0.0001 0.0
+GROUP_CHECK 2 fp16 3 group2_serial 0.0 0.0
+GROUP_CHECK 2 fp16 3 group2 0.0 0.0
+GROUP_VERIFIED 2 fp16 3
+GROUP_CHECK 2 fp16 8 group2_serial 0.0001 0.0001
+GROUP_CHECK 2 fp16 8 group2 0.0001 0.0001
+GROUP_CHECK 2 fp16 8 group2_serial 0.0 0.0001
+GROUP_CHECK 2 fp16 8 group2 0.0 0.0001
+GROUP_CHECK 2 fp16 8 group2_serial 0.0001 0.0
+GROUP_CHECK 2 fp16 8 group2 0.0001 0.0
+GROUP_CHECK 2 fp16 8 group2_serial 0.0 0.0
+GROUP_CHECK 2 fp16 8 group2 0.0 0.0
+GROUP_VERIFIED 2 fp16 8
+GROUP_CHECK 2 int8 1 group2_serial 0.0001 0.0001
+GROUP_CHECK 2 int8 1 group2 0.0001 0.0001
+GROUP_CHECK 2 int8 1 group2_serial 0.0 0.0001
+GROUP_CHECK 2 int8 1 group2 0.0 0.0001
+GROUP_CHECK 2 int8 1 group2_serial 0.0001 0.0
+GROUP_CHECK 2 int8 1 group2 0.0001 0.0
+GROUP_CHECK 2 int8 1 group2_serial 0.0 0.0
+GROUP_CHECK 2 int8 1 group2 0.0 0.0
+GROUP_VERIFIED 2 int8 1
+GROUP_CHECK 2 int8 3 group2_serial 0.0001 0.0001
+GROUP_CHECK 2 int8 3 group2 0.0001 0.0001
+GROUP_CHECK 2 int8 3 group2_serial 0.0 0.0001
+GROUP_CHECK 2 int8 3 group2 0.0 0.0001
+GROUP_CHECK 2 int8 3 group2_serial 0.0001 0.0
+GROUP_CHECK 2 int8 3 group2 0.0001 0.0
+GROUP_CHECK 2 int8 3 group2_serial 0.0 0.0
+GROUP_CHECK 2 int8 3 group2 0.0 0.0
+GROUP_VERIFIED 2 int8 3
+GROUP_CHECK 2 int8 8 group2_serial 0.0001 0.0001
+GROUP_CHECK 2 int8 8 group2 0.0001 0.0001
+GROUP_CHECK 2 int8 8 group2_serial 0.0 0.0001
+GROUP_CHECK 2 int8 8 group2 0.0 0.0001
+GROUP_CHECK 2 int8 8 group2_serial 0.0001 0.0
+GROUP_CHECK 2 int8 8 group2 0.0001 0.0
+GROUP_CHECK 2 int8 8 group2_serial 0.0 0.0
+GROUP_CHECK 2 int8 8 group2 0.0 0.0
+GROUP_VERIFIED 2 int8 8
+GROUP_CHECK 2 mixed 1 group2_serial 0.0001 0.0001
+GROUP_CHECK 2 mixed 1 group2 0.0001 0.0001
+GROUP_CHECK 2 mixed 1 group2_serial 0.0 0.0001
+GROUP_CHECK 2 mixed 1 group2 0.0 0.0001
+GROUP_CHECK 2 mixed 1 group2_serial 0.0001 0.0
+GROUP_CHECK 2 mixed 1 group2 0.0001 0.0
+GROUP_CHECK 2 mixed 1 group2_serial 0.0 0.0
+GROUP_CHECK 2 mixed 1 group2 0.0 0.0
+GROUP_VERIFIED 2 mixed 1
+GROUP_CHECK 2 mixed 3 group2_serial 0.0001 0.0001
+GROUP_CHECK 2 mixed 3 group2 0.0001 0.0001
+GROUP_CHECK 2 mixed 3 group2_serial 0.0 0.0001
+GROUP_CHECK 2 mixed 3 group2 0.0 0.0001
+GROUP_CHECK 2 mixed 3 group2_serial 0.0001 0.0
+GROUP_CHECK 2 mixed 3 group2 0.0001 0.0
+GROUP_CHECK 2 mixed 3 group2_serial 0.0 0.0
+GROUP_CHECK 2 mixed 3 group2 0.0 0.0
+GROUP_VERIFIED 2 mixed 3
+GROUP_CHECK 2 mixed 8 group2_serial 0.0001 0.0001
+GROUP_CHECK 2 mixed 8 group2 0.0001 0.0001
+GROUP_CHECK 2 mixed 8 group2_serial 0.0 0.0001
+GROUP_CHECK 2 mixed 8 group2 0.0 0.0001
+GROUP_CHECK 2 mixed 8 group2_serial 0.0001 0.0
+GROUP_CHECK 2 mixed 8 group2 0.0001 0.0
+GROUP_CHECK 2 mixed 8 group2_serial 0.0 0.0
+GROUP_CHECK 2 mixed 8 group2 0.0 0.0
+GROUP_VERIFIED 2 mixed 8
+GROUP_CHECK 4 fp16 1 group2_serial 0.0001 0.0001
+GROUP_CHECK 4 fp16 1 group2 0.0001 0.0001
+GROUP_CHECK 4 fp16 1 group2_serial 0.0 0.0001
+GROUP_CHECK 4 fp16 1 group2 0.0 0.0001
+GROUP_CHECK 4 fp16 1 group2_serial 0.0001 0.0
+GROUP_CHECK 4 fp16 1 group2 0.0001 0.0
+GROUP_CHECK 4 fp16 1 group2_serial 0.0 0.0
+GROUP_CHECK 4 fp16 1 group2 0.0 0.0
+GROUP_VERIFIED 4 fp16 1
+GROUP_CHECK 4 fp16 3 group2_serial 0.0001 0.0001
+GROUP_CHECK 4 fp16 3 group2 0.0001 0.0001
+GROUP_CHECK 4 fp16 3 group2_serial 0.0 0.0001
+GROUP_CHECK 4 fp16 3 group2 0.0 0.0001
+GROUP_CHECK 4 fp16 3 group2_serial 0.0001 0.0
+GROUP_CHECK 4 fp16 3 group2 0.0001 0.0
+GROUP_CHECK 4 fp16 3 group2_serial 0.0 0.0
+GROUP_CHECK 4 fp16 3 group2 0.0 0.0
+GROUP_VERIFIED 4 fp16 3
+GROUP_CHECK 4 fp16 8 group2_serial 0.0001 0.0001
+GROUP_CHECK 4 fp16 8 group2 0.0001 0.0001
+GROUP_CHECK 4 fp16 8 group2_serial 0.0 0.0001
+GROUP_CHECK 4 fp16 8 group2 0.0 0.0001
+GROUP_CHECK 4 fp16 8 group2_serial 0.0001 0.0
+GROUP_CHECK 4 fp16 8 group2 0.0001 0.0
+GROUP_CHECK 4 fp16 8 group2_serial 0.0 0.0
+GROUP_CHECK 4 fp16 8 group2 0.0 0.0
+GROUP_VERIFIED 4 fp16 8
+GROUP_CHECK 4 int8 1 group2_serial 0.0001 0.0001
+GROUP_CHECK 4 int8 1 group2 0.0001 0.0001
+GROUP_CHECK 4 int8 1 group2_serial 0.0 0.0001
+GROUP_CHECK 4 int8 1 group2 0.0 0.0001
+GROUP_CHECK 4 int8 1 group2_serial 0.0001 0.0
+GROUP_CHECK 4 int8 1 group2 0.0001 0.0
+GROUP_CHECK 4 int8 1 group2_serial 0.0 0.0
+GROUP_CHECK 4 int8 1 group2 0.0 0.0
+GROUP_VERIFIED 4 int8 1
+GROUP_CHECK 4 int8 3 group2_serial 0.0001 0.0001
+GROUP_CHECK 4 int8 3 group2 0.0001 0.0001
+GROUP_CHECK 4 int8 3 group2_serial 0.0 0.0001
+GROUP_CHECK 4 int8 3 group2 0.0 0.0001
+GROUP_CHECK 4 int8 3 group2_serial 0.0001 0.0
+GROUP_CHECK 4 int8 3 group2 0.0001 0.0
+GROUP_CHECK 4 int8 3 group2_serial 0.0 0.0
+GROUP_CHECK 4 int8 3 group2 0.0 0.0
+GROUP_VERIFIED 4 int8 3
+GROUP_CHECK 4 int8 8 group2_serial 0.0001 0.0001
+GROUP_CHECK 4 int8 8 group2 0.0001 0.0001
+GROUP_CHECK 4 int8 8 group2_serial 0.0 0.0001
+GROUP_CHECK 4 int8 8 group2 0.0 0.0001
+GROUP_CHECK 4 int8 8 group2_serial 0.0001 0.0
+GROUP_CHECK 4 int8 8 group2 0.0001 0.0
+GROUP_CHECK 4 int8 8 group2_serial 0.0 0.0
+GROUP_CHECK 4 int8 8 group2 0.0 0.0
+GROUP_VERIFIED 4 int8 8
+GROUP_CHECK 4 mixed 1 group2_serial 0.0001 0.0001
+GROUP_CHECK 4 mixed 1 group2 0.0001 0.0001
+GROUP_CHECK 4 mixed 1 group2_serial 0.0 0.0001
+GROUP_CHECK 4 mixed 1 group2 0.0 0.0001
+GROUP_CHECK 4 mixed 1 group2_serial 0.0001 0.0
+GROUP_CHECK 4 mixed 1 group2 0.0001 0.0
+GROUP_CHECK 4 mixed 1 group2_serial 0.0 0.0
+GROUP_CHECK 4 mixed 1 group2 0.0 0.0
+GROUP_VERIFIED 4 mixed 1
+GROUP_CHECK 4 mixed 3 group2_serial 0.0001 0.0001
+GROUP_CHECK 4 mixed 3 group2 0.0001 0.0001
+GROUP_CHECK 4 mixed 3 group2_serial 0.0 0.0001
+GROUP_CHECK 4 mixed 3 group2 0.0 0.0001
+GROUP_CHECK 4 mixed 3 group2_serial 0.0001 0.0
+GROUP_CHECK 4 mixed 3 group2 0.0001 0.0
+GROUP_CHECK 4 mixed 3 group2_serial 0.0 0.0
+GROUP_CHECK 4 mixed 3 group2 0.0 0.0
+GROUP_VERIFIED 4 mixed 3
+GROUP_CHECK 4 mixed 8 group2_serial 0.0001 0.0001
+GROUP_CHECK 4 mixed 8 group2 0.0001 0.0001
+GROUP_CHECK 4 mixed 8 group2_serial 0.0 0.0001
+GROUP_CHECK 4 mixed 8 group2 0.0 0.0001
+GROUP_CHECK 4 mixed 8 group2_serial 0.0001 0.0
+GROUP_CHECK 4 mixed 8 group2 0.0001 0.0
+GROUP_CHECK 4 mixed 8 group2_serial 0.0 0.0
+GROUP_CHECK 4 mixed 8 group2 0.0 0.0
+GROUP_VERIFIED 4 mixed 8
+GROUP_CHECK 7 fp16 1 group2_serial 0.0001 0.0001
+GROUP_CHECK 7 fp16 1 group2 0.0001 0.0001
+GROUP_CHECK 7 fp16 1 group2_serial 0.0 0.0001
+GROUP_CHECK 7 fp16 1 group2 0.0 0.0001
+GROUP_CHECK 7 fp16 1 group2_serial 0.0001 0.0
+GROUP_CHECK 7 fp16 1 group2 0.0001 0.0
+GROUP_CHECK 7 fp16 1 group2_serial 0.0 0.0
+GROUP_CHECK 7 fp16 1 group2 0.0 0.0
+GROUP_VERIFIED 7 fp16 1
+GROUP_CHECK 7 fp16 3 group2_serial 0.0001 0.0001
+GROUP_CHECK 7 fp16 3 group2 0.0001 0.0001
+GROUP_CHECK 7 fp16 3 group2_serial 0.0 0.0001
+GROUP_CHECK 7 fp16 3 group2 0.0 0.0001
+GROUP_CHECK 7 fp16 3 group2_serial 0.0001 0.0
+GROUP_CHECK 7 fp16 3 group2 0.0001 0.0
+GROUP_CHECK 7 fp16 3 group2_serial 0.0 0.0
+GROUP_CHECK 7 fp16 3 group2 0.0 0.0
+GROUP_VERIFIED 7 fp16 3
+GROUP_CHECK 7 fp16 8 group2_serial 0.0001 0.0001
+GROUP_CHECK 7 fp16 8 group2 0.0001 0.0001
+GROUP_CHECK 7 fp16 8 group2_serial 0.0 0.0001
+GROUP_CHECK 7 fp16 8 group2 0.0 0.0001
+GROUP_CHECK 7 fp16 8 group2_serial 0.0001 0.0
+GROUP_CHECK 7 fp16 8 group2 0.0001 0.0
+GROUP_CHECK 7 fp16 8 group2_serial 0.0 0.0
+GROUP_CHECK 7 fp16 8 group2 0.0 0.0
+GROUP_VERIFIED 7 fp16 8
+GROUP_CHECK 7 int8 1 group2_serial 0.0001 0.0001
+GROUP_CHECK 7 int8 1 group2 0.0001 0.0001
+GROUP_CHECK 7 int8 1 group2_serial 0.0 0.0001
+GROUP_CHECK 7 int8 1 group2 0.0 0.0001
+GROUP_CHECK 7 int8 1 group2_serial 0.0001 0.0
+GROUP_CHECK 7 int8 1 group2 0.0001 0.0
+GROUP_CHECK 7 int8 1 group2_serial 0.0 0.0
+GROUP_CHECK 7 int8 1 group2 0.0 0.0
+GROUP_VERIFIED 7 int8 1
+GROUP_CHECK 7 int8 3 group2_serial 0.0001 0.0001
+GROUP_CHECK 7 int8 3 group2 0.0001 0.0001
+GROUP_CHECK 7 int8 3 group2_serial 0.0 0.0001
+GROUP_CHECK 7 int8 3 group2 0.0 0.0001
+GROUP_CHECK 7 int8 3 group2_serial 0.0001 0.0
+GROUP_CHECK 7 int8 3 group2 0.0001 0.0
+GROUP_CHECK 7 int8 3 group2_serial 0.0 0.0
+GROUP_CHECK 7 int8 3 group2 0.0 0.0
+GROUP_VERIFIED 7 int8 3
+GROUP_CHECK 7 int8 8 group2_serial 0.0001 0.0001
+GROUP_CHECK 7 int8 8 group2 0.0001 0.0001
+GROUP_CHECK 7 int8 8 group2_serial 0.0 0.0001
+GROUP_CHECK 7 int8 8 group2 0.0 0.0001
+GROUP_CHECK 7 int8 8 group2_serial 0.0001 0.0
+GROUP_CHECK 7 int8 8 group2 0.0001 0.0
+GROUP_CHECK 7 int8 8 group2_serial 0.0 0.0
+GROUP_CHECK 7 int8 8 group2 0.0 0.0
+GROUP_VERIFIED 7 int8 8
+GROUP_CHECK 7 mixed 1 group2_serial 0.0001 0.0001
+GROUP_CHECK 7 mixed 1 group2 0.0001 0.0001
+GROUP_CHECK 7 mixed 1 group2_serial 0.0 0.0001
+GROUP_CHECK 7 mixed 1 group2 0.0 0.0001
+GROUP_CHECK 7 mixed 1 group2_serial 0.0001 0.0
+GROUP_CHECK 7 mixed 1 group2 0.0001 0.0
+GROUP_CHECK 7 mixed 1 group2_serial 0.0 0.0
+GROUP_CHECK 7 mixed 1 group2 0.0 0.0
+GROUP_VERIFIED 7 mixed 1
+GROUP_CHECK 7 mixed 3 group2_serial 0.0001 0.0001
+GROUP_CHECK 7 mixed 3 group2 0.0001 0.0001
+GROUP_CHECK 7 mixed 3 group2_serial 0.0 0.0001
+GROUP_CHECK 7 mixed 3 group2 0.0 0.0001
+GROUP_CHECK 7 mixed 3 group2_serial 0.0001 0.0
+GROUP_CHECK 7 mixed 3 group2 0.0001 0.0
+GROUP_CHECK 7 mixed 3 group2_serial 0.0 0.0
+GROUP_CHECK 7 mixed 3 group2 0.0 0.0
+GROUP_VERIFIED 7 mixed 3
+GROUP_CHECK 7 mixed 8 group2_serial 0.0001 0.0001
+GROUP_CHECK 7 mixed 8 group2 0.0001 0.0001
+GROUP_CHECK 7 mixed 8 group2_serial 0.0 0.0001
+GROUP_CHECK 7 mixed 8 group2 0.0 0.0001
+GROUP_CHECK 7 mixed 8 group2_serial 0.0001 0.0
+GROUP_CHECK 7 mixed 8 group2 0.0001 0.0
+GROUP_CHECK 7 mixed 8 group2_serial 0.0 0.0
+GROUP_CHECK 7 mixed 8 group2 0.0 0.0
+GROUP_VERIFIED 7 mixed 8
+GROUP_CHECK 8 fp16 1 group2_serial 0.0001 0.0001
+GROUP_CHECK 8 fp16 1 group2 0.0001 0.0001
+GROUP_CHECK 8 fp16 1 group2_serial 0.0 0.0001
+GROUP_CHECK 8 fp16 1 group2 0.0 0.0001
+GROUP_CHECK 8 fp16 1 group2_serial 0.0001 0.0
+GROUP_CHECK 8 fp16 1 group2 0.0001 0.0
+GROUP_CHECK 8 fp16 1 group2_serial 0.0 0.0
+GROUP_CHECK 8 fp16 1 group2 0.0 0.0
+GROUP_VERIFIED 8 fp16 1
+GROUP_CHECK 8 fp16 3 group2_serial 0.0001 0.0001
+GROUP_CHECK 8 fp16 3 group2 0.0001 0.0001
+GROUP_CHECK 8 fp16 3 group2_serial 0.0 0.0001
+GROUP_CHECK 8 fp16 3 group2 0.0 0.0001
+GROUP_CHECK 8 fp16 3 group2_serial 0.0001 0.0
+GROUP_CHECK 8 fp16 3 group2 0.0001 0.0
+GROUP_CHECK 8 fp16 3 group2_serial 0.0 0.0
+GROUP_CHECK 8 fp16 3 group2 0.0 0.0
+GROUP_VERIFIED 8 fp16 3
+GROUP_CHECK 8 fp16 8 group2_serial 0.0001 0.0001
+GROUP_CHECK 8 fp16 8 group2 0.0001 0.0001
+GROUP_CHECK 8 fp16 8 group2_serial 0.0 0.0001
+GROUP_CHECK 8 fp16 8 group2 0.0 0.0001
+GROUP_CHECK 8 fp16 8 group2_serial 0.0001 0.0
+GROUP_CHECK 8 fp16 8 group2 0.0001 0.0
+GROUP_CHECK 8 fp16 8 group2_serial 0.0 0.0
+GROUP_CHECK 8 fp16 8 group2 0.0 0.0
+GROUP_VERIFIED 8 fp16 8
+GROUP_CHECK 8 int8 1 group2_serial 0.0001 0.0001
+GROUP_CHECK 8 int8 1 group2 0.0001 0.0001
+GROUP_CHECK 8 int8 1 group2_serial 0.0 0.0001
+GROUP_CHECK 8 int8 1 group2 0.0 0.0001
+GROUP_CHECK 8 int8 1 group2_serial 0.0001 0.0
+GROUP_CHECK 8 int8 1 group2 0.0001 0.0
+GROUP_CHECK 8 int8 1 group2_serial 0.0 0.0
+GROUP_CHECK 8 int8 1 group2 0.0 0.0
+GROUP_VERIFIED 8 int8 1
+GROUP_CHECK 8 int8 3 group2_serial 0.0001 0.0001
+GROUP_CHECK 8 int8 3 group2 0.0001 0.0001
+GROUP_CHECK 8 int8 3 group2_serial 0.0 0.0001
+GROUP_CHECK 8 int8 3 group2 0.0 0.0001
+GROUP_CHECK 8 int8 3 group2_serial 0.0001 0.0
+GROUP_CHECK 8 int8 3 group2 0.0001 0.0
+GROUP_CHECK 8 int8 3 group2_serial 0.0 0.0
+GROUP_CHECK 8 int8 3 group2 0.0 0.0
+GROUP_VERIFIED 8 int8 3
+GROUP_CHECK 8 int8 8 group2_serial 0.0001 0.0001
+GROUP_CHECK 8 int8 8 group2 0.0001 0.0001
+GROUP_CHECK 8 int8 8 group2_serial 0.0 0.0001
+GROUP_CHECK 8 int8 8 group2 0.0 0.0001
+GROUP_CHECK 8 int8 8 group2_serial 0.0001 0.0
+GROUP_CHECK 8 int8 8 group2 0.0001 0.0
+GROUP_CHECK 8 int8 8 group2_serial 0.0 0.0
+GROUP_CHECK 8 int8 8 group2 0.0 0.0
+GROUP_VERIFIED 8 int8 8
+GROUP_CHECK 8 mixed 1 group2_serial 0.0001 0.0001
+GROUP_CHECK 8 mixed 1 group2 0.0001 0.0001
+GROUP_CHECK 8 mixed 1 group2_serial 0.0 0.0001
+GROUP_CHECK 8 mixed 1 group2 0.0 0.0001
+GROUP_CHECK 8 mixed 1 group2_serial 0.0001 0.0
+GROUP_CHECK 8 mixed 1 group2 0.0001 0.0
+GROUP_CHECK 8 mixed 1 group2_serial 0.0 0.0
+GROUP_CHECK 8 mixed 1 group2 0.0 0.0
+GROUP_VERIFIED 8 mixed 1
+GROUP_CHECK 8 mixed 3 group2_serial 0.0001 0.0001
+GROUP_CHECK 8 mixed 3 group2 0.0001 0.0001
+GROUP_CHECK 8 mixed 3 group2_serial 0.0 0.0001
+GROUP_CHECK 8 mixed 3 group2 0.0 0.0001
+GROUP_CHECK 8 mixed 3 group2_serial 0.0001 0.0
+GROUP_CHECK 8 mixed 3 group2 0.0001 0.0
+GROUP_CHECK 8 mixed 3 group2_serial 0.0 0.0
+GROUP_CHECK 8 mixed 3 group2 0.0 0.0
+GROUP_VERIFIED 8 mixed 3
+GROUP_CHECK 8 mixed 8 group2_serial 0.0001 0.0001
+GROUP_CHECK 8 mixed 8 group2 0.0001 0.0001
+GROUP_CHECK 8 mixed 8 group2_serial 0.0 0.0001
+GROUP_CHECK 8 mixed 8 group2 0.0 0.0001
+GROUP_CHECK 8 mixed 8 group2_serial 0.0001 0.0
+GROUP_CHECK 8 mixed 8 group2 0.0001 0.0
+GROUP_CHECK 8 mixed 8 group2_serial 0.0 0.0
+GROUP_CHECK 8 mixed 8 group2 0.0 0.0
+GROUP_VERIFIED 8 mixed 8

@@ -1,0 +1,6 @@
+set -euo pipefail
+R=/root/zhang/pspkv-softmax-20261028
+L=/root/zhang/pspkv-load-20261028
+C=${1:?Choose a validated Cube library}
+env NPU_ID=4 STRATEGY_FORMAT=enhanced STRATEGY_DIR="$R/serve-after" SOURCE_ROOT="$L/source-v1" NATIVE_LIBRARY_PATH="$L/libpspkv_native_v3.so" CUBE_LIBRARY_PATH="$C" DECODE_PATH=cube ATTENTION_SPLITS=4 STRATEGY_PRECISIONS=e4m3 KEY_CENTER=1 BATCH_MODE=1 MAX_NUM_SEQS=32 MAX_MODEL_LEN=131072 GPU_MEMORY_UTILIZATION=0.85 GRAPH_CAPTURE_SIZES='[1,2,4,8,16,32]' CANDIDATE_COMPILE_MODE=3 RUN_TAG=softmax-after BASE_PORT=19046 QUALITY_CONTROL_DIR="$R/control-after" QUALITY_WINDOWS=3 QUALITY_LENGTHS=135,8192 QUALITY_TEXT_FILE=wikitext600.txt QUALITY_SOURCE_URL=https://huggingface.co/datasets/Salesforce/wikitext CLIENT_MODE=load LOAD_CASES='8192:1,8192:32,130944:1,130944:2' LOAD_ROUNDS=1 LOAD_OUTPUT_TOKENS=64 RUN_BASELINES=1 RUN_INITIAL_BASELINE=0 bash "$R/serve-after/run_nvidia_strategies.sh"
+echo after_model_complete

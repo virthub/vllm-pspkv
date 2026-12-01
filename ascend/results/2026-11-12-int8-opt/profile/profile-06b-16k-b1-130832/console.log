@@ -1,0 +1,24 @@
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:  23%|██▎       | 72/311 [00:00<00:00, 687.21it/s]Loading weights:  68%|██████▊   | 213/311 [00:00<00:00, 1089.43it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 1229.95it/s]
+/int8/runtime.py:61: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  self.values = torch.empty_like(self.keys)
+[2026-11-12 13:08:49] [WARNING] [1] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-12 13:08:49] [INFO] [347] profiler.py: Start parsing profiling data in sync mode at: /results/profile/baseline-prefill/worker03_1_20261112130848842_ascend_pt
+|/-\[2026-11-12 13:08:53] [INFO] [356] profiler.py: CANN profiling data parsed in a total time of 0:00:03.026305
+|[2026-11-12 13:08:54] [INFO] [347] profiler.py: All profiling data parsed in a total time of 0:00:04.321741
+{"mode": "baseline", "input_tokens": 16384, "output_tokens": 1, "batch": 1, "prefill_seconds": 0.39787064120173454, "ttft_seconds": 0.3986045829951763, "decode_seconds": 0.000341758131980896, "total_seconds": 0.3989463411271572, "first_token_ids": [[49085]], "kv_payload_bytes": 1893728256, "metadata_bytes": 0, "capacity": 16512, "phase": "prefill", "trace_dir": "/results/profile/baseline-prefill", "wall_seconds": 6.147735007107258}
+[2026-11-12 13:08:56] [WARNING] [1] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-12 13:08:57] [INFO] [627] profiler.py: Start parsing profiling data in sync mode at: /results/profile/baseline-full/worker03_1_20261112130855250_ascend_pt
+|/-\|/-\|/-\[2026-11-12 13:09:09] [INFO] [636] profiler.py: CANN profiling data parsed in a total time of 0:00:12.037164
+|/-\[2026-11-12 13:09:13] [INFO] [627] profiler.py: All profiling data parsed in a total time of 0:00:16.252205
+{"mode": "baseline", "input_tokens": 16384, "output_tokens": 17, "batch": 1, "prefill_seconds": 0.39862991869449615, "ttft_seconds": 0.3992263525724411, "decode_seconds": 0.8516934290528297, "total_seconds": 1.2509197816252708, "first_token_ids": [[49085]], "kv_payload_bytes": 1893728256, "metadata_bytes": 0, "capacity": 16512, "phase": "full", "trace_dir": "/results/profile/baseline-full", "wall_seconds": 19.03419392928481}
+[2026-11-12 13:09:15] [WARNING] [1] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-12 13:09:15] [INFO] [907] profiler.py: Start parsing profiling data in sync mode at: /results/profile/int8_fused-prefill/worker03_1_20261112130914982_ascend_pt
+|/-\[2026-11-12 13:09:19] [INFO] [916] profiler.py: CANN profiling data parsed in a total time of 0:00:03.033268
+|[2026-11-12 13:09:20] [INFO] [907] profiler.py: All profiling data parsed in a total time of 0:00:04.323035
+{"mode": "int8_fused", "input_tokens": 16384, "output_tokens": 1, "batch": 1, "prefill_seconds": 0.4131728336215019, "ttft_seconds": 0.4137667305767536, "decode_seconds": 0.0004885122179985046, "total_seconds": 0.4142552427947521, "first_token_ids": [[49085]], "kv_payload_bytes": 946864128, "metadata_bytes": 458752, "capacity": 16512, "phase": "prefill", "trace_dir": "/results/profile/int8_fused-prefill", "wall_seconds": 6.077571477741003}
+[2026-11-12 13:09:22] [WARNING] [1] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-11-12 13:09:23] [INFO] [1186] profiler.py: Start parsing profiling data in sync mode at: /results/profile/int8_fused-full/worker03_1_20261112130921279_ascend_pt
+|/-\|/-\|/-\|[2026-11-12 13:09:36] [INFO] [1195] profiler.py: CANN profiling data parsed in a total time of 0:00:13.036649
+/-\|[2026-11-12 13:09:40] [INFO] [1186] profiler.py: All profiling data parsed in a total time of 0:00:17.486691
+{"mode": "int8_fused", "input_tokens": 16384, "output_tokens": 17, "batch": 1, "prefill_seconds": 0.41193125024437904, "ttft_seconds": 0.412488155066967, "decode_seconds": 0.7996122017502785, "total_seconds": 1.2121003568172455, "first_token_ids": [[49085]], "kv_payload_bytes": 946864128, "metadata_bytes": 458752, "capacity": 16512, "phase": "full", "trace_dir": "/results/profile/int8_fused-full", "wall_seconds": 20.326044782996178}
+{"event": "profile_done", "json": "/results/profile/profile.json"}

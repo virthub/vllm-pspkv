@@ -1,0 +1,122 @@
+can not use command: npu-smi info
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights:  12%|█▏        | 47/398 [00:00<00:00, 426.21it/s]Loading weights:  28%|██▊       | 113/398 [00:00<00:00, 549.94it/s]Loading weights:  42%|████▏     | 169/398 [00:00<00:00, 349.63it/s]Loading weights:  53%|█████▎    | 211/398 [00:00<00:00, 271.07it/s]Loading weights:  61%|██████▏   | 244/398 [00:01<00:00, 159.42it/s]Loading weights:  67%|██████▋   | 268/398 [00:01<00:00, 143.02it/s]Loading weights:  72%|███████▏  | 287/398 [00:01<00:00, 131.36it/s]Loading weights:  80%|███████▉  | 317/398 [00:01<00:00, 153.02it/s]Loading weights:  84%|████████▍ | 336/398 [00:01<00:00, 133.97it/s]Loading weights:  89%|████████▉ | 356/398 [00:02<00:00, 136.07it/s]Loading weights:  95%|█████████▌| 379/398 [00:02<00:00, 133.99it/s]Loading weights: 100%|██████████| 398/398 [00:02<00:00, 178.74it/s]
+/run32/model-output-sweep.py:145: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  result = torch.empty_like(query)
+{'mode': 'fp16_cube', 'splits': 16, 'value_layout': 'original', 'input_tokens': 4096, 'requested_input_tokens': 65536, 'batch': 2, 'output_tokens': 8, 'round': -1, 'warmup': True, 'prefill_seconds': 2.8519318103790283, 'cache_conversion_seconds': 0.05169126018881798, 'decode_seconds': 0.3761715404689312, 'total_seconds': 3.2281033508479595, 'decode_tokens_per_second': 37.21706321150121, 'cache_bytes': 19629342720, 'peak_allocated_bytes': 56761198080, 'quality_only': False, 'decode_checkpoints': []}
+{'mode': 'fp32_cube', 'splits': 16, 'value_layout': 'original', 'input_tokens': 4096, 'requested_input_tokens': 65536, 'batch': 2, 'output_tokens': 8, 'round': -1, 'warmup': True, 'prefill_seconds': 2.1867390275001526, 'cache_conversion_seconds': 6.917864084243774e-06, 'decode_seconds': 0.39793499931693077, 'total_seconds': 2.5846740268170834, 'decode_tokens_per_second': 35.181625200174615, 'cache_bytes': 39258685440, 'peak_allocated_bytes': 56761198080, 'quality_only': False, 'decode_checkpoints': []}
+{'mode': 'fp32_torch', 'splits': 16, 'value_layout': 'original', 'input_tokens': 4096, 'requested_input_tokens': 65536, 'batch': 2, 'output_tokens': 8, 'round': -1, 'warmup': True, 'prefill_seconds': 2.185959506779909, 'cache_conversion_seconds': 1.6227364540100098e-05, 'decode_seconds': 0.5031973831355572, 'total_seconds': 2.6891568899154663, 'decode_tokens_per_second': 27.822084273893207, 'cache_bytes': 39258685440, 'peak_allocated_bytes': 56627570176, 'quality_only': False, 'decode_checkpoints': []}
+{'mode': 'fp32_torch', 'prefill_tokens': 16384, 'batch': 2, 'elapsed_host_seconds': 19.82819301262498}
+{'mode': 'fp32_torch', 'prefill_tokens': 32768, 'batch': 2, 'elapsed_host_seconds': 72.67921739071608}
+{'mode': 'fp32_torch', 'prefill_tokens': 49152, 'batch': 2, 'elapsed_host_seconds': 157.82533574476838}
+{'mode': 'fp32_torch', 'prefill_tokens': 65536, 'batch': 2, 'elapsed_host_seconds': 275.2061238847673}
+{'mode': 'fp32_torch', 'round': 0, 'output_tokens': 512, 'decode_seconds': 35.68952974304557, 'total_seconds': 312.0113683193922}
+{'mode': 'fp32_torch', 'round': 0, 'output_tokens': 1024, 'decode_seconds': 71.33223310858011, 'total_seconds': 347.65407168492675}
+{'mode': 'fp32_torch', 'splits': 16, 'value_layout': 'original', 'input_tokens': 65536, 'requested_input_tokens': 65536, 'batch': 2, 'output_tokens': 1024, 'round': 0, 'warmup': False, 'prefill_seconds': 276.32183857634664, 'cache_conversion_seconds': 2.4281442165374756e-05, 'decode_seconds': 71.33246817812324, 'total_seconds': 347.65430675446987, 'decode_tokens_per_second': 28.68259086298492, 'cache_bytes': 39258685440, 'peak_allocated_bytes': 56627570176, 'quality_only': False, 'decode_checkpoints': [{'output_tokens': 512, 'decode_seconds': 35.68952974304557, 'total_seconds': 312.0113683193922}, {'output_tokens': 1024, 'decode_seconds': 71.33223310858011, 'total_seconds': 347.65407168492675}]}
+{'mode': 'fp32_cube', 'prefill_tokens': 16384, 'batch': 2, 'elapsed_host_seconds': 19.834280990064144}
+{'mode': 'fp32_cube', 'prefill_tokens': 32768, 'batch': 2, 'elapsed_host_seconds': 72.69102934002876}
+{'mode': 'fp32_cube', 'prefill_tokens': 49152, 'batch': 2, 'elapsed_host_seconds': 157.83124586939812}
+{'mode': 'fp32_cube', 'prefill_tokens': 65536, 'batch': 2, 'elapsed_host_seconds': 275.20865135639906}
+{'mode': 'fp32_cube', 'round': 0, 'output_tokens': 512, 'decode_seconds': 37.86666413024068, 'total_seconds': 314.19084947928786}
+{'mode': 'fp32_cube', 'round': 0, 'output_tokens': 1024, 'decode_seconds': 75.83147783204913, 'total_seconds': 352.1556631810963}
+{'mode': 'fp32_cube', 'splits': 16, 'value_layout': 'original', 'input_tokens': 65536, 'requested_input_tokens': 65536, 'batch': 2, 'output_tokens': 1024, 'round': 0, 'warmup': False, 'prefill_seconds': 276.3241853490472, 'cache_conversion_seconds': 2.5540590286254883e-05, 'decode_seconds': 75.83174233138561, 'total_seconds': 352.1559276804328, 'decode_tokens_per_second': 26.980785843729606, 'cache_bytes': 39258685440, 'peak_allocated_bytes': 56761198080, 'quality_only': False, 'decode_checkpoints': [{'output_tokens': 512, 'decode_seconds': 37.86666413024068, 'total_seconds': 314.19084947928786}, {'output_tokens': 1024, 'decode_seconds': 75.83147783204913, 'total_seconds': 352.1556631810963}]}
+{'mode': 'fp16_cube', 'prefill_tokens': 16384, 'batch': 2, 'elapsed_host_seconds': 19.85310735926032}
+{'mode': 'fp16_cube', 'prefill_tokens': 32768, 'batch': 2, 'elapsed_host_seconds': 72.77004411071539}
+{'mode': 'fp16_cube', 'prefill_tokens': 49152, 'batch': 2, 'elapsed_host_seconds': 158.00763512402773}
+{'mode': 'fp16_cube', 'prefill_tokens': 65536, 'batch': 2, 'elapsed_host_seconds': 275.516216468066}
+{'mode': 'fp16_cube', 'round': 0, 'output_tokens': 512, 'decode_seconds': 36.74095430970192, 'total_seconds': 313.42551263421774}
+{'mode': 'fp16_cube', 'round': 0, 'output_tokens': 1024, 'decode_seconds': 73.57517189532518, 'total_seconds': 350.259730219841}
+{'mode': 'fp16_cube', 'splits': 16, 'value_layout': 'original', 'input_tokens': 65536, 'requested_input_tokens': 65536, 'batch': 2, 'output_tokens': 1024, 'round': 0, 'warmup': False, 'prefill_seconds': 276.6845583245158, 'cache_conversion_seconds': 0.05122954025864601, 'decode_seconds': 73.57547748833895, 'total_seconds': 350.26003581285477, 'decode_tokens_per_second': 27.808178347524453, 'cache_bytes': 19629342720, 'peak_allocated_bytes': 56761198080, 'quality_only': False, 'decode_checkpoints': [{'output_tokens': 512, 'decode_seconds': 36.74095430970192, 'total_seconds': 313.42551263421774}, {'output_tokens': 1024, 'decode_seconds': 73.57517189532518, 'total_seconds': 350.259730219841}]}
+{'mode': 'fp16_cube', 'prefill_tokens': 16384, 'batch': 2, 'elapsed_host_seconds': 19.85904385522008}
+{'mode': 'fp16_cube', 'prefill_tokens': 32768, 'batch': 2, 'elapsed_host_seconds': 72.80243587493896}
+{'mode': 'fp16_cube', 'prefill_tokens': 49152, 'batch': 2, 'elapsed_host_seconds': 158.09008980169892}
+{'mode': 'fp16_cube', 'prefill_tokens': 65536, 'batch': 2, 'elapsed_host_seconds': 275.67816004902124}
+{'mode': 'fp16_cube', 'round': 1, 'output_tokens': 512, 'decode_seconds': 36.724952433258295, 'total_seconds': 313.5715624205768}
+{'mode': 'fp16_cube', 'round': 1, 'output_tokens': 1024, 'decode_seconds': 73.53506183996797, 'total_seconds': 350.3816718272865}
+{'mode': 'fp16_cube', 'splits': 16, 'value_layout': 'original', 'input_tokens': 65536, 'requested_input_tokens': 65536, 'batch': 2, 'output_tokens': 1024, 'round': 1, 'warmup': False, 'prefill_seconds': 276.8466099873185, 'cache_conversion_seconds': 0.05099916085600853, 'decode_seconds': 73.53530815243721, 'total_seconds': 350.3819181397557, 'decode_tokens_per_second': 27.82336881976048, 'cache_bytes': 19629342720, 'peak_allocated_bytes': 56761198080, 'quality_only': False, 'decode_checkpoints': [{'output_tokens': 512, 'decode_seconds': 36.724952433258295, 'total_seconds': 313.5715624205768}, {'output_tokens': 1024, 'decode_seconds': 73.53506183996797, 'total_seconds': 350.3816718272865}]}
+{'mode': 'fp32_cube', 'prefill_tokens': 16384, 'batch': 2, 'elapsed_host_seconds': 19.84584654122591}
+{'mode': 'fp32_cube', 'prefill_tokens': 32768, 'batch': 2, 'elapsed_host_seconds': 72.76668648049235}
+{'mode': 'fp32_cube', 'prefill_tokens': 49152, 'batch': 2, 'elapsed_host_seconds': 158.01993354409933}
+{'mode': 'fp32_cube', 'prefill_tokens': 65536, 'batch': 2, 'elapsed_host_seconds': 275.5650289580226}
+{'mode': 'fp32_cube', 'round': 1, 'output_tokens': 512, 'decode_seconds': 37.890551310032606, 'total_seconds': 314.5734340623021}
+{'mode': 'fp32_cube', 'round': 1, 'output_tokens': 1024, 'decode_seconds': 75.87944484502077, 'total_seconds': 352.5623275972903}
+{'mode': 'fp32_cube', 'splits': 16, 'value_layout': 'original', 'input_tokens': 65536, 'requested_input_tokens': 65536, 'batch': 2, 'output_tokens': 1024, 'round': 1, 'warmup': False, 'prefill_seconds': 276.6828827522695, 'cache_conversion_seconds': 3.474205732345581e-05, 'decode_seconds': 75.87967555597425, 'total_seconds': 352.56255830824375, 'decode_tokens_per_second': 26.96374206938622, 'cache_bytes': 39258685440, 'peak_allocated_bytes': 56761198080, 'quality_only': False, 'decode_checkpoints': [{'output_tokens': 512, 'decode_seconds': 37.890551310032606, 'total_seconds': 314.5734340623021}, {'output_tokens': 1024, 'decode_seconds': 75.87944484502077, 'total_seconds': 352.5623275972903}]}
+{'mode': 'fp32_torch', 'prefill_tokens': 16384, 'batch': 2, 'elapsed_host_seconds': 19.86428912729025}
+{'mode': 'fp32_torch', 'prefill_tokens': 32768, 'batch': 2, 'elapsed_host_seconds': 72.80608778074384}
+{'mode': 'fp32_torch', 'prefill_tokens': 49152, 'batch': 2, 'elapsed_host_seconds': 158.10027676820755}
+{'mode': 'fp32_torch', 'prefill_tokens': 65536, 'batch': 2, 'elapsed_host_seconds': 275.70122760906816}
+{'mode': 'fp32_torch', 'round': 1, 'output_tokens': 512, 'decode_seconds': 35.61814912781119, 'total_seconds': 312.4374901242554}
+{'mode': 'fp32_torch', 'round': 1, 'output_tokens': 1024, 'decode_seconds': 71.19609378278255, 'total_seconds': 348.0154347792268}
+{'mode': 'fp32_torch', 'splits': 16, 'value_layout': 'original', 'input_tokens': 65536, 'requested_input_tokens': 65536, 'batch': 2, 'output_tokens': 1024, 'round': 1, 'warmup': False, 'prefill_seconds': 276.8193409964442, 'cache_conversion_seconds': 2.8580427169799805e-05, 'decode_seconds': 71.19621320068836, 'total_seconds': 348.0155541971326, 'decode_tokens_per_second': 28.737483470261566, 'cache_bytes': 39258685440, 'peak_allocated_bytes': 56627570176, 'quality_only': False, 'decode_checkpoints': [{'output_tokens': 512, 'decode_seconds': 35.61814912781119, 'total_seconds': 312.4374901242554}, {'output_tokens': 1024, 'decode_seconds': 71.19609378278255, 'total_seconds': 348.0154347792268}]}
+can not use command: npu-smi info
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights:  15%|█▍        | 58/398 [00:00<00:00, 571.60it/s]Loading weights:  34%|███▍      | 135/398 [00:00<00:00, 666.62it/s]Loading weights:  51%|█████     | 202/398 [00:00<00:00, 311.89it/s]Loading weights:  62%|██████▏   | 247/398 [00:01<00:00, 192.98it/s]Loading weights:  70%|███████   | 279/398 [00:01<00:00, 174.71it/s]Loading weights:  76%|███████▋  | 304/398 [00:01<00:00, 132.07it/s]Loading weights:  84%|████████▎ | 333/398 [00:01<00:00, 142.23it/s]Loading weights:  88%|████████▊ | 352/398 [00:01<00:00, 147.07it/s]Loading weights:  93%|█████████▎| 371/398 [00:02<00:00, 148.18it/s]Loading weights:  98%|█████████▊| 389/398 [00:02<00:00, 151.19it/s]Loading weights: 100%|██████████| 398/398 [00:02<00:00, 187.93it/s]
+/run32/model-output-sweep.py:145: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  result = torch.empty_like(query)
+{'mode': 'fp16_cube', 'splits': 4, 'value_layout': 'original', 'input_tokens': 4096, 'requested_input_tokens': 49152, 'batch': 3, 'output_tokens': 8, 'round': -1, 'warmup': True, 'prefill_seconds': 4.368025168776512, 'cache_conversion_seconds': 0.0568537563085556, 'decode_seconds': 0.3924717977643013, 'total_seconds': 4.7604969665408134, 'decode_tokens_per_second': 53.50702934484872, 'cache_bytes': 22196256768, 'peak_allocated_bytes': 62475018752, 'quality_only': False, 'decode_checkpoints': []}
+{'mode': 'fp32_cube', 'splits': 4, 'value_layout': 'original', 'input_tokens': 4096, 'requested_input_tokens': 49152, 'batch': 3, 'output_tokens': 8, 'round': -1, 'warmup': True, 'prefill_seconds': 3.269882310181856, 'cache_conversion_seconds': 7.621943950653076e-06, 'decode_seconds': 0.40001271665096283, 'total_seconds': 3.669895026832819, 'decode_tokens_per_second': 52.49833099262159, 'cache_bytes': 44392513536, 'peak_allocated_bytes': 62475018752, 'quality_only': False, 'decode_checkpoints': []}
+{'mode': 'fp32_torch', 'splits': 4, 'value_layout': 'original', 'input_tokens': 4096, 'requested_input_tokens': 49152, 'batch': 3, 'output_tokens': 8, 'round': -1, 'warmup': True, 'prefill_seconds': 3.2673789486289024, 'cache_conversion_seconds': 1.4182180166244507e-05, 'decode_seconds': 0.5579159073531628, 'total_seconds': 3.825294855982065, 'decode_tokens_per_second': 37.64008110044248, 'cache_bytes': 44392513536, 'peak_allocated_bytes': 62341022208, 'quality_only': False, 'decode_checkpoints': []}
+{'mode': 'fp32_torch', 'prefill_tokens': 16384, 'batch': 3, 'elapsed_host_seconds': 28.710569471120834}
+{'mode': 'fp32_torch', 'prefill_tokens': 32768, 'batch': 3, 'elapsed_host_seconds': 103.8974078297615}
+{'mode': 'fp32_torch', 'prefill_tokens': 49152, 'batch': 3, 'elapsed_host_seconds': 224.6583561450243}
+{'mode': 'fp32_torch', 'round': 0, 'output_tokens': 512, 'decode_seconds': 39.757586766034365, 'total_seconds': 265.9565994851291}
+{'mode': 'fp32_torch', 'round': 0, 'output_tokens': 1024, 'decode_seconds': 79.5352193005383, 'total_seconds': 305.73423201963305}
+{'mode': 'fp32_torch', 'splits': 4, 'value_layout': 'original', 'input_tokens': 49152, 'requested_input_tokens': 49152, 'batch': 3, 'output_tokens': 1024, 'round': 0, 'warmup': False, 'prefill_seconds': 226.19901271909475, 'cache_conversion_seconds': 2.092123031616211e-05, 'decode_seconds': 79.53543043881655, 'total_seconds': 305.7344431579113, 'decode_tokens_per_second': 38.58657686351317, 'cache_bytes': 44392513536, 'peak_allocated_bytes': 62341022208, 'quality_only': False, 'decode_checkpoints': [{'output_tokens': 512, 'decode_seconds': 39.757586766034365, 'total_seconds': 265.9565994851291}, {'output_tokens': 1024, 'decode_seconds': 79.5352193005383, 'total_seconds': 305.73423201963305}]}
+[318] [2026-10-30 04:26:33:213] torch_npu.memory: [ERROR] [318] NPU out of memory. Tried to allocate 386.00 MiB (NPU 0; 60.96 GiB total capacity; 57.79 GiB already allocated; 57.79 GiB current active; 14.09 MiB free; 58.62 GiB reserved in total by PyTorch).If reserved memory is >> allocated memory try setting max_split_size_mb to avoid fragmentation.
+Traceback (most recent call last):
+  File "/run32/model-output-sweep.py", line 508, in <module>
+    main()
+  File "/run32/model-output-sweep.py", line 353, in main
+    result = model(
+             ^^^^^^
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/transformers/utils/generic.py", line 876, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/transformers/models/qwen3/modeling_qwen3.py", line 492, in forward
+    outputs: BaseModelOutputWithPast = self.model(
+                                       ^^^^^^^^^^^
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/transformers/utils/generic.py", line 952, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/transformers/utils/output_capturing.py", line 248, in wrapper
+    outputs = func(self, *args, **kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/transformers/models/qwen3/modeling_qwen3.py", line 424, in forward
+    hidden_states = decoder_layer(
+                    ^^^^^^^^^^^^^^
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/transformers/modeling_layers.py", line 93, in __call__
+    return super().__call__(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/transformers/models/qwen3/modeling_qwen3.py", line 318, in forward
+    hidden_states, _ = self.self_attn(
+                       ^^^^^^^^^^^^^^^
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/transformers/models/qwen3/modeling_qwen3.py", line 277, in forward
+    attn_output, attn_weights = attention_interface(
+                                ^^^^^^^^^^^^^^^^^^^^
+  File "/run32/model-output-sweep.py", line 170, in attention
+    s = torch.bmm(q, k.transpose(1, 2)) * scaling
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~
+torch.OutOfMemoryError: NPU out of memory. Tried to allocate 386.00 MiB (NPU 0; 60.96 GiB total capacity; 57.79 GiB already allocated; 57.79 GiB current active; 14.09 MiB free; 58.62 GiB reserved in total by PyTorch).If reserved memory is >> allocated memory try setting max_split_size_mb to avoid fragmentation.
+[ERROR] 2026-10-30-04:26:34 (PID:318, Device:0, RankID:-1) ERR99999 UNKNOWN applicaiton exception

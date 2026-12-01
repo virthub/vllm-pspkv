@@ -1,0 +1,94 @@
+{
+  "model": "/root/.cache/modelscope/hub/models/Qwen/Qwen3-4B-Instruct-2507",
+  "compute_dtype": "float32",
+  "allow_hf32": false,
+  "linear_low_bits_check_passed": true,
+  "key_layout": "B,H,capacity,D",
+  "value_layout": "original for Torch baseline; transposed for Vector",
+  "baseline": "FP32 grouped BMM over full capacity, unused tail masked",
+  "quantize_after_prefill": true,
+  "fused_writer": true,
+  "reference_mode": "fp16_cube",
+  "ttft_policy": "first CPU token after cache conversion",
+  "prefill_query_tile": 64,
+  "output_checkpoints": [
+    8,
+    16
+  ],
+  "framework": "transformers-controlled-batch",
+  "cases": [
+    {
+      "mode": "fp16_cube",
+      "splits": 4,
+      "prefill_query_tile": 64,
+      "value_layout": "original",
+      "input_tokens": 135,
+      "requested_input_tokens": 135,
+      "batch": 1,
+      "output_tokens": 16,
+      "round": 0,
+      "warmup": false,
+      "prompt_token_sha256": "30723303430f9ae412eb4374a702a0e8e22739c89c188556d0d86e56f0e821ac",
+      "prefill_seconds": 0.2877383381128311,
+      "prefill_compute_seconds": 0.2848053611814976,
+      "cache_conversion_seconds": 0.002932976931333542,
+      "decode_seconds": 0.8897458612918854,
+      "total_seconds": 1.1775752380490303,
+      "decode_tokens_per_second": 16.858746584356606,
+      "cache_bytes": 37748736,
+      "peak_allocated_bytes": 16514312192,
+      "token_ids": [
+        [
+          6798,
+          29183,
+          8506,
+          659,
+          758,
+          220,
+          17,
+          15,
+          15,
+          20,
+          566,
+          6342,
+          279,
+          3476,
+          315,
+          330
+        ]
+      ],
+      "quality_only": false,
+      "scores": [],
+      "ttft_seconds": 0.28782937675714493,
+      "first_token_transfer_seconds": 9.103864431381226e-05,
+      "first_token_ids": [
+        [
+          6798
+        ]
+      ],
+      "decode_checkpoints": [
+        {
+          "output_tokens": 8,
+          "decode_seconds": 0.38280048221349716,
+          "total_seconds": 0.6706298589706421,
+          "last_token_ids": [
+            [
+              15
+            ]
+          ]
+        },
+        {
+          "output_tokens": 16,
+          "decode_seconds": 0.8863254226744175,
+          "total_seconds": 1.1741547994315624,
+          "last_token_ids": [
+            [
+              330
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "complete": true
+}

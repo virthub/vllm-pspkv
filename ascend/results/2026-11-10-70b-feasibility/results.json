@@ -1,0 +1,74 @@
+{
+  "date": "2026-11-10",
+  "host": "worker03 (Kylin V10 aarch64, 8x Ascend 910B3 64GB, CANN 9.0.0, driver 25.3.rc1)",
+  "task": "Feasibility of running a Qwen 70B-class model on this single node with PSP-KV / CP.",
+  "smoke_runs": {
+    "qwen3_5_35b_a3b_tp2": {
+      "image": "quay.io/ascend/vllm-ascend:v0.22.1rc1",
+      "model": "/data/model-pvc/Qwen3.5-35B-A3B",
+      "architecture": "Qwen3_5MoeForConditionalGeneration (hybrid: 10 full + 30 linear attention, 256 experts / 8 active)",
+      "cards": "4,6 (container logical 0,1)",
+      "tensor_parallel_size": 2,
+      "dtype": "bfloat16",
+      "max_model_len": 4096,
+      "max_num_seqs": 8,
+      "enforce_eager": true,
+      "load_seconds": 145.424,
+      "warmup_seconds": 62.064,
+      "batch1": {"requests": 1, "wall_s": 12.196, "output_tokens": 32, "out_tok_per_s": 2.624, "req_per_s": 0.082},
+      "batch8": {"requests": 8, "wall_s": 22.238, "output_tokens": 256, "out_tok_per_s": 11.512, "req_per_s": 0.36},
+      "note": "v0.22.1 supports the hybrid model, but the GDN linear-attention kernel is slow on Ascend; this is a baseline reality check, not a tuned benchmark."
+    },
+    "hairuo_72b_tp4": {
+      "image": "quay.io/ascend/vllm-ascend:v0.20.2rc1",
+      "model": "/data/models/HaiRuo-72B-General-V1.0.0.0",
+      "architecture": "Qwen2ForCausalLM (80 layers, 64 heads, 8 kv heads, head_dim 128, 32K ctx)",
+      "cards": "1,4,6,7 (container logical 0,1,2,3)",
+      "tensor_parallel_size": 4,
+      "dtype": "float16",
+      "max_model_len": 4096,
+      "max_num_seqs": 8,
+      "enforce_eager": true,
+      "gpu_memory_utilization": 0.90,
+      "checkpoint_size_gib": 135.43,
+      "load_seconds": 153.767,
+      "engine_init_seconds": 30.11,
+      "warmup_seconds": 15.951,
+      "per_card_memory": {
+        "weights_gib": 33.88,
+        "peak_activation_gib": 1.21,
+        "non_torch_gib": 0.43,
+        "kv_cache_gib": 19.34,
+        "kv_cache_tokens": 253440,
+        "max_concurrency_at_4096_tokens": 61.88,
+        "device_free_gib": 60.56,
+        "desired_utilization_gib": 54.86
+      },
+      "batch1": {"requests": 1, "wall_s": 4.781, "output_tokens": 32, "out_tok_per_s": 6.693, "req_per_s": 0.209},
+      "batch8": {"requests": 8, "wall_s": 10.072, "output_tokens": 256, "out_tok_per_s": 25.416, "req_per_s": 0.794},
+      "note": "Wall time includes prefill of a ~600-900 token prompt; not a TTFT/decode split."
+    }
+  },
+  "resource_state": {
+    "useful_free_cards_during_run": "4,6,7 plus a transient window on card 1",
+    "card0": "faulty: Resource_Busy(EL0005), rtGetDeviceCount 507899, set_device fails",
+    "cards_2_3": "occupied by other VLLMWorker_TP (30.5GB each)",
+    "card5": "occupied by other VLLMEngineCore (58GB)",
+    "host_ram_gib": 1021,
+    "host_ram_available_gib": 774,
+    "data_free_tb": 9.5
+  },
+  "blockers": {
+    "psp_kv_tp": "vllm/v1/attention/backends/psp_kv_ascend.py:161-163 raises NotImplementedError unless tensor_parallel_size == 1",
+    "psp_kv_decoder_only": "psp_kv_ascend.py:107 supports decoder attention only; Qwen3.5/3.6 hybrid linear-attention layers need separate vllm-ascend GDN support",
+    "psp_kv_eager_fp8": "requires --enforce-eager and --kv-cache-dtype fp8",
+    "cp_weight_replication": "ascend/context_parallel_* replicates the full model on every rank and is TP=1 / HF-based; 72B cannot fit per card",
+    "version_gap": "local vLLM 0.20.2 vs vllm-ascend 0.22.1rc1 (vLLM 0.22.1) needed for Qwen3.5/3.6"
+  },
+  "next_steps": [
+    "Run Qwen2.5-14B on one card with PSP-KV (TP=1) as the first larger-dense validation.",
+    "Add tensor-parallel support to PSP-KV (shard KV cache / heads per rank, then test 14B TP=2, 32B TP=2/4, 72B TP=4).",
+    "Port PSP-KV to vLLM 0.22.1 + vllm-ascend 0.22.1rc1 for Qwen3.5/3.6, including GDN linear-attention.",
+    "Build TP x CP hybrid (weight sharding + sequence split) for 32K/128K low-batch long-context evaluation."
+  ]
+}

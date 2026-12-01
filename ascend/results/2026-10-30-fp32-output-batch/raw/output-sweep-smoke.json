@@ -1,0 +1,244 @@
+{
+  "model": "/root/.cache/modelscope/hub/models/Qwen/Qwen3-4B-Instruct-2507",
+  "compute_dtype": "float32",
+  "allow_hf32": false,
+  "linear_low_bits_check_passed": true,
+  "key_layout": "B,H,capacity,D",
+  "value_layout": "original for Torch baseline; transposed for Vector",
+  "baseline": "FP32 grouped BMM over full capacity, unused tail masked",
+  "quantize_after_prefill": true,
+  "fused_writer": true,
+  "reference_mode": "fp32_cube",
+  "output_checkpoints": [
+    1,
+    8,
+    16,
+    32
+  ],
+  "framework": "transformers-controlled-batch",
+  "cases": [
+    {
+      "mode": "fp16_cube",
+      "splits": 4,
+      "value_layout": "original",
+      "input_tokens": 64,
+      "requested_input_tokens": 135,
+      "batch": 1,
+      "output_tokens": 8,
+      "round": -1,
+      "warmup": true,
+      "prefill_seconds": 0.23938289284706116,
+      "cache_conversion_seconds": 0.0029798485338687897,
+      "decode_seconds": 0.387916162610054,
+      "total_seconds": 0.6272990554571152,
+      "decode_tokens_per_second": 18.045136229697725,
+      "cache_bytes": 37748736,
+      "peak_allocated_bytes": 16504427008,
+      "token_ids": [
+        [
+          220,
+          17,
+          15,
+          15,
+          16,
+          518,
+          279,
+          16194
+        ]
+      ],
+      "quality_only": false,
+      "scores": [],
+      "decode_checkpoints": []
+    },
+    {
+      "mode": "fp32_cube",
+      "splits": 4,
+      "value_layout": "original",
+      "input_tokens": 64,
+      "requested_input_tokens": 135,
+      "batch": 1,
+      "output_tokens": 8,
+      "round": -1,
+      "warmup": true,
+      "prefill_seconds": 0.07474804297089577,
+      "cache_conversion_seconds": 2.5033950805664062e-06,
+      "decode_seconds": 0.3669941909611225,
+      "total_seconds": 0.4417422339320183,
+      "decode_tokens_per_second": 19.073871391990355,
+      "cache_bytes": 75497472,
+      "peak_allocated_bytes": 16504427008,
+      "token_ids": [
+        [
+          220,
+          17,
+          15,
+          15,
+          16,
+          518,
+          279,
+          16194
+        ]
+      ],
+      "quality_only": false,
+      "scores": [],
+      "decode_checkpoints": []
+    },
+    {
+      "mode": "fp32_cube",
+      "splits": 4,
+      "value_layout": "original",
+      "input_tokens": 135,
+      "requested_input_tokens": 135,
+      "batch": 1,
+      "output_tokens": 32,
+      "round": 0,
+      "warmup": false,
+      "prefill_seconds": 0.07796617969870567,
+      "cache_conversion_seconds": 2.6226043701171875e-06,
+      "decode_seconds": 1.642137199640274,
+      "total_seconds": 1.7201033793389797,
+      "decode_tokens_per_second": 18.877837982594176,
+      "cache_bytes": 75497472,
+      "peak_allocated_bytes": 16513226752,
+      "token_ids": [
+        [
+          6798,
+          29183,
+          8506,
+          659,
+          758,
+          220,
+          17,
+          15,
+          15,
+          20,
+          566,
+          6342,
+          279,
+          3476,
+          315,
+          330,
+          6798,
+          330,
+          304,
+          279,
+          18096,
+          12425,
+          19584,
+          576,
+          5724,
+          37625,
+          659,
+          758,
+          220,
+          17,
+          15,
+          15
+        ]
+      ],
+      "quality_only": false,
+      "scores": [],
+      "decode_checkpoints": [
+        {
+          "output_tokens": 1,
+          "decode_seconds": 3.413110971450806e-05,
+          "total_seconds": 0.07800031080842018
+        },
+        {
+          "output_tokens": 8,
+          "decode_seconds": 0.37372973933815956,
+          "total_seconds": 0.45169591903686523
+        },
+        {
+          "output_tokens": 16,
+          "decode_seconds": 0.7960715219378471,
+          "total_seconds": 0.8740377016365528
+        },
+        {
+          "output_tokens": 32,
+          "decode_seconds": 1.6420438289642334,
+          "total_seconds": 1.720010008662939
+        }
+      ]
+    },
+    {
+      "mode": "fp16_cube",
+      "splits": 4,
+      "value_layout": "original",
+      "input_tokens": 135,
+      "requested_input_tokens": 135,
+      "batch": 1,
+      "output_tokens": 32,
+      "round": 0,
+      "warmup": false,
+      "prefill_seconds": 0.07496828213334084,
+      "cache_conversion_seconds": 0.0014947839081287384,
+      "decode_seconds": 1.634359322488308,
+      "total_seconds": 1.7093276046216488,
+      "decode_tokens_per_second": 18.967677164653473,
+      "cache_bytes": 37748736,
+      "peak_allocated_bytes": 16513226752,
+      "token_ids": [
+        [
+          6798,
+          29183,
+          8506,
+          659,
+          758,
+          220,
+          17,
+          15,
+          15,
+          20,
+          566,
+          6342,
+          279,
+          3476,
+          315,
+          330,
+          6798,
+          330,
+          304,
+          279,
+          18096,
+          12425,
+          19584,
+          576,
+          5724,
+          37625,
+          659,
+          758,
+          220,
+          17,
+          15,
+          15
+        ]
+      ],
+      "quality_only": false,
+      "scores": [],
+      "decode_checkpoints": [
+        {
+          "output_tokens": 1,
+          "decode_seconds": 3.568083047866821e-05,
+          "total_seconds": 0.0750039629638195
+        },
+        {
+          "output_tokens": 8,
+          "decode_seconds": 0.3689853809773922,
+          "total_seconds": 0.44395366311073303
+        },
+        {
+          "output_tokens": 16,
+          "decode_seconds": 0.7880633920431137,
+          "total_seconds": 0.8630316741764545
+        },
+        {
+          "output_tokens": 32,
+          "decode_seconds": 1.6342688016593456,
+          "total_seconds": 1.7092370837926865
+        }
+      ]
+    }
+  ],
+  "complete": true
+}

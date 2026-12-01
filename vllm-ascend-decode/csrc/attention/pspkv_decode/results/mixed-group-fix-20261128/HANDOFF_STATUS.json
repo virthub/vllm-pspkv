@@ -1,0 +1,118 @@
+{
+  "status": "complete",
+  "runtime_frozen_and_verified": true,
+  "runtime_files": 37,
+  "changed_runtime_and_benchmark_files": 8,
+  "correctness_passed": true,
+  "quality_gate_passed": true,
+  "quality_gate_reference": "matched previous INT8",
+  "long_performance_gate_passed": true,
+  "default_changed": false,
+  "recommended_long_preset": "group2_direct_exchange",
+  "recommended_short_preset": "group2",
+  "main_model_configurations": 20,
+  "long_inverse_configurations": 4,
+  "short_inverse_configurations": 2,
+  "quality_configurations": 9,
+  "npu_checks": 4992,
+  "same_library_bitwise_output_checks": 720,
+  "replay_mutation_cases": 48,
+  "cpu_tests": 56,
+  "library_sha256": {
+    "libpspkv-mixed-cube-previous.so": "d88f1e5baf89e4d50a0ef816a383441b6790897bc09ccf585eb44e2920b1a5b5",
+    "libpspkv-mixed-cube.so": "2b2013e016ddbf226698ae521805a2e91aa9a955c4b4869bf96e4fe59b139c37"
+  },
+  "long_main_results": [
+    {
+      "batch": 1,
+      "input": 32768,
+      "old_total_seconds": 1.912806712090969,
+      "new_total_seconds": 1.8900453709065914,
+      "native_total_seconds": 1.7645050249993801,
+      "old_decode_seconds": 0.4408262297511101,
+      "new_decode_seconds": 0.4179263524711132,
+      "native_decode_seconds": 0.2909022867679596,
+      "fp16_decode_seconds": 0.39889584854245186,
+      "total_reduction_pct": 1.1899446525622137,
+      "decode_reduction_pct": 5.194762864479752,
+      "total_slower_than_native_pct": 7.1147627311095585
+    },
+    {
+      "batch": 8,
+      "input": 32768,
+      "old_total_seconds": 14.873056657612324,
+      "new_total_seconds": 14.614340391010046,
+      "native_total_seconds": 13.608949236571789,
+      "old_decode_seconds": 2.5514111034572124,
+      "new_decode_seconds": 2.3359457962214947,
+      "native_decode_seconds": 1.3951562643051147,
+      "fp16_decode_seconds": 2.1944157406687737,
+      "total_reduction_pct": 1.739496275433483,
+      "decode_reduction_pct": 8.44494667847757,
+      "total_slower_than_native_pct": 7.387720660581465
+    }
+  ],
+  "long_inverse_results": [
+    {
+      "batch": 1,
+      "decode_reduction_pct": 5.753617457220727,
+      "total_reduction_pct": 1.5984646506697509
+    },
+    {
+      "batch": 8,
+      "decode_reduction_pct": 8.409594344717375,
+      "total_reduction_pct": 1.555341793407261
+    }
+  ],
+  "short_audit": [
+    {
+      "variant": "optimized_int8",
+      "ttft_seconds": 0.04739997535943985,
+      "prefill_seconds": 0.04740174859762192,
+      "decode_seconds": 0.17176774144172668,
+      "total_seconds": 0.219301238656044,
+      "decode_samples_seconds": [
+        0.1718466393649578,
+        0.1717187985777855,
+        0.17127147316932678,
+        0.1718994900584221,
+        0.17176774144172668
+      ]
+    },
+    {
+      "variant": "previous_int8",
+      "ttft_seconds": 0.04592505842447281,
+      "prefill_seconds": 0.04592668637633324,
+      "decode_seconds": 0.1711326241493225,
+      "total_seconds": 0.21725915372371674,
+      "decode_samples_seconds": [
+        0.17218594253063202,
+        0.182237446308136,
+        0.17045744135975838,
+        0.17108026146888733,
+        0.1711326241493225
+      ]
+    }
+  ],
+  "quality_new_old_tokens_and_recorded_nll_equal": true,
+  "natural_differs_from_native_from_generated_token": 19,
+  "own_npu_workers_released": true,
+  "resource_receipt_utc": "2026-11-28T13:05:21Z",
+  "resource_receipt": "final-resource-receipt.txt",
+  "preexisting_npu2_process_preserved": 2460482,
+  "preexisting_npu5_process_preserved": 2148141,
+  "controller_exit_codes": {
+    "main/screen-r3-exit-code": 0,
+    "main/validation-r3-exit-code": 0,
+    "main/model-final-exit-code": 0,
+    "quality/exit-code": 0,
+    "short-audit/exit-code": 0
+  },
+  "limitations": [
+    "One model/910B3; long full-model cases 32K input and 32 output.",
+    "B1/512 primary old control was anomalously slow; separate five-round reverse audit does not reproduce the large gain.",
+    "Natural continuation differs from native already in the previous INT8 path; not native-equivalent quality or corpus PPL.",
+    "No allocator capacity increase; existing 6MiB per-layer scratch retained.",
+    "Full raw profiler traces remain on the server and in the local temporary archive."
+  ]
+}

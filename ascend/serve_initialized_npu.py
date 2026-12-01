@@ -15,6 +15,11 @@ import torch_npu  # noqa: F401
 
 torch.npu.set_device(0)
 
+if os.environ.get("PSPKV_QUALITY_CONTROL_DIR"):
+    from quality_runtime import install
+
+    install()
+
 if (
     os.environ.get("PSPKV_COMPARE_GRAPH_AB") == "1"
     or os.environ.get("PSPKV_ASCEND_FULL_GRAPH") == "1"

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>Ascend 910B INT8 KV comparison</title>
+<style>
+body{background:#151515;color:#eee;font:15px system-ui,sans-serif;
+margin:32px;max-width:1100px}
+h1{font-size:22px}p{color:#bbb;line-height:1.7}
+table{border-collapse:collapse;width:100%;margin:24px 0}
+th,td{text-align:right;padding:14px 16px;border-bottom:1px solid #393939}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+th{font-weight:500;color:#ccc}.total{font-weight:700}.note{font-size:13px}
+</style></head><body>
+<h1>Ascend 910B · FP16 model / INT8 KV · time (ms)</h1>
+<p>Input=16384; output=512; batch=8. Mean of measured rounds; loading excluded.</p><table><thead><tr><th>model</th><th>phase</th><th>baseline</th><th>int8_fused</th></tr></thead><tbody><tr><td>Qwen3-0.6B</td><td>prefill</td><td>3668.9</td><td>3881.0</td></tr><tr><td>Qwen3-0.6B</td><td>TTFT</td><td>3669.4</td><td>3881.5</td></tr><tr><td>Qwen3-0.6B</td><td>decode (511 steps)</td><td>10274.0</td><td>9551.0</td></tr><tr class="total"><td>Qwen3-0.6B</td><td>total</td><td>13943.5</td><td>13432.5</td></tr></tbody></table><p class="note">INT8 KV fused reader:
+vendor attention with FP16 Q and INT8 KV.
+INT8 Cube: native integer QK/PV matmuls,
+with intermediate buffers. Optimized Cube paths fuse the Vector stages;
+the dispatch variant also combines host dispatch, but still uses GM workspaces.
+Both use a fused decode writer; KV payload is half of FP16,
+excluding scale/center metadata.</p>
+<p class="note">Total = TTFT + decode. TTFT includes the first CPU token;
+prefill row excludes that small final handoff.
+HF eager static-batch experiment, not a vLLM/FA2 serving benchmark.</p>
+<p class="note">Speedup applies only to the displayed workload.
+Consult summary.json for per-mode latency variance, output token match and NLL.
+Short token equality does not certify model quality.</p>
+</body></html>

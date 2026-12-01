@@ -1,0 +1,67 @@
+{
+  "hardware": "Ascend 910B3 64GiB",
+  "model": "/root/zhang/models/Qwen3-1.7B",
+  "model_dtype": "float16",
+  "cold": {
+    "card": 3,
+    "remote": "/root/zhang/pspkv-vscale-20261127",
+    "preset": "vscale",
+    "flags": 12191,
+    "library_sha256": "a313c1e533be2fffabae21af1cace087ac2f43f1e4ee56d333f76a9d2898dfba"
+  },
+  "warm": {
+    "card": 4,
+    "remote": "/root/zhang/pspkv-vscale-warm-20261127",
+    "preset": "vscale_warm",
+    "flags": 28575,
+    "library_sha256": "34efd281e8972a1a356dc6dd97075c2d72f8478602920506318df5d8f2f18692"
+  },
+  "previous": {
+    "preset": "deep",
+    "flags": 3999,
+    "library_sha256": "82abc3e10ee0d9a5bcf001dd3506c779255331a206b12fbd5ea0835da1075d66"
+  },
+  "fixed": {
+    "kv_nmse": 5e-05,
+    "q_nmse": 0.0001,
+    "p_nmse": 0.0001,
+    "prefill_writer": "direct",
+    "prefill_engine": "native",
+    "graph": true,
+    "output_tokens": 32,
+    "warmup": 1,
+    "eos": "ignore",
+    "round_summary": "median"
+  },
+  "shapes": [
+    {
+      "batch": 1,
+      "input": 512,
+      "splits": 8,
+      "rounds": 3
+    },
+    {
+      "batch": 1,
+      "input": 32768,
+      "splits": 5,
+      "rounds": 3
+    },
+    {
+      "batch": 8,
+      "input": 512,
+      "splits": 1,
+      "rounds": 5
+    },
+    {
+      "batch": 8,
+      "input": 32768,
+      "splits": 8,
+      "rounds": 3
+    }
+  ],
+  "timing_scope": "TTFT is first emitted token; prefill is all-first-token barrier. Timed request excludes loading/tokenization/HTTP; decode is31steps. Batch concurrency checked from scheduler. Diagnostic traces perturb synchronization, not walltime component shares.",
+  "preserved": "Old test directories and third-party tasks unchanged. Only our own NPU3/NPU4 workers are released.",
+  "negative_candidates": "Cold and warm are explicit experimental presets. No automatic change to current default.",
+  "container_repo_digest": "quay.io/ascend/vllm-ascend@sha256:a926b560b81785a9f820f975748a39807f0b1753675ab40ec30cb4ae3dabb71e",
+  "container_image_id": "sha256:27d1146419e99981c0a676a3fff102d2119fa6ecf5ae00e5c83aab611f5b7733"
+}

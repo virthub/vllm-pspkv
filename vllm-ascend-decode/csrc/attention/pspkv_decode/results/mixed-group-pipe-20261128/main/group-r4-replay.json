@@ -1,0 +1,275 @@
+{
+  "passed": true,
+  "records": [
+    {
+      "phase": 0,
+      "mode": "fp16",
+      "optimization": "group2_batch",
+      "lengths": [
+        1280,
+        1025
+      ],
+      "replays": 8
+    },
+    {
+      "phase": 0,
+      "mode": "fp16",
+      "optimization": "group2_batch_events",
+      "lengths": [
+        1280,
+        1025
+      ],
+      "replays": 8
+    },
+    {
+      "phase": 1,
+      "mode": "int8",
+      "optimization": "group2_batch",
+      "lengths": [
+        1280,
+        1025
+      ],
+      "replays": 8
+    },
+    {
+      "phase": 1,
+      "mode": "int8",
+      "optimization": "group2_batch_events",
+      "lengths": [
+        1280,
+        1025
+      ],
+      "replays": 8
+    },
+    {
+      "phase": 2,
+      "mode": "mixed",
+      "optimization": "group2_batch",
+      "lengths": [
+        1280,
+        1025
+      ],
+      "replays": 8
+    },
+    {
+      "phase": 2,
+      "mode": "mixed",
+      "optimization": "group2_batch_events",
+      "lengths": [
+        1280,
+        1025
+      ],
+      "replays": 8
+    },
+    {
+      "phase": 3,
+      "mode": "fp16",
+      "optimization": "group2_batch",
+      "lengths": [
+        647,
+        1153
+      ],
+      "replays": 8
+    },
+    {
+      "phase": 3,
+      "mode": "fp16",
+      "optimization": "group2_batch_events",
+      "lengths": [
+        647,
+        1153
+      ],
+      "replays": 8
+    },
+    {
+      "phase": 4,
+      "mode": "int8",
+      "optimization": "group2_batch",
+      "lengths": [
+        647,
+        1153
+      ],
+      "replays": 8
+    },
+    {
+      "phase": 4,
+      "mode": "int8",
+      "optimization": "group2_batch_events",
+      "lengths": [
+        647,
+        1153
+      ],
+      "replays": 8
+    },
+    {
+      "phase": 5,
+      "mode": "mixed",
+      "optimization": "group2_batch",
+      "lengths": [
+        647,
+        1153
+      ],
+      "replays": 8
+    },
+    {
+      "phase": 5,
+      "mode": "mixed",
+      "optimization": "group2_batch_events",
+      "lengths": [
+        647,
+        1153
+      ],
+      "replays": 8
+    },
+    {
+      "phase": 6,
+      "mode": "fp16",
+      "optimization": "group2_batch",
+      "lengths": [
+        257,
+        129
+      ],
+      "replays": 8
+    },
+    {
+      "phase": 6,
+      "mode": "fp16",
+      "optimization": "group2_batch_events",
+      "lengths": [
+        257,
+        129
+      ],
+      "replays": 8
+    },
+    {
+      "phase": 7,
+      "mode": "int8",
+      "optimization": "group2_batch",
+      "lengths": [
+        257,
+        129
+      ],
+      "replays": 8
+    },
+    {
+      "phase": 7,
+      "mode": "int8",
+      "optimization": "group2_batch_events",
+      "lengths": [
+        257,
+        129
+      ],
+      "replays": 8
+    },
+    {
+      "phase": 8,
+      "mode": "mixed",
+      "optimization": "group2_batch",
+      "lengths": [
+        257,
+        129
+      ],
+      "replays": 8
+    },
+    {
+      "phase": 8,
+      "mode": "mixed",
+      "optimization": "group2_batch_events",
+      "lengths": [
+        257,
+        129
+      ],
+      "replays": 8
+    },
+    {
+      "phase": 9,
+      "mode": "fp16",
+      "optimization": "group2_batch",
+      "lengths": [
+        1,
+        0
+      ],
+      "replays": 8
+    },
+    {
+      "phase": 9,
+      "mode": "fp16",
+      "optimization": "group2_batch_events",
+      "lengths": [
+        1,
+        0
+      ],
+      "replays": 8
+    },
+    {
+      "phase": 10,
+      "mode": "int8",
+      "optimization": "group2_batch",
+      "lengths": [
+        1,
+        0
+      ],
+      "replays": 8
+    },
+    {
+      "phase": 10,
+      "mode": "int8",
+      "optimization": "group2_batch_events",
+      "lengths": [
+        1,
+        0
+      ],
+      "replays": 8
+    },
+    {
+      "phase": 11,
+      "mode": "mixed",
+      "optimization": "group2_batch",
+      "lengths": [
+        1,
+        0
+      ],
+      "replays": 8
+    },
+    {
+      "phase": 11,
+      "mode": "mixed",
+      "optimization": "group2_batch_events",
+      "lengths": [
+        1,
+        0
+      ],
+      "replays": 8
+    }
+  ],
+  "lifecycle": {
+    "group2_batch": {
+      "writer": {
+        "writer_graph_seal_and_new_fp16_tail": true,
+        "int8_pv": true,
+        "components": 2,
+        "optimization": "group2_batch"
+      },
+      "scratch": {
+        "scratch_guard_bytes": 64,
+        "scratch_bytes": 6291456,
+        "replays": 5,
+        "guards_unchanged": true
+      }
+    },
+    "group2_batch_events": {
+      "writer": {
+        "writer_graph_seal_and_new_fp16_tail": true,
+        "int8_pv": true,
+        "components": 2,
+        "optimization": "group2_batch_events"
+      },
+      "scratch": {
+        "scratch_guard_bytes": 64,
+        "scratch_bytes": 6291456,
+        "replays": 5,
+        "guards_unchanged": true
+      }
+    }
+  }
+}

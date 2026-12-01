@@ -1,0 +1,16 @@
+Loading weights:   0%|          | 0/311 [00:00<?, ?it/s]Loading weights:  48%|████▊     | 149/311 [00:00<00:00, 1489.30it/s]Loading weights: 100%|██████████| 311/311 [00:00<00:00, 1902.93it/s]
+{"event": "loaded", "path": "/root/.cache/modelscope/hub/models/Qwen/Qwen3-0___6B", "model_type": "qwen3", "layers": 28, "heads": 16, "kv_heads": 8, "prompt_sha256": "99f4b04390bc2d5e0556a7363ee8d9973b8c67434e7886327269bfc964908403"}
+/int8/runtime.py:61: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  self.values = torch.empty_like(self.keys)
+{"mode": "baseline", "input_tokens": 2048, "output_tokens": 16, "batch": 2, "prefill_seconds": 0.054469648748636246, "ttft_seconds": 0.054681722074747086, "decode_seconds": 0.3029700890183449, "total_seconds": 0.35765181109309196, "first_token_ids": [[279], [279]], "kv_payload_bytes": 499122176, "metadata_bytes": 0, "capacity": 2176, "decode_execution": "npu_graph", "graph_setup_seconds": 0.1986852027475834, "graph_setup_included_in_decode": true, "model": "/root/.cache/modelscope/hub/models/Qwen/Qwen3-0___6B", "round": 0}
+{"mode": "int8_fused", "input_tokens": 2048, "output_tokens": 16, "batch": 2, "prefill_seconds": 0.060557592660188675, "ttft_seconds": 0.060756780207157135, "decode_seconds": 0.3162101209163666, "total_seconds": 0.3769669011235237, "first_token_ids": [[279], [279]], "kv_payload_bytes": 249561088, "metadata_bytes": 458752, "capacity": 2176, "decode_execution": "npu_graph", "graph_setup_seconds": 0.2049860954284668, "graph_setup_included_in_decode": true, "model": "/root/.cache/modelscope/hub/models/Qwen/Qwen3-0___6B", "round": 0}
+
+FP16 MODEL; KV CACHE COMPARISON. Times: ms.
+Shape: {'input': 2048, 'outputs': 16, 'batch': 2} ; loading excluded; conversions/writes included.
+model        | phase   | baseline | int8_fused
+Qwen3-0___6B | prefill | 54.470   | 60.558    
+Qwen3-0___6B | ttft    | 54.682   | 60.757    
+Qwen3-0___6B | decode  | 302.970  | 316.210   
+Qwen3-0___6B | total   | 357.652  | 376.967   
+Decode excludes first token; total = TTFT + decode. KV payload excludes metadata.
+Cube variants quantize Q/P; folded keeps Q/P floating. See quality fields.

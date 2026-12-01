@@ -1,0 +1,130 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{1}{section.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {2}Background and Motivation}{2}{section.2}\protected@file@percent }
+\newlabel{sec:bg}{{2}{2}{Background and Motivation}{section.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}Logical tokens, physical pages, stored bytes}{2}{subsection.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}Three axes that are decided separately}{2}{subsection.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}Why a dtype switch is not enough}{2}{subsection.2.3}\protected@file@percent }
+\newlabel{sec:why}{{2.3}{2}{Why a dtype switch is not enough}{subsection.2.3}{}}
+\@writefile{toc}{\contentsline {paragraph}{Growing pages have non-final statistics.}{2}{section*.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Bytes are not capacity.}{2}{section*.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces The three effects that a precision switch must move together: representation size, actual pool capacity, and attention execution time.}}{3}{figure.1}\protected@file@percent }
+\newlabel{fig:motivation}{{1}{3}{The three effects that a precision switch must move together: representation size, actual pool capacity, and attention execution time}{figure.1}{}}
+\@writefile{toc}{\contentsline {paragraph}{The same representation has different execution costs.}{3}{section*.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.4}What the motivation needs to show}{3}{subsection.2.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3}Overview and System Contract}{3}{section.3}\protected@file@percent }
+\newlabel{sec:overview}{{3}{3}{Overview and System Contract}{section.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Scope}{3}{subsection.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Components and ownership}{3}{subsection.3.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Invariants}{3}{subsection.3.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Target architecture and current prototype. Solid boxes denote existing mechanisms; dashed boxes denote planned serving extensions or pending RTX 5090 D v2 validation. The reconstruction policy is currently implemented on Ascend; CUDA policy alignment remains pending. Backends are alternative deployments, not ranks of one heterogeneous request.}}{4}{figure.2}\protected@file@percent }
+\newlabel{fig:arch}{{2}{4}{Target architecture and current prototype. Solid boxes denote existing mechanisms; dashed boxes denote planned serving extensions or pending RTX 5090 D v2 validation. The reconstruction policy is currently implemented on Ascend; CUDA policy alignment remains pending. Backends are alternative deployments, not ranks of one heterogeneous request}{figure.2}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4}Precision Policy and Page Lifecycle}{4}{section.4}\protected@file@percent }
+\newlabel{sec:policy}{{4}{4}{Precision Policy and Page Lifecycle}{section.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}The page-level criterion}{4}{subsection.4.1}\protected@file@percent }
+\newlabel{eq:f}{{3}{4}{The page-level criterion}{equation.3}{}}
+\@writefile{toc}{\contentsline {paragraph}{What $f$ is, and is not.}{4}{section*.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Choosing an action}{4}{subsection.4.2}\protected@file@percent }
+\newlabel{sec:action}{{4.2}{4}{Choosing an action}{subsection.4.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Seal-time action selection. Cost is dominated by the encode/decode simulation at step 4, which is why the decision is amortised over a page rather than over a token.}}{5}{figure.3}\protected@file@percent }
+\newlabel{fig:algo}{{3}{5}{Seal-time action selection. Cost is dominated by the encode/decode simulation at step 4, which is why the decision is amortised over a page rather than over a token}{figure.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}Independent control of keys and values}{5}{subsection.4.3}\protected@file@percent }
+\newlabel{sec:kv}{{4.3}{5}{Independent control of keys and values}{subsection.4.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4}Lifecycle and conversion}{5}{subsection.4.4}\protected@file@percent }
+\newlabel{sec:lifecycle}{{4.4}{5}{Lifecycle and conversion}{subsection.4.4}{}}
+\@writefile{toc}{\contentsline {paragraph}{Publication.}{5}{section*.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.5}Returning capacity}{5}{subsection.4.5}\protected@file@percent }
+\newlabel{sec:capacity}{{4.5}{5}{Returning capacity}{subsection.4.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.6}Failure semantics}{5}{subsection.4.6}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Page-head lifecycle in the Ascend mixed prototype. An incomplete page stays FP16; after its final token is included, both finite reconstruction errors must pass the threshold for INT8. The lower dashed box denotes planned concurrent publication and online reclamation, not validated functionality.}}{6}{figure.4}\protected@file@percent }
+\newlabel{fig:lifecycle}{{4}{6}{Page-head lifecycle in the Ascend mixed prototype. An incomplete page stays FP16; after its final token is included, both finite reconstruction errors must pass the threshold for INT8. The lower dashed box denotes planned concurrent publication and online reclamation, not validated functionality}{figure.4}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5}Direct Attention over Compressed Pages}{6}{section.5}\protected@file@percent }
+\newlabel{sec:attn}{{5}{6}{Direct Attention over Compressed Pages}{section.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}Common semantics}{6}{subsection.5.1}\protected@file@percent }
+\newlabel{eq:attn}{{4}{6}{Common semantics}{equation.4}{}}
+\@writefile{toc}{\contentsline {paragraph}{Error sources.}{6}{section*.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}Ascend: Vector-unit mixed-page reader}{6}{subsection.5.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.3}CUDA: integer and FP8 branches}{6}{subsection.5.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.4}Runtime integration}{6}{subsection.5.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.5}Where the benefit comes from}{7}{subsection.5.5}\protected@file@percent }
+\newlabel{sec:cost}{{5.5}{7}{Where the benefit comes from}{subsection.5.5}{}}
+\newlabel{eq:cost}{{5}{7}{Where the benefit comes from}{equation.5}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {6}Evaluation}{7}{section.6}\protected@file@percent }
+\newlabel{sec:eval}{{6}{7}{Evaluation}{section.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.1}Methodology}{7}{subsection.6.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Reproduction contract. Every result table refers to one row-identical instantiation of this table.}}{7}{table.1}\protected@file@percent }
+\newlabel{tab:platforms}{{1}{7}{Reproduction contract. Every result table refers to one row-identical instantiation of this table}{table.1}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Pre-registered claims. Each row is an experiment, not a discussion point; the right column names the outcome that would refute the claim.}}{7}{table.2}\protected@file@percent }
+\newlabel{tab:claims}{{2}{7}{Pre-registered claims. Each row is an experiment, not a discussion point; the right column names the outcome that would refute the claim}{table.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.2}Claims and the experiments that settle them}{7}{subsection.6.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.3}RQ1: does the system have end-to-end value?}{7}{subsection.6.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.4}RQ2: is the criterion worth computing?}{7}{subsection.6.4}\protected@file@percent }
+\citation{pagedattention}
+\citation{kivi}
+\citation{kvquant}
+\citation{qaq}
+\citation{mikv}
+\citation{zipcache}
+\citation{vatp}
+\citation{hqekv}
+\citation{mixkvq}
+\citation{kvtuner}
+\citation{kitty}
+\citation{minimakv}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.5}RQ3: where does the time go?}{8}{subsection.6.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.6}RQ4: which K/V asymmetry pays?}{8}{subsection.6.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.7}RQ5: is quality acceptable?}{8}{subsection.6.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.8}RQ6: what is shared across backends?}{8}{subsection.6.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.9}RQ7: is the management correct and cheap?}{8}{subsection.6.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.10}Threats to validity}{8}{subsection.6.10}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {7}Related Work}{8}{section.7}\protected@file@percent }
+\newlabel{sec:related}{{7}{8}{Related Work}{section.7}{}}
+\@writefile{toc}{\contentsline {paragraph}{Paged serving.}{8}{section*.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Asymmetric and low-bit KV{} quantisation.}{8}{section*.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Salience- and importance-driven allocation.}{8}{section*.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Planned or mixed-precision allocation.}{8}{section*.10}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Mixed-format pages and direct consumption.}{8}{section*.11}\protected@file@percent }
+\citation{qserve}
+\citation{innerq}
+\citation{sage}
+\citation{ratequant}
+\citation{kvarn}
+\citation{hifloat}
+\citation{turboquant}
+\citation{multiscaledq}
+\bibcite{pagedattention}{1}
+\bibcite{kivi}{2}
+\bibcite{kvquant}{3}
+\bibcite{qaq}{4}
+\bibcite{zipcache}{5}
+\bibcite{vatp}{6}
+\bibcite{mikv}{7}
+\@writefile{toc}{\contentsline {paragraph}{Quantisation and execution co-design.}{9}{section*.12}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Other relevant work.}{9}{section*.13}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {8}Discussion and Limitations}{9}{section.8}\protected@file@percent }
+\newlabel{sec:limits}{{8}{9}{Discussion and Limitations}{section.8}{}}
+\@writefile{toc}{\contentsline {paragraph}{The proxy may not be enough.}{9}{section*.14}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Capacity is the load-bearing claim.}{9}{section*.15}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Two devices are not all devices.}{9}{section*.16}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Formats we do not exploit.}{9}{section*.17}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{What would make us wrong.}{9}{section*.18}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {9}Conclusion}{9}{section.9}\protected@file@percent }
+\bibcite{kvtuner}{8}
+\bibcite{kitty}{9}
+\bibcite{minimakv}{10}
+\bibcite{qserve}{11}
+\bibcite{innerq}{12}
+\bibcite{hqekv}{13}
+\bibcite{mixkvq}{14}
+\bibcite{sage}{15}
+\bibcite{ratequant}{16}
+\bibcite{kvarn}{17}
+\bibcite{hifloat}{18}
+\bibcite{turboquant}{19}
+\bibcite{multiscaledq}{20}
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Implementation status. This table exists to keep the prose honest; it must be deleted before submission.}}{11}{table.3}\protected@file@percent }
+\newlabel{tab:status}{{3}{11}{Implementation status. This table exists to keep the prose honest; it must be deleted before submission}{table.3}{}}
+\gdef \@abspage@last{11}

@@ -1,0 +1,14 @@
+Times are milliseconds. Positive reduction means lower latency.
+
+('/models/Qwen3-1.7B', 1, 512, 32, 'repeat')
+
+| Variant | TTFT | Prefill barrier | Decode suffix | Total | Total vs native | Decode vs same-version FP16 | Token equal rounds | Actual path | INT8 page fraction | INT8 QK | INT8 PV | Comparison validity |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| native | 60.407 | 60.408 | 262.423 | 322.512 | +0.00% | n/a | 3/3 | native_fp16 | n/a | 0 | 0 | verified |
+| optimized_fp16 | 46.850 | 46.852 | 169.755 | 216.607 | +32.84% | +0.00% | 3/3 | fp16_control | 0.0% | 0 | 0 | verified |
+| optimized_int8 | 45.533 | 45.535 | 170.912 | 218.789 | +32.16% | -0.68% | 3/3 | int8_compute_active | 77.3% | 866 | 866 | verified |
+| previous_fp16 | 45.367 | 45.369 | 164.418 | 209.787 | +34.95% | +0.00% | 3/3 | fp16_control | 0.0% | 0 | 0 | verified |
+| previous_int8 | 92.127 | 92.130 | 255.610 | 348.006 | -7.90% | -55.46% | 3/3 | int8_compute_active | 77.3% | 866 | 866 | verified |
+
+Prefill is an all-first-token barrier, not a pure device prefill timer. Path counts describe the last active decode batch. Queued, unverified or all-FP16 fallback rows retain their timings but have no quantization speedup claim.
+

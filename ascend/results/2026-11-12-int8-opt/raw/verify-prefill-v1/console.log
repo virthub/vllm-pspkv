@@ -1,0 +1,5 @@
+/int8/verify_prefill.py:25: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  v = torch.randn_like(k)
+{"batch": 1, "heads": 4, "length": 3, "bytes_equal": true, "tail_preserved": true, "quant_write_ms": {"reference": {"event_ms": 0.3116700053215027, "wall_ms": 0.49622170627117157}, "fused": {"event_ms": 0.09762000292539597, "wall_ms": 0.1345258206129074}}}
+{"batch": 2, "heads": 8, "length": 135, "bytes_equal": true, "tail_preserved": true, "quant_write_ms": {"reference": {"event_ms": 0.3120200037956238, "wall_ms": 0.3593862056732178}, "fused": {"event_ms": 0.08934000134468079, "wall_ms": 0.12323074042797089}}}
+{"batch": 16, "heads": 8, "length": 16384, "bytes_equal": true, "tail_preserved": true, "quant_write_ms": {"reference": {"event_ms": 25.341344833374023, "wall_ms": 25.40072426199913}, "fused": {"event_ms": 7.577340126037598, "wall_ms": 7.639317773282528}}}

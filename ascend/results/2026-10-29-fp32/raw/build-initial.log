@@ -1,0 +1,20 @@
+can not use command: npu-smi info
+Building /fp32/libfp32probe.so for dav-2201
+/fp32/ascend/native/pspkv_fp32_probe.asc:38:24: error: deduced conflicting types ('const at::Tensor *' vs 'at::Tensor *') for initializer list element type
+  for (const auto* t : {&a, &b, &c})
+                       ^~~      ~~
+1 error generated.
+/fp32/ascend/native/pspkv_fp32_probe.asc:38:24: error: deduced conflicting types ('const at::Tensor *' vs 'at::Tensor *') for initializer list element type
+  for (const auto* t : {&a, &b, &c})
+                       ^~~      ~~
+1 error generated.
+Traceback (most recent call last):
+  File "/fp32/ascend/native/build.py", line 75, in <module>
+DrvMngGetConsoleLogLevel failed. (ret=4)
+    main()
+  File "/fp32/ascend/native/build.py", line 71, in main
+    subprocess.run(command, check=True)
+  File "/usr/local/python3.11.15/lib/python3.11/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['bisheng', '-x', 'asc', '--npu-arch=dav-2201', '-shared', '-fPIC', '-O2', '-std=c++17', '-D_GLIBCXX_USE_CXX11_ABI=1', '/fp32/ascend/native/pspkv_fp32_probe.asc', '-o', '/fp32/libfp32probe.so', '-I/usr/local/python3.11.15/lib/python3.11/site-packages/torch/include', '-I/usr/local/python3.11.15/lib/python3.11/site-packages/torch/include/torch/csrc/api/include', '-I/usr/local/python3.11.15/include/python3.11', '-I/usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/include', '-I/usr/local/Ascend/cann-9.0.0/aarch64-linux/asc', '-I/usr/local/Ascend/cann-9.0.0/aarch64-linux/asc/include/adv_api', '-L/usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib', '-L/usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib', '-ltorch_npu', '-ltorch', '-ltorch_cpu', '-lc10', '-L/usr/local/Ascend/cann-9.0.0/aarch64-linux/lib64', '-ltiling_api', '-lplatform']' returned non-zero exit status 1.
+[ERROR] 2026-10-29-03:06:49 (PID:1, Device:-1, RankID:-1) ERR99999 UNKNOWN applicaiton exception

@@ -1,7 +1,27 @@
 # Ascend 910B3 reference path
 
-Current validation (2026-10-27): start with the
+The [October 31 TTFT and batch comparison](results/2026-10-31-ttft-extended/REPORT.zh-CN.md)
+extends fixed-128K-input generation to 8192 output tokens: FP16 KV reduces
+mean complete-request latency by 5.16% and decode latency by 9.48% over two
+rounds, with identical output tokens in both rounds. The report includes TTFT,
+prefill, negative batch results, raw terminal tables, and the
+[benchmark script instructions](TTFT_BENCHMARK.zh-CN.md).
+
+The [FP32-model / FP16-KV experiment](results/2026-10-29-fp32-fp16/REPORT.zh-CN.md)
+reduces mean decode latency by 3.12% for Qwen3-4B with a 128K prompt and
+512 output tokens, compared with strict-FP32 Cube attention reading FP32 KV
+directly. Including the cache conversion, continuation latency falls by 2.98%.
+This controlled Transformers experiment uses FP16 storage with FP32 arithmetic;
+bounded FP32 tiles still pass through GM. It is not integrated into vLLM serving.
+See the report for the two-round measurements, short-context regressions,
+memory limits, and the earlier baseline correction.
+
+Current validation (2026-10-31): start with the
 [results index](results/README.md), the
+[quantization reader, live scales and FP4 window experiments](results/2026-10-28-quantization/REPORT.zh-CN.md), the
+[Cube consumer ablation and softmax optimization](results/2026-10-28-softmax/REPORT.zh-CN.md), the
+[concurrency and long-context experiments](results/2026-10-28-load/REPORT.zh-CN.md), the
+[quality fixes and performance re-evaluation](results/2026-10-28-quality/REPORT.zh-CN.md), the
 [Vector encoding and Vector/Cube pipeline report](results/2026-10-27-vector-cube/REPORT.zh-CN.md), the
 [NVIDIA strategy matrix and long-context report](results/2026-10-26-nvidia-strategies/REPORT.zh-CN.md), the
 [fixed-FP8 pipeline report](results/2026-10-26-pipeline/REPORT.zh-CN.md), and the
@@ -27,8 +47,42 @@ Fixed lossless/FP8 prefill now uses a tiled SIMD writer. An optional
 `PSPKV_STRATEGY_DECODE_PATH=cube` path shares decoded tiles across GQA heads,
 uses both Vector workers, buffers V ahead, and prefetches K during asynchronous
 Cube PV. It uses bounded GM tiles between UB and Cube, with a shared 32 MiB
-workspace; it does not retain full-context BF16 pages or claim zero HBM traffic.
+single-request workspace (64 MiB for the batch experiment); it does not retain
+full-context BF16 pages or claim zero HBM traffic.
 The latest report includes per-stage cycles and whole-model measurements.
+
+The latest quality profiles explicitly enable sequence-wide key centering
+for FP8 and finite E2M1, independent K/V channel scales and a bounded BF16
+residual ring for FP4. Legacy codecs remain the default for compatibility.
+These profiles improve diagnostic decode likelihood substantially; they do
+not establish a single-request latency advantage over native BF16. See the
+latest report for exact flags, memory overhead and longer-decode checks.
+
+An additional opt-in `PSPKV_ASCEND_BATCH=1` experiment supports centered,
+fixed FP8 with unchunked prefill and mixed prefill/decode. It exercises up
+to 32 submitted requests and 130,944-token prompts on Qwen2.5-7B. Matched
+AOT tests roughly double allocator token capacity, while decode throughput
+remains below native BF16. Batched FP4 and chunked prefill are not enabled
+by this experiment; see its report for the measured limits and commands.
+
+The latest consumer keeps FP32 online-softmax state in existing UB scratch,
+reduces all GQA rows on Vector, and directly gathers BF16 from an already-rounded
+16-bit FP8 LUT. The original reader synchronization is retained after a
+combined synchronization experiment failed mixed-precision replay. The retained
+softmax/Cast changes reduced an 8K, 32-request, 512-output wave from 72.15
+to 65.13 seconds. A subsequent reader-only experiment reduced the matched
+64.95-second run to 61.60 seconds, preserving all 4,599 decode NLLs and nine
+free token sequences. These are same-card
+exploratory measurements, not a native-BF16 latency advantage.
+
+The batch experiment accepts `PSPKV_FP8_SCALE_MODE=shared/page/group64/group32`
+to calibrate new decode groups and optionally separate K/V scales. The default
+remains `legacy`: scale experiments change quantization grids and have not
+consistently improved free generation. Set `PSPKV_FP8_SCALE_POWER2=0` to retain
+max/limit initial calibration; growth still uses power-of-two ratios. Both
+Native and Cube libraries must support the new metadata. Finite FP4 residual
+windows support 128/256/512 tokens and one safe prefix recalibration at W+1,
+not periodic recentering after the original prefix has left the ring.
 
 The sections below describe the original bring-up interfaces and historical
 extensions. The older RMSE, grouped-FP4 and asymmetric-K/V experiments remain

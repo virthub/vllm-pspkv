@@ -1,0 +1,44 @@
+/plugin/benchmarks/bench_pspkv_pair_layout.py:41: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  result = torch.empty_like(score)
+Traceback (most recent call last):
+  File "/plugin/benchmarks/bench_pspkv_pair_layout.py", line 132, in <module>
+    main()
+  File "/plugin/benchmarks/bench_pspkv_pair_layout.py", line 120, in main
+    payload["records"].append(one_case(jobs, rows, dtype, args.rounds, args.iterations))
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/plugin/benchmarks/bench_pspkv_pair_layout.py", line 47, in one_case
+    graphs[mode] = capture(run)
+                   ^^^^^^^^^^^^
+  File "/plugin/benchmarks/bench_pspkv_cube_graph.py", line 50, in capture
+    torch.npu.synchronize()
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/npu/utils.py", line 72, in synchronize
+    return torch_npu._C._npu_synchronize()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: npuSynchronizeDevice:../torch_npu/csrc/core/npu/NPUStream.cpp:576 NPU function error: AclrtSynchronizeDeviceWithTimeout, error code is 507015
+[ERROR] 2026-11-27-05:35:31 (PID:300, Device:0, RankID:-1) ERR00100 PTA call acl api failed
+[Error]: The aicore execution is abnormal. 
+        Rectify the fault based on the error information in the ascend log.
+EZ9999: Inner Error!
+EZ9999[PID: 300] 2026-11-27-05:35:31.995.004 (EZ9999):  The error from device(chipId:2, dieId:0), serial number is 5, there is an exception of fftsplus aivector error, core id is 2, error code = 0, dump info: pc start: 0x124000005c60, current: 0x124000005f8c, vec error info: 0x49129fae10, mte error info: 0x1f72cc1978, ifu error info: 0xaddbffae0b00, ccu error info: 0x815999d0b8000d8, cube error info: 0, biu error info: 0, aic error mask: 0x6500020bd00028c, para base: 0x12c100000080.[FUNC:PrintCoreInfo][FILE:device_error_core_proc.cc][LINE:645]
+        TraceBack (most recent call last):
+       The extend info: errcode:(0, 0x200000000000000, 0) errorStr: The MPU address access is invalid. fixp_error0 info: 0x2cc1978, fixp_error1 info: 0x1f, fsmId:0, tslot:6, thread:0, ctxid:0, blk:0, sublk:0, subErrType:4.[FUNC:PrintCoreInfo][FILE:device_error_core_proc.cc][LINE:658]
+       Kernel task happen error, retCode=0x26, [aicore exception].[FUNC:PreCheckTaskErr][FILE:davinci_kernel_task.cc][LINE:1729]
+       rtDeviceSynchronizeWithTimeout execution failed, reason=aicore exception[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+       wait for compute device to finish failed, runtime result = 507015.[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+
+[W1127 05:35:31.721342538 NPUStream.cpp:596] Warning: NPU warning, error code is 507015[Error]: 
+[Error]: The aicore execution is abnormal. 
+        Rectify the fault based on the error information in the ascend log.
+EE9999: Inner Error!
+EE9999[PID: 300] 2026-11-27-05:35:31.999.300 (EE9999):  rtDeviceSynchronizeWithTimeout execution failed, reason=aicore exception[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+        TraceBack (most recent call last):
+       wait for compute device to finish failed, runtime result = 507015.[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+ (function npuSynchronizeUsedDevices)
+[W1127 05:35:31.722007994 NPUStream.cpp:578] Warning: NPU warning, error code is 507015[Error]: 
+[Error]: The aicore execution is abnormal. 
+        Rectify the fault based on the error information in the ascend log.
+EE9999: Inner Error!
+EE9999[PID: 300] 2026-11-27-05:35:32.000.022 (EE9999):  rtDeviceSynchronizeWithTimeout execution failed, reason=aicore exception[FUNC:FuncErrorReason][FILE:error_message_manage.cc][LINE:65]
+        TraceBack (most recent call last):
+       wait for compute device to finish failed, runtime result = 507015.[FUNC:ReportCallError][FILE:log_inner.cpp][LINE:148]
+ (function npuSynchronizeDevice)

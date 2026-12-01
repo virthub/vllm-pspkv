@@ -1,0 +1,72 @@
+{
+  "complete": true,
+  "startup": {
+    "python_imports_complete_ns": 1793510388534757051,
+    "hccl_ready_ns": 1793510389705897519,
+    "model_loaded_ns": 1793510391567975414,
+    "warmup_complete_ns": 1793510392043260683
+  },
+  "rank": 0,
+  "world_size": 1,
+  "compute_dtype": "float32",
+  "allow_hf32": false,
+  "model": "/root/.cache/modelscope/hub/models/Qwen/Qwen3-0___6B",
+  "prompt_sha256": "23c6265e9030bc7f4512506c9142f9d77cfe1d807df40708b90b533c857e9d1b",
+  "arguments": {
+    "model": "/root/.cache/modelscope/hub/models/Qwen/Qwen3-0___6B",
+    "library": "/cpassets/libcp-fp32-cube-v2.so",
+    "text": "/run32/text.txt",
+    "input": 256,
+    "outputs": 2,
+    "batch": 1,
+    "modes": "fp32",
+    "rounds": 1,
+    "query_tile": 256,
+    "kv_tile": 4096,
+    "splits": 4,
+    "profile": false,
+    "warmup_input": 256,
+    "reference": false,
+    "progress_every": 16,
+    "output_dir": "/results"
+  },
+  "library_sha256": "174a17aa6ba2a45e85296ce6594d178b2612e2dbf4b542dd97bbec225d25dab2",
+  "cases": [
+    {
+      "mode": "fp32",
+      "rank": 0,
+      "world_size": 1,
+      "input_tokens": 256,
+      "output_tokens": 2,
+      "batch": 1,
+      "ttft_seconds": 0.06255535036325455,
+      "prefill_seconds": 0.06234924495220184,
+      "decode_seconds": 0.044077105820178986,
+      "total_seconds": 0.10663245618343353,
+      "kv_sent_bytes": 0,
+      "kv_received_bytes": 0,
+      "collective_tensor_bytes": 0,
+      "local_kv_bytes": 88080384,
+      "token_ids": [
+        [
+          279,
+          1486
+        ]
+      ],
+      "first_token_ids": [
+        [
+          279
+        ]
+      ],
+      "profile_ms": {},
+      "prefill_includes_kv_cast_and_ring": true,
+      "round": 0
+    }
+  ],
+  "timing_scope": "request excludes startup/model loading; worker main wall excludes Python imports",
+  "caveats": [
+    "prefill: bounded FP32 GM Cast tiles; decode: native fused Cast/Cube",
+    "no ring communication/compute overlap yet"
+  ],
+  "worker_main_wall_seconds": 3.6165728867053986
+}

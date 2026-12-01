@@ -1,0 +1,15 @@
+Running stockc8-graph: B=1 input=512 output=32
+SUMMARY {"ttft_seconds": 0.0611589215695858, "prefill_seconds": 0.0611589215695858, "decode_seconds": 0.2793399728834629, "total_seconds": 0.3404988944530487}
+sys:1: DeprecationWarning: builtin type swigvarlink has no __module__ attribute
+Running stockc8-graph: B=8 input=512 output=32
+SUMMARY {"ttft_seconds": 0.08754925802350044, "prefill_seconds": 0.08754925802350044, "decode_seconds": 0.2827199026942253, "total_seconds": 0.37140678241848946}
+sys:1: DeprecationWarning: builtin type swigvarlink has no __module__ attribute
+Completed results: /root/zhang/pspkv-cube-graph-20261123/results
+MODEL TIMES (seconds); positive percentage = latency reduction
+Model | B | Input | Out | Mode | TTFT | Decode | Total | Total vs native graph | Tokens equal to C8 eager
+Qwen3-1.7B | 1 | 512 | 32 | native-graph | 0.0507 | 0.2226 | 0.2726 | +0.00% | None
+Qwen3-1.7B | 1 | 512 | 32 | stockc8-graph | 0.0612 | 0.2793 | 0.3405 | -24.92% | None
+Qwen3-1.7B | 1 | 512 | 32 | vector-eager | 0.0988 | 1.4088 | 1.5053 | -452.22% | True
+Qwen3-1.7B | 1 | 32768 | 32 | native-graph | 1.4830 | 0.2873 | 1.7759 | +0.00% | None
+Qwen3-1.7B | 1 | 32768 | 32 | vector-graph | 1.4965 | 0.4870 | 1.9832 | -11.67% | None
+Qwen3-1.7B | 8 | 512 | 32 | stockc8-graph | 0.0875 | 0.2827 | 0.3714 | — | None

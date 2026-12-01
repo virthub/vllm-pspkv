@@ -1,0 +1,14 @@
+
+CONTEXT PARALLEL: FP32 compute; FP16 KV storage/transport
+Model: /root/.cache/modelscope/hub/models/Qwen/Qwen3-4B-Instruct-2507
+CP=2 input/output/batch=(1024, 16, 8)
+Request times exclude loading; cold wall includes launch/loading/summary.
+Prefill includes KV Cast and ring; timings use the slowest-total rank.
+Metric          | FP32 KV  | FP16 KV  | Latency reduction
+ttft_seconds    | 0.736595 | 0.700543 | +4.89%           
+prefill_seconds | 0.733664 | 0.698931 | +4.73%           
+decode_seconds  | 1.128646 | 1.084433 | +3.92%           
+total_seconds   | 1.865241 | 1.784976 | +4.30%           
+Ring KV bytes sent, all ranks: {'fp16': 1207959552, 'fp32': 2415919104}
+Token equality: {'generated_tokens_equal_each_round': [True, True]}
+Cold wall: 39.767 s; <=30s: False

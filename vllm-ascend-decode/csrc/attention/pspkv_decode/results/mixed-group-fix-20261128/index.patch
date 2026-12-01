@@ -1,0 +1,16 @@
+--- a/csrc/attention/pspkv_decode/README.zh-CN.md
++++ b/csrc/attention/pspkv_decode/README.zh-CN.md
+@@ -32,7 +32,12 @@
+ 11月28日进一步复用query relay并批量执行Q/P编码，见
+ [实现及实验选项](MIXED_GROUP_PIPE_20261128.zh-CN.md)和
+ [主矩阵、逆序复测及原生对照](MIXED_GROUP_PIPE_REPORT_20261128.zh-CN.md)。
+-本轮算子有小幅改善，完整请求收益未稳定复现；长输入仍慢于原生FP16，建议维持原有group2配置。
++该轮算子有小幅改善，完整请求收益未稳定复现，建议维持原有group2配置。
++随后合并两页QK/PV的Fixpipe调用，见
++[合并写回实现](MIXED_GROUP_FIX_20261128.zh-CN.md)和
++[完整模型、逆序及概率回归报告](MIXED_GROUP_FIX_REPORT_20261128.zh-CN.md)。
++在已测32K配置中，decode改善约5%–8%，total改善约1%–2%，两种运行顺序均复现。
++长输入仍慢于原生FP16；新preset可用于已测长输入，短输入保留group2，全局默认不变。
+ 
+ ## 与 NVIDIA 实现的关系
+ 

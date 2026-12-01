@@ -1,0 +1,4212 @@
+{
+  "status": "complete",
+  "results": [
+    {
+      "complete": true,
+      "input_tokens": 135,
+      "batch": 1,
+      "max_output_tokens": 16,
+      "allocated_capacity_tokens": 256,
+      "splits": 4,
+      "mode_splits": {
+        "fp16_cube": 4,
+        "fp32_cube": 4,
+        "fp32_torch": 4
+      },
+      "rounds": 1,
+      "reference_mode": "fp32_torch",
+      "fp32_control_modes": [
+        "fp32_cube",
+        "fp32_torch"
+      ],
+      "candidate_mode": "fp16_cube",
+      "timing_scope": "cumulative prefixes of equal-capacity long generations",
+      "independent_prefill_per_mode_and_round": true,
+      "results": [
+        {
+          "output_tokens": 8,
+          "modes": {
+            "fp16_cube": {
+              "cache_bytes": 37748736,
+              "splits": 4,
+              "prefill_seconds": {
+                "mean": 0.11623279750347137,
+                "min": 0.11623279750347137,
+                "max": 0.11623279750347137,
+                "values": [
+                  0.11623279750347137
+                ]
+              },
+              "decode_seconds": {
+                "mean": 0.3653458058834076,
+                "min": 0.3653458058834076,
+                "max": 0.3653458058834076,
+                "values": [
+                  0.3653458058834076
+                ]
+              },
+              "cache_conversion_seconds": {
+                "mean": 0.0030683688819408417,
+                "min": 0.0030683688819408417,
+                "max": 0.0030683688819408417,
+                "values": [
+                  0.0030683688819408417
+                ]
+              },
+              "decode_plus_conversion_seconds": {
+                "mean": 0.36841417476534843,
+                "min": 0.36841417476534843,
+                "max": 0.36841417476534843,
+                "values": [
+                  0.36841417476534843
+                ]
+              },
+              "total_seconds": {
+                "mean": 0.48164931684732437,
+                "min": 0.48164931684732437,
+                "max": 0.48164931684732437,
+                "values": [
+                  0.48164931684732437
+                ]
+              },
+              "mean_repeated_4gram_fraction": 0.0,
+              "ttft_seconds": {
+                "mean": 0.11630351096391678,
+                "min": 0.11630351096391678,
+                "max": 0.11630351096391678,
+                "values": [
+                  0.11630351096391678
+                ]
+              },
+              "prefill_compute_seconds": {
+                "mean": 0.11316442862153053,
+                "min": 0.11316442862153053,
+                "max": 0.11316442862153053,
+                "values": [
+                  0.11316442862153053
+                ]
+              }
+            },
+            "fp32_cube": {
+              "cache_bytes": 75497472,
+              "splits": 4,
+              "prefill_seconds": {
+                "mean": 0.11465414240956306,
+                "min": 0.11465414240956306,
+                "max": 0.11465414240956306,
+                "values": [
+                  0.11465414240956306
+                ]
+              },
+              "decode_seconds": {
+                "mean": 0.37396200746297836,
+                "min": 0.37396200746297836,
+                "max": 0.37396200746297836,
+                "values": [
+                  0.37396200746297836
+                ]
+              },
+              "cache_conversion_seconds": {
+                "mean": 3.3192336559295654e-06,
+                "min": 3.3192336559295654e-06,
+                "max": 3.3192336559295654e-06,
+                "values": [
+                  3.3192336559295654e-06
+                ]
+              },
+              "decode_plus_conversion_seconds": {
+                "mean": 0.3739653266966343,
+                "min": 0.3739653266966343,
+                "max": 0.3739653266966343,
+                "values": [
+                  0.3739653266966343
+                ]
+              },
+              "total_seconds": {
+                "mean": 0.4887121506035328,
+                "min": 0.4887121506035328,
+                "max": 0.4887121506035328,
+                "values": [
+                  0.4887121506035328
+                ]
+              },
+              "mean_repeated_4gram_fraction": 0.0,
+              "ttft_seconds": {
+                "mean": 0.11475014314055443,
+                "min": 0.11475014314055443,
+                "max": 0.11475014314055443,
+                "values": [
+                  0.11475014314055443
+                ]
+              },
+              "prefill_compute_seconds": {
+                "mean": 0.11465082317590714,
+                "min": 0.11465082317590714,
+                "max": 0.11465082317590714,
+                "values": [
+                  0.11465082317590714
+                ]
+              }
+            },
+            "fp32_torch": {
+              "cache_bytes": 75497472,
+              "splits": 4,
+              "prefill_seconds": {
+                "mean": 0.2714594341814518,
+                "min": 0.2714594341814518,
+                "max": 0.2714594341814518,
+                "values": [
+                  0.2714594341814518
+                ]
+              },
+              "decode_seconds": {
+                "mean": 0.4027567282319069,
+                "min": 0.4027567282319069,
+                "max": 0.4027567282319069,
+                "values": [
+                  0.4027567282319069
+                ]
+              },
+              "cache_conversion_seconds": {
+                "mean": 2.7604401111602783e-06,
+                "min": 2.7604401111602783e-06,
+                "max": 2.7604401111602783e-06,
+                "values": [
+                  2.7604401111602783e-06
+                ]
+              },
+              "decode_plus_conversion_seconds": {
+                "mean": 0.40275948867201805,
+                "min": 0.40275948867201805,
+                "max": 0.40275948867201805,
+                "values": [
+                  0.40275948867201805
+                ]
+              },
+              "total_seconds": {
+                "mean": 0.6743107847869396,
+                "min": 0.6743107847869396,
+                "max": 0.6743107847869396,
+                "values": [
+                  0.6743107847869396
+                ]
+              },
+              "mean_repeated_4gram_fraction": 0.0,
+              "ttft_seconds": {
+                "mean": 0.27155405655503273,
+                "min": 0.27155405655503273,
+                "max": 0.27155405655503273,
+                "values": [
+                  0.27155405655503273
+                ]
+              },
+              "prefill_compute_seconds": {
+                "mean": 0.27145667374134064,
+                "min": 0.27145667374134064,
+                "max": 0.27145667374134064,
+                "values": [
+                  0.27145667374134064
+                ]
+              }
+            }
+          },
+          "generated_prefix_equal_each_round": [
+            true
+          ],
+          "comparison": {
+            "ttft_seconds": {
+              "baseline_mode": "fp32_cube",
+              "fp32_seconds": 0.11475014314055443,
+              "fp16_seconds": 0.11630351096391678,
+              "reduction_percent": -1.3536957609365796,
+              "paired_reduction_percent": [
+                -1.3536957609365796
+              ]
+            },
+            "prefill_compute_seconds": {
+              "baseline_mode": "fp32_cube",
+              "fp32_seconds": 0.11465082317590714,
+              "fp16_seconds": 0.11316442862153053,
+              "reduction_percent": 1.296453451621582,
+              "paired_reduction_percent": [
+                1.296453451621582
+              ]
+            },
+            "decode_seconds": {
+              "baseline_mode": "fp32_cube",
+              "fp32_seconds": 0.37396200746297836,
+              "fp16_seconds": 0.3653458058834076,
+              "reduction_percent": 2.3040312672467866,
+              "paired_reduction_percent": [
+                2.3040312672467866
+              ]
+            },
+            "total_seconds": {
+              "baseline_mode": "fp32_cube",
+              "fp32_seconds": 0.4887121506035328,
+              "fp16_seconds": 0.48164931684732437,
+              "reduction_percent": 1.445192992948141,
+              "paired_reduction_percent": [
+                1.445192992948141
+              ]
+            }
+          }
+        },
+        {
+          "output_tokens": 16,
+          "modes": {
+            "fp16_cube": {
+              "cache_bytes": 37748736,
+              "splits": 4,
+              "prefill_seconds": {
+                "mean": 0.11623279750347137,
+                "min": 0.11623279750347137,
+                "max": 0.11623279750347137,
+                "values": [
+                  0.11623279750347137
+                ]
+              },
+              "decode_seconds": {
+                "mean": 0.8046582005918026,
+                "min": 0.8046582005918026,
+                "max": 0.8046582005918026,
+                "values": [
+                  0.8046582005918026
+                ]
+              },
+              "cache_conversion_seconds": {
+                "mean": 0.0030683688819408417,
+                "min": 0.0030683688819408417,
+                "max": 0.0030683688819408417,
+                "values": [
+                  0.0030683688819408417
+                ]
+              },
+              "decode_plus_conversion_seconds": {
+                "mean": 0.8077265694737434,
+                "min": 0.8077265694737434,
+                "max": 0.8077265694737434,
+                "values": [
+                  0.8077265694737434
+                ]
+              },
+              "total_seconds": {
+                "mean": 0.9209617115557194,
+                "min": 0.9209617115557194,
+                "max": 0.9209617115557194,
+                "values": [
+                  0.9209617115557194
+                ]
+              },
+              "mean_repeated_4gram_fraction": 0.0,
+              "ttft_seconds": {
+                "mean": 0.11630351096391678,
+                "min": 0.11630351096391678,
+                "max": 0.11630351096391678,
+                "values": [
+                  0.11630351096391678
+                ]
+              },
+              "prefill_compute_seconds": {
+                "mean": 0.11316442862153053,
+                "min": 0.11316442862153053,
+                "max": 0.11316442862153053,
+                "values": [
+                  0.11316442862153053
+                ]
+              }
+            },
+            "fp32_cube": {
+              "cache_bytes": 75497472,
+              "splits": 4,
+              "prefill_seconds": {
+                "mean": 0.11465414240956306,
+                "min": 0.11465414240956306,
+                "max": 0.11465414240956306,
+                "values": [
+                  0.11465414240956306
+                ]
+              },
+              "decode_seconds": {
+                "mean": 0.8027392849326134,
+                "min": 0.8027392849326134,
+                "max": 0.8027392849326134,
+                "values": [
+                  0.8027392849326134
+                ]
+              },
+              "cache_conversion_seconds": {
+                "mean": 3.3192336559295654e-06,
+                "min": 3.3192336559295654e-06,
+                "max": 3.3192336559295654e-06,
+                "values": [
+                  3.3192336559295654e-06
+                ]
+              },
+              "decode_plus_conversion_seconds": {
+                "mean": 0.8027426041662693,
+                "min": 0.8027426041662693,
+                "max": 0.8027426041662693,
+                "values": [
+                  0.8027426041662693
+                ]
+              },
+              "total_seconds": {
+                "mean": 0.9174894280731678,
+                "min": 0.9174894280731678,
+                "max": 0.9174894280731678,
+                "values": [
+                  0.9174894280731678
+                ]
+              },
+              "mean_repeated_4gram_fraction": 0.0,
+              "ttft_seconds": {
+                "mean": 0.11475014314055443,
+                "min": 0.11475014314055443,
+                "max": 0.11475014314055443,
+                "values": [
+                  0.11475014314055443
+                ]
+              },
+              "prefill_compute_seconds": {
+                "mean": 0.11465082317590714,
+                "min": 0.11465082317590714,
+                "max": 0.11465082317590714,
+                "values": [
+                  0.11465082317590714
+                ]
+              }
+            },
+            "fp32_torch": {
+              "cache_bytes": 75497472,
+              "splits": 4,
+              "prefill_seconds": {
+                "mean": 0.2714594341814518,
+                "min": 0.2714594341814518,
+                "max": 0.2714594341814518,
+                "values": [
+                  0.2714594341814518
+                ]
+              },
+              "decode_seconds": {
+                "mean": 0.8613506071269512,
+                "min": 0.8613506071269512,
+                "max": 0.8613506071269512,
+                "values": [
+                  0.8613506071269512
+                ]
+              },
+              "cache_conversion_seconds": {
+                "mean": 2.7604401111602783e-06,
+                "min": 2.7604401111602783e-06,
+                "max": 2.7604401111602783e-06,
+                "values": [
+                  2.7604401111602783e-06
+                ]
+              },
+              "decode_plus_conversion_seconds": {
+                "mean": 0.8613533675670624,
+                "min": 0.8613533675670624,
+                "max": 0.8613533675670624,
+                "values": [
+                  0.8613533675670624
+                ]
+              },
+              "total_seconds": {
+                "mean": 1.132904663681984,
+                "min": 1.132904663681984,
+                "max": 1.132904663681984,
+                "values": [
+                  1.132904663681984
+                ]
+              },
+              "mean_repeated_4gram_fraction": 0.0,
+              "ttft_seconds": {
+                "mean": 0.27155405655503273,
+                "min": 0.27155405655503273,
+                "max": 0.27155405655503273,
+                "values": [
+                  0.27155405655503273
+                ]
+              },
+              "prefill_compute_seconds": {
+                "mean": 0.27145667374134064,
+                "min": 0.27145667374134064,
+                "max": 0.27145667374134064,
+                "values": [
+                  0.27145667374134064
+                ]
+              }
+            }
+          },
+          "generated_prefix_equal_each_round": [
+            true
+          ],
+          "comparison": {
+            "ttft_seconds": {
+              "baseline_mode": "fp32_cube",
+              "fp32_seconds": 0.11475014314055443,
+              "fp16_seconds": 0.11630351096391678,
+              "reduction_percent": -1.3536957609365796,
+              "paired_reduction_percent": [
+                -1.3536957609365796
+              ]
+            },
+            "prefill_compute_seconds": {
+              "baseline_mode": "fp32_cube",
+              "fp32_seconds": 0.11465082317590714,
+              "fp16_seconds": 0.11316442862153053,
+              "reduction_percent": 1.296453451621582,
+              "paired_reduction_percent": [
+                1.296453451621582
+              ]
+            },
+            "decode_seconds": {
+              "baseline_mode": "fp32_cube",
+              "fp32_seconds": 0.8027392849326134,
+              "fp16_seconds": 0.8046582005918026,
+              "reduction_percent": -0.23904593872596802,
+              "paired_reduction_percent": [
+                -0.23904593872596802
+              ]
+            },
+            "total_seconds": {
+              "baseline_mode": "fp32_cube",
+              "fp32_seconds": 0.9174894280731678,
+              "fp16_seconds": 0.9209617115557194,
+              "reduction_percent": -0.3784548765694007,
+              "paired_reduction_percent": [
+                -0.3784548765694007
+              ]
+            }
+          }
+        }
+      ],
+      "token_divergences": [
+        {
+          "round": 0,
+          "fp32_mode": "fp32_cube",
+          "sequence": 0,
+          "first_different_output_token_1based": null
+        },
+        {
+          "round": 0,
+          "fp32_mode": "fp32_torch",
+          "sequence": 0,
+          "first_different_output_token_1based": null
+        }
+      ],
+      "name": "smoke",
+      "phase": "smoke",
+      "prompt_token_sha256": "30723303430f9ae412eb4374a702a0e8e22739c89c188556d0d86e56f0e821ac",
+      "ttft_policy": "first CPU token after cache conversion",
+      "selected_splits": {
+        "fp32_cube": 4,
+        "fp16_cube": 4
+      }
+    },
+    {
+      "complete": true,
+      "input_tokens": 16384,
+      "batch": 1,
+      "max_output_tokens": 1024,
+      "allocated_capacity_tokens": 17408,
+      "splits": null,
+      "mode_splits": {
+        "fp16_cube": 5,
+        "fp32_cube": 5,
+        "fp32_torch": 4
+      },
+      "rounds": 2,
+      "reference_mode": "fp32_torch",
+      "fp32_control_modes": [
+        "fp32_cube",
+        "fp32_torch"
+      ],
+      "candidate_mode": "fp16_cube",
+      "timing_scope": "cumulative prefixes of equal-capacity long generations",
+      "independent_prefill_per_mode_and_round": true,
+      "results": [
+        {
+          "output_tokens": 512,
+          "modes": {
+            "fp16_cube": {
+              "cache_bytes": 2566914048,
+              "splits": 5,
+              "prefill_seconds": {
+                "mean": 12.869607688859105,
+                "min": 12.869487505406141,
+                "max": 12.869727872312069,
+                "values": [
+                  12.869487505406141,
+                  12.869727872312069
+                ]
+              },
+              "decode_seconds": {
+                "mean": 28.73744803480804,
+                "min": 28.6688553057611,
+                "max": 28.80604076385498,
+                "values": [
+                  28.6688553057611,
+                  28.80604076385498
+                ]
+              },
+              "cache_conversion_seconds": {
+                "mean": 0.007551083341240883,
+                "min": 0.007011011242866516,
+                "max": 0.00809115543961525,
+                "values": [
+                  0.007011011242866516,
+                  0.00809115543961525
+                ]
+              },
+              "decode_plus_conversion_seconds": {
+                "mean": 28.74499911814928,
+                "min": 28.675866317003965,
+                "max": 28.814131919294596,
+                "values": [
+                  28.675866317003965,
+                  28.814131919294596
+                ]
+              },
+              "total_seconds": {
+                "mean": 41.60719686560333,
+                "min": 41.53846477344632,
+                "max": 41.675928957760334,
+                "values": [
+                  41.53846477344632,
+                  41.675928957760334
+                ]
+              },
+              "mean_repeated_4gram_fraction": 0.17288801571709234,
+              "ttft_seconds": {
+                "mean": 12.869748830795288,
+                "min": 12.869609467685223,
+                "max": 12.869888193905354,
+                "values": [
+                  12.869609467685223,
+                  12.869888193905354
+                ]
+              },
+              "prefill_compute_seconds": {
+                "mean": 12.862056605517864,
+                "min": 12.861636716872454,
+                "max": 12.862476494163275,
+                "values": [
+                  12.862476494163275,
+                  12.861636716872454
+                ]
+              }
+            },
+            "fp32_cube": {
+              "cache_bytes": 5133828096,
+              "splits": 5,
+              "prefill_seconds": {
+                "mean": 12.864814033731818,
+                "min": 12.817439809441566,
+                "max": 12.91218825802207,
+                "values": [
+                  12.91218825802207,
+                  12.817439809441566
+                ]
+              },
+              "decode_seconds": {
+                "mean": 28.444373296573758,
+                "min": 28.320202361792326,
+                "max": 28.56854423135519,
+                "values": [
+                  28.56854423135519,
+                  28.320202361792326
+                ]
+              },
+              "cache_conversion_seconds": {
+                "mean": 1.5310943126678467e-05,
+                "min": 1.0967254638671875e-05,
+                "max": 1.965463161468506e-05,
+                "values": [
+                  1.965463161468506e-05,
+                  1.0967254638671875e-05
+                ]
+              },
+              "decode_plus_conversion_seconds": {
+                "mean": 28.444388607516885,
+                "min": 28.320213329046965,
+                "max": 28.568563885986805,
+                "values": [
+                  28.568563885986805,
+                  28.320213329046965
+                ]
+              },
+              "total_seconds": {
+                "mean": 41.30933187529445,
+                "min": 41.13776682317257,
+                "max": 41.480896927416325,
+                "values": [
+                  41.480896927416325,
+                  41.13776682317257
+                ]
+              },
+              "mean_repeated_4gram_fraction": 0.39685658153241654,
+              "ttft_seconds": {
+                "mean": 12.864958578720689,
+                "min": 12.817564461380243,
+                "max": 12.912352696061134,
+                "values": [
+                  12.912352696061134,
+                  12.817564461380243
+                ]
+              },
+              "prefill_compute_seconds": {
+                "mean": 12.864798722788692,
+                "min": 12.817428842186928,
+                "max": 12.912168603390455,
+                "values": [
+                  12.912168603390455,
+                  12.817428842186928
+                ]
+              }
+            },
+            "fp32_torch": {
+              "cache_bytes": 5133828096,
+              "splits": 4,
+              "prefill_seconds": {
+                "mean": 12.78203884139657,
+                "min": 12.765889912843704,
+                "max": 12.798187769949436,
+                "values": [
+                  12.798187769949436,
+                  12.765889912843704
+                ]
+              },
+              "decode_seconds": {
+                "mean": 30.258178263902664,
+                "min": 29.768512833863497,
+                "max": 30.74784369394183,
+                "values": [
+                  29.768512833863497,
+                  30.74784369394183
+                ]
+              },
+              "cache_conversion_seconds": {
+                "mean": 1.8052756786346436e-05,
+                "min": 1.4193356037139893e-05,
+                "max": 2.191215753555298e-05,
+                "values": [
+                  1.4193356037139893e-05,
+                  2.191215753555298e-05
+                ]
+              },
+              "decode_plus_conversion_seconds": {
+                "mean": 30.25819631665945,
+                "min": 29.768527027219534,
+                "max": 30.747865606099367,
+                "values": [
+                  29.768527027219534,
+                  30.747865606099367
+                ]
+              },
+              "total_seconds": {
+                "mean": 43.04038044437766,
+                "min": 42.56685610488057,
+                "max": 43.51390478387475,
+                "values": [
+                  42.56685610488057,
+                  43.51390478387475
+                ]
+              },
+              "mean_repeated_4gram_fraction": 0.39685658153241654,
+              "ttft_seconds": {
+                "mean": 12.782202180474997,
+                "min": 12.766061089932919,
+                "max": 12.798343271017075,
+                "values": [
+                  12.798343271017075,
+                  12.766061089932919
+                ]
+              },
+              "prefill_compute_seconds": {
+                "mean": 12.782020788639784,
+                "min": 12.765868000686169,
+                "max": 12.798173576593399,
+                "values": [
+                  12.798173576593399,
+                  12.765868000686169
+                ]
+              }
+            }
+          },
+          "generated_prefix_equal_each_round": [
+            false,
+            false
+          ],
+          "comparison": {
+            "ttft_seconds": {
+              "baseline_mode": "fp32_torch",
+              "fp32_seconds": 12.782202180474997,
+              "fp16_seconds": 12.869748830795288,
+              "reduction_percent": -0.6849105426764535,
+              "paired_reduction_percent": [
+                -0.5568392342588213,
+                -0.8133057114563691
+              ]
+            },
+            "prefill_compute_seconds": {
+              "baseline_mode": "fp32_torch",
+              "fp32_seconds": 12.782020788639784,
+              "fp16_seconds": 12.862056605517864,
+              "reduction_percent": -0.6261593389772502,
+              "paired_reduction_percent": [
+                -0.5024382360892421,
+                -0.7501935331082565
+              ]
+            },
+            "decode_seconds": {
+              "baseline_mode": "fp32_cube",
+              "fp32_seconds": 28.444373296573758,
+              "fp16_seconds": 28.73744803480804,
+              "reduction_percent": -1.0303434537950684,
+              "paired_reduction_percent": [
+                -0.35112420707741343,
+                -1.7155188224153184
+              ]
+            },
+            "total_seconds": {
+              "baseline_mode": "fp32_cube",
+              "fp32_seconds": 41.30933187529445,
+              "fp16_seconds": 41.60719686560333,
+              "reduction_percent": -0.7210598109116839,
+              "paired_reduction_percent": [
+                -0.1387815845224516,
+                -1.308194819862285
+              ]
+            }
+          }
+        },
+        {
+          "output_tokens": 1024,
+          "modes": {
+            "fp16_cube": {
+              "cache_bytes": 2566914048,
+              "splits": 5,
+              "prefill_seconds": {
+                "mean": 12.869607688859105,
+                "min": 12.869487505406141,
+                "max": 12.869727872312069,
+                "values": [
+                  12.869487505406141,
+                  12.869727872312069
+                ]
+              },
+              "decode_seconds": {
+                "mean": 58.41461764834821,
+                "min": 57.42378341406584,
+                "max": 59.40545188263059,
+                "values": [
+                  57.42378341406584,
+                  59.40545188263059
+                ]
+              },
+              "cache_conversion_seconds": {
+                "mean": 0.007551083341240883,
+                "min": 0.007011011242866516,
+                "max": 0.00809115543961525,
+                "values": [
+                  0.007011011242866516,
+                  0.00809115543961525
+                ]
+              },
+              "decode_plus_conversion_seconds": {
+                "mean": 58.42216873168945,
+                "min": 57.430794425308704,
+                "max": 59.4135430380702,
+                "values": [
+                  57.430794425308704,
+                  59.4135430380702
+                ]
+              },
+              "total_seconds": {
+                "mean": 71.2843664791435,
+                "min": 70.29339288175106,
+                "max": 72.27534007653594,
+                "values": [
+                  70.29339288175106,
+                  72.27534007653594
+                ]
+              },
+              "mean_repeated_4gram_fraction": 0.3878550440744368,
+              "ttft_seconds": {
+                "mean": 12.869748830795288,
+                "min": 12.869609467685223,
+                "max": 12.869888193905354,
+                "values": [
+                  12.869609467685223,
+                  12.869888193905354
+                ]
+              },
+              "prefill_compute_seconds": {
+                "mean": 12.862056605517864,
+                "min": 12.861636716872454,
+                "max": 12.862476494163275,
+                "values": [
+                  12.862476494163275,
+                  12.861636716872454
+                ]
+              }
+            },
+            "fp32_cube": {
+              "cache_bytes": 5133828096,
+              "splits": 5,
+              "prefill_seconds": {
+                "mean": 12.864814033731818,
+                "min": 12.817439809441566,
+                "max": 12.91218825802207,
+                "values": [
+                  12.91218825802207,
+                  12.817439809441566
+                ]
+              },
+              "decode_seconds": {
+                "mean": 57.348038064315915,
+                "min": 56.731376972049475,
+                "max": 57.964699156582355,
+                "values": [
+                  56.731376972049475,
+                  57.964699156582355
+                ]
+              },
+              "cache_conversion_seconds": {
+                "mean": 1.5310943126678467e-05,
+                "min": 1.0967254638671875e-05,
+                "max": 1.965463161468506e-05,
+                "values": [
+                  1.965463161468506e-05,
+                  1.0967254638671875e-05
+                ]
+              },
+              "decode_plus_conversion_seconds": {
+                "mean": 57.34805337525904,
+                "min": 56.73139662668109,
+                "max": 57.964710123836994,
+                "values": [
+                  56.73139662668109,
+                  57.964710123836994
+                ]
+              },
+              "total_seconds": {
+                "mean": 70.2129966430366,
+                "min": 69.64372966811061,
+                "max": 70.7822636179626,
+                "values": [
+                  69.64372966811061,
+                  70.7822636179626
+                ]
+              },
+              "mean_repeated_4gram_fraction": 0.3584720861900098,
+              "ttft_seconds": {
+                "mean": 12.864958578720689,
+                "min": 12.817564461380243,
+                "max": 12.912352696061134,
+                "values": [
+                  12.912352696061134,
+                  12.817564461380243
+                ]
+              },
+              "prefill_compute_seconds": {
+                "mean": 12.864798722788692,
+                "min": 12.817428842186928,
+                "max": 12.912168603390455,
+                "values": [
+                  12.912168603390455,
+                  12.817428842186928
+                ]
+              }
+            },
+            "fp32_torch": {
+              "cache_bytes": 5133828096,
+              "splits": 4,
+              "prefill_seconds": {
+                "mean": 12.78203884139657,
+                "min": 12.765889912843704,
+                "max": 12.798187769949436,
+                "values": [
+                  12.798187769949436,
+                  12.765889912843704
+                ]
+              },
+              "decode_seconds": {
+                "mean": 60.47494365274906,
+                "min": 59.70720775425434,
+                "max": 61.24267955124378,
+                "values": [
+                  59.70720775425434,
+                  61.24267955124378
+                ]
+              },
+              "cache_conversion_seconds": {
+                "mean": 1.8052756786346436e-05,
+                "min": 1.4193356037139893e-05,
+                "max": 2.191215753555298e-05,
+                "values": [
+                  1.4193356037139893e-05,
+                  2.191215753555298e-05
+                ]
+              },
+              "decode_plus_conversion_seconds": {
+                "mean": 60.47496170550585,
+                "min": 59.70722194761038,
+                "max": 61.24270146340132,
+                "values": [
+                  59.70722194761038,
+                  61.24270146340132
+                ]
+              },
+              "total_seconds": {
+                "mean": 73.25714583322406,
+                "min": 72.50555102527142,
+                "max": 74.0087406411767,
+                "values": [
+                  72.50555102527142,
+                  74.0087406411767
+                ]
+              },
+              "mean_repeated_4gram_fraction": 0.3584720861900098,
+              "ttft_seconds": {
+                "mean": 12.782202180474997,
+                "min": 12.766061089932919,
+                "max": 12.798343271017075,
+                "values": [
+                  12.798343271017075,
+                  12.766061089932919
+                ]
+              },
+              "prefill_compute_seconds": {
+                "mean": 12.782020788639784,
+                "min": 12.765868000686169,
+                "max": 12.798173576593399,
+                "values": [
+                  12.798173576593399,
+                  12.765868000686169
+                ]
+              }
+            }
+          },
+          "generated_prefix_equal_each_round": [
+            false,
+            false
+          ],
+          "comparison": {
+            "ttft_seconds": {
+              "baseline_mode": "fp32_torch",
+              "fp32_seconds": 12.782202180474997,
+              "fp16_seconds": 12.869748830795288,
+              "reduction_percent": -0.6849105426764535,
+              "paired_reduction_percent": [
+                -0.5568392342588213,
+                -0.8133057114563691
+              ]
+            },
+            "prefill_compute_seconds": {
+              "baseline_mode": "fp32_torch",
+              "fp32_seconds": 12.782020788639784,
+              "fp16_seconds": 12.862056605517864,
+              "reduction_percent": -0.6261593389772502,
+              "paired_reduction_percent": [
+                -0.5024382360892421,
+                -0.7501935331082565
+              ]
+            },
+            "decode_seconds": {
+              "baseline_mode": "fp32_cube",
+              "fp32_seconds": 57.348038064315915,
+              "fp16_seconds": 58.41461764834821,
+              "reduction_percent": -1.8598362211382558,
+              "paired_reduction_percent": [
+                -1.2204999754500845,
+                -2.485569229223916
+              ]
+            },
+            "total_seconds": {
+              "baseline_mode": "fp32_cube",
+              "fp32_seconds": 70.2129966430366,
+              "fp16_seconds": 71.2843664791435,
+              "reduction_percent": -1.5258853593071109,
+              "paired_reduction_percent": [
+                -0.9328380555384319,
+                -2.109393486809097
+              ]
+            }
+          }
+        }
+      ],
+      "token_divergences": [
+        {
+          "round": 0,
+          "fp32_mode": "fp32_cube",
+          "sequence": 0,
+          "first_different_output_token_1based": 41
+        },
+        {
+          "round": 0,
+          "fp32_mode": "fp32_torch",
+          "sequence": 0,
+          "first_different_output_token_1based": 41
+        },
+        {
+          "round": 1,
+          "fp32_mode": "fp32_cube",
+          "sequence": 0,
+          "first_different_output_token_1based": 41
+        },
+        {
+          "round": 1,
+          "fp32_mode": "fp32_torch",
+          "sequence": 0,
+          "first_different_output_token_1based": 41
+        }
+      ],
+      "name": "batch-b1",
+      "phase": "batch",
+      "prompt_token_sha256": "3b5b3025000817639a5acaac1e602a98e0df42ba70f5be474e9d0dabde874bfd",
+      "ttft_policy": "first CPU token after cache conversion",
+      "selected_splits": {
+        "fp32_cube": 5,
+        "fp16_cube": 5
+      }
+    },
+    {
+      "complete": true,
+      "input_tokens": 16384,
+      "batch": 2,
+      "max_output_tokens": 1024,
+      "allocated_capacity_tokens": 17408,
+      "splits": null,
+      "mode_splits": {
+        "fp16_cube": 1,
+        "fp32_cube": 5,
+        "fp32_torch": 4
+      },
+      "rounds": 2,
+      "reference_mode": "fp32_torch",
+      "fp32_control_modes": [
+        "fp32_cube",
+        "fp32_torch"
+      ],
+      "candidate_mode": "fp16_cube",
+      "timing_scope": "cumulative prefixes of equal-capacity long generations",
+      "independent_prefill_per_mode_and_round": true,
+      "results": [
+        {
+          "output_tokens": 512,
+          "modes": {
+            "fp16_cube": {
+              "cache_bytes": 5133828096,
+              "splits": 1,
+              "prefill_seconds": {
+                "mean": 20.235851729288697,
+                "min": 20.219337433576584,
+                "max": 20.25236602500081,
+                "values": [
+                  20.219337433576584,
+                  20.25236602500081
+                ]
+              },
+              "decode_seconds": {
+                "mean": 28.88585366681218,
+                "min": 28.773654650896788,
+                "max": 28.998052682727575,
+                "values": [
+                  28.998052682727575,
+                  28.773654650896788
+                ]
+              },
+              "cache_conversion_seconds": {
+                "mean": 0.01323271170258522,
+                "min": 0.013197984546422958,
+                "max": 0.013267438858747482,
+                "values": [
+                  0.013197984546422958,
+                  0.013267438858747482
+                ]
+              },
+              "decode_plus_conversion_seconds": {
+                "mean": 28.899086378514767,
+                "min": 28.786922089755535,
+                "max": 29.011250667274,
+                "values": [
+                  29.011250667274,
+                  28.786922089755535
+                ]
+              },
+              "total_seconds": {
+                "mean": 49.12181260623038,
+                "min": 49.02613419666886,
+                "max": 49.21749101579189,
+                "values": [
+                  49.21749101579189,
+                  49.02613419666886
+                ]
+              },
+              "mean_repeated_4gram_fraction": 0.17288801571709234,
+              "ttft_seconds": {
+                "mean": 20.235958939418197,
+                "min": 20.219438333064318,
+                "max": 20.252479545772076,
+                "values": [
+                  20.219438333064318,
+                  20.252479545772076
+                ]
+              },
+              "prefill_compute_seconds": {
+                "mean": 20.222619017586112,
+                "min": 20.20613944903016,
+                "max": 20.239098586142063,
+                "values": [
+                  20.20613944903016,
+                  20.239098586142063
+                ]
+              }
+            },
+            "fp32_cube": {
+              "cache_bytes": 10267656192,
+              "splits": 5,
+              "prefill_seconds": {
+                "mean": 20.1941082701087,
+                "min": 20.178094010800123,
+                "max": 20.210122529417276,
+                "values": [
+                  20.178094010800123,
+                  20.210122529417276
+                ]
+              },
+              "decode_seconds": {
+                "mean": 29.28477568551898,
+                "min": 29.187001161277294,
+                "max": 29.382550209760666,
+                "values": [
+                  29.187001161277294,
+                  29.382550209760666
+                ]
+              },
+              "cache_conversion_seconds": {
+                "mean": 3.356672823429108e-05,
+                "min": 1.8261373043060303e-05,
+                "max": 4.887208342552185e-05,
+                "values": [
+                  4.887208342552185e-05,
+                  1.8261373043060303e-05
+                ]
+              },
+              "decode_plus_conversion_seconds": {
+                "mean": 29.284809252247214,
+                "min": 29.18705003336072,
+                "max": 29.38256847113371,
+                "values": [
+                  29.18705003336072,
+                  29.38256847113371
+                ]
+              },
+              "total_seconds": {
+                "mean": 49.47902254574001,
+                "min": 49.36523887142539,
+                "max": 49.59280622005463,
+                "values": [
+                  49.36523887142539,
+                  49.59280622005463
+                ]
+              },
+              "mean_repeated_4gram_fraction": 0.39685658153241654,
+              "ttft_seconds": {
+                "mean": 20.19424686022103,
+                "min": 20.178237710148096,
+                "max": 20.21025601029396,
+                "values": [
+                  20.178237710148096,
+                  20.21025601029396
+                ]
+              },
+              "prefill_compute_seconds": {
+                "mean": 20.194074703380466,
+                "min": 20.178045138716698,
+                "max": 20.210104268044233,
+                "values": [
+                  20.178045138716698,
+                  20.210104268044233
+                ]
+              }
+            },
+            "fp32_torch": {
+              "cache_bytes": 10267656192,
+              "splits": 4,
+              "prefill_seconds": {
+                "mean": 20.189267184585333,
+                "min": 20.1703234128654,
+                "max": 20.208210956305265,
+                "values": [
+                  20.1703234128654,
+                  20.208210956305265
+                ]
+              },
+              "decode_seconds": {
+                "mean": 30.804813284426928,
+                "min": 30.650827150791883,
+                "max": 30.95879941806197,
+                "values": [
+                  30.650827150791883,
+                  30.95879941806197
+                ]
+              },
+              "cache_conversion_seconds": {
+                "mean": 1.5081837773323059e-05,
+                "min": 1.3582408428192139e-05,
+                "max": 1.658126711845398e-05,
+                "values": [
+                  1.3582408428192139e-05,
+                  1.658126711845398e-05
+                ]
+              },
+              "decode_plus_conversion_seconds": {
+                "mean": 30.8048283662647,
+                "min": 30.65084073320031,
+                "max": 30.95881599932909,
+                "values": [
+                  30.65084073320031,
+                  30.95881599932909
+                ]
+              },
+              "total_seconds": {
+                "mean": 50.99421935901046,
+                "min": 50.82127075269818,
+                "max": 51.16716796532273,
+                "values": [
+                  50.82127075269818,
+                  51.16716796532273
+                ]
+              },
+              "mean_repeated_4gram_fraction": 0.39685658153241654,
+              "ttft_seconds": {
+                "mean": 20.18940607458353,
+                "min": 20.1704436019063,
+                "max": 20.20836854726076,
+                "values": [
+                  20.1704436019063,
+                  20.20836854726076
+                ]
+              },
+              "prefill_compute_seconds": {
+                "mean": 20.18925210274756,
+                "min": 20.170309830456972,
+                "max": 20.208194375038147,
+                "values": [
+                  20.170309830456972,
+                  20.208194375038147
+                ]
+              }
+            }
+          },
+          "generated_prefix_equal_each_round": [
+            false,
+            false
+          ],
+          "comparison": {
+            "ttft_seconds": {
+              "baseline_mode": "fp32_torch",
+              "fp32_seconds": 20.18940607458353,
+              "fp16_seconds": 20.235958939418197,
+              "reduction_percent": -0.23058065533325678,
+              "paired_reduction_percent": [
+                -0.2429035876701624,
+                -0.218280849382535
+              ]
+            },
+            "prefill_compute_seconds": {
+              "baseline_mode": "fp32_torch",
+              "fp32_seconds": 20.18925210274756,
+              "fp16_seconds": 20.222619017586112,
+              "reduction_percent": -0.16527068297895742,
+              "paired_reduction_percent": [
+                -0.17763543978430718,
+                -0.1529291065315963
+              ]
+            },
+            "decode_seconds": {
+              "baseline_mode": "fp32_cube",
+              "fp32_seconds": 29.28477568551898,
+              "fp16_seconds": 28.88585366681218,
+              "reduction_percent": 1.3622164055163366,
+              "paired_reduction_percent": [
+                0.6473720184737575,
+                2.0723033042298944
+              ]
+            },
+            "total_seconds": {
+              "baseline_mode": "fp32_cube",
+              "fp32_seconds": 49.47902254574001,
+              "fp16_seconds": 49.12181260623038,
+              "reduction_percent": 0.721942191116276,
+              "paired_reduction_percent": [
+                0.2992953321229064,
+                1.1426496433198596
+              ]
+            }
+          }
+        },
+        {
+          "output_tokens": 1024,
+          "modes": {
+            "fp16_cube": {
+              "cache_bytes": 5133828096,
+              "splits": 1,
+              "prefill_seconds": {
+                "mean": 20.235851729288697,
+                "min": 20.219337433576584,
+                "max": 20.25236602500081,
+                "values": [
+                  20.219337433576584,
+                  20.25236602500081
+                ]
+              },
+              "decode_seconds": {
+                "mean": 58.6326741296798,
+                "min": 58.13962195813656,
+                "max": 59.12572630122304,
+                "values": [
+                  59.12572630122304,
+                  58.13962195813656
+                ]
+              },
+              "cache_conversion_seconds": {
+                "mean": 0.01323271170258522,
+                "min": 0.013197984546422958,
+                "max": 0.013267438858747482,
+                "values": [
+                  0.013197984546422958,
+                  0.013267438858747482
+                ]
+              },
+              "decode_plus_conversion_seconds": {
+                "mean": 58.645906841382384,
+                "min": 58.152889396995306,
+                "max": 59.13892428576946,
+                "values": [
+                  59.13892428576946,
+                  58.152889396995306
+                ]
+              },
+              "total_seconds": {
+                "mean": 78.868633069098,
+                "min": 78.39210150390863,
+                "max": 79.34516463428736,
+                "values": [
+                  79.34516463428736,
+                  78.39210150390863
+                ]
+              },
+              "mean_repeated_4gram_fraction": 0.3878550440744368,
+              "ttft_seconds": {
+                "mean": 20.235958939418197,
+                "min": 20.219438333064318,
+                "max": 20.252479545772076,
+                "values": [
+                  20.219438333064318,
+                  20.252479545772076
+                ]
+              },
+              "prefill_compute_seconds": {
+                "mean": 20.222619017586112,
+                "min": 20.20613944903016,
+                "max": 20.239098586142063,
+                "values": [
+                  20.20613944903016,
+                  20.239098586142063
+                ]
+              }
+            },
+            "fp32_cube": {
+              "cache_bytes": 10267656192,
+              "splits": 5,
+              "prefill_seconds": {
+                "mean": 20.1941082701087,
+                "min": 20.178094010800123,
+                "max": 20.210122529417276,
+                "values": [
+                  20.178094010800123,
+                  20.210122529417276
+                ]
+              },
+              "decode_seconds": {
+                "mean": 58.167541321367025,
+                "min": 57.71779280900955,
+                "max": 58.6172898337245,
+                "values": [
+                  57.71779280900955,
+                  58.6172898337245
+                ]
+              },
+              "cache_conversion_seconds": {
+                "mean": 3.356672823429108e-05,
+                "min": 1.8261373043060303e-05,
+                "max": 4.887208342552185e-05,
+                "values": [
+                  4.887208342552185e-05,
+                  1.8261373043060303e-05
+                ]
+              },
+              "decode_plus_conversion_seconds": {
+                "mean": 58.16757488809526,
+                "min": 57.71784168109298,
+                "max": 58.61730809509754,
+                "values": [
+                  57.71784168109298,
+                  58.61730809509754
+                ]
+              },
+              "total_seconds": {
+                "mean": 78.36178818158805,
+                "min": 77.89603051915765,
+                "max": 78.82754584401846,
+                "values": [
+                  77.89603051915765,
+                  78.82754584401846
+                ]
+              },
+              "mean_repeated_4gram_fraction": 0.3584720861900098,
+              "ttft_seconds": {
+                "mean": 20.19424686022103,
+                "min": 20.178237710148096,
+                "max": 20.21025601029396,
+                "values": [
+                  20.178237710148096,
+                  20.21025601029396
+                ]
+              },
+              "prefill_compute_seconds": {
+                "mean": 20.194074703380466,
+                "min": 20.178045138716698,
+                "max": 20.210104268044233,
+                "values": [
+                  20.178045138716698,
+                  20.210104268044233
+                ]
+              }
+            },
+            "fp32_torch": {
+              "cache_bytes": 10267656192,
+              "splits": 4,
+              "prefill_seconds": {
+                "mean": 20.189267184585333,
+                "min": 20.1703234128654,
+                "max": 20.208210956305265,
+                "values": [
+                  20.1703234128654,
+                  20.208210956305265
+                ]
+              },
+              "decode_seconds": {
+                "mean": 62.03941773995757,
+                "min": 61.18812293931842,
+                "max": 62.890712540596724,
+                "values": [
+                  61.18812293931842,
+                  62.890712540596724
+                ]
+              },
+              "cache_conversion_seconds": {
+                "mean": 1.5081837773323059e-05,
+                "min": 1.3582408428192139e-05,
+                "max": 1.658126711845398e-05,
+                "values": [
+                  1.3582408428192139e-05,
+                  1.658126711845398e-05
+                ]
+              },
+              "decode_plus_conversion_seconds": {
+                "mean": 62.039432821795344,
+                "min": 61.18813652172685,
+                "max": 62.89072912186384,
+                "values": [
+                  61.18813652172685,
+                  62.89072912186384
+                ]
+              },
+              "total_seconds": {
+                "mean": 82.2288238145411,
+                "min": 81.35856654122472,
+                "max": 83.09908108785748,
+                "values": [
+                  81.35856654122472,
+                  83.09908108785748
+                ]
+              },
+              "mean_repeated_4gram_fraction": 0.3584720861900098,
+              "ttft_seconds": {
+                "mean": 20.18940607458353,
+                "min": 20.1704436019063,
+                "max": 20.20836854726076,
+                "values": [
+                  20.1704436019063,
+                  20.20836854726076
+                ]
+              },
+              "prefill_compute_seconds": {
+                "mean": 20.18925210274756,
+                "min": 20.170309830456972,
+                "max": 20.208194375038147,
+                "values": [
+                  20.170309830456972,
+                  20.208194375038147
+                ]
+              }
+            }
+          },
+          "generated_prefix_equal_each_round": [
+            false,
+            false
+          ],
+          "comparison": {
+            "ttft_seconds": {
+              "baseline_mode": "fp32_torch",
+              "fp32_seconds": 20.18940607458353,
+              "fp16_seconds": 20.235958939418197,
+              "reduction_percent": -0.23058065533325678,
+              "paired_reduction_percent": [
+                -0.2429035876701624,
+                -0.218280849382535
+              ]
+            },
+            "prefill_compute_seconds": {
+              "baseline_mode": "fp32_torch",
+              "fp32_seconds": 20.18925210274756,
+              "fp16_seconds": 20.222619017586112,
+              "reduction_percent": -0.16527068297895742,
+              "paired_reduction_percent": [
+                -0.17763543978430718,
+                -0.1529291065315963
+              ]
+            },
+            "decode_seconds": {
+              "baseline_mode": "fp32_cube",
+              "fp32_seconds": 58.167541321367025,
+              "fp16_seconds": 58.6326741296798,
+              "reduction_percent": -0.7996432335741765,
+              "paired_reduction_percent": [
+                -2.439340493965858,
+                0.8148924608130215
+              ]
+            },
+            "total_seconds": {
+              "baseline_mode": "fp32_cube",
+              "fp32_seconds": 78.36178818158805,
+              "fp16_seconds": 78.868633069098,
+              "reduction_percent": -0.6468010739308694,
+              "paired_reduction_percent": [
+                -1.8603439809083966,
+                0.5524012392463251
+              ]
+            }
+          }
+        }
+      ],
+      "token_divergences": [
+        {
+          "round": 0,
+          "fp32_mode": "fp32_cube",
+          "sequence": 0,
+          "first_different_output_token_1based": 41
+        },
+        {
+          "round": 0,
+          "fp32_mode": "fp32_cube",
+          "sequence": 1,
+          "first_different_output_token_1based": 41
+        },
+        {
+          "round": 0,
+          "fp32_mode": "fp32_torch",
+          "sequence": 0,
+          "first_different_output_token_1based": 41
+        },
+        {
+          "round": 0,
+          "fp32_mode": "fp32_torch",
+          "sequence": 1,
+          "first_different_output_token_1based": 41
+        },
+        {
+          "round": 1,
+          "fp32_mode": "fp32_cube",
+          "sequence": 0,
+          "first_different_output_token_1based": 41
+        },
+        {
+          "round": 1,
+          "fp32_mode": "fp32_cube",
+          "sequence": 1,
+          "first_different_output_token_1based": 41
+        },
+        {
+          "round": 1,
+          "fp32_mode": "fp32_torch",
+          "sequence": 0,
+          "first_different_output_token_1based": 41
+        },
+        {
+          "round": 1,
+          "fp32_mode": "fp32_torch",
+          "sequence": 1,
+          "first_different_output_token_1based": 41
+        }
+      ],
+      "name": "batch-b2",
+      "phase": "batch",
+      "prompt_token_sha256": "3b5b3025000817639a5acaac1e602a98e0df42ba70f5be474e9d0dabde874bfd",
+      "ttft_policy": "first CPU token after cache conversion",
+      "selected_splits": {
+        "fp32_cube": 5,
+        "fp16_cube": 1
+      }
+    },
+    {
+      "complete": true,
+      "input_tokens": 16384,
+      "batch": 4,
+      "max_output_tokens": 1024,
+      "allocated_capacity_tokens": 17408,
+      "splits": null,
+      "mode_splits": {
+        "fp16_cube": 3,
+        "fp32_cube": 3,
+        "fp32_torch": 4
+      },
+      "rounds": 2,
+      "reference_mode": "fp32_torch",
+      "fp32_control_modes": [
+        "fp32_cube",
+        "fp32_torch"
+      ],
+      "candidate_mode": "fp16_cube",
+      "timing_scope": "cumulative prefixes of equal-capacity long generations",
+      "independent_prefill_per_mode_and_round": true,
+      "results": [
+        {
+          "output_tokens": 512,
+          "modes": {
+            "fp16_cube": {
+              "cache_bytes": 10267656192,
+              "splits": 3,
+              "prefill_seconds": {
+                "mean": 38.6363062299788,
+                "min": 38.53147629275918,
+                "max": 38.74113616719842,
+                "values": [
+                  38.74113616719842,
+                  38.53147629275918
+                ]
+              },
+              "decode_seconds": {
+                "mean": 28.181619353592396,
+                "min": 27.952822897583246,
+                "max": 28.410415809601545,
+                "values": [
+                  28.410415809601545,
+                  27.952822897583246
+                ]
+              },
+              "cache_conversion_seconds": {
+                "mean": 0.025900578126311302,
+                "min": 0.025855310261249542,
+                "max": 0.025945845991373062,
+                "values": [
+                  0.025945845991373062,
+                  0.025855310261249542
+                ]
+              },
+              "decode_plus_conversion_seconds": {
+                "mean": 28.207519931718707,
+                "min": 27.978678207844496,
+                "max": 28.43636165559292,
+                "values": [
+                  28.43636165559292,
+                  27.978678207844496
+                ]
+              },
+              "total_seconds": {
+                "mean": 66.8180711697787,
+                "min": 66.4843998812139,
+                "max": 67.1517424583435,
+                "values": [
+                  67.1517424583435,
+                  66.4843998812139
+                ]
+              },
+              "mean_repeated_4gram_fraction": 0.17288801571709234,
+              "ttft_seconds": {
+                "mean": 38.63645181618631,
+                "min": 38.53157698363066,
+                "max": 38.74132664874196,
+                "values": [
+                  38.74132664874196,
+                  38.53157698363066
+                ]
+              },
+              "prefill_compute_seconds": {
+                "mean": 38.61040565185249,
+                "min": 38.50562098249793,
+                "max": 38.71519032120705,
+                "values": [
+                  38.71519032120705,
+                  38.50562098249793
+                ]
+              }
+            },
+            "fp32_cube": {
+              "cache_bytes": 20535312384,
+              "splits": 3,
+              "prefill_seconds": {
+                "mean": 38.44577261991799,
+                "min": 38.36927081272006,
+                "max": 38.52227442711592,
+                "values": [
+                  38.36927081272006,
+                  38.52227442711592
+                ]
+              },
+              "decode_seconds": {
+                "mean": 27.940880965441465,
+                "min": 27.838189851492643,
+                "max": 28.043572079390287,
+                "values": [
+                  28.043572079390287,
+                  27.838189851492643
+                ]
+              },
+              "cache_conversion_seconds": {
+                "mean": 1.4757737517356873e-05,
+                "min": 1.3347715139389038e-05,
+                "max": 1.6167759895324707e-05,
+                "values": [
+                  1.3347715139389038e-05,
+                  1.6167759895324707e-05
+                ]
+              },
+              "decode_plus_conversion_seconds": {
+                "mean": 27.940895723178983,
+                "min": 27.83820601925254,
+                "max": 28.043585427105427,
+                "values": [
+                  28.043585427105427,
+                  27.83820601925254
+                ]
+              },
+              "total_seconds": {
+                "mean": 66.38679603114724,
+                "min": 66.36062179133296,
+                "max": 66.41297027096152,
+                "values": [
+                  66.41297027096152,
+                  66.36062179133296
+                ]
+              },
+              "mean_repeated_4gram_fraction": 0.39685658153241654,
+              "ttft_seconds": {
+                "mean": 38.445915065705776,
+                "min": 38.369398191571236,
+                "max": 38.52243193984032,
+                "values": [
+                  38.369398191571236,
+                  38.52243193984032
+                ]
+              },
+              "prefill_compute_seconds": {
+                "mean": 38.44575786218047,
+                "min": 38.36925746500492,
+                "max": 38.52225825935602,
+                "values": [
+                  38.36925746500492,
+                  38.52225825935602
+                ]
+              }
+            },
+            "fp32_torch": {
+              "cache_bytes": 20535312384,
+              "splits": 4,
+              "prefill_seconds": {
+                "mean": 38.497751995921135,
+                "min": 38.414135836064816,
+                "max": 38.581368155777454,
+                "values": [
+                  38.414135836064816,
+                  38.581368155777454
+                ]
+              },
+              "decode_seconds": {
+                "mean": 30.221596894785762,
+                "min": 29.788965616375208,
+                "max": 30.654228173196316,
+                "values": [
+                  30.654228173196316,
+                  29.788965616375208
+                ]
+              },
+              "cache_conversion_seconds": {
+                "mean": 1.395493745803833e-05,
+                "min": 1.3232231140136719e-05,
+                "max": 1.4677643775939941e-05,
+                "values": [
+                  1.3232231140136719e-05,
+                  1.4677643775939941e-05
+                ]
+              },
+              "decode_plus_conversion_seconds": {
+                "mean": 30.22161084972322,
+                "min": 29.788980294018984,
+                "max": 30.654241405427456,
+                "values": [
+                  30.654241405427456,
+                  29.788980294018984
+                ]
+              },
+              "total_seconds": {
+                "mean": 68.7195031773299,
+                "min": 68.37047590687871,
+                "max": 69.06853044778109,
+                "values": [
+                  69.06853044778109,
+                  68.37047590687871
+                ]
+              },
+              "mean_repeated_4gram_fraction": 0.39685658153241654,
+              "ttft_seconds": {
+                "mean": 38.497906282544136,
+                "min": 38.41430227458477,
+                "max": 38.5815102905035,
+                "values": [
+                  38.41430227458477,
+                  38.5815102905035
+                ]
+              },
+              "prefill_compute_seconds": {
+                "mean": 38.49773804098368,
+                "min": 38.414122603833675,
+                "max": 38.58135347813368,
+                "values": [
+                  38.414122603833675,
+                  38.58135347813368
+                ]
+              }
+            }
+          },
+          "generated_prefix_equal_each_round": [
+            false,
+            false
+          ],
+          "comparison": {
+            "ttft_seconds": {
+              "baseline_mode": "fp32_cube",
+              "fp32_seconds": 38.445915065705776,
+              "fp16_seconds": 38.63645181618631,
+              "reduction_percent": -0.4955968668060029,
+              "paired_reduction_percent": [
+                -0.969336175964397,
+                -0.0237395287104869
+              ]
+            },
+            "prefill_compute_seconds": {
+              "baseline_mode": "fp32_cube",
+              "fp32_seconds": 38.44575786218047,
+              "fp16_seconds": 38.61040565185249,
+              "reduction_percent": -0.4282599663199438,
+              "paired_reduction_percent": [
+                -0.9015886130129935,
+                0.04318873713498039
+              ]
+            },
+            "decode_seconds": {
+              "baseline_mode": "fp32_cube",
+              "fp32_seconds": 27.940880965441465,
+              "fp16_seconds": 28.181619353592396,
+              "reduction_percent": -0.8615991330004569,
+              "paired_reduction_percent": [
+                -1.308120553161829,
+                -0.4117834051069025
+              ]
+            },
+            "total_seconds": {
+              "baseline_mode": "fp32_cube",
+              "fp32_seconds": 66.38679603114724,
+              "fp16_seconds": 66.8180711697787,
+              "reduction_percent": -0.6496399350695015,
+              "paired_reduction_percent": [
+                -1.1123914265057433,
+                -0.1865234027947471
+              ]
+            }
+          }
+        },
+        {
+          "output_tokens": 1024,
+          "modes": {
+            "fp16_cube": {
+              "cache_bytes": 10267656192,
+              "splits": 3,
+              "prefill_seconds": {
+                "mean": 38.6363062299788,
+                "min": 38.53147629275918,
+                "max": 38.74113616719842,
+                "values": [
+                  38.74113616719842,
+                  38.53147629275918
+                ]
+              },
+              "decode_seconds": {
+                "mean": 56.38007061928511,
+                "min": 56.01223040744662,
+                "max": 56.74791083112359,
+                "values": [
+                  56.74791083112359,
+                  56.01223040744662
+                ]
+              },
+              "cache_conversion_seconds": {
+                "mean": 0.025900578126311302,
+                "min": 0.025855310261249542,
+                "max": 0.025945845991373062,
+                "values": [
+                  0.025945845991373062,
+                  0.025855310261249542
+                ]
+              },
+              "decode_plus_conversion_seconds": {
+                "mean": 56.40597119741142,
+                "min": 56.03808571770787,
+                "max": 56.77385667711496,
+                "values": [
+                  56.77385667711496,
+                  56.03808571770787
+                ]
+              },
+              "total_seconds": {
+                "mean": 95.01652243547142,
+                "min": 94.54380739107728,
+                "max": 95.48923747986555,
+                "values": [
+                  95.48923747986555,
+                  94.54380739107728
+                ]
+              },
+              "mean_repeated_4gram_fraction": 0.3878550440744368,
+              "ttft_seconds": {
+                "mean": 38.63645181618631,
+                "min": 38.53157698363066,
+                "max": 38.74132664874196,
+                "values": [
+                  38.74132664874196,
+                  38.53157698363066
+                ]
+              },
+              "prefill_compute_seconds": {
+                "mean": 38.61040565185249,
+                "min": 38.50562098249793,
+                "max": 38.71519032120705,
+                "values": [
+                  38.71519032120705,
+                  38.50562098249793
+                ]
+              }
+            },
+            "fp32_cube": {
+              "cache_bytes": 20535312384,
+              "splits": 3,
+              "prefill_seconds": {
+                "mean": 38.44577261991799,
+                "min": 38.36927081272006,
+                "max": 38.52227442711592,
+                "values": [
+                  38.36927081272006,
+                  38.52227442711592
+                ]
+              },
+              "decode_seconds": {
+                "mean": 57.92150418832898,
+                "min": 56.621110167354345,
+                "max": 59.22189820930362,
+                "values": [
+                  59.22189820930362,
+                  56.621110167354345
+                ]
+              },
+              "cache_conversion_seconds": {
+                "mean": 1.4757737517356873e-05,
+                "min": 1.3347715139389038e-05,
+                "max": 1.6167759895324707e-05,
+                "values": [
+                  1.3347715139389038e-05,
+                  1.6167759895324707e-05
+                ]
+              },
+              "decode_plus_conversion_seconds": {
+                "mean": 57.9215189460665,
+                "min": 56.62112633511424,
+                "max": 59.22191155701876,
+                "values": [
+                  59.22191155701876,
+                  56.62112633511424
+                ]
+              },
+              "total_seconds": {
+                "mean": 96.36741925403476,
+                "min": 95.14354210719466,
+                "max": 97.59129640087485,
+                "values": [
+                  97.59129640087485,
+                  95.14354210719466
+                ]
+              },
+              "mean_repeated_4gram_fraction": 0.3584720861900098,
+              "ttft_seconds": {
+                "mean": 38.445915065705776,
+                "min": 38.369398191571236,
+                "max": 38.52243193984032,
+                "values": [
+                  38.369398191571236,
+                  38.52243193984032
+                ]
+              },
+              "prefill_compute_seconds": {
+                "mean": 38.44575786218047,
+                "min": 38.36925746500492,
+                "max": 38.52225825935602,
+                "values": [
+                  38.36925746500492,
+                  38.52225825935602
+                ]
+              }
+            },
+            "fp32_torch": {
+              "cache_bytes": 20535312384,
+              "splits": 4,
+              "prefill_seconds": {
+                "mean": 38.497751995921135,
+                "min": 38.414135836064816,
+                "max": 38.581368155777454,
+                "values": [
+                  38.414135836064816,
+                  38.581368155777454
+                ]
+              },
+              "decode_seconds": {
+                "mean": 63.502011209726334,
+                "min": 62.822829343378544,
+                "max": 64.18119307607412,
+                "values": [
+                  64.18119307607412,
+                  62.822829343378544
+                ]
+              },
+              "cache_conversion_seconds": {
+                "mean": 1.395493745803833e-05,
+                "min": 1.3232231140136719e-05,
+                "max": 1.4677643775939941e-05,
+                "values": [
+                  1.3232231140136719e-05,
+                  1.4677643775939941e-05
+                ]
+              },
+              "decode_plus_conversion_seconds": {
+                "mean": 63.50202516466379,
+                "min": 62.82284402102232,
+                "max": 64.18120630830526,
+                "values": [
+                  64.18120630830526,
+                  62.82284402102232
+                ]
+              },
+              "total_seconds": {
+                "mean": 101.99991749227047,
+                "min": 101.40433963388205,
+                "max": 102.5954953506589,
+                "values": [
+                  102.5954953506589,
+                  101.40433963388205
+                ]
+              },
+              "mean_repeated_4gram_fraction": 0.3584720861900098,
+              "ttft_seconds": {
+                "mean": 38.497906282544136,
+                "min": 38.41430227458477,
+                "max": 38.5815102905035,
+                "values": [
+                  38.41430227458477,
+                  38.5815102905035
+                ]
+              },
+              "prefill_compute_seconds": {
+                "mean": 38.49773804098368,
+                "min": 38.414122603833675,
+                "max": 38.58135347813368,
+                "values": [
+                  38.414122603833675,
+                  38.58135347813368
+                ]
+              }
+            }
+          },
+          "generated_prefix_equal_each_round": [
+            false,
+            false
+          ],
+          "comparison": {
+            "ttft_seconds": {
+              "baseline_mode": "fp32_cube",
+              "fp32_seconds": 38.445915065705776,
+              "fp16_seconds": 38.63645181618631,
+              "reduction_percent": -0.4955968668060029,
+              "paired_reduction_percent": [
+                -0.969336175964397,
+                -0.0237395287104869
+              ]
+            },
+            "prefill_compute_seconds": {
+              "baseline_mode": "fp32_cube",
+              "fp32_seconds": 38.44575786218047,
+              "fp16_seconds": 38.61040565185249,
+              "reduction_percent": -0.4282599663199438,
+              "paired_reduction_percent": [
+                -0.9015886130129935,
+                0.04318873713498039
+              ]
+            },
+            "decode_seconds": {
+              "baseline_mode": "fp32_cube",
+              "fp32_seconds": 57.92150418832898,
+              "fp16_seconds": 56.38007061928511,
+              "reduction_percent": 2.661245750856156,
+              "paired_reduction_percent": [
+                4.177487471672037,
+                1.0753582155278552
+              ]
+            },
+            "total_seconds": {
+              "baseline_mode": "fp32_cube",
+              "fp32_seconds": 96.36741925403476,
+              "fp16_seconds": 95.01652243547142,
+              "reduction_percent": 1.4018190266175234,
+              "paired_reduction_percent": [
+                2.1539409747921567,
+                0.6303472656522313
+              ]
+            }
+          }
+        }
+      ],
+      "token_divergences": [
+        {
+          "round": 0,
+          "fp32_mode": "fp32_cube",
+          "sequence": 0,
+          "first_different_output_token_1based": 41
+        },
+        {
+          "round": 0,
+          "fp32_mode": "fp32_cube",
+          "sequence": 1,
+          "first_different_output_token_1based": 41
+        },
+        {
+          "round": 0,
+          "fp32_mode": "fp32_cube",
+          "sequence": 2,
+          "first_different_output_token_1based": 41
+        },
+        {
+          "round": 0,
+          "fp32_mode": "fp32_cube",
+          "sequence": 3,
+          "first_different_output_token_1based": 41
+        },
+        {
+          "round": 0,
+          "fp32_mode": "fp32_torch",
+          "sequence": 0,
+          "first_different_output_token_1based": 41
+        },
+        {
+          "round": 0,
+          "fp32_mode": "fp32_torch",
+          "sequence": 1,
+          "first_different_output_token_1based": 41
+        },
+        {
+          "round": 0,
+          "fp32_mode": "fp32_torch",
+          "sequence": 2,
+          "first_different_output_token_1based": 41
+        },
+        {
+          "round": 0,
+          "fp32_mode": "fp32_torch",
+          "sequence": 3,
+          "first_different_output_token_1based": 41
+        },
+        {
+          "round": 1,
+          "fp32_mode": "fp32_cube",
+          "sequence": 0,
+          "first_different_output_token_1based": 41
+        },
+        {
+          "round": 1,
+          "fp32_mode": "fp32_cube",
+          "sequence": 1,
+          "first_different_output_token_1based": 41
+        },
+        {
+          "round": 1,
+          "fp32_mode": "fp32_cube",
+          "sequence": 2,
+          "first_different_output_token_1based": 41
+        },
+        {
+          "round": 1,
+          "fp32_mode": "fp32_cube",
+          "sequence": 3,
+          "first_different_output_token_1based": 41
+        },
+        {
+          "round": 1,
+          "fp32_mode": "fp32_torch",
+          "sequence": 0,
+          "first_different_output_token_1based": 41
+        },
+        {
+          "round": 1,
+          "fp32_mode": "fp32_torch",
+          "sequence": 1,
+          "first_different_output_token_1based": 41
+        },
+        {
+          "round": 1,
+          "fp32_mode": "fp32_torch",
+          "sequence": 2,
+          "first_different_output_token_1based": 41
+        },
+        {
+          "round": 1,
+          "fp32_mode": "fp32_torch",
+          "sequence": 3,
+          "first_different_output_token_1based": 41
+        }
+      ],
+      "name": "batch-b4",
+      "phase": "batch",
+      "prompt_token_sha256": "3b5b3025000817639a5acaac1e602a98e0df42ba70f5be474e9d0dabde874bfd",
+      "ttft_policy": "first CPU token after cache conversion",
+      "selected_splits": {
+        "fp32_cube": 3,
+        "fp16_cube": 3
+      }
+    },
+    {
+      "complete": true,
+      "input_tokens": 16384,
+      "batch": 8,
+      "max_output_tokens": 1024,
+      "allocated_capacity_tokens": 17408,
+      "splits": null,
+      "mode_splits": {
+        "fp16_cube": 3,
+        "fp32_cube": 3,
+        "fp32_torch": 4
+      },
+      "rounds": 2,
+      "reference_mode": "fp32_torch",
+      "fp32_control_modes": [
+        "fp32_cube",
+        "fp32_torch"
+      ],
+      "candidate_mode": "fp16_cube",
+      "timing_scope": "cumulative prefixes of equal-capacity long generations",
+      "independent_prefill_per_mode_and_round": true,
+      "results": [
+        {
+          "output_tokens": 512,
+          "modes": {
+            "fp16_cube": {
+              "cache_bytes": 20535312384,
+              "splits": 3,
+              "prefill_seconds": {
+                "mean": 88.57043327949941,
+                "min": 88.54168445244431,
+                "max": 88.59918210655451,
+                "values": [
+                  88.54168445244431,
+                  88.59918210655451
+                ]
+              },
+              "decode_seconds": {
+                "mean": 36.82817415520549,
+                "min": 36.81856752932072,
+                "max": 36.83778078109026,
+                "values": [
+                  36.83778078109026,
+                  36.81856752932072
+                ]
+              },
+              "cache_conversion_seconds": {
+                "mean": 0.05229146033525467,
+                "min": 0.0522499606013298,
+                "max": 0.052332960069179535,
+                "values": [
+                  0.052332960069179535,
+                  0.0522499606013298
+                ]
+              },
+              "decode_plus_conversion_seconds": {
+                "mean": 36.88046561554074,
+                "min": 36.87081748992205,
+                "max": 36.89011374115944,
+                "values": [
+                  36.89011374115944,
+                  36.87081748992205
+                ]
+              },
+              "total_seconds": {
+                "mean": 125.39879602752626,
+                "min": 125.37967029958963,
+                "max": 125.41792175546288,
+                "values": [
+                  125.37967029958963,
+                  125.41792175546288
+                ]
+              },
+              "mean_repeated_4gram_fraction": 0.17288801571709234,
+              "ttft_seconds": {
+                "mean": 88.57062187232077,
+                "min": 88.54188951849937,
+                "max": 88.59935422614217,
+                "values": [
+                  88.54188951849937,
+                  88.59935422614217
+                ]
+              },
+              "prefill_compute_seconds": {
+                "mean": 88.51814181916416,
+                "min": 88.48935149237514,
+                "max": 88.54693214595318,
+                "values": [
+                  88.48935149237514,
+                  88.54693214595318
+                ]
+              }
+            },
+            "fp32_cube": {
+              "cache_bytes": 41070624768,
+              "splits": 3,
+              "prefill_seconds": {
+                "mean": 88.44916488230228,
+                "min": 88.39442863687873,
+                "max": 88.50390112772584,
+                "values": [
+                  88.39442863687873,
+                  88.50390112772584
+                ]
+              },
+              "decode_seconds": {
+                "mean": 39.70035679079592,
+                "min": 39.695676904171705,
+                "max": 39.70503667742014,
+                "values": [
+                  39.695676904171705,
+                  39.70503667742014
+                ]
+              },
+              "cache_conversion_seconds": {
+                "mean": 1.7175450921058655e-05,
+                "min": 1.3940036296844482e-05,
+                "max": 2.0410865545272827e-05,
+                "values": [
+                  1.3940036296844482e-05,
+                  2.0410865545272827e-05
+                ]
+              },
+              "decode_plus_conversion_seconds": {
+                "mean": 39.70037396624684,
+                "min": 39.695690844208,
+                "max": 39.705057088285685,
+                "values": [
+                  39.695690844208,
+                  39.705057088285685
+                ]
+              },
+              "total_seconds": {
+                "mean": 128.14969091117382,
+                "min": 128.09026520699263,
+                "max": 128.20911661535501,
+                "values": [
+                  128.09026520699263,
+                  128.20911661535501
+                ]
+              },
+              "mean_repeated_4gram_fraction": 0.39685658153241654,
+              "ttft_seconds": {
+                "mean": 88.4493341203779,
+                "min": 88.39458830282092,
+                "max": 88.50407993793488,
+                "values": [
+                  88.39458830282092,
+                  88.50407993793488
+                ]
+              },
+              "prefill_compute_seconds": {
+                "mean": 88.44914770685136,
+                "min": 88.39441469684243,
+                "max": 88.5038807168603,
+                "values": [
+                  88.39441469684243,
+                  88.5038807168603
+                ]
+              }
+            },
+            "fp32_torch": {
+              "cache_bytes": 41070624768,
+              "splits": 4,
+              "prefill_seconds": {
+                "mean": 88.54226822406054,
+                "min": 88.50985773280263,
+                "max": 88.57467871531844,
+                "values": [
+                  88.57467871531844,
+                  88.50985773280263
+                ]
+              },
+              "decode_seconds": {
+                "mean": 35.335888992995024,
+                "min": 35.25455219298601,
+                "max": 35.417225793004036,
+                "values": [
+                  35.25455219298601,
+                  35.417225793004036
+                ]
+              },
+              "cache_conversion_seconds": {
+                "mean": 1.944601535797119e-05,
+                "min": 1.6510486602783203e-05,
+                "max": 2.238154411315918e-05,
+                "values": [
+                  1.6510486602783203e-05,
+                  2.238154411315918e-05
+                ]
+              },
+              "decode_plus_conversion_seconds": {
+                "mean": 35.33590843901038,
+                "min": 35.254568703472614,
+                "max": 35.41724817454815,
+                "values": [
+                  35.254568703472614,
+                  35.41724817454815
+                ]
+              },
+              "total_seconds": {
+                "mean": 123.8783507104963,
+                "min": 123.82938078045845,
+                "max": 123.92732064053416,
+                "values": [
+                  123.82938078045845,
+                  123.92732064053416
+                ]
+              },
+              "mean_repeated_4gram_fraction": 0.39685658153241654,
+              "ttft_seconds": {
+                "mean": 88.54246171750128,
+                "min": 88.51009484753013,
+                "max": 88.57482858747244,
+                "values": [
+                  88.57482858747244,
+                  88.51009484753013
+                ]
+              },
+              "prefill_compute_seconds": {
+                "mean": 88.54224877804518,
+                "min": 88.50983535125852,
+                "max": 88.57466220483184,
+                "values": [
+                  88.57466220483184,
+                  88.50983535125852
+                ]
+              }
+            }
+          },
+          "generated_prefix_equal_each_round": [
+            false,
+            false
+          ],
+          "comparison": {
+            "ttft_seconds": {
+              "baseline_mode": "fp32_cube",
+              "fp32_seconds": 88.4493341203779,
+              "fp16_seconds": 88.57062187232077,
+              "reduction_percent": -0.13712681180595432,
+              "paired_reduction_percent": [
+                -0.1666405359271872,
+                -0.10764960019256087
+              ]
+            },
+            "prefill_compute_seconds": {
+              "baseline_mode": "fp32_cube",
+              "fp32_seconds": 88.44914770685136,
+              "fp16_seconds": 88.51814181916416,
+              "reduction_percent": -0.07800427036499524,
+              "paired_reduction_percent": [
+                -0.107401350931835,
+                -0.04864354957565542
+              ]
+            },
+            "decode_seconds": {
+              "baseline_mode": "fp32_torch",
+              "fp32_seconds": 35.335888992995024,
+              "fp16_seconds": 36.82817415520549,
+              "reduction_percent": -4.223143112392891,
+              "paired_reduction_percent": [
+                -4.490848669520853,
+                -3.9566671441372048
+              ]
+            },
+            "total_seconds": {
+              "baseline_mode": "fp32_torch",
+              "fp32_seconds": 123.8783507104963,
+              "fp16_seconds": 125.39879602752626,
+              "reduction_percent": -1.2273696802625578,
+              "paired_reduction_percent": [
+                -1.2519561265349033,
+                -1.2028026646782708
+              ]
+            }
+          }
+        },
+        {
+          "output_tokens": 1024,
+          "modes": {
+            "fp16_cube": {
+              "cache_bytes": 20535312384,
+              "splits": 3,
+              "prefill_seconds": {
+                "mean": 88.57043327949941,
+                "min": 88.54168445244431,
+                "max": 88.59918210655451,
+                "values": [
+                  88.54168445244431,
+                  88.59918210655451
+                ]
+              },
+              "decode_seconds": {
+                "mean": 73.78577071242034,
+                "min": 73.76736743375659,
+                "max": 73.8041739910841,
+                "values": [
+                  73.8041739910841,
+                  73.76736743375659
+                ]
+              },
+              "cache_conversion_seconds": {
+                "mean": 0.05229146033525467,
+                "min": 0.0522499606013298,
+                "max": 0.052332960069179535,
+                "values": [
+                  0.052332960069179535,
+                  0.0522499606013298
+                ]
+              },
+              "decode_plus_conversion_seconds": {
+                "mean": 73.8380621727556,
+                "min": 73.81961739435792,
+                "max": 73.85650695115328,
+                "values": [
+                  73.85650695115328,
+                  73.81961739435792
+                ]
+              },
+              "total_seconds": {
+                "mean": 162.35639258474112,
+                "min": 162.34606350958347,
+                "max": 162.36672165989876,
+                "values": [
+                  162.34606350958347,
+                  162.36672165989876
+                ]
+              },
+              "mean_repeated_4gram_fraction": 0.3878550440744368,
+              "ttft_seconds": {
+                "mean": 88.57062187232077,
+                "min": 88.54188951849937,
+                "max": 88.59935422614217,
+                "values": [
+                  88.54188951849937,
+                  88.59935422614217
+                ]
+              },
+              "prefill_compute_seconds": {
+                "mean": 88.51814181916416,
+                "min": 88.48935149237514,
+                "max": 88.54693214595318,
+                "values": [
+                  88.48935149237514,
+                  88.54693214595318
+                ]
+              }
+            },
+            "fp32_cube": {
+              "cache_bytes": 41070624768,
+              "splits": 3,
+              "prefill_seconds": {
+                "mean": 88.44916488230228,
+                "min": 88.39442863687873,
+                "max": 88.50390112772584,
+                "values": [
+                  88.39442863687873,
+                  88.50390112772584
+                ]
+              },
+              "decode_seconds": {
+                "mean": 79.66140519455075,
+                "min": 79.64974600076675,
+                "max": 79.67306438833475,
+                "values": [
+                  79.64974600076675,
+                  79.67306438833475
+                ]
+              },
+              "cache_conversion_seconds": {
+                "mean": 1.7175450921058655e-05,
+                "min": 1.3940036296844482e-05,
+                "max": 2.0410865545272827e-05,
+                "values": [
+                  1.3940036296844482e-05,
+                  2.0410865545272827e-05
+                ]
+              },
+              "decode_plus_conversion_seconds": {
+                "mean": 79.66142237000167,
+                "min": 79.64975994080305,
+                "max": 79.6730847992003,
+                "values": [
+                  79.64975994080305,
+                  79.6730847992003
+                ]
+              },
+              "total_seconds": {
+                "mean": 168.11073931492865,
+                "min": 168.04433430358768,
+                "max": 168.17714432626963,
+                "values": [
+                  168.04433430358768,
+                  168.17714432626963
+                ]
+              },
+              "mean_repeated_4gram_fraction": 0.3584720861900098,
+              "ttft_seconds": {
+                "mean": 88.4493341203779,
+                "min": 88.39458830282092,
+                "max": 88.50407993793488,
+                "values": [
+                  88.39458830282092,
+                  88.50407993793488
+                ]
+              },
+              "prefill_compute_seconds": {
+                "mean": 88.44914770685136,
+                "min": 88.39441469684243,
+                "max": 88.5038807168603,
+                "values": [
+                  88.39441469684243,
+                  88.5038807168603
+                ]
+              }
+            },
+            "fp32_torch": {
+              "cache_bytes": 41070624768,
+              "splits": 4,
+              "prefill_seconds": {
+                "mean": 88.54226822406054,
+                "min": 88.50985773280263,
+                "max": 88.57467871531844,
+                "values": [
+                  88.57467871531844,
+                  88.50985773280263
+                ]
+              },
+              "decode_seconds": {
+                "mean": 70.54105602577329,
+                "min": 70.35788793116808,
+                "max": 70.7242241203785,
+                "values": [
+                  70.7242241203785,
+                  70.35788793116808
+                ]
+              },
+              "cache_conversion_seconds": {
+                "mean": 1.944601535797119e-05,
+                "min": 1.6510486602783203e-05,
+                "max": 2.238154411315918e-05,
+                "values": [
+                  1.6510486602783203e-05,
+                  2.238154411315918e-05
+                ]
+              },
+              "decode_plus_conversion_seconds": {
+                "mean": 70.54107547178864,
+                "min": 70.35791031271219,
+                "max": 70.7242406308651,
+                "values": [
+                  70.7242406308651,
+                  70.35791031271219
+                ]
+              },
+              "total_seconds": {
+                "mean": 159.08351774327457,
+                "min": 158.8679827786982,
+                "max": 159.29905270785093,
+                "values": [
+                  159.29905270785093,
+                  158.8679827786982
+                ]
+              },
+              "mean_repeated_4gram_fraction": 0.3584720861900098,
+              "ttft_seconds": {
+                "mean": 88.54246171750128,
+                "min": 88.51009484753013,
+                "max": 88.57482858747244,
+                "values": [
+                  88.57482858747244,
+                  88.51009484753013
+                ]
+              },
+              "prefill_compute_seconds": {
+                "mean": 88.54224877804518,
+                "min": 88.50983535125852,
+                "max": 88.57466220483184,
+                "values": [
+                  88.57466220483184,
+                  88.50983535125852
+                ]
+              }
+            }
+          },
+          "generated_prefix_equal_each_round": [
+            false,
+            false
+          ],
+          "comparison": {
+            "ttft_seconds": {
+              "baseline_mode": "fp32_cube",
+              "fp32_seconds": 88.4493341203779,
+              "fp16_seconds": 88.57062187232077,
+              "reduction_percent": -0.13712681180595432,
+              "paired_reduction_percent": [
+                -0.1666405359271872,
+                -0.10764960019256087
+              ]
+            },
+            "prefill_compute_seconds": {
+              "baseline_mode": "fp32_cube",
+              "fp32_seconds": 88.44914770685136,
+              "fp16_seconds": 88.51814181916416,
+              "reduction_percent": -0.07800427036499524,
+              "paired_reduction_percent": [
+                -0.107401350931835,
+                -0.04864354957565542
+              ]
+            },
+            "decode_seconds": {
+              "baseline_mode": "fp32_torch",
+              "fp32_seconds": 70.54105602577329,
+              "fp16_seconds": 73.78577071242034,
+              "reduction_percent": -4.599753490310032,
+              "paired_reduction_percent": [
+                -4.354872618274719,
+                -4.845909396717607
+              ]
+            },
+            "total_seconds": {
+              "baseline_mode": "fp32_torch",
+              "fp32_seconds": 159.08351774327457,
+              "fp16_seconds": 162.35639258474112,
+              "reduction_percent": -2.057331198036638,
+              "paired_reduction_percent": [
+                -1.9127614068871202,
+                -2.202293262623134
+              ]
+            }
+          }
+        }
+      ],
+      "token_divergences": [
+        {
+          "round": 0,
+          "fp32_mode": "fp32_cube",
+          "sequence": 0,
+          "first_different_output_token_1based": 41
+        },
+        {
+          "round": 0,
+          "fp32_mode": "fp32_cube",
+          "sequence": 1,
+          "first_different_output_token_1based": 41
+        },
+        {
+          "round": 0,
+          "fp32_mode": "fp32_cube",
+          "sequence": 2,
+          "first_different_output_token_1based": 41
+        },
+        {
+          "round": 0,
+          "fp32_mode": "fp32_cube",
+          "sequence": 3,
+          "first_different_output_token_1based": 41
+        },
+        {
+          "round": 0,
+          "fp32_mode": "fp32_cube",
+          "sequence": 4,
+          "first_different_output_token_1based": 41
+        },
+        {
+          "round": 0,
+          "fp32_mode": "fp32_cube",
+          "sequence": 5,
+          "first_different_output_token_1based": 41
+        },
+        {
+          "round": 0,
+          "fp32_mode": "fp32_cube",
+          "sequence": 6,
+          "first_different_output_token_1based": 41
+        },
+        {
+          "round": 0,
+          "fp32_mode": "fp32_cube",
+          "sequence": 7,
+          "first_different_output_token_1based": 41
+        },
+        {
+          "round": 0,
+          "fp32_mode": "fp32_torch",
+          "sequence": 0,
+          "first_different_output_token_1based": 41
+        },
+        {
+          "round": 0,
+          "fp32_mode": "fp32_torch",
+          "sequence": 1,
+          "first_different_output_token_1based": 41
+        },
+        {
+          "round": 0,
+          "fp32_mode": "fp32_torch",
+          "sequence": 2,
+          "first_different_output_token_1based": 41
+        },
+        {
+          "round": 0,
+          "fp32_mode": "fp32_torch",
+          "sequence": 3,
+          "first_different_output_token_1based": 41
+        },
+        {
+          "round": 0,
+          "fp32_mode": "fp32_torch",
+          "sequence": 4,
+          "first_different_output_token_1based": 41
+        },
+        {
+          "round": 0,
+          "fp32_mode": "fp32_torch",
+          "sequence": 5,
+          "first_different_output_token_1based": 41
+        },
+        {
+          "round": 0,
+          "fp32_mode": "fp32_torch",
+          "sequence": 6,
+          "first_different_output_token_1based": 41
+        },
+        {
+          "round": 0,
+          "fp32_mode": "fp32_torch",
+          "sequence": 7,
+          "first_different_output_token_1based": 41
+        },
+        {
+          "round": 1,
+          "fp32_mode": "fp32_cube",
+          "sequence": 0,
+          "first_different_output_token_1based": 41
+        },
+        {
+          "round": 1,
+          "fp32_mode": "fp32_cube",
+          "sequence": 1,
+          "first_different_output_token_1based": 41
+        },
+        {
+          "round": 1,
+          "fp32_mode": "fp32_cube",
+          "sequence": 2,
+          "first_different_output_token_1based": 41
+        },
+        {
+          "round": 1,
+          "fp32_mode": "fp32_cube",
+          "sequence": 3,
+          "first_different_output_token_1based": 41
+        },
+        {
+          "round": 1,
+          "fp32_mode": "fp32_cube",
+          "sequence": 4,
+          "first_different_output_token_1based": 41
+        },
+        {
+          "round": 1,
+          "fp32_mode": "fp32_cube",
+          "sequence": 5,
+          "first_different_output_token_1based": 41
+        },
+        {
+          "round": 1,
+          "fp32_mode": "fp32_cube",
+          "sequence": 6,
+          "first_different_output_token_1based": 41
+        },
+        {
+          "round": 1,
+          "fp32_mode": "fp32_cube",
+          "sequence": 7,
+          "first_different_output_token_1based": 41
+        },
+        {
+          "round": 1,
+          "fp32_mode": "fp32_torch",
+          "sequence": 0,
+          "first_different_output_token_1based": 41
+        },
+        {
+          "round": 1,
+          "fp32_mode": "fp32_torch",
+          "sequence": 1,
+          "first_different_output_token_1based": 41
+        },
+        {
+          "round": 1,
+          "fp32_mode": "fp32_torch",
+          "sequence": 2,
+          "first_different_output_token_1based": 41
+        },
+        {
+          "round": 1,
+          "fp32_mode": "fp32_torch",
+          "sequence": 3,
+          "first_different_output_token_1based": 41
+        },
+        {
+          "round": 1,
+          "fp32_mode": "fp32_torch",
+          "sequence": 4,
+          "first_different_output_token_1based": 41
+        },
+        {
+          "round": 1,
+          "fp32_mode": "fp32_torch",
+          "sequence": 5,
+          "first_different_output_token_1based": 41
+        },
+        {
+          "round": 1,
+          "fp32_mode": "fp32_torch",
+          "sequence": 6,
+          "first_different_output_token_1based": 41
+        },
+        {
+          "round": 1,
+          "fp32_mode": "fp32_torch",
+          "sequence": 7,
+          "first_different_output_token_1based": 41
+        }
+      ],
+      "name": "batch-b8",
+      "phase": "batch",
+      "prompt_token_sha256": "3b5b3025000817639a5acaac1e602a98e0df42ba70f5be474e9d0dabde874bfd",
+      "ttft_policy": "first CPU token after cache conversion",
+      "selected_splits": {
+        "fp32_cube": 3,
+        "fp16_cube": 3
+      }
+    },
+    {
+      "complete": true,
+      "input_tokens": 131072,
+      "batch": 1,
+      "max_output_tokens": 8192,
+      "allocated_capacity_tokens": 139264,
+      "splits": null,
+      "mode_splits": {
+        "fp16_cube": 5,
+        "fp32_cube": 22
+      },
+      "rounds": 2,
+      "reference_mode": "fp32_cube",
+      "fp32_control_modes": [
+        "fp32_cube"
+      ],
+      "candidate_mode": "fp16_cube",
+      "timing_scope": "cumulative prefixes of equal-capacity long generations",
+      "independent_prefill_per_mode_and_round": true,
+      "results": [
+        {
+          "output_tokens": 512,
+          "modes": {
+            "fp16_cube": {
+              "cache_bytes": 20535312384,
+              "splits": 5,
+              "prefill_seconds": {
+                "mean": 453.96395509690046,
+                "min": 451.31528226286173,
+                "max": 456.6126279309392,
+                "values": [
+                  451.31528226286173,
+                  456.6126279309392
+                ]
+              },
+              "decode_seconds": {
+                "mean": 31.215050969272852,
+                "min": 31.210355192422867,
+                "max": 31.219746746122837,
+                "values": [
+                  31.219746746122837,
+                  31.210355192422867
+                ]
+              },
+              "cache_conversion_seconds": {
+                "mean": 0.05266515351831913,
+                "min": 0.05224410817027092,
+                "max": 0.05308619886636734,
+                "values": [
+                  0.05308619886636734,
+                  0.05224410817027092
+                ]
+              },
+              "decode_plus_conversion_seconds": {
+                "mean": 31.26771612279117,
+                "min": 31.262599300593138,
+                "max": 31.272832944989204,
+                "values": [
+                  31.272832944989204,
+                  31.262599300593138
+                ]
+              },
+              "total_seconds": {
+                "mean": 485.17921583354473,
+                "min": 482.53533877432346,
+                "max": 487.823092892766,
+                "values": [
+                  482.53533877432346,
+                  487.823092892766
+                ]
+              },
+              "mean_repeated_4gram_fraction": 0.08447937131630645,
+              "ttft_seconds": {
+                "mean": 453.9641648642719,
+                "min": 451.3155920282006,
+                "max": 456.61273770034313,
+                "values": [
+                  451.3155920282006,
+                  456.61273770034313
+                ]
+              },
+              "prefill_compute_seconds": {
+                "mean": 453.91128994338214,
+                "min": 451.26219606399536,
+                "max": 456.5603838227689,
+                "values": [
+                  451.26219606399536,
+                  456.5603838227689
+                ]
+              }
+            },
+            "fp32_cube": {
+              "cache_bytes": 41070624768,
+              "splits": 22,
+              "prefill_seconds": {
+                "mean": 452.64567966014147,
+                "min": 452.00038016214967,
+                "max": 453.29097915813327,
+                "values": [
+                  453.29097915813327,
+                  452.00038016214967
+                ]
+              },
+              "decode_seconds": {
+                "mean": 34.95256280712783,
+                "min": 34.85533260181546,
+                "max": 35.049793012440205,
+                "values": [
+                  34.85533260181546,
+                  35.049793012440205
+                ]
+              },
+              "cache_conversion_seconds": {
+                "mean": 2.1930783987045288e-05,
+                "min": 1.9121915102005005e-05,
+                "max": 2.473965287208557e-05,
+                "values": [
+                  1.9121915102005005e-05,
+                  2.473965287208557e-05
+                ]
+              },
+              "decode_plus_conversion_seconds": {
+                "mean": 34.95258473791182,
+                "min": 34.855351723730564,
+                "max": 35.04981775209308,
+                "values": [
+                  34.855351723730564,
+                  35.04981775209308
+                ]
+              },
+              "total_seconds": {
+                "mean": 487.5983991622925,
+                "min": 487.0503157749772,
+                "max": 488.14648254960775,
+                "values": [
+                  488.14648254960775,
+                  487.0503157749772
+                ]
+              },
+              "mean_repeated_4gram_fraction": 0.08447937131630645,
+              "ttft_seconds": {
+                "mean": 452.64583635516465,
+                "min": 452.000522762537,
+                "max": 453.2911499477923,
+                "values": [
+                  453.2911499477923,
+                  452.000522762537
+                ]
+              },
+              "prefill_compute_seconds": {
+                "mean": 452.6456577293575,
+                "min": 452.0003554224968,
+                "max": 453.29096003621817,
+                "values": [
+                  453.29096003621817,
+                  452.0003554224968
+                ]
+              }
+            }
+          },
+          "generated_prefix_equal_each_round": [
+            true,
+            true
+          ],
+          "comparison": {
+            "ttft_seconds": {
+              "baseline_mode": "fp32_cube",
+              "fp32_seconds": 452.64583635516465,
+              "fp16_seconds": 453.9641648642719,
+              "reduction_percent": -0.29124945006073766,
+              "paired_reduction_percent": [
+                0.4358253894476416,
+                -1.0204003547644502
+              ]
+            },
+            "prefill_compute_seconds": {
+              "baseline_mode": "fp32_cube",
+              "fp32_seconds": 452.6456577293575,
+              "fp16_seconds": 453.91128994338214,
+              "reduction_percent": -0.2796077223790272,
+              "paired_reduction_percent": [
+                0.4475632984299316,
+                -1.0088550474721902
+              ]
+            },
+            "decode_seconds": {
+              "baseline_mode": "fp32_cube",
+              "fp32_seconds": 34.95256280712783,
+              "fp16_seconds": 31.215050969272852,
+              "reduction_percent": 10.693098124103207,
+              "paired_reduction_percent": [
+                10.430501115066859,
+                10.954238213773781
+              ]
+            },
+            "total_seconds": {
+              "baseline_mode": "fp32_cube",
+              "fp32_seconds": 487.5983991622925,
+              "fp16_seconds": 485.17921583354473,
+              "reduction_percent": 0.49614259048100795,
+              "paired_reduction_percent": [
+                1.149479505819051,
+                -0.15866474012220522
+              ]
+            }
+          }
+        },
+        {
+          "output_tokens": 1024,
+          "modes": {
+            "fp16_cube": {
+              "cache_bytes": 20535312384,
+              "splits": 5,
+              "prefill_seconds": {
+                "mean": 453.96395509690046,
+                "min": 451.31528226286173,
+                "max": 456.6126279309392,
+                "values": [
+                  451.31528226286173,
+                  456.6126279309392
+                ]
+              },
+              "decode_seconds": {
+                "mean": 62.53883245959878,
+                "min": 62.450179774314165,
+                "max": 62.627485144883394,
+                "values": [
+                  62.627485144883394,
+                  62.450179774314165
+                ]
+              },
+              "cache_conversion_seconds": {
+                "mean": 0.05266515351831913,
+                "min": 0.05224410817027092,
+                "max": 0.05308619886636734,
+                "values": [
+                  0.05308619886636734,
+                  0.05224410817027092
+                ]
+              },
+              "decode_plus_conversion_seconds": {
+                "mean": 62.5914976131171,
+                "min": 62.502423882484436,
+                "max": 62.68057134374976,
+                "values": [
+                  62.68057134374976,
+                  62.502423882484436
+                ]
+              },
+              "total_seconds": {
+                "mean": 516.5029973238707,
+                "min": 513.943077173084,
+                "max": 519.0629174746573,
+                "values": [
+                  513.943077173084,
+                  519.0629174746573
+                ]
+              },
+              "mean_repeated_4gram_fraction": 0.06856023506366304,
+              "ttft_seconds": {
+                "mean": 453.9641648642719,
+                "min": 451.3155920282006,
+                "max": 456.61273770034313,
+                "values": [
+                  451.3155920282006,
+                  456.61273770034313
+                ]
+              },
+              "prefill_compute_seconds": {
+                "mean": 453.91128994338214,
+                "min": 451.26219606399536,
+                "max": 456.5603838227689,
+                "values": [
+                  451.26219606399536,
+                  456.5603838227689
+                ]
+              }
+            },
+            "fp32_cube": {
+              "cache_bytes": 41070624768,
+              "splits": 22,
+              "prefill_seconds": {
+                "mean": 452.64567966014147,
+                "min": 452.00038016214967,
+                "max": 453.29097915813327,
+                "values": [
+                  453.29097915813327,
+                  452.00038016214967
+                ]
+              },
+              "decode_seconds": {
+                "mean": 69.9041842147708,
+                "min": 69.79486306756735,
+                "max": 70.01350536197424,
+                "values": [
+                  69.79486306756735,
+                  70.01350536197424
+                ]
+              },
+              "cache_conversion_seconds": {
+                "mean": 2.1930783987045288e-05,
+                "min": 1.9121915102005005e-05,
+                "max": 2.473965287208557e-05,
+                "values": [
+                  1.9121915102005005e-05,
+                  2.473965287208557e-05
+                ]
+              },
+              "decode_plus_conversion_seconds": {
+                "mean": 69.90420614555478,
+                "min": 69.79488218948245,
+                "max": 70.01353010162711,
+                "values": [
+                  69.79488218948245,
+                  70.01353010162711
+                ]
+              },
+              "total_seconds": {
+                "mean": 522.5500205699354,
+                "min": 522.0140281245112,
+                "max": 523.0860130153596,
+                "values": [
+                  523.0860130153596,
+                  522.0140281245112
+                ]
+              },
+              "mean_repeated_4gram_fraction": 0.06856023506366304,
+              "ttft_seconds": {
+                "mean": 452.64583635516465,
+                "min": 452.000522762537,
+                "max": 453.2911499477923,
+                "values": [
+                  453.2911499477923,
+                  452.000522762537
+                ]
+              },
+              "prefill_compute_seconds": {
+                "mean": 452.6456577293575,
+                "min": 452.0003554224968,
+                "max": 453.29096003621817,
+                "values": [
+                  453.29096003621817,
+                  452.0003554224968
+                ]
+              }
+            }
+          },
+          "generated_prefix_equal_each_round": [
+            true,
+            true
+          ],
+          "comparison": {
+            "ttft_seconds": {
+              "baseline_mode": "fp32_cube",
+              "fp32_seconds": 452.64583635516465,
+              "fp16_seconds": 453.9641648642719,
+              "reduction_percent": -0.29124945006073766,
+              "paired_reduction_percent": [
+                0.4358253894476416,
+                -1.0204003547644502
+              ]
+            },
+            "prefill_compute_seconds": {
+              "baseline_mode": "fp32_cube",
+              "fp32_seconds": 452.6456577293575,
+              "fp16_seconds": 453.91128994338214,
+              "reduction_percent": -0.2796077223790272,
+              "paired_reduction_percent": [
+                0.4475632984299316,
+                -1.0088550474721902
+              ]
+            },
+            "decode_seconds": {
+              "baseline_mode": "fp32_cube",
+              "fp32_seconds": 69.9041842147708,
+              "fp16_seconds": 62.53883245959878,
+              "reduction_percent": 10.536353206759419,
+              "paired_reduction_percent": [
+                10.269205508355716,
+                10.802666640610559
+              ]
+            },
+            "total_seconds": {
+              "baseline_mode": "fp32_cube",
+              "fp32_seconds": 522.5500205699354,
+              "fp16_seconds": 516.5029973238707,
+              "reduction_percent": 1.157214239408011,
+              "paired_reduction_percent": [
+                1.7478838307242506,
+                0.5653316751767501
+              ]
+            }
+          }
+        },
+        {
+          "output_tokens": 2048,
+          "modes": {
+            "fp16_cube": {
+              "cache_bytes": 20535312384,
+              "splits": 5,
+              "prefill_seconds": {
+                "mean": 453.96395509690046,
+                "min": 451.31528226286173,
+                "max": 456.6126279309392,
+                "values": [
+                  451.31528226286173,
+                  456.6126279309392
+                ]
+              },
+              "decode_seconds": {
+                "mean": 125.29299959912896,
+                "min": 125.15857374295592,
+                "max": 125.427425455302,
+                "values": [
+                  125.15857374295592,
+                  125.427425455302
+                ]
+              },
+              "cache_conversion_seconds": {
+                "mean": 0.05266515351831913,
+                "min": 0.05224410817027092,
+                "max": 0.05308619886636734,
+                "values": [
+                  0.05308619886636734,
+                  0.05224410817027092
+                ]
+              },
+              "decode_plus_conversion_seconds": {
+                "mean": 125.34566475264728,
+                "min": 125.21165994182229,
+                "max": 125.47966956347227,
+                "values": [
+                  125.21165994182229,
+                  125.47966956347227
+                ]
+              },
+              "total_seconds": {
+                "mean": 579.2571644634008,
+                "min": 576.4741657711565,
+                "max": 582.0401631556451,
+                "values": [
+                  576.4741657711565,
+                  582.0401631556451
+                ]
+              },
+              "mean_repeated_4gram_fraction": 0.08459657701711487,
+              "ttft_seconds": {
+                "mean": 453.9641648642719,
+                "min": 451.3155920282006,
+                "max": 456.61273770034313,
+                "values": [
+                  451.3155920282006,
+                  456.61273770034313
+                ]
+              },
+              "prefill_compute_seconds": {
+                "mean": 453.91128994338214,
+                "min": 451.26219606399536,
+                "max": 456.5603838227689,
+                "values": [
+                  451.26219606399536,
+                  456.5603838227689
+                ]
+              }
+            },
+            "fp32_cube": {
+              "cache_bytes": 41070624768,
+              "splits": 22,
+              "prefill_seconds": {
+                "mean": 452.64567966014147,
+                "min": 452.00038016214967,
+                "max": 453.29097915813327,
+                "values": [
+                  453.29097915813327,
+                  452.00038016214967
+                ]
+              },
+              "decode_seconds": {
+                "mean": 140.27886719442904,
+                "min": 139.77887243032455,
+                "max": 140.77886195853353,
+                "values": [
+                  139.77887243032455,
+                  140.77886195853353
+                ]
+              },
+              "cache_conversion_seconds": {
+                "mean": 2.1930783987045288e-05,
+                "min": 1.9121915102005005e-05,
+                "max": 2.473965287208557e-05,
+                "values": [
+                  1.9121915102005005e-05,
+                  2.473965287208557e-05
+                ]
+              },
+              "decode_plus_conversion_seconds": {
+                "mean": 140.27888912521303,
+                "min": 139.77889155223966,
+                "max": 140.7788866981864,
+                "values": [
+                  139.77889155223966,
+                  140.7788866981864
+                ]
+              },
+              "total_seconds": {
+                "mean": 592.9247035495937,
+                "min": 592.7793847210705,
+                "max": 593.0700223781168,
+                "values": [
+                  593.0700223781168,
+                  592.7793847210705
+                ]
+              },
+              "mean_repeated_4gram_fraction": 0.08459657701711487,
+              "ttft_seconds": {
+                "mean": 452.64583635516465,
+                "min": 452.000522762537,
+                "max": 453.2911499477923,
+                "values": [
+                  453.2911499477923,
+                  452.000522762537
+                ]
+              },
+              "prefill_compute_seconds": {
+                "mean": 452.6456577293575,
+                "min": 452.0003554224968,
+                "max": 453.29096003621817,
+                "values": [
+                  453.29096003621817,
+                  452.0003554224968
+                ]
+              }
+            }
+          },
+          "generated_prefix_equal_each_round": [
+            true,
+            true
+          ],
+          "comparison": {
+            "ttft_seconds": {
+              "baseline_mode": "fp32_cube",
+              "fp32_seconds": 452.64583635516465,
+              "fp16_seconds": 453.9641648642719,
+              "reduction_percent": -0.29124945006073766,
+              "paired_reduction_percent": [
+                0.4358253894476416,
+                -1.0204003547644502
+              ]
+            },
+            "prefill_compute_seconds": {
+              "baseline_mode": "fp32_cube",
+              "fp32_seconds": 452.6456577293575,
+              "fp16_seconds": 453.91128994338214,
+              "reduction_percent": -0.2796077223790272,
+              "paired_reduction_percent": [
+                0.4475632984299316,
+                -1.0088550474721902
+              ]
+            },
+            "decode_seconds": {
+              "baseline_mode": "fp32_cube",
+              "fp32_seconds": 140.27886719442904,
+              "fp16_seconds": 125.29299959912896,
+              "reduction_percent": 10.682911756429714,
+              "paired_reduction_percent": [
+                10.459591233758447,
+                10.904645974303516
+              ]
+            },
+            "total_seconds": {
+              "baseline_mode": "fp32_cube",
+              "fp32_seconds": 592.9247035495937,
+              "fp16_seconds": 579.2571644634008,
+              "reduction_percent": 2.3051053539127286,
+              "paired_reduction_percent": [
+                2.798296319280069,
+                1.8116725787416965
+              ]
+            }
+          }
+        },
+        {
+          "output_tokens": 4096,
+          "modes": {
+            "fp16_cube": {
+              "cache_bytes": 20535312384,
+              "splits": 5,
+              "prefill_seconds": {
+                "mean": 453.96395509690046,
+                "min": 451.31528226286173,
+                "max": 456.6126279309392,
+                "values": [
+                  451.31528226286173,
+                  456.6126279309392
+                ]
+              },
+              "decode_seconds": {
+                "mean": 255.06959906220436,
+                "min": 253.88072376325727,
+                "max": 256.25847436115146,
+                "values": [
+                  253.88072376325727,
+                  256.25847436115146
+                ]
+              },
+              "cache_conversion_seconds": {
+                "mean": 0.05266515351831913,
+                "min": 0.05224410817027092,
+                "max": 0.05308619886636734,
+                "values": [
+                  0.05308619886636734,
+                  0.05224410817027092
+                ]
+              },
+              "decode_plus_conversion_seconds": {
+                "mean": 255.12226421572268,
+                "min": 253.93380996212363,
+                "max": 256.3107184693217,
+                "values": [
+                  253.93380996212363,
+                  256.3107184693217
+                ]
+              },
+              "total_seconds": {
+                "mean": 709.0337639264762,
+                "min": 705.1963157914579,
+                "max": 712.8712120614946,
+                "values": [
+                  705.1963157914579,
+                  712.8712120614946
+                ]
+              },
+              "mean_repeated_4gram_fraction": 0.07769362325922302,
+              "ttft_seconds": {
+                "mean": 453.9641648642719,
+                "min": 451.3155920282006,
+                "max": 456.61273770034313,
+                "values": [
+                  451.3155920282006,
+                  456.61273770034313
+                ]
+              },
+              "prefill_compute_seconds": {
+                "mean": 453.91128994338214,
+                "min": 451.26219606399536,
+                "max": 456.5603838227689,
+                "values": [
+                  451.26219606399536,
+                  456.5603838227689
+                ]
+              }
+            },
+            "fp32_cube": {
+              "cache_bytes": 41070624768,
+              "splits": 22,
+              "prefill_seconds": {
+                "mean": 452.64567966014147,
+                "min": 452.00038016214967,
+                "max": 453.29097915813327,
+                "values": [
+                  453.29097915813327,
+                  452.00038016214967
+                ]
+              },
+              "decode_seconds": {
+                "mean": 281.77187214419246,
+                "min": 281.07164765149355,
+                "max": 282.47209663689137,
+                "values": [
+                  281.07164765149355,
+                  282.47209663689137
+                ]
+              },
+              "cache_conversion_seconds": {
+                "mean": 2.1930783987045288e-05,
+                "min": 1.9121915102005005e-05,
+                "max": 2.473965287208557e-05,
+                "values": [
+                  1.9121915102005005e-05,
+                  2.473965287208557e-05
+                ]
+              },
+              "decode_plus_conversion_seconds": {
+                "mean": 281.77189407497644,
+                "min": 281.07166677340865,
+                "max": 282.47212137654424,
+                "values": [
+                  281.07166677340865,
+                  282.47212137654424
+                ]
+              },
+              "total_seconds": {
+                "mean": 734.4177084993571,
+                "min": 734.3627975992858,
+                "max": 734.4726193994284,
+                "values": [
+                  734.3627975992858,
+                  734.4726193994284
+                ]
+              },
+              "mean_repeated_4gram_fraction": 0.07769362325922302,
+              "ttft_seconds": {
+                "mean": 452.64583635516465,
+                "min": 452.000522762537,
+                "max": 453.2911499477923,
+                "values": [
+                  453.2911499477923,
+                  452.000522762537
+                ]
+              },
+              "prefill_compute_seconds": {
+                "mean": 452.6456577293575,
+                "min": 452.0003554224968,
+                "max": 453.29096003621817,
+                "values": [
+                  453.29096003621817,
+                  452.0003554224968
+                ]
+              }
+            }
+          },
+          "generated_prefix_equal_each_round": [
+            true,
+            true
+          ],
+          "comparison": {
+            "ttft_seconds": {
+              "baseline_mode": "fp32_cube",
+              "fp32_seconds": 452.64583635516465,
+              "fp16_seconds": 453.9641648642719,
+              "reduction_percent": -0.29124945006073766,
+              "paired_reduction_percent": [
+                0.4358253894476416,
+                -1.0204003547644502
+              ]
+            },
+            "prefill_compute_seconds": {
+              "baseline_mode": "fp32_cube",
+              "fp32_seconds": 452.6456577293575,
+              "fp16_seconds": 453.91128994338214,
+              "reduction_percent": -0.2796077223790272,
+              "paired_reduction_percent": [
+                0.4475632984299316,
+                -1.0088550474721902
+              ]
+            },
+            "decode_seconds": {
+              "baseline_mode": "fp32_cube",
+              "fp32_seconds": 281.77187214419246,
+              "fp16_seconds": 255.06959906220436,
+              "reduction_percent": 9.47655735783436,
+              "paired_reduction_percent": [
+                9.674018747686308,
+                9.280074948229899
+              ]
+            },
+            "total_seconds": {
+              "baseline_mode": "fp32_cube",
+              "fp32_seconds": 734.4177084993571,
+              "fp16_seconds": 709.0337639264762,
+              "reduction_percent": 3.4563361257652803,
+              "paired_reduction_percent": [
+                3.971672026847828,
+                2.9410772801302
+              ]
+            }
+          }
+        },
+        {
+          "output_tokens": 6144,
+          "modes": {
+            "fp16_cube": {
+              "cache_bytes": 20535312384,
+              "splits": 5,
+              "prefill_seconds": {
+                "mean": 453.96395509690046,
+                "min": 451.31528226286173,
+                "max": 456.6126279309392,
+                "values": [
+                  451.31528226286173,
+                  456.6126279309392
+                ]
+              },
+              "decode_seconds": {
+                "mean": 385.47411388903856,
+                "min": 383.74291313812137,
+                "max": 387.20531463995576,
+                "values": [
+                  383.74291313812137,
+                  387.20531463995576
+                ]
+              },
+              "cache_conversion_seconds": {
+                "mean": 0.05266515351831913,
+                "min": 0.05224410817027092,
+                "max": 0.05308619886636734,
+                "values": [
+                  0.05308619886636734,
+                  0.05224410817027092
+                ]
+              },
+              "decode_plus_conversion_seconds": {
+                "mean": 385.5267790425569,
+                "min": 383.79599933698773,
+                "max": 387.25755874812603,
+                "values": [
+                  383.79599933698773,
+                  387.25755874812603
+                ]
+              },
+              "total_seconds": {
+                "mean": 839.4382787533104,
+                "min": 835.058505166322,
+                "max": 843.8180523402989,
+                "values": [
+                  835.058505166322,
+                  843.8180523402989
+                ]
+              },
+              "mean_repeated_4gram_fraction": 0.10828855235303692,
+              "ttft_seconds": {
+                "mean": 453.9641648642719,
+                "min": 451.3155920282006,
+                "max": 456.61273770034313,
+                "values": [
+                  451.3155920282006,
+                  456.61273770034313
+                ]
+              },
+              "prefill_compute_seconds": {
+                "mean": 453.91128994338214,
+                "min": 451.26219606399536,
+                "max": 456.5603838227689,
+                "values": [
+                  451.26219606399536,
+                  456.5603838227689
+                ]
+              }
+            },
+            "fp32_cube": {
+              "cache_bytes": 41070624768,
+              "splits": 22,
+              "prefill_seconds": {
+                "mean": 452.64567966014147,
+                "min": 452.00038016214967,
+                "max": 453.29097915813327,
+                "values": [
+                  453.29097915813327,
+                  452.00038016214967
+                ]
+              },
+              "decode_seconds": {
+                "mean": 425.35709614120424,
+                "min": 424.32868253439665,
+                "max": 426.3855097480118,
+                "values": [
+                  424.32868253439665,
+                  426.3855097480118
+                ]
+              },
+              "cache_conversion_seconds": {
+                "mean": 2.1930783987045288e-05,
+                "min": 1.9121915102005005e-05,
+                "max": 2.473965287208557e-05,
+                "values": [
+                  1.9121915102005005e-05,
+                  2.473965287208557e-05
+                ]
+              },
+              "decode_plus_conversion_seconds": {
+                "mean": 425.3571180719882,
+                "min": 424.32870165631175,
+                "max": 426.3855344876647,
+                "values": [
+                  424.32870165631175,
+                  426.3855344876647
+                ]
+              },
+              "total_seconds": {
+                "mean": 878.0029324963689,
+                "min": 877.6198324821889,
+                "max": 878.3860325105488,
+                "values": [
+                  877.6198324821889,
+                  878.3860325105488
+                ]
+              },
+              "mean_repeated_4gram_fraction": 0.10828855235303692,
+              "ttft_seconds": {
+                "mean": 452.64583635516465,
+                "min": 452.000522762537,
+                "max": 453.2911499477923,
+                "values": [
+                  453.2911499477923,
+                  452.000522762537
+                ]
+              },
+              "prefill_compute_seconds": {
+                "mean": 452.6456577293575,
+                "min": 452.0003554224968,
+                "max": 453.29096003621817,
+                "values": [
+                  453.29096003621817,
+                  452.0003554224968
+                ]
+              }
+            }
+          },
+          "generated_prefix_equal_each_round": [
+            true,
+            true
+          ],
+          "comparison": {
+            "ttft_seconds": {
+              "baseline_mode": "fp32_cube",
+              "fp32_seconds": 452.64583635516465,
+              "fp16_seconds": 453.9641648642719,
+              "reduction_percent": -0.29124945006073766,
+              "paired_reduction_percent": [
+                0.4358253894476416,
+                -1.0204003547644502
+              ]
+            },
+            "prefill_compute_seconds": {
+              "baseline_mode": "fp32_cube",
+              "fp32_seconds": 452.6456577293575,
+              "fp16_seconds": 453.91128994338214,
+              "reduction_percent": -0.2796077223790272,
+              "paired_reduction_percent": [
+                0.4475632984299316,
+                -1.0088550474721902
+              ]
+            },
+            "decode_seconds": {
+              "baseline_mode": "fp32_cube",
+              "fp32_seconds": 425.35709614120424,
+              "fp16_seconds": 385.47411388903856,
+              "reduction_percent": 9.376352860685754,
+              "paired_reduction_percent": [
+                9.564700918605794,
+                9.18891336884573
+              ]
+            },
+            "total_seconds": {
+              "baseline_mode": "fp32_cube",
+              "fp32_seconds": 878.0029324963689,
+              "fp16_seconds": 839.4382787533104,
+              "reduction_percent": 4.392314913278261,
+              "paired_reduction_percent": [
+                4.8496314395596425,
+                3.9353972958165007
+              ]
+            }
+          }
+        },
+        {
+          "output_tokens": 8192,
+          "modes": {
+            "fp16_cube": {
+              "cache_bytes": 20535312384,
+              "splits": 5,
+              "prefill_seconds": {
+                "mean": 453.96395509690046,
+                "min": 451.31528226286173,
+                "max": 456.6126279309392,
+                "values": [
+                  451.31528226286173,
+                  456.6126279309392
+                ]
+              },
+              "decode_seconds": {
+                "mean": 516.1155319344252,
+                "min": 514.1990326233208,
+                "max": 518.0320312455297,
+                "values": [
+                  514.1990326233208,
+                  518.0320312455297
+                ]
+              },
+              "cache_conversion_seconds": {
+                "mean": 0.05266515351831913,
+                "min": 0.05224410817027092,
+                "max": 0.05308619886636734,
+                "values": [
+                  0.05308619886636734,
+                  0.05224410817027092
+                ]
+              },
+              "decode_plus_conversion_seconds": {
+                "mean": 516.1681970879436,
+                "min": 514.2521188221872,
+                "max": 518.0842753536999,
+                "values": [
+                  514.2521188221872,
+                  518.0842753536999
+                ]
+              },
+              "total_seconds": {
+                "mean": 970.0796967986971,
+                "min": 965.5146246515214,
+                "max": 974.6447689458728,
+                "values": [
+                  965.5146246515214,
+                  974.6447689458728
+                ]
+              },
+              "mean_repeated_4gram_fraction": 0.11271217486872631,
+              "ttft_seconds": {
+                "mean": 453.9641648642719,
+                "min": 451.3155920282006,
+                "max": 456.61273770034313,
+                "values": [
+                  451.3155920282006,
+                  456.61273770034313
+                ]
+              },
+              "prefill_compute_seconds": {
+                "mean": 453.91128994338214,
+                "min": 451.26219606399536,
+                "max": 456.5603838227689,
+                "values": [
+                  451.26219606399536,
+                  456.5603838227689
+                ]
+              }
+            },
+            "fp32_cube": {
+              "cache_bytes": 41070624768,
+              "splits": 22,
+              "prefill_seconds": {
+                "mean": 452.64567966014147,
+                "min": 452.00038016214967,
+                "max": 453.29097915813327,
+                "values": [
+                  453.29097915813327,
+                  452.00038016214967
+                ]
+              },
+              "decode_seconds": {
+                "mean": 570.1810804642737,
+                "min": 569.1223100014031,
+                "max": 571.2398509271443,
+                "values": [
+                  569.1223100014031,
+                  571.2398509271443
+                ]
+              },
+              "cache_conversion_seconds": {
+                "mean": 2.1930783987045288e-05,
+                "min": 1.9121915102005005e-05,
+                "max": 2.473965287208557e-05,
+                "values": [
+                  1.9121915102005005e-05,
+                  2.473965287208557e-05
+                ]
+              },
+              "decode_plus_conversion_seconds": {
+                "mean": 570.1811023950577,
+                "min": 569.1223291233182,
+                "max": 571.2398756667972,
+                "values": [
+                  569.1223291233182,
+                  571.2398756667972
+                ]
+              },
+              "total_seconds": {
+                "mean": 1022.8269168194383,
+                "min": 1022.4134599491954,
+                "max": 1023.2403736896813,
+                "values": [
+                  1022.4134599491954,
+                  1023.2403736896813
+                ]
+              },
+              "mean_repeated_4gram_fraction": 0.11271217486872631,
+              "ttft_seconds": {
+                "mean": 452.64583635516465,
+                "min": 452.000522762537,
+                "max": 453.2911499477923,
+                "values": [
+                  453.2911499477923,
+                  452.000522762537
+                ]
+              },
+              "prefill_compute_seconds": {
+                "mean": 452.6456577293575,
+                "min": 452.0003554224968,
+                "max": 453.29096003621817,
+                "values": [
+                  453.29096003621817,
+                  452.0003554224968
+                ]
+              }
+            }
+          },
+          "generated_prefix_equal_each_round": [
+            true,
+            true
+          ],
+          "comparison": {
+            "ttft_seconds": {
+              "baseline_mode": "fp32_cube",
+              "fp32_seconds": 452.64583635516465,
+              "fp16_seconds": 453.9641648642719,
+              "reduction_percent": -0.29124945006073766,
+              "paired_reduction_percent": [
+                0.4358253894476416,
+                -1.0204003547644502
+              ]
+            },
+            "prefill_compute_seconds": {
+              "baseline_mode": "fp32_cube",
+              "fp32_seconds": 452.6456577293575,
+              "fp16_seconds": 453.91128994338214,
+              "reduction_percent": -0.2796077223790272,
+              "paired_reduction_percent": [
+                0.4475632984299316,
+                -1.0088550474721902
+              ]
+            },
+            "decode_seconds": {
+              "baseline_mode": "fp32_cube",
+              "fp32_seconds": 570.1810804642737,
+              "fp16_seconds": 516.1155319344252,
+              "reduction_percent": 9.482171608680046,
+              "paired_reduction_percent": [
+                9.650522640370019,
+                9.314444640943076
+              ]
+            },
+            "total_seconds": {
+              "baseline_mode": "fp32_cube",
+              "fp32_seconds": 1022.8269168194383,
+              "fp16_seconds": 970.0796967986971,
+              "reduction_percent": 5.157003511871094,
+              "paired_reduction_percent": [
+                5.565149279284853,
+                4.749187580292458
+              ]
+            }
+          }
+        }
+      ],
+      "token_divergences": [
+        {
+          "round": 0,
+          "fp32_mode": "fp32_cube",
+          "sequence": 0,
+          "first_different_output_token_1based": null
+        },
+        {
+          "round": 1,
+          "fp32_mode": "fp32_cube",
+          "sequence": 0,
+          "first_different_output_token_1based": null
+        }
+      ],
+      "name": "long-output",
+      "phase": "long",
+      "prompt_token_sha256": "6eaff1b71ed2decb70db84101290952cd213ee773d1b35ae22c3fadcf08e7222",
+      "ttft_policy": "first CPU token after cache conversion",
+      "selected_splits": {
+        "fp32_cube": 22,
+        "fp16_cube": 5
+      }
+    }
+  ],
+  "failures": []
+}

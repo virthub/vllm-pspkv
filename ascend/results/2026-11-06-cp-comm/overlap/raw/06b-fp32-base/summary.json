@@ -1,0 +1,42 @@
+{
+  "complete": true,
+  "model": "/root/.cache/modelscope/hub/models/Qwen/Qwen3-0___6B",
+  "world_size": 2,
+  "shape": [
+    2048,
+    32,
+    8
+  ],
+  "modes": {
+    "fp32": {
+      "ttft_seconds": 0.5097457133233547,
+      "prefill_seconds": 0.5080552455037832,
+      "decode_seconds": 1.6944915615022182,
+      "total_seconds": 2.204237274825573,
+      "ring_kv_sent_bytes_all_ranks": 3758096384,
+      "kv_bytes_all_ranks": 4227858432
+    }
+  },
+  "quality": {},
+  "rank0_quality_vs_single_card": [
+    {
+      "mode": "fp32",
+      "round": 0,
+      "single_card_reference_tokens_equal": true,
+      "last_logits_max_abs_diff_vs_single_fp32": 2.47955322265625e-05
+    },
+    {
+      "mode": "fp32",
+      "round": 1,
+      "single_card_reference_tokens_equal": true,
+      "last_logits_max_abs_diff_vs_single_fp32": 2.47955322265625e-05
+    }
+  ],
+  "startup_cumulative_seconds": {
+    "python_imports_complete_ns": 12.39938759,
+    "hccl_ready_ns": 15.590901627,
+    "model_loaded_ns": 17.797976306,
+    "warmup_complete_ns": 21.865479023
+  },
+  "cold_wall_seconds_through_summary": 34.501313995
+}

@@ -1,0 +1,138 @@
+can not use command: npu-smi info
+Building /run32/libfp32mixed.so for dav-2201
+In file included from /run32/ascend/native/pspkv_fp32_mixed_probe.asc:8:
+In file included from /usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/lib/matmul/matmul_intf.h:26:
+In file included from /usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/lib/../../impl/adv_api/detail/kfc/kernel_kfc.h:26:
+In file included from /usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/lib/../../impl/adv_api/detail/kfc/../matmul/kfc/matmul_server_aux.h:24:
+In file included from /usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/lib/../../impl/adv_api/detail/kfc/../matmul/kfc/matmul_server_impl.h:24:
+In file included from /usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/lib/../../impl/adv_api/detail/kfc/../matmul/kfc/matmul_server.h:26:
+In file included from /usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/lib/../../impl/adv_api/detail/kfc/../matmul/kfc/matmul_server_utils.h:24:
+In file included from /usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/include/adv_api/matmul/matmul.h:380:
+In file included from /usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/lib/matmul/../../../impl/adv_api/detail/matmul/matmul_impl_base.h:29:
+In file included from /usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/lib/matmul/../../../impl/adv_api/detail/matmul/policy/matmul_private_modules.h:46:
+In file included from /usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/lib/matmul/../../../impl/adv_api/detail/matmul/policy/../stage/copy_cube_in/copy_tile_to_cube/data_copy_wrapper.h:25:
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/lib/matmul/../../../impl/adv_api/detail/matmul/policy/../stage/copy_cube_in/base/../copy_tile_to_cube/data_copy_wrapper_nd.h:106:13: error: no matching function for call to 'DataCopy'
+            DataCopy(dst, src[srcOffset], nd2nzParams);
+            ^~~~~~~~
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/lib/matmul/../../../impl/adv_api/detail/matmul/policy/../stage/copy_cube_in/base/../copy_tile_to_cube/copy_tile_to_cube_common.h:446:49: note: in instantiation of member function 'AscendC::Impl::Detail::DataCopyWrapper<AscendC::MatmulImpl<AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, float, false, LayoutMode::NONE, false, AscendC::TPosition::GM>, AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, half, false, LayoutMode::NONE, false, AscendC::TPosition::GM>, AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, float, false, LayoutMode::NONE, false, AscendC::TPosition::GM>, AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, float, false, LayoutMode::NONE, false, AscendC::TPosition::GM>, config32>, config32, AscendC::MatmulInputBType<AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, half, false, LayoutMode::NONE, false, AscendC::TPosition::GM>, float>>::CopyND2NZ' requested here
+                MATMUL_MODULE(DataCopyWrapper)->CopyND2NZ(dst, src, curRow * baseHeight, curCol * baseWidth, tileHeight, tileWidth, orgWidth);
+                                                ^
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/lib/matmul/../../../impl/adv_api/detail/matmul/policy/../stage/copy_cube_in/base/../copy_tile_to_cube/copy_tile_to_cube_common.h:82:25: note: in instantiation of member function 'AscendC::Impl::Detail::CopyTileToCubeWrapper<AscendC::MatmulImpl<AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, float, false, LayoutMode::NONE, false, AscendC::TPosition::GM>, AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, half, false, LayoutMode::NONE, false, AscendC::TPosition::GM>, AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, float, false, LayoutMode::NONE, false, AscendC::TPosition::GM>, AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, float, false, LayoutMode::NONE, false, AscendC::TPosition::GM>, config32>, config32, AscendC::MatmulInputBType<AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, half, false, LayoutMode::NONE, false, AscendC::TPosition::GM>, float>>::CopyTileToCubeFromGM' requested here
+                        CopyTileToCubeFromGM(dst, src, curCol, curRow, tileWidth, tileHeight / widthFactor,
+                        ^
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/lib/matmul/../../../impl/adv_api/detail/matmul/policy/../stage/copy_cube_in/base/copy_cube_in_norm.h:100:56: note: in instantiation of function template specialization 'AscendC::Impl::Detail::CopyTileToCubeWrapper<AscendC::MatmulImpl<AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, float, false, LayoutMode::NONE, false, AscendC::TPosition::GM>, AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, half, false, LayoutMode::NONE, false, AscendC::TPosition::GM>, AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, float, false, LayoutMode::NONE, false, AscendC::TPosition::GM>, AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, float, false, LayoutMode::NONE, false, AscendC::TPosition::GM>, config32>, config32, AscendC::MatmulInputBType<AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, half, false, LayoutMode::NONE, false, AscendC::TPosition::GM>, float>>::CopyTileToCube<false>' requested here
+                MATMUL_MODULE(DataCopyUtils)->template CopyTileToCube<false>(
+                                                       ^
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/lib/matmul/../../../impl/adv_api/detail/matmul/policy/../scheduler/base/scheduler_norm.h:184:67: note: in instantiation of function template specialization 'AscendC::Impl::Detail::CopyCubeIn<AscendC::MatmulImpl<AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, float, false, LayoutMode::NONE, false, AscendC::TPosition::GM>, AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, half, false, LayoutMode::NONE, false, AscendC::TPosition::GM>, AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, float, false, LayoutMode::NONE, false, AscendC::TPosition::GM>, AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, float, false, LayoutMode::NONE, false, AscendC::TPosition::GM>, config32>, AscendC::MatmulInputBType<AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, half, false, LayoutMode::NONE, false, AscendC::TPosition::GM>, float>, config32>::LoadData<int>' requested here
+            LocalTensor<TransBT> b1 = MATMUL_MODULE(CopyCubeInB)->LoadData(
+                                                                  ^
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/lib/matmul/../../../impl/adv_api/detail/matmul/policy/../scheduler/base/scheduler_norm.h:127:13: note: in instantiation of member function 'AscendC::Impl::Detail::MatmulScheduler<AscendC::MatmulImpl<AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, float, false, LayoutMode::NONE, false, AscendC::TPosition::GM>, AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, half, false, LayoutMode::NONE, false, AscendC::TPosition::GM>, AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, float, false, LayoutMode::NONE, false, AscendC::TPosition::GM>, AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, float, false, LayoutMode::NONE, false, AscendC::TPosition::GM>, config32>, AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, float, false, LayoutMode::NONE, false, AscendC::TPosition::GM>, AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, half, false, LayoutMode::NONE, false, AscendC::TPosition::GM>, AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, float, false, LayoutMode::NONE, false, AscendC::TPosition::GM>, AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, float, false, LayoutMode::NONE, false, AscendC::TPosition::GM>, config32, AscendC::PolicyType::MATMUL_DEFAULT>::ComputeMultiIter' requested here
+            ComputeMultiIter(enPartialSum);
+            ^
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/lib/matmul/../../../impl/adv_api/detail/matmul/policy/../scheduler/base/scheduler_norm.h:113:9: note: (skipping 3 contexts in backtrace; use -ftemplate-backtrace-limit=0 to see all)
+        Compute(enPartialSum);
+        ^
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/lib/../../impl/adv_api/detail/kfc/../matmul/kfc/matmul_server_impl_c220.h:342:9: note: in instantiation of member function 'AscendC::MatmulService<AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, float, false, LayoutMode::NONE, false, AscendC::TPosition::GM>, AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, half, false, LayoutMode::NONE, false, AscendC::TPosition::GM>, AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, float, false, LayoutMode::NONE, false, AscendC::TPosition::GM>, AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, float, false, LayoutMode::NONE, false, AscendC::TPosition::GM>, config32>::StartIterate' requested here
+    if(!StartIterate(&(msg->body), funID, sync, cntIterator)) {
+        ^
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/lib/../../impl/adv_api/detail/kfc/../matmul/kfc/matmul_server.h:432:28: note: in instantiation of member function 'AscendC::MatmulService<AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, float, false, LayoutMode::NONE, false, AscendC::TPosition::GM>, AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, half, false, LayoutMode::NONE, false, AscendC::TPosition::GM>, AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, float, false, LayoutMode::NONE, false, AscendC::TPosition::GM>, AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, float, false, LayoutMode::NONE, false, AscendC::TPosition::GM>, config32>::Iterate' requested here
+                    return Iterate(msg, funID);
+                           ^
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/lib/../../impl/adv_api/detail/kfc/kernel_kfc.h:303:49: note: in instantiation of member function 'AscendC::MatmulService<AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, float, false, LayoutMode::NONE, false, AscendC::TPosition::GM>, AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, half, false, LayoutMode::NONE, false, AscendC::TPosition::GM>, AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, float, false, LayoutMode::NONE, false, AscendC::TPosition::GM>, AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, float, false, LayoutMode::NONE, false, AscendC::TPosition::GM>, config32>::Process' requested here
+                auto ret = a.cubeObj.cubeObj[0].Process(msg, funID);
+                                                ^
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/lib/../../impl/adv_api/detail/kfc/kernel_kfc.h:185:34: note: in instantiation of function template specialization 'AscendC::KfcServer<'\x00'>::RunAux<AscendC::MatmulServiceAux<AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, float, false, LayoutMode::NONE, false, AscendC::TPosition::GM>, AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, half, false, LayoutMode::NONE, false, AscendC::TPosition::GM>, AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, float, false, LayoutMode::NONE, false, AscendC::TPosition::GM>, AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, float, false, LayoutMode::NONE, false, AscendC::TPosition::GM>, config32, AscendC::MatmulCallBackFunc<nullptr, nullptr, nullptr>, AscendC::Impl::Detail::MatmulPolicy>, AscendC::tiling::TCubeTiling *&>' requested here
+                    switchPoll = RunAux(i, msg, funID, freeMsg, a, b...);
+                                 ^
+/run32/ascend/native/pspkv_fp32_mixed_probe.asc:21:3: note: in instantiation of function template specialization 'AscendC::KfcServer<'\x00'>::Run<AscendC::MatmulServiceAux<AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, float, false, LayoutMode::NONE, false, AscendC::TPosition::GM>, AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, half, false, LayoutMode::NONE, false, AscendC::TPosition::GM>, AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, float, false, LayoutMode::NONE, false, AscendC::TPosition::GM>, AscendC::MatmulType<AscendC::TPosition::GM, CubeFormat::ND, float, false, LayoutMode::NONE, false, AscendC::TPosition::GM>, config32, AscendC::MatmulCallBackFunc<nullptr, nullptr, nullptr>, AscendC::Impl::Detail::MatmulPolicy>, AscendC::tiling::TCubeTiling *>' requested here
+  REGIST_MATMUL_OBJ(&pipe, GetSysWorkSpacePtr(), mm, &tiling);
+  ^
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/lib/matmul/matmul_intf.h:37:27: note: expanded from macro 'REGIST_MATMUL_OBJ'
+#define REGIST_MATMUL_OBJ REGIST_CUBE_OBJ
+                          ^
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/tikcpp/tikcfw/lib/matmul/../../../impl/adv_api/detail/kfc/kfc_register_obj.h:314:20: note: expanded from macro 'REGIST_CUBE_OBJ'
+            server.Run(__VA_ARGS__);                                                                       \
+                   ^
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/asc/impl/basic_api/kernel_operator_data_copy_intf_impl.h:46:45: note: candidate template ignored: deduced conflicting types for parameter 'T' ('float' vs. 'half')
+__aicore__ inline void __inout_pipe__(MTE2) DataCopy(const LocalTensor<T>& dst, const GlobalTensor<T>& src,
+                                            ^
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/asc/impl/basic_api/kernel_operator_data_copy_intf_impl.h:156:45: note: candidate template ignored: deduced conflicting types for parameter 'T' ('float' vs. 'half')
+__aicore__ inline __inout_pipe__(MTE2) void DataCopy(const LocalTensor<T>& dst, const GlobalTensor<T>& src,
+                                            ^
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/asc/impl/basic_api/kernel_operator_data_copy_intf_impl.h:722:45: note: candidate template ignored: deduced conflicting types for parameter 'T' ('float' vs. 'half')
+__aicore__ inline __inout_pipe__(MTE2) void DataCopy(const LocalTensor<T>& dst, const GlobalTensor<T>& src,
+                                            ^
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/asc/impl/basic_api/kernel_operator_data_copy_intf_impl.h:224:24: note: candidate template ignored: could not match 'LocalTensor' against 'GlobalTensor'
+__aicore__ inline void DataCopy(const LocalTensor<T> &dst, const LocalTensor<T> &src,
+                       ^
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/asc/impl/basic_api/kernel_operator_data_copy_intf_impl.h:249:45: note: candidate template ignored: could not match 'GlobalTensor' against 'LocalTensor'
+__aicore__ inline __inout_pipe__(MTE3) void DataCopy(const GlobalTensor<T>& dst, const LocalTensor<T>& src,
+                                            ^
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/asc/impl/basic_api/kernel_operator_data_copy_intf_impl.h:320:24: note: candidate template ignored: could not match 'LocalTensor' against 'GlobalTensor'
+__aicore__ inline void DataCopy(const LocalTensor<T> &dst, const LocalTensor<T> &src,
+                       ^
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/asc/impl/basic_api/kernel_operator_data_copy_intf_impl.h:395:24: note: candidate template ignored: could not match 'LocalTensor' against 'GlobalTensor'
+__aicore__ inline void DataCopy(const LocalTensor<T> &dst, const LocalTensor<U> &src,
+                       ^
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/asc/impl/basic_api/kernel_operator_data_copy_intf_impl.h:739:45: note: candidate template ignored: could not match 'GlobalTensor' against 'LocalTensor'
+__aicore__ inline __inout_pipe__(MTE3) void DataCopy(const GlobalTensor<T>& dst, const LocalTensor<T>& src,
+                                            ^
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/asc/impl/basic_api/kernel_operator_data_copy_intf_impl.h:756:24: note: candidate template ignored: could not match 'LocalTensor' against 'GlobalTensor'
+__aicore__ inline void DataCopy(const LocalTensor<T> &dst, const LocalTensor<T> &src, const uint32_t count)
+                       ^
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/asc/impl/basic_api/kernel_operator_data_copy_intf_impl.h:804:45: note: candidate template ignored: could not match 'GlobalTensor' against 'LocalTensor'
+__aicore__ inline __inout_pipe__(MTE3) void DataCopy(const GlobalTensor<T>& dst, const LocalTensor<T>& src,
+                                            ^
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/asc/impl/basic_api/kernel_operator_data_copy_intf_impl.h:1012:24: note: candidate template ignored: could not match 'LocalTensor' against 'GlobalTensor'
+__aicore__ inline void DataCopy(const LocalTensor<T>& dst, const LocalTensor<U>& src,
+                       ^
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/asc/impl/basic_api/kernel_operator_data_copy_intf_impl.h:1025:24: note: candidate template ignored: could not match 'GlobalTensor' against 'LocalTensor'
+__aicore__ inline void DataCopy(const GlobalTensor<T>& dst, const LocalTensor<U>& src,
+                       ^
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/asc/impl/basic_api/kernel_operator_data_copy_intf_impl.h:870:45: note: candidate function template not viable: requires 4 arguments, but 3 were provided
+__aicore__ inline __inout_pipe__(MTE2) void DataCopy(const LocalTensor<T>& dst, const GlobalTensor<T>& src,
+                                            ^
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/asc/impl/basic_api/kernel_operator_data_copy_intf_impl.h:908:45: note: candidate function template not viable: requires 4 arguments, but 3 were provided
+__aicore__ inline __inout_pipe__(MTE3) void DataCopy(const GlobalTensor<T>& dst, const LocalTensor<T>& src,
+                                            ^
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/asc/impl/basic_api/kernel_operator_data_copy_intf_impl.h:948:24: note: candidate function template not viable: requires 4 arguments, but 3 were provided
+__aicore__ inline void DataCopy(const LocalTensor<T> &dst, const LocalTensor<T> &src,
+                       ^
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/asc/impl/basic_api/kernel_operator_data_copy_intf_impl.h:1044:24: note: candidate function template not viable: requires 4 arguments, but 3 were provided
+__aicore__ inline void DataCopy(const LocalTensor<T>& dst, const LocalTensor<U>& src,
+                       ^
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/asc/impl/basic_api/kernel_operator_data_copy_intf_impl.h:1074:24: note: candidate function template not viable: requires 4 arguments, but 3 were provided
+__aicore__ inline void DataCopy(const LocalTensor<T>& dst, const LocalTensor<U>& src,
+                       ^
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/asc/impl/basic_api/kernel_operator_data_copy_intf_impl.h:1122:42: note: candidate function template not viable: requires 4 arguments, but 3 were provided
+__aicore__ inline __inout_pipe__(V) void DataCopy(const LocalTensor<T> &dst, const LocalTensor<U> &src,
+                                         ^
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/asc/impl/basic_api/kernel_operator_data_copy_intf_impl.h:1137:42: note: candidate function template not viable: requires 4 arguments, but 3 were provided
+__aicore__ inline __inout_pipe__(V) void DataCopy(const LocalTensor<T> &dst, const LocalTensor<U> &src,
+                                         ^
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/asc/impl/basic_api/kernel_operator_data_copy_intf_impl.h:1152:42: note: candidate function template not viable: requires 4 arguments, but 3 were provided
+__aicore__ inline __inout_pipe__(V) void DataCopy(const LocalTensor<T> &dst, const LocalTensor<U> &src,
+                                         ^
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/asc/impl/basic_api/kernel_operator_data_copy_intf_impl.h:1167:42: note: candidate function template not viable: requires 4 arguments, but 3 were provided
+__aicore__ inline __inout_pipe__(V) void DataCopy(const LocalTensor<T> &dst, const LocalTensor<U> &src,
+                                         ^
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/asc/impl/basic_api/kernel_operator_data_copy_intf_impl.h:1182:42: note: candidate function template not viable: requires 4 arguments, but 3 were provided
+__aicore__ inline __inout_pipe__(V) void DataCopy(const LocalTensor<T> &dst, const LocalTensor<U> &src,
+                                         ^
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/asc/impl/basic_api/kernel_operator_data_copy_intf_impl.h:535:45: note: candidate function template not viable: requires at least 4 arguments, but 3 were provided
+__aicore__ inline __inout_pipe__(MTE2) void DataCopy(const LocalTensor<T> &dst, const GlobalTensor<T> &src,
+                                            ^
+/usr/local/Ascend/cann-9.0.0/aarch64-linux/asc/impl/basic_api/kernel_operator_data_copy_intf_impl.h:610:45: note: candidate function template not viable: requires at least 4 arguments, but 3 were provided
+__aicore__ inline __inout_pipe__(MTE3) void DataCopy(const GlobalTensor<T> &dst, const LocalTensor<T> &src,
+                                            ^
+1 error generated.
+DrvMngGetConsoleLogLevel failed. (ret=4)
+Traceback (most recent call last):
+  File "/run32/ascend/native/build.py", line 75, in <module>
+    main()
+  File "/run32/ascend/native/build.py", line 71, in main
+    subprocess.run(command, check=True)
+  File "/usr/local/python3.11.15/lib/python3.11/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['bisheng', '-x', 'asc', '--npu-arch=dav-2201', '-shared', '-fPIC', '-O2', '-std=c++17', '-D_GLIBCXX_USE_CXX11_ABI=1', '/run32/ascend/native/pspkv_fp32_mixed_probe.asc', '-o', '/run32/libfp32mixed.so', '-I/usr/local/python3.11.15/lib/python3.11/site-packages/torch/include', '-I/usr/local/python3.11.15/lib/python3.11/site-packages/torch/include/torch/csrc/api/include', '-I/usr/local/python3.11.15/include/python3.11', '-I/usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/include', '-I/usr/local/Ascend/cann-9.0.0/aarch64-linux/asc', '-I/usr/local/Ascend/cann-9.0.0/aarch64-linux/asc/include/adv_api', '-L/usr/local/python3.11.15/lib/python3.11/site-packages/torch/lib', '-L/usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/lib', '-ltorch_npu', '-ltorch', '-ltorch_cpu', '-lc10', '-L/usr/local/Ascend/cann-9.0.0/aarch64-linux/lib64', '-ltiling_api', '-lplatform']' returned non-zero exit status 1.
+[ERROR] 2026-10-29-15:48:56 (PID:1, Device:-1, RankID:-1) ERR99999 UNKNOWN applicaiton exception

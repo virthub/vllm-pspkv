@@ -1,0 +1,79 @@
+{
+  "status": "complete",
+  "runtime_frozen_and_verified": true,
+  "correctness_passed": true,
+  "performance_promoted": false,
+  "recommended_preset": "group2",
+  "experimental_preset": "group2_direct_batch",
+  "stable_long_total_gain_established": false,
+  "reason": "Small total improvements did not reproduce consistently in reverse-order long-input comparisons.",
+  "validation_checks": 4480,
+  "same_library_exact_checks": 900,
+  "dynamic_replay_mutation_cases": 60,
+  "cpu_unit_tests": 56,
+  "main_model_configurations": 20,
+  "inverse_model_configurations": 4,
+  "quality_configurations": 6,
+  "library_sha256": {
+    "libpspkv-mixed-cube-previous.so": "d88f1e5baf89e4d50a0ef816a383441b6790897bc09ccf585eb44e2920b1a5b5",
+    "libpspkv-mixed-cube.so": "cfcbb82d19e476c8e1c2ac0667859e3145c18df2c7f82dec18f8ed0acc2f1743"
+  },
+  "long_input_main_results": [
+    {
+      "batch": 1,
+      "input": 32768,
+      "old_total_seconds": 1.906092718243599,
+      "new_total_seconds": 1.9042002111673355,
+      "native_total_seconds": 1.7586314976215363,
+      "old_decode_seconds": 0.4381880983710289,
+      "new_decode_seconds": 0.42994486168026924,
+      "native_decode_seconds": 0.28940869867801666,
+      "fp16_decode_seconds": 0.4162917360663414,
+      "total_reduction_pct": 0.09928725177689168,
+      "decode_reduction_pct": 1.8812096269624878,
+      "total_slower_than_native_pct": 8.277385782221792
+    },
+    {
+      "batch": 8,
+      "input": 32768,
+      "old_total_seconds": 14.779606811702251,
+      "new_total_seconds": 14.712440762668848,
+      "native_total_seconds": 13.574860125780106,
+      "old_decode_seconds": 2.5453535467386246,
+      "new_decode_seconds": 2.4579518139362335,
+      "native_decode_seconds": 1.3946257308125496,
+      "fp16_decode_seconds": 2.315232317894697,
+      "total_reduction_pct": 0.45445085169805166,
+      "decode_reduction_pct": 3.433775748535184,
+      "total_slower_than_native_pct": 8.380054205703047
+    }
+  ],
+  "long_input_reverse_results": [
+    {
+      "batch": 1,
+      "decode_reduction_pct": 0.3766792593793644,
+      "total_reduction_pct": -0.16165954018161344
+    },
+    {
+      "batch": 8,
+      "decode_reduction_pct": -0.18729462704600852,
+      "total_reduction_pct": 0.0727052233182146
+    }
+  ],
+  "own_npu_workers_released": true,
+  "resource_receipt_utc": "2026-11-28T08:45:46Z",
+  "resource_receipt": "final-resource-receipt.txt",
+  "preexisting_npu2_process_preserved": 2460482,
+  "final_controller_exit_codes": {
+    "main/screen-r5-exit-code": 0,
+    "main/model-final-exit-code": 0,
+    "main/profile-final-exit-code": 0,
+    "quality/exit-code": 0
+  },
+  "limitations": [
+    "One model and Ascend 910B3; 32K full-model with output32.",
+    "128K was attention-only.",
+    "Fixed quality prompts are not corpus PPL.",
+    "No stable full-model improvement and no 32K native FP16 win."
+  ]
+}

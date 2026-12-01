@@ -1,0 +1,1269 @@
+--- previous/csrc/attention/pspkv_decode/mixed_cube.asc
++++ current/csrc/attention/pspkv_decode/mixed_cube.asc
+@@ -20,6 +20,7 @@
+ constexpr uint32_t OPT_SOFTMAX_MAX = 128;
+ constexpr uint32_t OPT_STREAM = 256, OPT_RESIDENT_Q = 512;
+ constexpr uint32_t OPT_DUAL_Q = 1024;
++constexpr uint32_t OPT_DEEP_Q = 2048, OPT_STAGE_TRACE = 4096;
+ constexpr uint32_t QUERY_RELAY_OFF = STICKY_OFF + STICKY_BYTES;
+ constexpr uint32_t QUERY_RELAY_HEADER = 128, QUERY_RELAY_DIAG = QUERY_RELAY_HEADER;
+ constexpr uint32_t QUERY_RELAY_HIGH = 64, QUERY_RELAY_LOW = 96;
+@@ -27,54 +28,13 @@
+ constexpr uint32_t QUERY_RELAY_BYTES = QUERY_RELAY_VALUE + DIM * sizeof(float);
+ constexpr uint32_t QUERY_RELAY_END = QUERY_RELAY_OFF + CORES * 2 * QUERY_RELAY_BYTES;
+ static_assert(QUERY_RELAY_END <= 2 * 1024 * 1024, "Query relays must fit the existing scratch allocation");
++#include "mixed_cube_timing.h"
+ #include "mixed_cube_worker.h"
+ #include "mixed_cube_vector.h"
+ #include "mixed_cube_stream.h"
+ #include "mixed_cube_dual.h"
+ 
+-__aicore__ inline void OnlineSoftmax(LocalTensor<float> scores, LocalTensor<float> state,
+-    LocalTensor<float> work, LocalTensor<float> acc, LocalTensor<half> prob,
+-    uint32_t group, uint32_t valid, float scale, bool write_probability = true) {
+-  Muls(scores, scores, scale, group * MC_TILE);
+-  pipe_barrier(PIPE_ALL);
+-  if (valid < MC_TILE) {
+-    const uint32_t aligned = (valid + 7) / 8 * 8;
+-    for (uint32_t h = 0; h < group; ++h) {
+-      for (uint32_t t = valid; t < aligned; ++t) scores.SetValue(h * MC_TILE + t, LOWEST);
+-      if (aligned < MC_TILE) Duplicate(scores[h * MC_TILE + aligned], LOWEST, MC_TILE - aligned);
+-    }
+-    pipe_barrier(PIPE_ALL);
+-  }
+-  Max(work, scores, scores[64], 64, group, {1, 1, 1, 16, 16, 16});
+-  pipe_barrier(PIPE_V);
+-  WholeReduceMax(state[64], work, 64, group, 1, 1, 16, ReduceOrder::ORDER_ONLY_VALUE);
+-  pipe_barrier(PIPE_V);
+-  Max(state[128], state, state[64], group);
+-  pipe_barrier(PIPE_V);
+-  Sub(state[160], state, state[128], group);
+-  Brcb(work, state[128], (group + 7) / 8, {1, 8});
+-  pipe_barrier(PIPE_V);
+-  for (uint32_t t = 0; t < MC_TILE; t += 64)
+-    Sub(scores[t], scores[t], work, 64, group, {1, 1, 0, 16, 16, 1});
+-  Exp(state[160], state[160], group);
+-  pipe_barrier(PIPE_V);
+-  Exp(scores, scores, group * MC_TILE);
+-  Mul(state[32], state[32], state[160], group);
+-  Brcb(work, state[160], (group + 7) / 8, {1, 8});
+-  pipe_barrier(PIPE_V);
+-  for (uint32_t d = 0; d < DIM; d += 64)
+-    Mul(acc[d], acc[d], work, 64, group, {1, 1, 0, 16, 16, 1});
+-  pipe_barrier(PIPE_V);
+-  Add(work, scores, scores[64], 64, group, {1, 1, 1, 16, 16, 16});
+-  pipe_barrier(PIPE_V);
+-  WholeReduceSum(state[96], work, 64, group, 1, 1, 16);
+-  pipe_barrier(PIPE_V);
+-  Add(state[32], state[32], state[96], group);
+-  Adds(state, state[128], 0.0f, group);
+-  pipe_barrier(PIPE_ALL);
+-  if (write_probability) Cast(prob, scores, RoundMode::CAST_NONE, group * MC_TILE);
+-  pipe_barrier(PIPE_ALL);
+-}
++#include "mixed_cube_softmax.h"
+ 
+ // Direct Mmad uses caller-owned scratch, not high-level Matmul messaging.
+ // Do not mark it __kfc_workspace__: the compiler then advances this pointer
+@@ -135,6 +95,8 @@
+   pipe.InitBuffer(cb, (Optimizations & OPT_DUAL_Q) ? QUERY_RELAY_HEADER : 64);
+   pipe.InitBuffer(headerb, HEADER * 4);
+   pipe.InitBuffer(db, diagnostic_stride * sizeof(float));
++  TBuf<TPosition::VECCALC> traceb;
++  auto trace = InitStageTrace<Optimizations>(pipe, traceb, GetBlockIdx() / GetTaskRation(), 0);
+   auto raw = rawb.Get<int8_t>(), qbytes = qbb.Get<int8_t>();
+   auto halfkv = hb.Get<half>(), qhalf = qhb.Get<half>(), prob = pb.Get<half>();
+   auto tile_float = fb.Get<float>(), qraw = qrb.Get<float>(), q = qb.Get<float>(), qwork = qwb.Get<float>();
+@@ -181,6 +143,7 @@
+     DataCacheCleanAndInvalid<int64_t, CacheLine::ENTIRE_DATA_CACHE,
+                             DcciDst::CACHELINE_OUT>(og);
+   for (uint32_t job = core; job < batch * kvheads * splits; job += GetBlockNum()) {
++    const int64_t job_start = StageBegin<Optimizations>();
+     const uint32_t seq = job / (kvheads * splits), head = job % kvheads, sp = job / kvheads % splits;
+     const int32_t requested = lg.GetValue(seq);
+     uint32_t job_error = requested < 0 || uint64_t(requested) > uint64_t(max_pages) * MC_TILE ? 1 : 0;
+@@ -212,6 +175,7 @@
+     uint32_t query_single_tiles = 0, probability_single_tiles = 0;
+     uint32_t query_pair_tiles = 0, probability_pair_tiles = 0;
+     bool half_query_written = false;
++    StageRecord<Optimizations>(trace, 0, job_start);
+     PreparedMixedQuery prepared;
+     if constexpr (Optimizations & OPT_DUAL_Q) {
+       if (begin < end) CrossCoreSetFlag<2, PIPE_MTE3>(0);
+@@ -225,7 +189,9 @@
+     }
+     for (uint32_t tile = begin; tile < end; ++tile) {
+       if constexpr (Optimizations & OPT_DUAL_Q) {
+-        CrossCoreWaitFlag<2, PIPE_MTE2>(1);
++        const int64_t wait_start = StageWait<Optimizations, 1, 1>(trace);
++        StageEvent<Optimizations>(trace, job == core, tile - begin, 0, wait_start);
++        const int64_t relay_start = StageBegin<Optimizations>();
+         const auto relay = scratch + QUERY_RELAY_OFF +
+           (core * 2 + (tile - begin) % 2) * QUERY_RELAY_BYTES;
+         GlobalTensor<int64_t> relay_header;
+@@ -246,6 +212,7 @@
+         if (tile + 1 == end)
+           DataCopy(counts, relay_float[QUERY_RELAY_DIAG / sizeof(float)], 16);
+         pipe_barrier(PIPE_ALL);
++        StageRecord<Optimizations>(trace, 2, relay_start);
+       }
+       if constexpr (!(Optimizations & OPT_STREAM)) prepared = PrepareMixedQuery<Optimizations>(seq, head, tile, length, max_pages, kvheads, blocks,
+         arena_bytes, group, int8_qk, query_nmse, paired, routes, bt, fg, og, sk, sv, ki,
+@@ -270,6 +237,7 @@
+         StageValue(vh, vi, gvh, offset, valid, format, raw, halfkv, tile_float, value_scale, error != 0);
+       if constexpr (!(Optimizations & OPT_DUAL_Q)) CrossCoreWaitFlag<2, PIPE_MTE2>(1);
+       pipe_barrier(PIPE_ALL);
++      const int64_t score_start = StageBegin<Optimizations>();
+       if (mode == 1) {
+         DataCopy(qint, gs_i, group * MC_TILE * (paired && !query_single ? 2 : 1));
+         pipe_barrier(PIPE_ALL);
+@@ -288,6 +256,8 @@
+         DataCopy(scores, gs, group * MC_TILE);
+       }
+       pipe_barrier(PIPE_ALL);
++      const int64_t score_end = StageRecord<Optimizations>(trace, 3, score_start);
++      StageEvent<Optimizations>(trace, job == core, tile - begin, 1, score_end);
+       // Scores_i are in UB before Q_{i+1} is published. The shared score
+       // bridge may now be overwritten while Vector processes this page.
+       if constexpr (Optimizations & OPT_DUAL_Q) {
+@@ -302,7 +272,10 @@
+       }
+       auto pstats = (Optimizations & OPT_STREAM) ? qsb.Get<float>()[256] : qstats;
+       const bool deferred_probability = (optimizations & OPT_DEFER_P_CAST) && int8_pv && !error && format == 1;
++      const int64_t softmax_start = StageBegin<Optimizations>();
+       OnlineSoftmax(scores, state, work, acc, prob, group, valid, scale, !deferred_probability);
++      StageRecord<Optimizations>(trace, 4, softmax_start);
++      const int64_t probability_start = StageBegin<Optimizations>();
+       bool native_pv = false;
+       if (int8_pv && !error && format == 1) {
+         if ((optimizations & OPT_SOFTMAX_MAX) && paired) {
+@@ -337,6 +310,8 @@
+         }
+         else ++pv_rejected;
+       }
++      StageRecord<Optimizations>(trace, 5, probability_start);
++      const int64_t publish_start = StageBegin<Optimizations>();
+       if (native_pv) {
+         DataCopy(gpi, qbytes, group * MC_TILE * (paired && !probability_single ? 2 : 1));
+       } else {
+@@ -361,8 +336,11 @@
+       }
+       pipe_barrier(PIPE_ALL);
+       CrossCoreSetFlag<2, PIPE_MTE3>(2);
+-      CrossCoreWaitFlag<2, PIPE_MTE2>(3);
+-      pipe_barrier(PIPE_ALL);
++      const int64_t publish_end = StageRecord<Optimizations>(trace, 6, publish_start);
++      StageEvent<Optimizations>(trace, job == core, tile - begin, 2, publish_end);
++      StageWait<Optimizations, 3, 7>(trace);
++      pipe_barrier(PIPE_ALL);
++      const int64_t value_start = StageBegin<Optimizations>();
+       if (native_pv) {
+         DataCopy(qint, go_i, group * DIM * (paired && !probability_single ? 2 : 1));
+         pipe_barrier(PIPE_ALL);
+@@ -387,7 +365,10 @@
+       job_error |= error;
+       Add(acc, acc, result, group * DIM);
+       pipe_barrier(PIPE_ALL);
+-    }
++      const int64_t value_end = StageRecord<Optimizations>(trace, 8, value_start);
++      StageEvent<Optimizations>(trace, job == core, tile - begin, 3, value_end);
++    }
++    const int64_t output_start = StageBegin<Optimizations>();
+     if constexpr (Optimizations & OPT_DUAL_Q) {
+       if (begin < end) {
+         quant_tiles = uint32_t(static_cast<int32_t>(counts.GetValue(0)));
+@@ -439,7 +420,9 @@
+       DataCopy(pg[dst + HEADER], acc[h * DIM], DIM);
+       pipe_barrier(PIPE_ALL);
+     }
++    StageRecord<Optimizations>(trace, 9, output_start);
+   }
++  FlushStageTrace<Optimizations>(trace, scratch, core, 0);
+ }
+ }  // namespace pspkv_mixed_cube
+ 
+@@ -467,7 +450,8 @@
+               optimizations == 47 || optimizations == 63 || optimizations == 79 ||
+               optimizations == 95 || optimizations == 143 || optimizations == 159 ||
+               optimizations == 223 || optimizations == 415 || optimizations == 671 ||
+-              optimizations == 927 || optimizations == 1439 || optimizations == 1951,
++              optimizations == 927 || optimizations == 1439 || optimizations == 1951 ||
++              optimizations == 3999 || optimizations == 6047 || optimizations == 8095,
+               "Unknown mixed Cube specialization");
+   const uint32_t diagnostic_stride = optimizations ? 16 : 8;
+   TORCH_CHECK(scratch.scalar_type() == at::kByte && scratch.numel() >=
+@@ -477,6 +461,9 @@
+   if (optimizations & pspkv_mixed_cube::OPT_DUAL_Q)
+     TORCH_CHECK(scratch.numel() >= pspkv_mixed_cube::QUERY_RELAY_END,
+                 "Dual Vector query relay scratch is too small");
++  if (optimizations & pspkv_mixed_cube::OPT_STAGE_TRACE)
++    TORCH_CHECK(scratch.numel() >= pspkv_mixed_cube::STAGE_TRACE_END,
++                "Stage trace scratch is too small");
+   if (optimizations & pspkv_mixed_cube::OPT_PAGE_CONTROLS)
+     TORCH_CHECK(routes != nullptr && routes->device() == k.device() && routes->scalar_type() == at::kByte &&
+                 routes->is_contiguous() && routes->numel() >=
+@@ -518,6 +505,9 @@
+     case 927: launch(std::integral_constant<uint32_t, 927>{}); break;
+     case 1439: launch(std::integral_constant<uint32_t, 1439>{}); break;
+     case 1951: launch(std::integral_constant<uint32_t, 1951>{}); break;
++    case 3999: launch(std::integral_constant<uint32_t, 3999>{}); break;
++    case 6047: launch(std::integral_constant<uint32_t, 6047>{}); break;
++    case 8095: launch(std::integral_constant<uint32_t, 8095>{}); break;
+     case 223: launch(std::integral_constant<uint32_t, 223>{}); break;
+   }
+   MergeDecode<false><<<std::min<int64_t>(40, q.size(0) * q.size(1)), nullptr, stream>>>(
+--- previous/csrc/attention/pspkv_decode/mixed_cube_dual.h
++++ current/csrc/attention/pspkv_decode/mixed_cube_dual.h
+@@ -32,6 +32,9 @@
+   pipe.InitBuffer(controlb, CONTROL_BYTES);
+   pipe.InitBuffer(relayb, QUERY_RELAY_HEADER);
+   pipe.InitBuffer(countb, 16 * sizeof(float));
++  TBuf<TPosition::VECCALC> traceb;
++  const uint32_t trace_core = GetBlockIdx() / GetTaskRation();
++  auto trace = InitStageTrace<Optimizations>(pipe, traceb, trace_core, 1);
+   auto raw = rawb.Get<int8_t>(), qbytes = qbytesb.Get<int8_t>();
+   auto halfkv = halfb.Get<half>(), qhalf = qhalfb.Get<half>();
+   auto tile_float = floatb.Get<float>(), qraw = qrawb.Get<float>(), q = qb.Get<float>();
+@@ -62,6 +65,7 @@
+   gqi.SetGlobalBuffer(reinterpret_cast<__gm__ int8_t*>(bridge + Q8_OFF));
+   control_i.SetGlobalBuffer(reinterpret_cast<__gm__ int32_t*>(bridge));
+   for (uint32_t job = core; job < batch * kvheads * splits; job += GetBlockNum()) {
++    const int64_t job_start = StageBegin<Optimizations>();
+     const uint32_t seq = job / (kvheads * splits), head = job % kvheads, sp = job / kvheads % splits;
+     const int32_t requested = lg.GetValue(seq);
+     uint32_t error = requested < 0 || uint64_t(requested) > uint64_t(max_pages) * MC_TILE ? 1 : 0;
+@@ -82,14 +86,20 @@
+     uint32_t query_certificates = 0, query_single_tiles = 0, query_pair_tiles = 0;
+     float maximum_query_error = 0.0f, maximum_query_bound = 0.0f;
+     bool half_query_written = false;
++    StageRecord<Optimizations>(trace, 0, job_start);
+     for (uint32_t tile = begin; tile < end; ++tile) {
+-      if (tile > begin) CrossCoreWaitFlag<2, PIPE_MTE2>(1);
++      if (tile > begin) StageWait<Optimizations, 1, 1>(trace);
++      const int64_t query_start = StageBegin<Optimizations>();
+       const auto prepared = PrepareMixedQuery<Optimizations>(seq, head, tile, length, max_pages, kvheads,
+         blocks, arena_bytes, group, int8_qk, query_nmse, paired, routes, bt, fg, og, sk, sv, ki,
+         gkh, gqi, gqh, control_i, control_local, meta, q, qraw, tile_float, qwork, qint,
+         qhalf, qbytes, qstats, work, halfkv, raw, error, quant_tiles, rejected_tiles, half_tiles,
+         maximum_query_error, maximum_query_bound, query_certificates, query_single_tiles,
+         query_pair_tiles, half_query_written, false);
++      const int64_t query_end = StageRecord<Optimizations>(trace, 10, query_start);
++      StageEvent<Optimizations>(trace, job == core, tile - begin, 0, query_start);
++      StageEvent<Optimizations>(trace, job == core, tile - begin, 1, query_end);
++      const int64_t relay_start = StageBegin<Optimizations>();
+       const auto relay = scratch + QUERY_RELAY_OFF +
+         (core * 2 + (tile - begin) % 2) * QUERY_RELAY_BYTES;
+       relay_header.SetGlobalBuffer(reinterpret_cast<__gm__ int64_t*>(relay));
+@@ -127,16 +137,29 @@
+       DataCopy(relay_header, relay_local, QUERY_RELAY_HEADER / sizeof(int64_t));
+       pipe_barrier(PIPE_ALL);
+       CrossCoreSetFlag<2, PIPE_MTE3>(0);
++      const int64_t relay_end = StageRecord<Optimizations>(trace, 2, relay_start);
++      StageEvent<Optimizations>(trace, job == core, tile - begin, 2, relay_end);
+       if (tile > begin) {
++        if constexpr (Optimizations & OPT_DEEP_Q) {
++          // Q_tile is now ready even if PV_{tile-2} is still in flight.
++          // Consume its completion before acknowledging P_{tile-1}, so the
++          // two AIVs cannot accidentally publish two P acknowledgements for
++          // the same Cube wait. Relay tile-2 was consumed before QK_{tile-1}.
++          if (tile > begin + 1) StageWait<Optimizations, 3, 7>(trace);
++        }
+         // AIV0 publishes the other half of P-ready after encoding page i-1.
+         CrossCoreSetFlag<2, PIPE_MTE3>(2);
+-        CrossCoreWaitFlag<2, PIPE_MTE2>(3);
++        if constexpr (!(Optimizations & OPT_DEEP_Q)) StageWait<Optimizations, 3, 7>(trace);
+       }
+     }
+     if (begin < end) {
+-      CrossCoreWaitFlag<2, PIPE_MTE2>(1);
++      StageWait<Optimizations, 1, 1>(trace);
++      if constexpr (Optimizations & OPT_DEEP_Q) {
++        if (end - begin > 1) StageWait<Optimizations, 3, 7>(trace);
++      }
+       CrossCoreSetFlag<2, PIPE_MTE3>(2);
+-      CrossCoreWaitFlag<2, PIPE_MTE2>(3);
++      StageWait<Optimizations, 3, 7>(trace);
+     }
+   }
++  FlushStageTrace<Optimizations>(trace, scratch, core, 1);
+ }
+--- previous/csrc/attention/pspkv_decode/mixed_cube_stream.h
++++ current/csrc/attention/pspkv_decode/mixed_cube_stream.h
+@@ -45,6 +45,7 @@
+   offset_g.SetGlobalBuffer(reinterpret_cast<__gm__ int64_t*>(offsets));
+   lg.SetGlobalBuffer(reinterpret_cast<__gm__ int32_t*>(lengths));
+   const uint32_t core = GetBlockIdx();
++  auto trace = InitCubeStageTrace<Optimizations>(scratch, core);
+   GM_ADDR bridge = scratch + core * CORE_BYTES;
+   GlobalTensor<int64_t> control;
+   GlobalTensor<half> qh, ph, kh, vh;
+@@ -67,6 +68,7 @@
+   result.SetGlobalBuffer(reinterpret_cast<__gm__ float*>(bridge + O_OFF));
+   result_i.SetGlobalBuffer(reinterpret_cast<__gm__ int32_t*>(bridge + O_OFF));
+   for (uint32_t job = core; job < batch * kvheads * splits; job += GetBlockNum()) {
++    const int64_t job_start = StageBegin<Optimizations>();
+     const uint32_t seq = job / (kvheads * splits), sp = job / kvheads % splits;
+     const uint32_t head = job % kvheads;
+     const int32_t requested = lg.GetValue(seq);
+@@ -84,6 +86,7 @@
+     struct Command { int64_t mode = 0; uint64_t offset = 0; uint32_t valid = 0; bool prefetched_v = false; };
+     Command pending[2];
+     const uint32_t count = end - begin;
++    StageRecord<Optimizations>(trace, 0, job_start);
+     // QK0, QK1, PV0, QK2, PV1, ..., PVlast. One score bridge is safe:
+     // AIV reads scores_i before publishing Q_{i+1}; P has its own bridge.
+     for (uint32_t step = 0; step < 2 * count; ++step) {
+@@ -96,7 +99,8 @@
+           const uint64_t index = (uint64_t(seq) * kvheads + head) * max_pages + tile;
+           control.SetGlobalBuffer(reinterpret_cast<__gm__ int64_t*>(routes + index * CONTROL_BYTES));
+         }
+-        CrossCoreWaitFlag<2, PIPE_MTE2>(0);
++        StageWait<Optimizations, 0, 11>(trace);
++        const int64_t query_start = StageBegin<Optimizations>();
+         // AIV overwrites this same cache line for each page and graph replay.
+         // Invalidate Scalar DCache before reading its MTE3-produced message.
+         if (!page_controls)
+@@ -167,6 +171,9 @@
+           }
+         }
+         pending[(tile - begin) % 2] = {mode, offset, valid, prefetched_v};
++        const int64_t query_end = StageRecord<Optimizations>(trace, 12, query_start);
++        StageEvent<Optimizations>(trace, job == core, tile - begin, 0, query_start);
++        StageEvent<Optimizations>(trace, job == core, tile - begin, 1, query_end);
+         continue;
+       }
+       const auto command = pending[(tile - begin) % 2];
+@@ -177,7 +184,8 @@
+       auto value_l1 = (tile - begin) % 2 == 0 ? value_bb.Get<half>() : next_value_bb.Get<half>();
+       const uint64_t index = (uint64_t(seq) * kvheads + head) * max_pages + tile;
+       control.SetGlobalBuffer(reinterpret_cast<__gm__ int64_t*>(routes + index * CONTROL_BYTES));
+-      CrossCoreWaitFlag<2, PIPE_MTE2>(2);
++      StageWait<Optimizations, 2, 13>(trace);
++      const int64_t value_start = StageBegin<Optimizations>();
+       CubeFence<HardEvent::M_MTE1>();
+       bool native_pv = false;
+       if (int8_pv && (mode == 1 || mode == 2)) {
+@@ -232,8 +240,12 @@
+       }
+       CrossCoreSetFlag<2, PIPE_FIX>(3);
+       CubeFence<HardEvent::FIX_MTE2>();
+-    }
+-  }
++      const int64_t value_end = StageRecord<Optimizations>(trace, 14, value_start);
++      StageEvent<Optimizations>(trace, job == core, tile - begin, 2, value_start);
++      StageEvent<Optimizations>(trace, job == core, tile - begin, 3, value_end);
++    }
++  }
++  FlushCubeStageTrace<Optimizations>(trace);
+ }
+ 
+ 
+--- previous/vllm_ascend/ops/pspkv_mixed.py
++++ current/vllm_ascend/ops/pspkv_mixed.py
+@@ -19,6 +19,28 @@
+ # retain unexpected proven-bound violations across replay/diagnostic resets.
+ MIXED_CUBE_STICKY_OFFSET = 20 * 92_224
+ MIXED_CUBE_STICKY_BYTES = 20 * 32
++MIXED_CUBE_STAGE_OFFSET = MIXED_CUBE_STICKY_OFFSET + MIXED_CUBE_STICKY_BYTES + 20 * 2 * 704
++MIXED_CUBE_STAGE_WORDS = 96
++MIXED_CUBE_STAGE_MAGIC = 0x5053504B56545243
++MIXED_CUBE_STAGE_FLAG = 4096
++MIXED_CUBE_STAGE_NAMES = (
++    "job_init",
++    "wait_score",
++    "relay",
++    "score_restore",
++    "softmax",
++    "p_encode",
++    "p_publish",
++    "wait_pv",
++    "pv_restore",
++    "partial_write",
++    "q_prepare",
++    "wait_q",
++    "qk_and_prefetch",
++    "wait_p",
++    "pv",
++    "timer_read_overhead",
++)
+ MIXED_CONTROL_BYTES = 64
+ CUBE_OPTIMIZATIONS = MappingProxyType(
+     {
+@@ -41,6 +63,9 @@
+         "stream_resident": 927,
+         "dual": 1439,
+         "dual_resident": 1951,
++        "deep": 3999,
++        "dual_trace": 6047,
++        "deep_trace": 8095,
+     }
+ )
+ 
+@@ -197,6 +222,51 @@
+ 
+ 
+ DEFAULT_COMPUTE_POLICY = MixedComputePolicy()
++
++
++def cube_stage_statistics(workspace, policy):
++    """Explicit untimed CPU readback of diagnostic-only stage-isolation kernels.
++
++    Extra completion barriers and Scalar counter writes perturb overlap.
++    Sums across cores/actors are work totals, not serial wall-time shares.
++    Events sample the first job's first eight pages in each core only.
++    """
++    if not policy.optimization_flags & MIXED_CUBE_STAGE_FLAG:
++        raise ValueError("Stage statistics require an explicit trace specialization")
++    cores = min(20, math.prod(workspace.diagnostics.shape[:3]))
++    size = cores * 3 * MIXED_CUBE_STAGE_WORDS * 8
++    data = workspace.scratch[MIXED_CUBE_STAGE_OFFSET : MIXED_CUBE_STAGE_OFFSET + size].view(torch.int64).cpu()
++    data = data.reshape(cores, 3, MIXED_CUBE_STAGE_WORDS).tolist()
++    records = []
++    for core, actors in enumerate(data):
++        for role, row in enumerate(actors):
++            if row[:4] != [MIXED_CUBE_STAGE_MAGIC, policy.optimization_flags, role, core]:
++                raise RuntimeError("Stage counters are absent, stale, or from another specialization")
++            if row[5] < row[4]:
++                raise RuntimeError("Invalid diagnostic actor interval")
++            stages = {}
++            for index, name in enumerate(MIXED_CUBE_STAGE_NAMES):
++                count, total, maximum = row[8 + 3 * index : 11 + 3 * index]
++                if count < 0 or total < 0 or maximum < 0 or maximum > total:
++                    raise RuntimeError("Invalid diagnostic stage counters")
++                stages[name] = dict(count=count, total_us=total / 50, max_us=maximum / 50)
++            records.append(
++                dict(
++                    core=core,
++                    role=("aiv0", "aiv1", "aic")[role],
++                    begin_tick=row[4],
++                    end_tick=row[5],
++                    span_us=(row[5] - row[4]) / 50,
++                    stages=stages,
++                    events=[row[64 + 4 * index : 68 + 4 * index] for index in range(8)],
++                )
++            )
++    return dict(
++        kind="instrumented-stage-isolation; extra barriers perturb the pipeline",
++        scope="last completed instrumented launch; first-job eight-page event sample per core",
++        cycle_frequency_mhz=50,
++        records=records,
++    )
+ 
+ 
+ @dataclass(frozen=True)
+--- previous/benchmarks/bench_pspkv_mixed_cube_vllm.py
++++ current/benchmarks/bench_pspkv_mixed_cube_vllm.py
+@@ -180,6 +180,9 @@
+             "stream_resident",
+             "dual",
+             "dual_resident",
++            "deep",
++            "dual_trace",
++            "deep_trace",
+         ),
+         default="none",
+     )
+--- previous/benchmarks/bench_pspkv_mixed_cube.py
++++ current/benchmarks/bench_pspkv_mixed_cube.py
+@@ -146,6 +146,11 @@
+         for label in order[rnd % len(order) :] + order[: rnd % len(order)]:
+             samples[label].append(elapsed(runs[label], args.iterations))
+     ms = {label: statistics.median(values) for label, values in samples.items()}
++    stage_profiles = {
++        label: api.cube_stage_statistics(workspaces[label], compute)
++        for label, _, compute in configs
++        if compute.optimization_flags & api.MIXED_CUBE_STAGE_FLAG
++    }
+     if args.profile_dir:
+         # Attribute the same device kernels in eager. Graph wall times above
+         # remain untraced; pinned CANN cannot reliably export graph ACL flows.
+@@ -188,6 +193,7 @@
+         max_abs_vs_fp16_reference=errors,
+         ms=ms,
+         samples_ms=samples,
++        stage_profiles=stage_profiles,
+         native_qk_reduction_vs_fp16_math_pct=100 * (1 - ms["selected_int8_native_qk"] / ms["selected_int8_fp16_math"]),
+         native_qk_reduction_vs_same_cube_fp16_pct=100 * (1 - ms["selected_int8_native_qk"] / ms["same_cube_fp16"]),
+         native_qk_reduction_vs_stock_fp16_pct=100 * (1 - ms["selected_int8_native_qk"] / ms["stock_fia_fp16"]),
+--- previous/benchmarks/verify_pspkv_mixed_cube.py
++++ current/benchmarks/verify_pspkv_mixed_cube.py
+@@ -108,6 +108,9 @@
+                     "stream_resident",
+                     "dual",
+                     "dual_resident",
++                    "deep",
++                    "dual_trace",
++                    "deep_trace",
+                 )
+             ) + (
+                 api.MixedComputePolicy(True, 1e-5, True, 1e-5, 2, "rows_adaptive"),
+@@ -119,6 +122,8 @@
+                 api.MixedComputePolicy(True, 0, True, 0, 2, "stream_resident"),
+                 api.MixedComputePolicy(True, 0, True, 0, 2, "dual"),
+                 api.MixedComputePolicy(True, 0, True, 0, 2, "dual_resident"),
++                api.MixedComputePolicy(True, 0, True, 0, 2, "deep"),
++                api.MixedComputePolicy(True, 0, True, 0, 2, "deep_trace"),
+             )
+         for compute in compute_modes:
+             current_ws = (
+@@ -213,7 +218,11 @@
+                 )
+             )
+         del ws
+-    for name in ("all", "stream", "resident", "stream_resident", "dual", "dual_resident") if optimized else ("none",):
++    for name in (
++        ("all", "stream", "resident", "stream_resident", "dual", "dual_resident", "deep", "dual_trace", "deep_trace")
++        if optimized
++        else ("none",)
++    ):
+         # Mutable replay changes Q and device lengths without changing addresses.
+         compute = api.MixedComputePolicy(True, 1e-4, paired, 1e-5, 2 if paired else 1, name)
+         replay_splits = 4 if name == "all" else 1
+@@ -434,7 +443,16 @@
+     stream_graph = (
+         {
+             name: dict(writer=verify_writer_replay(api, True, 2, name), scratch=verify_scratch_bounds(api, name))
+-            for name in ("stream", "resident", "stream_resident", "dual", "dual_resident")
++            for name in (
++                "stream",
++                "resident",
++                "stream_resident",
++                "dual",
++                "dual_resident",
++                "deep",
++                "dual_trace",
++                "deep_trace",
++            )
+         }
+         if args.optimized
+         else {}
+--- previous/benchmarks/capture_pspkv_mixed_opt_environment.py
++++ current/benchmarks/capture_pspkv_mixed_opt_environment.py
+@@ -26,6 +26,8 @@
+             "mixed_cube_vector.h",
+             "mixed_cube_stream.h",
+             "mixed_cube_dual.h",
++            "mixed_cube_timing.h",
++            "mixed_cube_softmax.h",
+             "mixed_kv.asc",
+             "build.py",
+         )
+--- previous/benchmarks/run_pspkv_mixed_opt.sh
++++ current/benchmarks/run_pspkv_mixed_opt.sh
+@@ -36,8 +36,8 @@
+ done
+ [[ $CARD =~ ^[0-9]+$ && $ROUNDS =~ ^[1-9][0-9]*$ && $OUT =~ ^[1-9][0-9]*$ && -f $PREVIOUS ]] || exit 2
+ case "$PHASE" in all|build|verify|kernel|model|summary) ;; *) exit 2 ;; esac
+-case "$OPT" in all|certificate|controls|pipeline|cast|rows|adaptive|rows_adaptive|query|rows_query|pmax|rows_pmax|codec|stream|resident|stream_resident|dual|dual_resident) ;; *) exit 2 ;; esac
+-case "$PREVIOUS_OPT" in none|all|certificate|controls|pipeline|cast|rows|adaptive|rows_adaptive|query|rows_query|pmax|rows_pmax|codec|stream|resident|stream_resident|dual|dual_resident) ;; *) exit 2 ;; esac
++case "$OPT" in all|certificate|controls|pipeline|cast|rows|adaptive|rows_adaptive|query|rows_query|pmax|rows_pmax|codec|stream|resident|stream_resident|dual|dual_resident|deep|dual_trace|deep_trace) ;; *) exit 2 ;; esac
++case "$PREVIOUS_OPT" in none|all|certificate|controls|pipeline|cast|rows|adaptive|rows_adaptive|query|rows_query|pmax|rows_pmax|codec|stream|resident|stream_resident|dual|dual_resident|deep|dual_trace|deep_trace) ;; *) exit 2 ;; esac
+ [[ -z $MODEL_SPLITS || $MODEL_SPLITS =~ ^([1-9]|[12][0-9]|3[0-2])$ ]] || exit 2
+ mkdir -p "$RUN/assets" "$RUN/results"
+ if [[ -f $RUN/assets/libpspkv-mixed-cube-previous.so ]]; then
+--- previous/tests/ut/ops/test_pspkv_mixed.py
++++ current/tests/ut/ops/test_pspkv_mixed.py
+@@ -118,6 +118,9 @@
+             ("stream_resident", 927),
+             ("dual", 1439),
+             ("dual_resident", 1951),
++            ("deep", 3999),
++            ("dual_trace", 6047),
++            ("deep_trace", 8095),
+         ):
+             with self.subTest(name=name):
+                 policy = self.api.MixedComputePolicy(int8_components=2, optimization=name)
+@@ -135,6 +138,32 @@
+                 self.api.MixedComputePolicy(optimization=name)
+             # Matched FP16 controls use the same row/transfer preset.
+             self.api.MixedComputePolicy(int8_qk=False, optimization=name)
++
++    def test_stage_profile_is_explicit_and_rejects_stale_data(self):
++        q = torch.empty(1, 2, 128, dtype=torch.float16)
++        policy = self.api.MixedComputePolicy(int8_components=2, optimization="deep_trace")
++        ws = self.api.make_mixed_cube_workspace(q, 1, 4, policy=policy, max_pages=4)
++        with self.assertRaisesRegex(ValueError, "explicit trace"):
++            self.api.cube_stage_statistics(ws, self.api.MixedComputePolicy())
++        with self.assertRaisesRegex(RuntimeError, "absent, stale"):
++            self.api.cube_stage_statistics(ws, policy)
++        start = self.api.MIXED_CUBE_STAGE_OFFSET
++        size = 4 * 3 * self.api.MIXED_CUBE_STAGE_WORDS * 8
++        records = ws.scratch[start : start + size].view(torch.int64).reshape(4, 3, -1)
++        records[..., 0] = self.api.MIXED_CUBE_STAGE_MAGIC
++        records[..., 1] = policy.optimization_flags
++        records[..., 2] = torch.arange(3)[None, :]
++        records[..., 3] = torch.arange(4)[:, None]
++        records[..., 4] = 100
++        records[..., 5] = 200
++        records[..., 8 + 10 * 3 : 11 + 10 * 3] = torch.tensor([2, 20, 15])
++        report = self.api.cube_stage_statistics(ws, policy)
++        self.assertEqual(len(report["records"]), 12)
++        self.assertEqual(report["records"][0]["stages"]["q_prepare"], dict(count=2, total_us=0.4, max_us=0.3))
++        self.assertEqual(report["records"][0]["span_us"], 2)
++        records[0, 0, 1] = 6047
++        with self.assertRaisesRegex(RuntimeError, "another specialization"):
++            self.api.cube_stage_statistics(ws, policy)
+ 
+     def test_reconstruction_l1_certificate_bounds_nmse(self):
+         # Independent FP64 norms validate the certificate across dense/sparse
+--- /dev/null
++++ current/csrc/attention/pspkv_decode/mixed_cube_timing.h
+@@ -0,0 +1,120 @@
++// SPDX-License-Identifier: Apache-2.0
++// SPDX-FileCopyrightText: Copyright contributors to the vLLM project
++#pragma once
++
++// Diagnostic specialization only. Completion barriers perturb the pipeline;
++// never report these stage-isolation kernels as uninstrumented performance.
++constexpr uint32_t STAGE_TRACE_WORDS = 96, STAGE_TRACE_BYTES = STAGE_TRACE_WORDS * sizeof(int64_t);
++constexpr uint32_t STAGE_TRACE_OFF = QUERY_RELAY_END;
++constexpr uint32_t STAGE_TRACE_END = STAGE_TRACE_OFF + CORES * 3 * STAGE_TRACE_BYTES;
++constexpr int64_t STAGE_TRACE_MAGIC = 0x5053504b56545243LL;
++static_assert(STAGE_TRACE_END <= 2 * 1024 * 1024, "Stage counters must fit the existing scratch allocation");
++
++template <uint32_t Optimizations>
++__aicore__ inline LocalTensor<int64_t> InitStageTrace(TPipe& pipe,
++    TBuf<TPosition::VECCALC>& buffer, uint32_t core, uint32_t role) {
++  LocalTensor<int64_t> trace;
++  if constexpr (Optimizations & OPT_STAGE_TRACE) {
++    pipe.InitBuffer(buffer, STAGE_TRACE_BYTES);
++    trace = buffer.Get<int64_t>();
++    Duplicate(trace.ReinterpretCast<int32_t>(), int32_t(0), STAGE_TRACE_BYTES / sizeof(int32_t));
++    pipe_barrier(PIPE_ALL);
++    trace.SetValue(0, STAGE_TRACE_MAGIC);
++    trace.SetValue(1, int64_t(Optimizations));
++    trace.SetValue(2, int64_t(role));
++    trace.SetValue(3, int64_t(core));
++    trace.SetValue(4, GetSystemCycle());
++    const int64_t first = GetSystemCycle(), second = GetSystemCycle();
++    trace.SetValue(8 + 15 * 3, int64_t(1));
++    trace.SetValue(9 + 15 * 3, second - first);
++    trace.SetValue(10 + 15 * 3, second - first);
++  }
++  return trace;
++}
++
++template <uint32_t Optimizations>
++__aicore__ inline int64_t StageBegin() {
++  if constexpr (Optimizations & OPT_STAGE_TRACE) {
++    pipe_barrier(PIPE_ALL);
++    return GetSystemCycle();
++  }
++  return 0;
++}
++
++template <uint32_t Optimizations, typename TraceTensor>
++__aicore__ inline int64_t StageRecord(TraceTensor trace, uint32_t stage, int64_t start) {
++  if constexpr (Optimizations & OPT_STAGE_TRACE) {
++    pipe_barrier(PIPE_ALL);
++    const int64_t end = GetSystemCycle(), elapsed = end - start;
++    const uint32_t offset = 8 + stage * 3;
++    trace.SetValue(offset, trace.GetValue(offset) + 1);
++    trace.SetValue(offset + 1, trace.GetValue(offset + 1) + elapsed);
++    const int64_t previous = trace.GetValue(offset + 2);
++    trace.SetValue(offset + 2, previous > elapsed ? previous : elapsed);
++    return end;
++  }
++  return 0;
++}
++
++template <uint32_t Optimizations, typename TraceTensor>
++__aicore__ inline void StageEvent(TraceTensor trace, bool first_job,
++    uint32_t page, uint32_t event, int64_t time) {
++  if constexpr (Optimizations & OPT_STAGE_TRACE) {
++    if (first_job && page < 8) trace.SetValue(64 + page * 4 + event, time);
++  }
++}
++
++template <uint32_t Optimizations, uint16_t Flag, uint32_t Stage, typename TraceTensor>
++__aicore__ inline int64_t StageWait(TraceTensor trace) {
++  const int64_t start = StageBegin<Optimizations>();
++  CrossCoreWaitFlag<2, PIPE_MTE2>(Flag);
++  StageRecord<Optimizations>(trace, Stage, start);
++  return start;
++}
++
++// AIC has no AIV UB. Its diagnostic counters use its own disjoint GM cache
++// lines through Scalar DCache; flush only when this actor has finished.
++template <uint32_t Optimizations>
++__aicore__ inline GlobalTensor<int64_t> InitCubeStageTrace(GM_ADDR scratch, uint32_t core) {
++  GlobalTensor<int64_t> trace;
++  if constexpr (Optimizations & OPT_STAGE_TRACE) {
++    trace.SetGlobalBuffer(reinterpret_cast<__gm__ int64_t*>(
++      scratch + STAGE_TRACE_OFF + (core * 3 + 2) * STAGE_TRACE_BYTES));
++    for (uint32_t i = 0; i < STAGE_TRACE_WORDS; ++i) trace.SetValue(i, int64_t(0));
++    trace.SetValue(0, STAGE_TRACE_MAGIC);
++    trace.SetValue(1, int64_t(Optimizations));
++    trace.SetValue(2, int64_t(2));
++    trace.SetValue(3, int64_t(core));
++    trace.SetValue(4, GetSystemCycle());
++    const int64_t first = GetSystemCycle(), second = GetSystemCycle();
++    trace.SetValue(8 + 15 * 3, int64_t(1));
++    trace.SetValue(9 + 15 * 3, second - first);
++    trace.SetValue(10 + 15 * 3, second - first);
++  }
++  return trace;
++}
++
++template <uint32_t Optimizations>
++__aicore__ inline void FlushCubeStageTrace(GlobalTensor<int64_t> trace) {
++  if constexpr (Optimizations & OPT_STAGE_TRACE) {
++    pipe_barrier(PIPE_ALL);
++    trace.SetValue(5, GetSystemCycle());
++    DataCacheCleanAndInvalid<int64_t, CacheLine::ENTIRE_DATA_CACHE,
++                            DcciDst::CACHELINE_OUT>(trace);
++  }
++}
++
++template <uint32_t Optimizations>
++__aicore__ inline void FlushStageTrace(LocalTensor<int64_t> trace,
++    GM_ADDR scratch, uint32_t core, uint32_t role) {
++  if constexpr (Optimizations & OPT_STAGE_TRACE) {
++    pipe_barrier(PIPE_ALL);
++    trace.SetValue(5, GetSystemCycle());
++    pipe_barrier(PIPE_ALL);
++    GlobalTensor<int64_t> destination;
++    destination.SetGlobalBuffer(reinterpret_cast<__gm__ int64_t*>(
++      scratch + STAGE_TRACE_OFF + (core * 3 + role) * STAGE_TRACE_BYTES));
++    DataCopy(destination, trace, STAGE_TRACE_WORDS);
++    pipe_barrier(PIPE_ALL);
++  }
++}
+--- /dev/null
++++ current/csrc/attention/pspkv_decode/mixed_cube_softmax.h
+@@ -0,0 +1,49 @@
++// SPDX-License-Identifier: Apache-2.0
++// SPDX-FileCopyrightText: Copyright contributors to the vLLM project
++#pragma once
++
++__aicore__ inline void OnlineSoftmax(LocalTensor<float> scores, LocalTensor<float> state,
++    LocalTensor<float> work, LocalTensor<float> acc, LocalTensor<half> prob,
++    uint32_t group, uint32_t valid, float scale, bool write_probability = true, bool update_acc = true) {
++  Muls(scores, scores, scale, group * MC_TILE);
++  pipe_barrier(PIPE_ALL);
++  if (valid < MC_TILE) {
++    const uint32_t aligned = (valid + 7) / 8 * 8;
++    for (uint32_t h = 0; h < group; ++h) {
++      for (uint32_t t = valid; t < aligned; ++t) scores.SetValue(h * MC_TILE + t, LOWEST);
++      if (aligned < MC_TILE) Duplicate(scores[h * MC_TILE + aligned], LOWEST, MC_TILE - aligned);
++    }
++    pipe_barrier(PIPE_ALL);
++  }
++  Max(work, scores, scores[64], 64, group, {1, 1, 1, 16, 16, 16});
++  pipe_barrier(PIPE_V);
++  WholeReduceMax(state[64], work, 64, group, 1, 1, 16, ReduceOrder::ORDER_ONLY_VALUE);
++  pipe_barrier(PIPE_V);
++  Max(state[128], state, state[64], group);
++  pipe_barrier(PIPE_V);
++  Sub(state[160], state, state[128], group);
++  Brcb(work, state[128], (group + 7) / 8, {1, 8});
++  pipe_barrier(PIPE_V);
++  for (uint32_t t = 0; t < MC_TILE; t += 64)
++    Sub(scores[t], scores[t], work, 64, group, {1, 1, 0, 16, 16, 1});
++  Exp(state[160], state[160], group);
++  pipe_barrier(PIPE_V);
++  Exp(scores, scores, group * MC_TILE);
++  Mul(state[32], state[32], state[160], group);
++  Brcb(work, state[160], (group + 7) / 8, {1, 8});
++  pipe_barrier(PIPE_V);
++  if (update_acc) {
++    for (uint32_t d = 0; d < DIM; d += 64)
++      Mul(acc[d], acc[d], work, 64, group, {1, 1, 0, 16, 16, 1});
++  }
++  pipe_barrier(PIPE_V);
++  Add(work, scores, scores[64], 64, group, {1, 1, 1, 16, 16, 16});
++  pipe_barrier(PIPE_V);
++  WholeReduceSum(state[96], work, 64, group, 1, 1, 16);
++  pipe_barrier(PIPE_V);
++  Add(state[32], state[32], state[96], group);
++  Adds(state, state[128], 0.0f, group);
++  pipe_barrier(PIPE_ALL);
++  if (write_probability) Cast(prob, scores, RoundMode::CAST_NONE, group * MC_TILE);
++  pipe_barrier(PIPE_ALL);
++}
+--- /dev/null
++++ current/csrc/attention/pspkv_decode/mixed_cube_pair_probe.asc
+@@ -0,0 +1,158 @@
++// SPDX-License-Identifier: Apache-2.0
++// SPDX-FileCopyrightText: Copyright contributors to the vLLM project
++// Layout feasibility experiment, NOT a complete attention operator. Q/P are
++// pre-encoded before timing. This measures two independent page products with
++// diagonal-only score export and a block-diagonal P operand. It must not be
++// cited as end-to-end attention speed or silently used for mixed/tail pages.
++#include <ATen/ATen.h>
++#include <c10/core/DeviceGuard.h>
++#include <torch/library.h>
++#include "torch_npu/csrc/core/npu/NPUStream.h"
++#include "kernel_operator.h"
++#include <algorithm>
++#include <type_traits>
++
++namespace pspkv_pair_probe {
++using namespace AscendC;
++constexpr uint32_t D = 128, PAGE = 128, M = 16;
++template <typename T> struct TypeTag { using type = T; };
++
++template <HardEvent Event>
++__aicore__ inline void Fence() {
++  const auto id = GetTPipePtr()->FetchEventID(Event);
++  SetFlag<Event>(id);
++  WaitFlag<Event>(id);
++}
++
++template <typename T, bool Paired>
++__global__ __aicore__ void Products(GM_ADDR query, GM_ADDR keys, GM_ADDR values, GM_ADDR probability,
++    GM_ADDR packed_query, GM_ADDR packed_probability, GM_ADDR scores, GM_ADDR results,
++    uint32_t jobs, uint32_t rows) {
++  KERNEL_TASK_TYPE_DEFAULT(KERNEL_TYPE_AIC_ONLY);
++  using R = std::conditional_t<std::is_same_v<T, int8_t>, int32_t, float>;
++  constexpr uint32_t TOKENS = Paired ? 256 : 128;
++  constexpr uint32_t C0 = 32 / sizeof(T);
++  TPipe pipe;
++  TBuf<TPosition::A1> ab;
++  TBuf<TPosition::B1> bb;
++  TBuf<TPosition::A2> a2b;
++  TBuf<TPosition::B2> b2b;
++  TBuf<TPosition::CO1> cb;
++  pipe.InitBuffer(ab, M * TOKENS * sizeof(T));
++  pipe.InitBuffer(bb, TOKENS * D * sizeof(T));
++  pipe.InitBuffer(a2b, M * TOKENS * sizeof(T));
++  pipe.InitBuffer(b2b, TOKENS * D * sizeof(T));
++  pipe.InitBuffer(cb, M * TOKENS * sizeof(R));
++  auto a1 = ab.Get<T>(), b1 = bb.Get<T>(), a2 = a2b.Get<T>(), b2 = b2b.Get<T>();
++  auto c = cb.Get<R>();
++  GlobalTensor<T> q, k, v, p;
++  GlobalTensor<R> sg, og;
++  for (uint32_t job = GetBlockIdx(); job < jobs; job += GetBlockNum()) {
++    for (uint32_t page = 0; page < (Paired ? 1 : 2); ++page) {
++      q.SetGlobalBuffer(reinterpret_cast<__gm__ T*>(Paired ? packed_query : query) +
++                        (Paired ? job * 2 * rows * D : (job * 2 + page) * rows * D));
++      p.SetGlobalBuffer(reinterpret_cast<__gm__ T*>(Paired ? packed_probability : probability) +
++                        (Paired ? job * 2 * rows * TOKENS : (job * 2 + page) * rows * PAGE));
++      k.SetGlobalBuffer(reinterpret_cast<__gm__ T*>(keys) + (job * 2 + page) * PAGE * D);
++      v.SetGlobalBuffer(reinterpret_cast<__gm__ T*>(values) + (job * 2 + page) * PAGE * D);
++      sg.SetGlobalBuffer(reinterpret_cast<__gm__ R*>(scores) + (job * 2 + page) * rows * PAGE);
++      og.SetGlobalBuffer(reinterpret_cast<__gm__ R*>(results) + (job * 2 + page) * rows * D);
++      const uint32_t active = Paired ? 2 * rows : rows;
++      // Independent page Q rows are packed along M; K pages along N. Only the
++      // two diagonal blocks are semantically useful. Cross products are real
++      // padded hardware work, not a claimed gain in arithmetic efficiency.
++      DataCopy(a1, q, Nd2NzParams(1, active, D, 0, D, M, 1, 0));
++      // Keep separate page transfers even in this dense fixture. Production
++      // pages need not be physically adjacent; do not give packing a fictitious
++      // single contiguous KV DMA advantage over the two-page control.
++      for (uint32_t subpage = 0; subpage < (Paired ? 2 : 1); ++subpage)
++        DataCopy(b1[subpage * PAGE * C0], k[subpage * PAGE * D],
++                 Nd2NzParams(1, PAGE, D, 0, D, TOKENS, 1, 0));
++      Fence<HardEvent::MTE2_MTE1>();
++      LoadData(a2, a1, LoadData2dParams(0, D / C0, 1, 0, 0, false, 0));
++      LoadData(b2, b1, LoadData2dParams(0, TOKENS * D / (16 * C0), 1, 0, 0, false, 0));
++      Fence<HardEvent::MTE1_M>();
++      Mmad(c, a2, b2, MmadParams(M, TOKENS, D, 0, false, true));
++      Fence<HardEvent::M_FIX>();
++      Fixpipe<R, R, CFG_ROW_MAJOR>(sg, c, FixpipeParamsV220(PAGE, rows, M, PAGE, false));
++      if constexpr (Paired) {
++        // CO1 is [N/16, M, 16]. Slice both N and M for page 1. This avoids
++        // writing the discarded off-diagonal scores to GM.
++        Fixpipe<R, R, CFG_ROW_MAJOR>(sg[rows * PAGE], c[PAGE * M + rows * 16],
++                                    FixpipeParamsV220(PAGE, rows, M, PAGE, false));
++      }
++      Fence<HardEvent::MTE1_MTE2>();
++      Fence<HardEvent::M_MTE1>();
++      DataCopy(a1, p, Nd2NzParams(1, active, TOKENS, 0, TOKENS, M, 1, 0));
++      for (uint32_t subpage = 0; subpage < (Paired ? 2 : 1); ++subpage)
++        DataCopy(b1[subpage * PAGE * C0], v[subpage * PAGE * D],
++                 Nd2NzParams(1, PAGE, D, 0, D, TOKENS, 1, 0));
++      Fence<HardEvent::MTE2_MTE1>();
++      LoadData(a2, a1, LoadData2dParams(0, TOKENS / C0, 1, 0, 0, false, 0));
++      if constexpr (std::is_same_v<T, int8_t>) {
++        LoadData2dTransposeParams transpose;
++        transpose.repeatTimes = D / C0;
++        transpose.srcStride = TOKENS / C0;
++        transpose.dstGap = 1;
++        transpose.dstFracGap = 0;
++        for (uint32_t kk = 0; kk < TOKENS / C0; ++kk)
++          LoadDataWithTranspose(b2[kk * D * C0], b1[kk * C0 * C0], transpose);
++      } else {
++        for (uint32_t kk = 0; kk < TOKENS / C0; ++kk)
++          LoadData(b2[kk * D * C0], b1[kk * 256],
++                   LoadData2dParams(0, D / C0, TOKENS / C0, 0, 0, true, 0));
++      }
++      Fence<HardEvent::MTE1_M>();
++      Fence<HardEvent::FIX_M>();
++      Mmad(c, a2, b2, MmadParams(M, D, TOKENS, 0, false, true));
++      Fence<HardEvent::M_FIX>();
++      Fixpipe<R, R, CFG_ROW_MAJOR>(og, c, FixpipeParamsV220(D, active, M, D, false));
++      Fence<HardEvent::FIX_MTE2>();
++      Fence<HardEvent::M_MTE1>();
++    }
++  }
++}
++
++void products(const at::Tensor& q, const at::Tensor& k, const at::Tensor& v, const at::Tensor& p,
++    const at::Tensor& packed_q, const at::Tensor& packed_p, at::Tensor& scores, at::Tensor& out, bool paired) {
++  TORCH_CHECK(q.dim() == 4 && q.size(1) == 2 && q.size(3) == D, "q must be [jobs,2,rows,128]");
++  const auto jobs = q.size(0), rows = q.size(2);
++  TORCH_CHECK(jobs > 0 && rows > 0 && rows <= M / 2 && rows % 2 == 0, "positive jobs, even rows <=8 required");
++  const auto type = q.scalar_type();
++  TORCH_CHECK(type == at::kHalf || type == at::kChar, "probe supports FP16 or signed INT8");
++  TORCH_CHECK(k.sizes() == at::IntArrayRef({jobs,2,PAGE,D}) && v.sizes() == k.sizes(), "invalid dense KV shape");
++  TORCH_CHECK(p.sizes() == q.sizes(), "P must have page-length 128");
++  TORCH_CHECK(packed_q.sizes() == at::IntArrayRef({jobs,2*rows,D}) &&
++              packed_p.sizes() == at::IntArrayRef({jobs,2*rows,2*PAGE}), "invalid packed operands");
++  TORCH_CHECK(scores.sizes() == q.sizes() && out.sizes() == q.sizes(), "invalid output shapes");
++  const auto result_type = type == at::kChar ? at::kInt : at::kFloat;
++  TORCH_CHECK(scores.scalar_type() == result_type && out.scalar_type() == result_type, "invalid accumulator dtype");
++  for (auto tensor : {q,k,v,p,packed_q,packed_p,scores,out}) {
++    TORCH_CHECK(tensor.device() == q.device() && tensor.is_contiguous(), "same device, contiguous required");
++  }
++  for (auto tensor : {k,v,p,packed_q,packed_p}) TORCH_CHECK(tensor.scalar_type() == type, "operand dtype mismatch");
++  TORCH_CHECK(q.device().type() == c10::DeviceType::PrivateUse1, "NPU required");
++  c10::DeviceGuard guard(q.device());
++  auto stream = c10_npu::getCurrentNPUStream().stream(false);
++  const auto cores = std::min<int64_t>(20,jobs);
++  auto launch = [&](auto input_type, auto pack) {
++    using T = typename decltype(input_type)::type;
++    Products<T, decltype(pack)::value><<<cores,nullptr,stream>>>(
++      (GM_ADDR)q.const_data_ptr(), (GM_ADDR)k.const_data_ptr(), (GM_ADDR)v.const_data_ptr(),
++      (GM_ADDR)p.const_data_ptr(), (GM_ADDR)packed_q.const_data_ptr(), (GM_ADDR)packed_p.const_data_ptr(),
++      (GM_ADDR)scores.mutable_data_ptr(), (GM_ADDR)out.mutable_data_ptr(), jobs, rows);
++  };
++  if (type == at::kChar) {
++    if (paired) launch(TypeTag<int8_t>{}, std::true_type{});
++    else launch(TypeTag<int8_t>{}, std::false_type{});
++  } else {
++    if (paired) launch(TypeTag<half>{}, std::true_type{});
++    else launch(TypeTag<half>{}, std::false_type{});
++  }
++}
++TORCH_LIBRARY(pspkv_pair_probe, m) {
++  m.def("products(Tensor q, Tensor k, Tensor v, Tensor p, Tensor packed_q, Tensor packed_p, "
++        "Tensor(a!) scores, Tensor(b!) out, bool paired) -> ()");
++}
++TORCH_LIBRARY_IMPL(pspkv_pair_probe, PrivateUse1, m) { m.impl("products", TORCH_FN(products)); }
++} // namespace pspkv_pair_probe
+--- /dev/null
++++ current/benchmarks/bench_pspkv_pair_layout.py
+@@ -0,0 +1,147 @@
++# SPDX-License-Identifier: Apache-2.0
++# SPDX-FileCopyrightText: Copyright contributors to the vLLM project
++"""Two-page Cube layout probe. Not complete attention or model inference.
++
++Q/P encoding, online softmax, guards, page lookup and cross-core handshakes
++are excluded in BOTH paths. Packed Q/P are prepared before timing. The
++additional P-pack traffic is disclosed; measured products are independently
++validated. No production dispatch uses this experimental operator.
++"""
++
++import argparse
++import hashlib
++import json
++import statistics
++from pathlib import Path
++
++import torch
++import torch_npu  # noqa: F401
++from bench_pspkv_cube_graph import capture, elapsed
++
++
++def one_case(jobs, rows, dtype, rounds, iterations):
++    torch.manual_seed(137)
++    is_int8 = dtype == torch.int8
++    make = lambda shape: (
++        torch.randint(-127, 128, shape, dtype=dtype, device="npu")
++        if is_int8
++        else torch.randn(shape, dtype=dtype, device="npu") * 0.2
++    )
++    q = make((jobs, 2, rows, 128))
++    k, v = make((jobs, 2, 128, 128)), make((jobs, 2, 128, 128))
++    p = make(tuple(q.shape))
++    pq = q.reshape(jobs, 2 * rows, 128).contiguous()
++    pp = torch.zeros(jobs, 2 * rows, 256, dtype=dtype, device="npu")
++    pp[:, :rows, :128].copy_(p[:, 0])
++    pp[:, rows:, 128:].copy_(p[:, 1])
++    outputs, runs, graphs = {}, {}, {}
++    for mode, paired in (("one_page", False), ("two_pages", True)):
++        result_dtype = torch.int32 if is_int8 else torch.float32
++        score = torch.empty(q.shape, dtype=result_dtype, device="npu")
++        result = torch.empty_like(score)
++        run = lambda s=score, o=result, paired=paired: torch.ops.pspkv_pair_probe.products(
++            q, k, v, p, pq, pp, s, o, paired
++        )
++        outputs[mode] = (score, result)
++        runs[mode] = run
++        graphs[mode] = capture(run)
++    checks = []
++    # This checks valid diagonal selection, not merely agreement between two
++    # similarly indexed Cube paths. CPU FP32 is exact for these INT8 sums.
++    for mutation in ("initial", "query", "probability"):
++        if mutation == "query":
++            q.copy_(make(tuple(q.shape)))
++        if mutation == "probability":
++            p.copy_(make(tuple(p.shape)))
++            pp[:, :rows, :128].copy_(p[:, 0])
++            pp[:, rows:, 128:].copy_(p[:, 1])
++        # Captured products must not race asynchronous fixture updates on a
++        # different stream. This fence is outside all measured replay loops.
++        torch.npu.synchronize()
++        # Check the independently packed operands as well as Cube outputs.
++        expected_p = torch.zeros(jobs, 2 * rows, 256, dtype=dtype)
++        expected_p[:, :rows, :128].copy_(p.cpu()[:, 0])
++        expected_p[:, rows:, 128:].copy_(p.cpu()[:, 1])
++        torch.testing.assert_close(pp.cpu(), expected_p, atol=0, rtol=0, msg=f"packed P/{mutation}")
++        torch.testing.assert_close(pq.cpu(), q.cpu().reshape_as(pq), atol=0, rtol=0, msg=f"packed Q/{mutation}")
++        for graph in graphs.values():
++            graph.replay()
++        torch.npu.synchronize()
++        selected = [tensor[:4].cpu().float() for tensor in (q, k, v, p)]
++        expected = (selected[0] @ selected[1].transpose(-1, -2), selected[3] @ selected[2])
++        for mode, tensors in outputs.items():
++            for index, tensor in enumerate(tensors):
++                actual = tensor.cpu()
++                torch.testing.assert_close(
++                    actual[:4].float(),
++                    expected[index],
++                    atol=0 if is_int8 else 2e-5,
++                    rtol=0 if is_int8 else 2e-4,
++                    msg=f"{dtype}/{rows}/{mutation}/{mode}/{('QK', 'PV')[index]}",
++                )
++                torch.testing.assert_close(actual, outputs["one_page"][index].cpu(), atol=0, rtol=0)
++        checks.append(mutation)
++    samples = {mode: [] for mode in graphs}
++    for round_index in range(rounds):
++        order = list(graphs) if round_index % 2 == 0 else list(reversed(graphs))
++        for mode in order:
++            samples[mode].append(elapsed(graphs[mode].replay, iterations))
++    ms = {mode: statistics.median(value) for mode, value in samples.items()}
++    element_bytes = q.element_size()
++    record = dict(
++        jobs=jobs,
++        rows_per_page=rows,
++        dtype=str(dtype),
++        ms=ms,
++        samples_ms=samples,
++        checks=checks,
++        reduction_pct=100 * (1 - ms["two_pages"] / ms["one_page"]),
++        physical_mac_per_job=2 * 16 * 128 * 128 * 2,
++        useful_mac_per_job=2 * rows * 128 * 128 * 2,
++        score_export_bytes_per_job=2 * rows * 128 * 4,
++        p_gm_operand_bytes_per_job={
++            "one_page": 2 * rows * 128 * element_bytes,
++            "two_pages": 2 * rows * 256 * element_bytes,
++        },
++    )
++    print(json.dumps(record), flush=True)
++    return record
++
++
++def main():
++    parser = argparse.ArgumentParser()
++    parser.add_argument("--library", required=True, type=Path)
++    parser.add_argument("--output", required=True, type=Path)
++    parser.add_argument("--jobs", default="64,512,2048")
++    parser.add_argument("--rows", default="2,4,8")
++    parser.add_argument("--rounds", type=int, default=5)
++    parser.add_argument("--iterations", type=int, default=50)
++    args = parser.parse_args()
++    torch.npu.set_device(0)
++    torch.set_num_threads(4)
++    torch.ops.load_library(str(args.library))
++    payload = dict(
++        kind="preencoded_cube_product_layout_probe_not_attention",
++        fixture_updates_synchronized_before_replay=True,
++        kv_transfers="two independent source-page DMA calls in both paths; dense physical fixture",
++        exclusions=["Q/P encoding", "softmax", "selection", "page lookup", "P packing", "cross-core handshake"],
++        library_sha256=hashlib.sha256(args.library.read_bytes()).hexdigest(),
++        records=[],
++    )
++    args.output.parent.mkdir(parents=True, exist_ok=True)
++    for jobs in map(int, args.jobs.split(",")):
++        for rows in map(int, args.rows.split(",")):
++            for dtype in (torch.float16, torch.int8):
++                payload["records"].append(one_case(jobs, rows, dtype, args.rounds, args.iterations))
++                args.output.write_text(json.dumps(payload, indent=2))
++    print("PRE-ENCODED PRODUCTS ONLY; packing/attention/synchronization excluded")
++    print("Jobs | Rows/page | Dtype | One-page us | Two-page us | reduction%")
++    for row in payload["records"]:
++        print(
++            f"{row['jobs']} | {row['rows_per_page']} | {row['dtype']} | "
++            f"{1000 * row['ms']['one_page']:.3f} | {1000 * row['ms']['two_pages']:.3f} | {row['reduction_pct']:+.2f}"
++        )
++
++
++if __name__ == "__main__":
++    main()
+--- /dev/null
++++ current/benchmarks/summarize_pspkv_mixed_stages.py
+@@ -0,0 +1,160 @@
++# SPDX-License-Identifier: Apache-2.0
++# SPDX-FileCopyrightText: Copyright contributors to the vLLM project
++"""Summarize diagnostic-only actor stages. Never infer full-model shares."""
++
++import argparse
++import csv
++import html
++import json
++from collections import Counter
++from pathlib import Path
++
++
++def interval_overlap_fraction(interval, other):
++    start, end = interval
++    begin, finish = other
++    if end <= start or finish < begin:
++        raise ValueError("Invalid positive-duration sample interval")
++    return max(0, min(end, finish) - max(start, begin)) / (end - start)
++
++
++def summarize(profile):
++    by_actor = {(r["core"], r["role"]): r for r in profile["records"]}
++    if len(by_actor) != len(profile["records"]):
++        raise ValueError("Duplicate actor records")
++    actors = []
++    for role in ("aiv0", "aiv1", "aic"):
++        records = [r for r in profile["records"] if r["role"] == role]
++        if not records:
++            raise ValueError("Missing actor")
++        totals, counts = Counter(), Counter()
++        for record in records:
++            for stage, value in record["stages"].items():
++                totals[stage] += value["total_us"]
++                counts[stage] += value["count"]
++        span = sum(r["span_us"] for r in records)
++        for stage, count in counts.items():
++            if count:
++                actors.append(
++                    dict(
++                        role=role,
++                        stage=stage,
++                        count=count,
++                        total_us=totals[stage],
++                        per_call_us=totals[stage] / count,
++                        fraction_of_actor_span_pct=100 * totals[stage] / span,
++                    )
++                )
++    fractions = []
++    for (core, role), record in by_actor.items():
++        if role != "aiv1":
++            continue
++        cube = by_actor[core, "aic"]
++        for page, query in enumerate(record["events"][2:]):
++            value = cube["events"][page]
++            if all(query[:2]) and all(value[2:]):
++                fractions.append(interval_overlap_fraction(query[:2], value[2:]))
++    return dict(
++        actors=actors,
++        q_i_plus_2_pv_i_overlap=dict(
++            samples=len(fractions),
++            nonzero=sum(f > 0 for f in fractions),
++            mean_query_duration_fraction_pct=100 * sum(fractions) / len(fractions) if fractions else None,
++            scope="Instrumented first-job first-eight-page samples only; not uninstrumented utilization",
++        ),
++    )
++
++
++def timeline(case, destination):
++    profiles = [
++        (name, profile)
++        for name, profile in case["stage_profiles"].items()
++        if name.startswith("selected_int8_pair_qk_pv")
++    ]
++    # Shared axis across panels. Each actor's absolute system tick is first
++    # normalized to that launch's origin; do not stretch faster launches.
++    duration = max(
++        (
++            max(max(event) for r in profile["records"] if r["core"] == 0 for event in r["events"])
++            - min(r["begin_tick"] for r in profile["records"] if r["core"] == 0)
++        )
++        / profile["cycle_frequency_mhz"]
++        for _, profile in profiles
++    )
++    width = 1160
++    elements = [
++        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{160 + 230 * len(profiles)}">',
++        '<rect width="100%" height="100%" fill="white"/>',
++        "<style>text{font-family:monospace;font-size:12px;fill:#182238}</style>",
++        '<text x="20" y="25">Diagnostic timeline: first job, core 0, eight pages; '
++        "extra barriers perturb overlap.</text>",
++        '<text x="20" y="45">Blue Q prepare; gray relay; orange QK + prefetch; '
++        "green PV; purple score-read to P-publish.</text>",
++    ]
++    for panel, (name, profile) in enumerate(profiles):
++        records = {r["role"]: r for r in profile["records"] if r["core"] == 0}
++        origin = min(r["begin_tick"] for r in records.values())
++        freq = profile["cycle_frequency_mhz"]
++        x = lambda tick, origin=origin, freq=freq, duration=duration: 120 + (tick - origin) / freq / duration * 1000
++        top = 90 + panel * 230
++        elements.append(f'<text x="20" y="{top - 15}">{html.escape(name)}</text>')
++        for role, y in (("aiv1", top + 15), ("aic", top + 70), ("aiv0", top + 125)):
++            elements.append(f'<text x="20" y="{y + 16}">{role}</text>')
++            elements.append(f'<path d="M120,{y + 30} H1120" stroke="#cad0db"/>')
++            for page, event in enumerate(records[role]["events"]):
++                ranges = (
++                    [(event[0], event[1], "#3182ce", "Q"), (event[1], event[2], "#a0aec0", "relay")]
++                    if role == "aiv1"
++                    else [(event[0], event[1], "#ed8936", "QK"), (event[2], event[3], "#38a169", "PV")]
++                    if role == "aic"
++                    else [(event[1], event[2], "#9f7aea", "SM/P")]
++                )
++                for start, finish, color, label in ranges:
++                    if not start or finish <= start:
++                        continue
++                    elements.append(
++                        f'<rect x="{x(start):.2f}" y="{y}" width="{x(finish) - x(start):.2f}" '
++                        f'height="24" fill="{color}">'
++                        f"<title>{role} page {page} {label}: {(finish - start) / freq:.3f} us</title></rect>"
++                    )
++                    if x(finish) - x(start) > 20:
++                        elements.append(f'<text x="{x(start) + 2:.2f}" y="{y + 16}">{page}</text>')
++        for tick in range(6):
++            elements.append(f'<text x="{120 + tick * 200}" y="{top + 180}">{duration * tick / 5:.1f} us</text>')
++    elements.append("</svg>")
++    destination.write_text("\n".join(elements))
++
++
++def main():
++    parser = argparse.ArgumentParser()
++    parser.add_argument("input", type=Path)
++    parser.add_argument("--output", required=True, type=Path)
++    args = parser.parse_args()
++    payload = json.loads(args.input.read_text())
++    rows, records = [], []
++    args.output.parent.mkdir(parents=True, exist_ok=True)
++    for case in payload["records"]:
++        for name, profile in case["stage_profiles"].items():
++            summary = summarize(profile)
++            records.append(dict(batch=case["batch"], input_tokens=case["input_tokens"], variant=name, **summary))
++            rows.extend(
++                dict(batch=case["batch"], input_tokens=case["input_tokens"], variant=name, **actor)
++                for actor in summary["actors"]
++            )
++        timeline(case, args.output.with_name(f"timeline-b{case['batch']}-ctx{case['input_tokens']}.svg"))
++    result = dict(
++        kind="diagnostic_stage_isolation_not_end_to_end_shares",
++        records=records,
++        warning="Instrumentation adds PIPE_ALL barriers. Actor totals overlap; do not add percentages across actors.",
++    )
++    args.output.write_text(json.dumps(result, indent=2))
++    with args.output.with_suffix(".csv").open("w", newline="") as stream:
++        writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
++        writer.writeheader()
++        writer.writerows(rows)
++    for record in records:
++        print(record["batch"], record["input_tokens"], record["variant"], record["q_i_plus_2_pv_i_overlap"])
++
++
++if __name__ == "__main__":
++    main()
+--- previous/csrc/attention/pspkv_decode/README.zh-CN.md
++++ current/csrc/attention/pspkv_decode/README.zh-CN.md
+@@ -16,6 +16,9 @@
+ [实现和开关](MIXED_STREAM_20261127.zh-CN.md)与[实测对照及剩余差距](MIXED_STREAM_REPORT_20261127.zh-CN.md)。
+ 后续让第二个Vector核承担Q准备，并补测均衡split，见
+ [双Vector实现与复现](MIXED_DUAL_20261127.zh-CN.md)和[完整模型、算子及设备对照](MIXED_DUAL_REPORT_20261127.zh-CN.md)。
++最新的AIV1深流水、逐阶段计时与两页矩阵布局原型，见
++[实现与复现](MIXED_DEEP_20261127.zh-CN.md)和[含逆序复测的完整报告](MIXED_DEEP_REPORT_20261127.zh-CN.md)。
++32K完整模型decode相对上一版改善约4%–5%；长输入INT8仍慢于同版FP16与原生FIA，两页原型尚未接入完整attention。
+ 
+ ## 与 NVIDIA 实现的关系
+ 

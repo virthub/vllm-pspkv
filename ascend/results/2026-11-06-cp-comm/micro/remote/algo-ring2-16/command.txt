@@ -1,0 +1,14 @@
+docker run --rm --name micro-algo-ring2-16-20261106-033545 --network host --ipc host -e ASCEND_VISIBLE_DEVICES=1,6 -e HCCL_ALGO=level0:NA;level1:ring -e HCCL_CONNECT_TIMEOUT=120 -e HCCL_EXEC_TIMEOUT=300 -e MICRO_VARIANT=algo-ring2-16 -v /usr/local/Ascend/driver/lib64:/usr/local/Ascend/driver/lib64:ro -v /usr/local/Ascend/driver/version.info:/usr/local/Ascend/driver/version.info:ro -v /etc/ascend_install.info:/etc/ascend_install.info:ro -v /usr/local/dcmi:/usr/local/dcmi:ro -v /usr/local/sbin/npu-smi:/usr/local/bin/npu-smi:ro --device /dev/davinci1 --device /dev/davinci6 --device /dev/davinci_manager --device /dev/devmm_svm --device /dev/hisi_hdc -v /root/zhang/pspkv-cp-comm-20261106/micro/scripts:/bench:ro -v /root/zhang/pspkv-cp-comm-20261106/micro/results/algo-ring2-16:/results --entrypoint bash quay.io/ascend/vllm-ascend:v0.20.2rc1 -c 
+set -e
+source /usr/local/Ascend/ascend-toolkit/set_env.sh
+echo "=== container CANN version ==="
+cat /usr/local/Ascend/cann-*/compiler/version.info 2>/dev/null | head -3 || true
+ls -d /usr/local/Ascend/cann-* 2>/dev/null || true
+echo "=== driver version ==="
+cat /usr/local/Ascend/driver/version.info 2>/dev/null | head -8 || true
+cat /etc/ascend_install.info 2>/dev/null | head -8 || true
+echo "=== HCCL/ASCEND/PYTORCH env ==="
+env | grep -E "^(HCCL|ASCEND|PYTORCH_NPU)" | sort || true
+cd /bench
+exec python -u launch.py
+

@@ -1,0 +1,1310 @@
+--- /dev/null
++++ b/ascend/native/pspkv_batch.h
+@@ -0,0 +1,62 @@
++// SPDX-License-Identifier: Apache-2.0
++// SPDX-FileCopyrightText: Copyright contributors to the vLLM project
++#pragma once
++
++// One decode token/head per job. Centers follow physical pages so a captured
++// batch can change request order and page mappings without stale host state.
++__global__ __vector__ void PspkvBatchScatter(
++    GM_ADDR key, GM_ADDR value, GM_ADDR keys, GM_ADDR values, GM_ADDR slots,
++    GM_ADDR offsets, GM_ADDR scales, GM_ADDR centers, GM_ADDR first_pages,
++    uint32_t tokens, uint32_t heads, uint32_t code, uint32_t kt, uint32_t kh,
++    uint32_t vt, uint32_t vh) {
++  AscendC::GlobalTensor<bfloat16_t> k, v;
++  AscendC::GlobalTensor<uint8_t> ko, vo;
++  AscendC::GlobalTensor<int64_t> slot;
++  AscendC::GlobalTensor<int32_t> offset, first;
++  AscendC::GlobalTensor<float> scale;
++  k.SetGlobalBuffer(reinterpret_cast<__gm__ bfloat16_t*>(key));
++  v.SetGlobalBuffer(reinterpret_cast<__gm__ bfloat16_t*>(value));
++  ko.SetGlobalBuffer(reinterpret_cast<__gm__ uint8_t*>(keys));
++  vo.SetGlobalBuffer(reinterpret_cast<__gm__ uint8_t*>(values));
++  slot.SetGlobalBuffer(reinterpret_cast<__gm__ int64_t*>(slots));
++  offset.SetGlobalBuffer(reinterpret_cast<__gm__ int32_t*>(offsets));
++  first.SetGlobalBuffer(reinterpret_cast<__gm__ int32_t*>(first_pages));
++  scale.SetGlobalBuffer(reinterpret_cast<__gm__ float*>(scales));
++  AscendC::TPipe pipe;
++  PspkvVectorEncoder encoder;
++  encoder.Init(pipe, 128);
++  AscendC::TBuf<AscendC::TPosition::VECCALC> rawBuf, centerBuf;
++  pipe.InitBuffer(rawBuf, 256);
++  pipe.InitBuffer(centerBuf, 512);
++  auto raw = rawBuf.Get<bfloat16_t>();
++  auto center = centerBuf.Get<float>();
++  for (uint32_t job = AscendC::GetBlockIdx(); job < tokens * heads * 2;
++       job += AscendC::GetBlockNum()) {
++    const uint32_t stream = job % 2, head = job / 2 % heads,
++                   token = job / (heads * 2);
++    const int64_t position = slot.GetValue(token);
++    if (position < 0) continue;
++    const uint32_t page = position / 128, within = position % 128;
++    AscendC::DataCopy(
++        raw,
++        (stream ? v
++                : k)[token * (stream ? vt : kt) + head * (stream ? vh : kh)],
++        128);
++    pipe_barrier(PIPE_ALL);
++    AscendC::Cast(encoder.real, raw, AscendC::RoundMode::CAST_NONE, 128);
++    pipe_barrier(PIPE_V);
++    if (!stream) {
++      PspkvLoadCenter(center, centers, first.GetValue(token) * heads + head);
++      AscendC::Sub(encoder.real, encoder.real, center, 128);
++      pipe_barrier(PIPE_V);
++    }
++    const float current_scale = scale.GetValue(page * heads + head);
++    AscendC::Muls(encoder.real, encoder.real, 1.0f / current_scale, 128);
++    pipe_barrier(PIPE_V);
++    encoder.Encode(code);
++    const uint32_t address =
++        offset.GetValue(page) + (head * 128 + within) * 128;
++    AscendC::DataCopy((stream ? vo : ko)[address], encoder.bytes, 128);
++    pipe_barrier(PIPE_ALL);
++  }
++}
+--- a/ascend/native/pspkv_fp8.asc
++++ b/ascend/native/pspkv_fp8.asc
+@@ -251,6 +251,7 @@
+ // the kernel can be checked against vLLM's slot_mapping and physical block IDs.
+ #include "pspkv_strategy.h"
+ #include "pspkv_vector_encode.h"
++#include "pspkv_batch.h"
+ #include "pspkv_tiled.h"
+ #include "pspkv_split.h"
+ 
+@@ -2419,9 +2420,45 @@
+         tail_values ? (GM_ADDR)tail_values->mutable_data_ptr() : nullptr);
+ }
+ 
++void strategy_scatter_batch(const at::Tensor& key, const at::Tensor& value,
++    at::Tensor& keys, at::Tensor& values, const at::Tensor& slots,
++    const at::Tensor& offsets, const at::Tensor& scales, const at::Tensor& centers, const at::Tensor& first_pages,
++    int64_t code) {
++    check_strategy_views(key, value, slots, code);
++    TORCH_CHECK(code == 1 || code == 2, "batch writer requires fixed FP8");
++    TORCH_CHECK(keys.dim() == 1 && keys.scalar_type() == at::kByte
++        && values.sizes() == keys.sizes() && values.scalar_type() == at::kByte
++        && keys.device() == key.device() && values.device() == key.device()
++        && keys.is_contiguous() && values.is_contiguous()
++        && offsets.scalar_type() == at::kInt && offsets.device() == key.device()
++        && offsets.is_contiguous() && offsets.dim() == 1
++        && scales.device() == key.device() && scales.scalar_type() == at::kFloat
++        && scales.is_contiguous() && scales.dim() == 2
++        && scales.size(0) == offsets.numel() && scales.size(1) == key.size(1)
++        && centers.device() == key.device() && centers.scalar_type() == at::kFloat
++        && centers.is_contiguous() && centers.dim() == 3
++        && centers.size(0) == offsets.numel() && centers.size(1) == key.size(1)
++        && centers.size(2) == 128
++        && first_pages.device() == key.device() && first_pages.scalar_type() == at::kInt
++        && first_pages.is_contiguous() && first_pages.numel() == key.size(0), "invalid batch page metadata");
++    if (!key.size(0)) return;
++    const c10::DeviceGuard guard(key.device());
++    auto stream = c10_npu::getCurrentNPUStream().stream(true);
++    PspkvBatchScatter<<<std::min<int64_t>(40, key.size(0) * key.size(1) * 2), nullptr, stream>>>(
++        (GM_ADDR)key.const_data_ptr(), (GM_ADDR)value.const_data_ptr(),
++        (GM_ADDR)keys.mutable_data_ptr(), (GM_ADDR)values.mutable_data_ptr(),
++        (GM_ADDR)slots.const_data_ptr(), (GM_ADDR)offsets.const_data_ptr(),
++        (GM_ADDR)scales.const_data_ptr(), (GM_ADDR)centers.const_data_ptr(),
++        (GM_ADDR)first_pages.const_data_ptr(),
++        key.size(0), key.size(1), code, key.stride(0), key.stride(1),
++        value.stride(0), value.stride(1));
++}
++
+ }  // namespace psp_kv_ascend_native
+ 
+ TORCH_LIBRARY(psp_kv_ascend_native, m) {
++    m.def("strategy_scatter_batch(Tensor key, Tensor value, Tensor(a!) keys, Tensor(b!) values, "
++          "Tensor slots, Tensor offsets, Tensor scales, Tensor centers, Tensor first_pages, int code) -> ()");
+     m.def("strategy_scatter_prefill_vec(Tensor key, Tensor value, Tensor(a!) keys, Tensor(b!) values, "
+           "Tensor slots, Tensor offsets, Tensor scales, int code, bool finite_fp4=False, Tensor? center=None) -> ()");
+     m.def("strategy_prefill_scales(Tensor key, Tensor value, Tensor slots, int code, Tensor? center=None) -> Tensor");
+@@ -2492,6 +2529,7 @@
+           "Tensor block_tables, Tensor context_lens, int target_dtype) -> Tensor");
+ }
+ TORCH_LIBRARY_IMPL(psp_kv_ascend_native, PrivateUse1, m) {
++    m.impl("strategy_scatter_batch", TORCH_FN(psp_kv_ascend_native::strategy_scatter_batch));
+     m.impl("strategy_prefill_scales", TORCH_FN(psp_kv_ascend_native::strategy_prefill_scales));
+     m.impl("strategy_scatter_kv", TORCH_FN(psp_kv_ascend_native::strategy_scatter_kv));
+     m.impl("strategy_scatter_prefill_vec", TORCH_FN(psp_kv_ascend_native::strategy_scatter_prefill_vec));
+--- /dev/null
++++ b/ascend/benchmark_kv_load_npu.py
+@@ -0,0 +1,170 @@
++# SPDX-License-Identifier: Apache-2.0
++# SPDX-FileCopyrightText: Copyright contributors to the vLLM project
++
++"""Decode attention scaling; synthetic per-layer timings, not model throughput."""
++
++# Callbacks complete before advancing to the next case.
++# ruff: noqa: B023, F821
++
++import argparse
++import gc
++import json
++from pathlib import Path
++
++import torch
++import torch_npu
++from analyze_attention_performance import measure
++
++from vllm.v1.attention.backends.psp_kv_ascend_native import load_native_fp8_ops
++from vllm.v1.attention.backends.psp_kv_ascend_ops import packed_lookup_tables
++from vllm.v1.attention.backends.psp_kv_ascend_strategy import strategy_tile_permutation
++
++
++def graph_time(function, iterations):
++    function()
++    torch.npu.synchronize()
++    graph = torch.npu.NPUGraph()
++    with torch.npu.graph(graph):
++        function()
++    return measure(graph.replay, iterations, 5)
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--cube-library", type=Path, required=True)
++    parser.add_argument("--output", type=Path, required=True)
++    parser.add_argument("--lengths", default="8192,32768,65536,131072")
++    parser.add_argument("--batches", default="1,4,8,16,32")
++    parser.add_argument("--iterations", type=int, default=10)
++    args = parser.parse_args()
++    torch.set_num_threads(2)
++    torch.manual_seed(20261028)
++    torch.npu.set_device(0)
++    native = load_native_fp8_ops()
++    torch.ops.load_library(str(args.cube_library))
++    e4, e5, _ = packed_lookup_tables(torch.device("npu:0"))
++    permutation = strategy_tile_permutation(torch.device("npu:0"))
++    workspace = torch.empty(64 * 1024 * 1024, dtype=torch.uint8, device="npu")
++    report = {"scope": __doc__, "cases": [], "complete": False}
++    for length in map(int, args.lengths.split(",")):
++        assert length % 128 == 0
++        pages = length // 128
++        for batch in map(int, args.batches.split(",")):
++            gc.collect()
++            torch.npu.empty_cache()
++            count = pages * batch
++            table = torch.arange(count, dtype=torch.int32, device="npu").view(
++                batch, pages
++            )
++            lengths_cpu = torch.full((batch,), length, dtype=torch.int32)
++            lengths = lengths_cpu.npu()
++            query = torch.randn(batch, 28, 128, device="npu").bfloat16()
++            # Chunk random generation to avoid an extra full FP32 allocation.
++            dense_k = torch.empty(
++                count, 128, 4, 128, dtype=torch.bfloat16, device="npu"
++            )
++            dense_v = torch.empty_like(dense_k)
++            for first in range(0, count, 128):
++                shape = dense_k[first : first + 128].shape
++                dense_k[first : first + 128].copy_(
++                    torch.randn(shape, device="npu") * 0.5 + 20
++                )
++                dense_v[first : first + 128].copy_(
++                    torch.randn(shape, device="npu") * 0.5
++                )
++            out = torch.empty_like(query)
++
++            def stock():
++                torch_npu._npu_paged_attention(
++                    query=query,
++                    key_cache=dense_k,
++                    value_cache=dense_v,
++                    num_kv_heads=4,
++                    num_heads=28,
++                    scale_value=128**-0.5,
++                    block_table=table,
++                    context_lens=lengths_cpu,
++                    out=out,
++                )
++
++            stock()
++            expected = out.cpu().float()
++            row = {
++                "batch": batch,
++                "context_tokens": length,
++                "bf16_kv_bytes_per_layer": dense_k.numel() * 4,
++                "bf16_graph": graph_time(stock, args.iterations),
++                "fp8": [],
++            }
++            page_bytes = 128 * 4 * 128
++            offsets = torch.arange(count, dtype=torch.int32, device="npu") * page_bytes
++            codes = torch.ones(count, dtype=torch.uint8, device="npu")
++            scales = torch.ones(count, 4, dtype=torch.float32, device="npu")
++            keys = torch.empty(count * page_bytes, dtype=torch.uint8, device="npu")
++            values = torch.empty_like(keys)
++            for seq in range(batch):
++                first = seq * pages
++                k = dense_k[first : first + pages].view(length, 4, 128)
++                v = dense_v[first : first + pages].view(length, 4, 128)
++                center = k.mean(0, dtype=torch.float32)
++                slots = torch.arange(
++                    seq * length, (seq + 1) * length, dtype=torch.int64, device="npu"
++                )
++                sample = native.strategy_prefill_scales(k, v, slots, 1, center)
++                scales[first : first + pages].copy_(sample[:, :, 0])
++                native.strategy_scatter_prefill_vec(
++                    k, v, keys, values, slots, offsets, scales, 1, False, center
++                )
++            for splits in (1, 4, 8, 16):
++
++                def candidate():
++                    torch.ops.psp_kv_ascend_cube.attention(
++                        query,
++                        keys,
++                        values,
++                        table,
++                        lengths,
++                        codes,
++                        offsets,
++                        scales,
++                        e4,
++                        e5,
++                        permutation,
++                        out,
++                        workspace,
++                        splits,
++                        128**-0.5,
++                    )
++
++                candidate()
++                actual = out.cpu().float()
++                error = (actual - expected).norm() / expected.norm().clamp_min(1e-12)
++                assert actual.isfinite().all()
++                # Compare to original BF16, so this includes quantization error.
++                assert error < 0.2, (batch, length, error)
++                timing = graph_time(candidate, args.iterations)
++                row["fp8"].append(
++                    {
++                        "splits": splits,
++                        "timing": timing,
++                        "relative_l2_vs_bf16": error.item(),
++                        "speedup_vs_bf16": row["bf16_graph"]["event_ms"]
++                        / timing["event_ms"],
++                    }
++                )
++            report["cases"].append(row)
++            args.output.write_text(json.dumps(report, indent=2))
++            print(
++                batch,
++                length,
++                row["bf16_graph"]["event_ms"],
++                [(r["splits"], r["timing"]["event_ms"]) for r in row["fp8"]],
++                flush=True,
++            )
++            del dense_k, dense_v, keys, values, k, v, slots, scales, sample
++    report["complete"] = True
++    args.output.write_text(json.dumps(report, indent=2))
++
++
++if __name__ == "__main__":
++    main()
+--- /dev/null
++++ b/ascend/benchmark_load_client.py
+@@ -0,0 +1,263 @@
++# SPDX-License-Identifier: Apache-2.0
++# SPDX-FileCopyrightText: Copyright contributors to the vLLM project
++
++"""Concurrent completion waves with explicit prompt lengths and SSE timings."""
++
++# Each wave joins its workers before advancing to the next fixture.
++# ruff: noqa: B023
++
++import argparse
++import concurrent.futures
++import json
++import threading
++import time
++import urllib.request
++from pathlib import Path
++
++import regex as re
++
++
++def main():
++    p = argparse.ArgumentParser(description=__doc__)
++    p.add_argument("--port", type=int, required=True)
++    p.add_argument("--text", type=Path, required=True)
++    p.add_argument("--output", type=Path, required=True)
++    p.add_argument(
++        "--cases",
++        default="8192:1,8192:4,8192:16,8192:32,32640:1,32640:4,32640:16,32640:32",
++    )
++    p.add_argument("--output-tokens", type=int, default=64)
++    p.add_argument("--rounds", type=int, default=1)
++    p.add_argument("--extra-decode-tokens", type=int, default=512)
++    args = p.parse_args()
++    base = f"http://127.0.0.1:{args.port}"
++    model = "Qwen/Qwen2.5-7B"
++    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
++
++    def call(path, payload):
++        req = urllib.request.Request(
++            base + path,
++            data=json.dumps({"model": model, **payload}).encode(),
++            headers={"Content-Type": "application/json"},
++        )
++        with opener.open(req, timeout=900) as response:
++            return json.load(response)
++
++    tokens = call("/tokenize", {"prompt": args.text.read_text()})["tokens"]
++    cases = [
++        (*map(int, x.split(":")), args.output_tokens) for x in args.cases.split(",")
++    ]
++    if args.extra_decode_tokens and any(l == 8192 and b == 32 for l, b, _ in cases):
++        cases.append((8192, 32, args.extra_decode_tokens))
++    canonical_cases = [
++        (8192, 1),
++        (8192, 4),
++        (8192, 16),
++        (8192, 32),
++        (32640, 1),
++        (32640, 4),
++        (32640, 16),
++        (32640, 32),
++        (65408, 1),
++        (65408, 2),
++        (130944, 1),
++        (130944, 2),
++    ]
++    result = {
++        "scope": __doc__,
++        "cases": [],
++        "complete": False,
++        "output_tokens": args.output_tokens,
++        "rounds": args.rounds,
++    }
++    # Warm decode/HTTP without caching any test prefix.
++    call(
++        "/v1/completions",
++        {
++            "prompt": [151643, 1234, 5678],
++            "max_tokens": 8,
++            "temperature": 0,
++            "ignore_eos": True,
++        },
++    )
++    for case_index, (length, concurrency, decode_tokens) in enumerate(cases):
++        # Keep identical codes when an AOT run selects a subset of the matrix.
++        if (length, concurrency) in canonical_cases:
++            case_index = canonical_cases.index((length, concurrency))
++        if decode_tokens != args.output_tokens:
++            case_index = 12
++        payloads, answers = [], []
++        for index in range(concurrency):
++            answer = str(700001 + index * 103 + case_index * 1009)
++            needle = call(
++                "/tokenize",
++                {"prompt": f"\nThe access code for document {index} is {answer}.\n"},
++            )["tokens"]
++            suffix = call(
++                "/tokenize",
++                {
++                    "prompt": (
++                        f"\nQuestion: What is the access code for document {index}?"
++                        "\nAnswer: "
++                    )
++                },
++            )["tokens"]
++            # Different offsets give each request a distinct document.
++            count = length - len(needle) - len(suffix)
++            source = (tokens * ((count + index * 97) // len(tokens) + 2))[index * 97 :][
++                :count
++            ]
++            split = len(source) // 2
++            prompt = source[:split] + needle + source[split:] + suffix
++            assert len(prompt) == length
++            payloads.append(
++                json.dumps(
++                    {
++                        "model": model,
++                        "prompt": prompt,
++                        "max_tokens": decode_tokens,
++                        "temperature": 0,
++                        "seed": 123,
++                        "ignore_eos": True,
++                        "stream": True,
++                        "return_token_ids": True,
++                        "stream_options": {"include_usage": True},
++                    }
++                ).encode()
++            )
++            answers.append(answer)
++        for repeat in range(args.rounds):
++            barrier = threading.Barrier(concurrency)
++            finished = threading.Event()
++            metrics = []
++
++            def observe():
++                while not finished.is_set():
++                    try:
++                        with opener.open(base + "/metrics", timeout=3) as response:
++                            text = response.read().decode()
++                        row = {"time": time.perf_counter()}
++                        for key in (
++                            "num_requests_running",
++                            "num_requests_waiting",
++                            "num_preemptions_total",
++                        ):
++                            found = re.findall(
++                                r"^vllm:" + key + r"(?:\{[^\n]*\})?\s+([\d.eE+-]+)",
++                                text,
++                                re.M,
++                            )
++                            row[key] = sum(map(float, found))
++                        metrics.append(row)
++                    except Exception:
++                        pass
++                    finished.wait(0.25)
++
++            observer = threading.Thread(target=observe, daemon=True)
++            observer.start()
++
++            def complete(index):
++                req = urllib.request.Request(
++                    base + "/v1/completions",
++                    data=payloads[index],
++                    headers={"Content-Type": "application/json"},
++                )
++                barrier.wait()
++                start = time.perf_counter()
++                first, last, usage, text = None, None, None, ""
++                events = []
++                with opener.open(req, timeout=900) as response:
++                    for line in response:
++                        if not line.startswith(b"data: "):
++                            continue
++                        body = line[6:].strip()
++                        if body == b"[DONE]":
++                            break
++                        item = json.loads(body)
++                        usage = item.get("usage") or usage
++                        choices = item.get("choices", [])
++                        fragment = choices[0].get("text", "") if choices else ""
++                        ids = choices[0].get("token_ids") if choices else None
++                        if ids:
++                            now = time.perf_counter()
++                            first = first if first is not None else now
++                            last = now
++                            events.append({"time": now, "tokens": len(ids)})
++                        text += fragment
++                end = time.perf_counter()
++                assert usage and usage["prompt_tokens"] == length
++                assert usage["completion_tokens"] == decode_tokens
++                assert first is not None
++                assert sum(e["tokens"] for e in events) == decode_tokens
++                return {
++                    "request": index,
++                    "start": start,
++                    "end": end,
++                    "seconds": end - start,
++                    "first_token_time": first,
++                    "last_token_time": last,
++                    "token_events": events,
++                    "ttft_ms": (first - start) * 1000,
++                    "tpot_ms": (last - first) * 1000 / (decode_tokens - 1),
++                    "usage": usage,
++                    "text": text,
++                    "expected_code": answers[index],
++                    "answer_in_prefix": answers[index] in text[:64],
++                }
++
++            try:
++                with concurrent.futures.ThreadPoolExecutor(
++                    max_workers=concurrency
++                ) as pool:
++                    requests = list(pool.map(complete, range(concurrency)))
++            finally:
++                finished.set()
++                observer.join(timeout=4)
++            wall = max(x["end"] for x in requests) - min(x["start"] for x in requests)
++            tail_start = max(r["first_token_time"] for r in requests)
++            tail_end = max(r["last_token_time"] for r in requests)
++            tail_tokens = sum(
++                e["tokens"]
++                for r in requests
++                for e in r["token_events"]
++                if e["time"] > tail_start
++            )
++            row = {
++                "decode_tail_seconds": tail_end - tail_start,
++                "decode_tail_tokens": tail_tokens,
++                "decode_tail_tokens_per_second": tail_tokens / (tail_end - tail_start),
++                "active_requests_at_tail_start": sum(
++                    r["last_token_time"] > tail_start for r in requests
++                ),
++                "prompt_tokens": length,
++                "output_tokens": decode_tokens,
++                "concurrency": concurrency,
++                "round": repeat,
++                "wave_seconds": wall,
++                "output_tokens_per_second": concurrency * decode_tokens / wall,
++                "peak_running_sampled": max(
++                    (r.get("num_requests_running", 0) for r in metrics), default=0
++                ),
++                "peak_waiting_sampled": max(
++                    (r.get("num_requests_waiting", 0) for r in metrics), default=0
++                ),
++                "metrics": metrics,
++                "requests": requests,
++            }
++            result["cases"].append(row)
++            args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2))
++            print(
++                length,
++                concurrency,
++                round(wall, 3),
++                round(row["output_tokens_per_second"], 2),
++                "correct",
++                sum(r["answer_in_prefix"] for r in requests),
++                flush=True,
++            )
++    result["complete"] = True
++    args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2))
++
++
++if __name__ == "__main__":
++    main()
+--- /dev/null
++++ b/ascend/check_batch_writer_npu.py
+@@ -0,0 +1,120 @@
++# SPDX-License-Identifier: Apache-2.0
++# SPDX-FileCopyrightText: Copyright contributors to the vLLM project
++
++"""Check batched FP8 writes against the existing per-request scalar codec."""
++
++# Each graph is replayed before advancing to the next fixture.
++# ruff: noqa: B023
++
++import argparse
++import json
++from pathlib import Path
++
++import torch
++import torch_npu  # noqa: F401
++
++from vllm.v1.attention.backends.psp_kv_ascend_native import load_native_fp8_ops
++
++
++def main():
++    p = argparse.ArgumentParser(description=__doc__)
++    p.add_argument("--output", type=Path, required=True)
++    args = p.parse_args()
++    torch.npu.set_device(0)
++    torch.manual_seed(20261028)
++    native = load_native_fp8_ops()
++    rows = []
++    for batch in (1, 3, 8, 32):
++        blocks = batch * 3
++        offsets = torch.arange(blocks, dtype=torch.int32, device="npu") * 65536
++        source = torch.randn(batch, 36, 128, device="npu").bfloat16()
++        key, value = source[:, 28:32], source[:, 32:]
++        centers = torch.randn(blocks, 4, 128, device="npu") * 20
++        firsts = torch.randperm(blocks, device="npu").int()[:batch].contiguous()
++        pages = torch.randperm(blocks, device="npu").long()[:batch]
++        within = torch.tensor(([0, 1, 127] * batch)[:batch], device="npu")
++        slots = pages * 128 + within
++        for code in (1, 2):
++            scales = torch.rand(blocks, 4, device="npu") + 0.1
++            keys = torch.full((blocks * 65536,), 85, dtype=torch.uint8, device="npu")
++            values = keys.clone()
++            expected_k, expected_v = keys.clone(), values.clone()
++            expected_scales = scales.clone()
++            for seq in range(batch):
++                if within[seq].item() == 0:
++                    expected_scales[pages[seq]].fill_(1)
++                native.strategy_scatter_kv(
++                    key[seq : seq + 1],
++                    value[seq : seq + 1],
++                    expected_k,
++                    expected_v,
++                    slots[seq : seq + 1],
++                    offsets,
++                    expected_scales,
++                    code,
++                    False,
++                    centers[firsts[seq].long()].contiguous(),
++                )
++
++            scales.copy_(expected_scales)
++
++            def run():
++                native.strategy_scatter_batch(
++                    key,
++                    value,
++                    keys,
++                    values,
++                    slots,
++                    offsets,
++                    scales,
++                    centers,
++                    firsts,
++                    code,
++                )
++
++            run()
++            for actual, expected in [
++                (keys, expected_k),
++                (values, expected_v),
++                (scales, expected_scales),
++            ]:
++                torch.testing.assert_close(actual.cpu(), expected.cpu(), atol=0, rtol=0)
++            graph = torch.npu.NPUGraph()
++            with torch.npu.graph(graph):
++                run()
++            # Reorder request identities and mutate source values in place.
++            firsts.copy_(firsts.flip(0))
++            source.mul_(0.5)
++            keys.fill_(85)
++            values.fill_(85)
++            expected_k.fill_(85)
++            expected_v.fill_(85)
++            for seq in range(batch):
++                native.strategy_scatter_kv(
++                    key[seq : seq + 1],
++                    value[seq : seq + 1],
++                    expected_k,
++                    expected_v,
++                    slots[seq : seq + 1],
++                    offsets,
++                    scales,
++                    code,
++                    False,
++                    centers[firsts[seq].long()].contiguous(),
++                )
++            graph.replay()
++            torch.testing.assert_close(keys.cpu(), expected_k.cpu(), atol=0, rtol=0)
++            torch.testing.assert_close(values.cpu(), expected_v.cpu(), atol=0, rtol=0)
++            rows.append(
++                {
++                    "batch": batch,
++                    "code": code,
++                    "byte_exact": True,
++                    "graph_request_reorder": True,
++                }
++            )
++    args.output.write_text(json.dumps({"passed": True, "cases": rows}, indent=2))
++
++
++if __name__ == "__main__":
++    main()
+--- /dev/null
++++ b/ascend/check_batch_attention_npu.py
+@@ -0,0 +1,245 @@
++# SPDX-License-Identifier: Apache-2.0
++# SPDX-FileCopyrightText: Copyright contributors to the vLLM project
++
++"""Exercise request isolation, mixed batches and padded replay end to end."""
++
++import argparse
++import json
++import os
++from pathlib import Path
++from types import SimpleNamespace
++
++import shared_metadata
++import torch
++import torch_npu  # noqa: F401
++
++from vllm.v1.attention.backends import psp_kv_ascend_batch as batch_ops
++from vllm.v1.attention.backends.psp_kv_ascend_strategy import read_strategy
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--cube-library", type=Path, required=True)
++    parser.add_argument("--output", type=Path, required=True)
++    args = parser.parse_args()
++    os.environ.update(
++        PSPKV_PRECISION="e4m3",
++        PSPKV_FORMAT="enhanced",
++        PSPKV_KEY_CENTER="1",
++        PSPKV_STRATEGY_DECODE_PATH="cube",
++        PSPKV_ASCEND_CUBE_LIB=str(args.cube_library),
++        PSPKV_ASCEND_SPLITS="4",
++        PSPKV_ASCEND_FULL_GRAPH="1",
++    )
++    read_strategy.cache_clear()
++    torch.npu.set_device(0)
++    torch.manual_seed(20261028)
++    tables = torch.tensor([[7, 1, 5], [2, 6, 3]], dtype=torch.int32, device="npu")
++    keys = torch.full((10 * 65536,), 85, dtype=torch.uint8, device="npu")
++    values = keys.clone()
++    owner = None
++    shared_metadata.current_owner = lambda: owner
++    rows = []
++    from vllm.v1.attention.backends.psp_kv_ascend_native import load_native_fp8_ops
++
++    native = load_native_fp8_ops()
++
++    def verify_write(data, slots, selected_tables):
++        state = next(iter(batch_ops.STATES.values()))
++        expected_k, expected_v = keys.clone(), values.clone()
++        for seq in range(data.shape[0]):
++            if slots[seq].item() < 0:
++                continue
++            first = selected_tables[seq, 0].item()
++            native.strategy_scatter_kv(
++                data[seq : seq + 1, 28:32],
++                data[seq : seq + 1, 32:],
++                expected_k,
++                expected_v,
++                slots[seq : seq + 1],
++                state.offsets,
++                state.scales,
++                1,
++                False,
++                state.centers[first].contiguous(),
++            )
++        torch.testing.assert_close(keys.cpu(), expected_k.cpu(), atol=0, rtol=0)
++        torch.testing.assert_close(values.cpu(), expected_v.cpu(), atol=0, rtol=0)
++
++    def metadata(lengths, counts, slots, decodes):
++        nonlocal owner
++        cumulative = torch.tensor(counts).cumsum(0).tolist()
++        meta = SimpleNamespace(
++            num_actual_tokens=sum(counts),
++            actual_seq_lengths_q=cumulative,
++            seq_lens_list=lengths,
++            num_decodes=decodes,
++            block_tables=tables[: len(lengths)],
++            slot_mapping=slots,
++            psp_kv_device_seq_lens=torch.tensor(
++                lengths, dtype=torch.int32, device="npu"
++            ),
++        )
++        owner = SimpleNamespace(attn_metadata={"layer": meta}, capturing=False)
++        return meta
++
++    def forward(data, meta, out):
++        total = data.shape[0]
++        return batch_ops.batch_attention(
++            data[:, :28].reshape(total, -1),
++            data[:, 28:32].reshape(total, -1),
++            data[:, 32:].reshape(total, -1),
++            keys,
++            values,
++            meta,
++            out,
++            128**-0.5,
++        )
++
++    def expected(data, lengths, selected_tables):
++        state = next(iter(batch_ops.STATES.values()))
++        k = keys.cpu().view(10, 4, 128, 128).view(torch.float8_e4m3fn).float()
++        v = values.cpu().view(10, 4, 128, 128).view(torch.float8_e4m3fn).float()
++        scales = state.scales[:10].cpu()
++        k = (k * scales[:, :, None, None]).bfloat16().float()
++        v = (v * scales[:, :, None, None]).bfloat16().float()
++        outputs = []
++        for seq, length in enumerate(lengths):
++            pages = selected_tables[seq, : (length + 127) // 128].cpu().long()
++            kk = k[pages].permute(0, 2, 1, 3).reshape(-1, 4, 128)[:length]
++            vv = v[pages].permute(0, 2, 1, 3).reshape(-1, 4, 128)[:length]
++            kk = kk.repeat_interleave(7, 1).permute(1, 2, 0)
++            vv = vv.repeat_interleave(7, 1).permute(1, 0, 2)
++            q = data[seq, :28].cpu().float()
++            prob = torch.softmax((q[:, None, :] @ kk).squeeze(1) * 128**-0.5, -1)
++            outputs.append((prob[:, None, :] @ vv).squeeze(1))
++        return torch.stack(outputs)
++
++    # Two different request centers; partial last pages and shuffled physical pages.
++    lengths = [127, 255]
++    slots = torch.cat(
++        [
++            (
++                tables[i, : ((n + 127) // 128)].long()[:, None] * 128
++                + torch.arange(128, device="npu")
++            ).flatten()[:n]
++            for i, n in enumerate(lengths)
++        ]
++    )
++    data = torch.randn(sum(lengths), 36, 128, device="npu").bfloat16()
++    data[:127, 28:32] += 20
++    data[127:, 28:32] -= 40
++    out = torch.empty(sum(lengths), 3584, dtype=torch.bfloat16, device="npu")
++    forward(data, metadata(lengths, lengths, slots, 0), out)
++    assert out.isfinite().all()
++    state = next(iter(batch_ops.STATES.values()))
++    for physical, lo, hi in ((7, 0, 127), (2, 127, 382)):
++        torch.testing.assert_close(
++            state.centers[physical].cpu(),
++            data[lo:hi, 28:32].cpu().mean(0, dtype=torch.float32),
++            atol=1e-5,
++            rtol=1e-6,
++        )
++    rows.append({"case": "independent_prefill_centers", "passed": True})
++    data = torch.randn(2, 36, 128, device="npu").bfloat16()
++    data[0, 28:32] += 20
++    data[1, 28:32] -= 40
++    lens = [128, 256]
++    slots = torch.stack(
++        [
++            tables[i, (n - 1) // 128].long() * 128 + (n - 1) % 128
++            for i, n in enumerate(lens)
++        ]
++    )
++    meta = metadata(lens, [1, 1], slots, 2)
++    out = torch.empty(2, 3584, dtype=torch.bfloat16, device="npu")
++    forward(data, meta, out)
++    verify_write(data, meta.slot_mapping, tables)
++    torch.testing.assert_close(
++        out.cpu().view(2, 28, 128).float(),
++        expected(data, lens, tables),
++        atol=0.01,
++        rtol=0.01,
++    )
++    owner = SimpleNamespace(attn_metadata={"layer": meta}, capturing=True)
++    graph = torch.npu.NPUGraph()
++    with torch.npu.graph(graph):
++        forward(data, meta, out)
++    # Reorder requests while crossing the page boundary in a captured graph.
++    tables.copy_(tables.flip(0))
++    meta.psp_kv_device_seq_lens.copy_(torch.tensor([257, 129], device="npu").int())
++    meta.slot_mapping.copy_(
++        torch.stack([tables[0, 2].long() * 128, tables[1, 1].long() * 128])
++    )
++    data.copy_(data.flip(0))
++    graph.replay()
++    verify_write(data, meta.slot_mapping, tables)
++    torch.testing.assert_close(
++        out.cpu().view(2, 28, 128).float(),
++        expected(data, [257, 129], tables),
++        atol=0.01,
++        rtol=0.01,
++    )
++    rows.append({"case": "reordered_boundary_replay", "passed": True})
++    # A padded graph row must not reset a live sequence's page scales.
++    state = next(iter(batch_ops.STATES.values()))
++    # Make the padded table alias a live page whose scale must be reset.
++    # Without the sentinel, duplicate index_copy entries could restore 2.0.
++    tables[1, 0] = 3
++    state.scales[3].fill_(2)
++    before = state.scales.cpu().clone()
++    before[3].fill_(1)
++    meta.psp_kv_device_seq_lens[1] = 0
++    meta.slot_mapping[1] = -1
++    graph.replay()
++    torch.testing.assert_close(state.scales.cpu(), before, atol=0, rtol=0)
++    torch.testing.assert_close(
++        out[:1].cpu().view(1, 28, 128).float(),
++        expected(data[:1], [257], tables[:1]),
++        atol=0.01,
++        rtol=0.01,
++    )
++    rows.append({"case": "padded_row_isolation", "passed": True})
++    # Reuse the completed request's first page for a new prompt, beside decode.
++    table_before = tables.clone()
++    tables[1].copy_(torch.tensor([7, 4, 8], dtype=torch.int32, device="npu"))
++    data = torch.randn(1 + 135, 36, 128, device="npu").bfloat16()
++    data[0, 28:32] -= 40
++    data[1:, 28:32] += 80
++    slots = torch.cat(
++        (
++            torch.tensor([3 * 128 + 1], dtype=torch.int64, device="npu"),
++            (
++                tables[1, :2].long()[:, None] * 128 + torch.arange(128, device="npu")
++            ).flatten()[:135],
++        )
++    )
++    out = torch.empty(136, 3584, dtype=torch.bfloat16, device="npu")
++    meta = metadata([258, 135], [1, 135], slots, 1)
++    old_scales = state.scales.cpu().clone()
++    old_center = state.centers[2].cpu().clone()
++    forward(data, meta, out)
++    verify_write(data[:1], meta.slot_mapping[:1], tables[:1])
++    torch.testing.assert_close(state.centers[2].cpu(), old_center, atol=0, rtol=0)
++    torch.testing.assert_close(
++        state.centers[7].cpu(),
++        data[1:, 28:32].cpu().mean(0, dtype=torch.float32),
++        atol=1e-5,
++        rtol=1e-6,
++    )
++    torch.testing.assert_close(
++        out[:1].cpu().view(1, 28, 128).float(),
++        expected(data[:1], [258], tables[:1]),
++        atol=0.01,
++        rtol=0.01,
++    )
++    active_pages = table_before[0].long().cpu()
++    torch.testing.assert_close(
++        state.scales.cpu()[active_pages], old_scales[active_pages], atol=0, rtol=0
++    )
++    rows.append({"case": "mixed_prefill_decode_and_page_reuse", "passed": True})
++    args.output.write_text(json.dumps({"passed": True, "cases": rows}, indent=2))
++
++
++if __name__ == "__main__":
++    main()
+--- a/ascend/pipeline_runtime.py
++++ b/ascend/pipeline_runtime.py
+@@ -199,6 +199,8 @@
+     Prefill, other RoPE styles/dtypes and calls outside a real forward keep
+     the plugin implementation. Pending tensors live only on this forward.
+     """
++    if os.environ.get("PSPKV_ASCEND_BATCH") == "1":
++        return
+     global _COMPILED_ROPE_IMPL
+     import vllm_ascend.ops.rotary_embedding as rotary
+     from shared_metadata import current_owner
+--- a/ascend/run_nvidia_strategies.sh
++++ b/ascend/run_nvidia_strategies.sh
+@@ -31,7 +31,8 @@
+     vars+=(-e "PSPKV_CACHE_QUALITY_AUDIT=${CACHE_QUALITY_AUDIT:-0}")
+     mounts+=(-v "$QUALITY_CONTROL_DIR:/quality-control")
+   fi
+-  local graph='{"mode":3,"cudagraph_mode":"FULL_DECODE_ONLY","cudagraph_capture_sizes":[1]}'
++  local shapes="${GRAPH_CAPTURE_SIZES:-[1]}"
++  local graph="{\"mode\":3,\"cudagraph_mode\":\"FULL_DECODE_ONLY\",\"cudagraph_capture_sizes\":$shapes}"
+   if [[ "$precision" != native ]]; then
+     import_path=/strategy:/workspace/pspkv-src:/vllm-workspace/vllm-ascend
+     local bytes=1
+@@ -54,6 +55,7 @@
+       -e "PSPKV_KEY_CENTER=${KEY_CENTER:-0}"
+       -e "PSPKV_SCALE_MODE=${SCALE_MODE:-block}"
+       -e "PSPKV_FP4_RESIDUAL_TOKENS=${FP4_RESIDUAL_TOKENS:-0}"
++      -e "PSPKV_ASCEND_BATCH=${BATCH_MODE:-0}"
+       -e "PSPKV_COMPARE_FORMAT=$STRATEGY_FORMAT" -e "PSPKV_COMPARE_PRECISION=$precision"
+       -e PSPKV_COMPARE_OPTIMIZED=1 -e PSPKV_ASCEND_PIPELINE_LEVEL=3
+       -e PSPKV_ASCEND_SHARE_METADATA=1 -e PSPKV_ASCEND_FULL_GRAPH=1
+@@ -81,12 +83,15 @@
+     if [[ -f "$STRATEGY_DIR/finite.py" ]]; then
+       mounts+=(-v "$STRATEGY_DIR/finite.py:/workspace/pspkv-src/vllm/v1/attention/backends/psp_kv_ascend_finite.py:ro")
+     fi
++    if [[ -f "$STRATEGY_DIR/batch.py" ]]; then
++      mounts+=(-v "$STRATEGY_DIR/batch.py:/workspace/pspkv-src/vllm/v1/attention/backends/psp_kv_ascend_batch.py:ro")
++    fi
+     if [[ -n "${COMPILED_ROPE_PATCH_FILE:-}" ]]; then
+       vars+=(-e PSPKV_ASCEND_COMPILED_ROPE=1)
+       mounts+=(-v "$COMPILED_ROPE_PATCH_FILE:/vllm-workspace/vllm-ascend/vllm_ascend/ops/register_custom_ops.py:ro")
+     fi
+     if [[ "${CANDIDATE_COMPILE_MODE:-0}" == 0 ]]; then
+-      graph='{"mode":0,"cudagraph_mode":"FULL_DECODE_ONLY","cudagraph_capture_sizes":[1]}'
++      graph="{\"mode\":0,\"cudagraph_mode\":\"FULL_DECODE_ONLY\",\"cudagraph_capture_sizes\":$shapes}"
+     fi
+   fi
+   docker run -d --name "$name" --platform linux/arm64 --shm-size=1g \
+@@ -102,10 +107,10 @@
+     --entrypoint bash "$STRATEGY_IMAGE" -lc \
+     'source /usr/local/Ascend/ascend-toolkit/set_env.sh; exec /workspace/pspkv-native-build/.venv/bin/python /strategy/serve_initialized_npu.py "$@"' \
+     bash serve Qwen/Qwen2.5-7B --host 0.0.0.0 --port 8000 --seed 123 \
+-    --tensor-parallel-size 1 --block-size 128 --max-num-seqs 1 \
++    --tensor-parallel-size 1 --block-size 128 --max-num-seqs "${MAX_NUM_SEQS:-1}" \
+     --max-model-len "${MAX_MODEL_LEN:-8320}" --max-num-batched-tokens "${MAX_MODEL_LEN:-8320}" \
+-    --gpu-memory-utilization 0.35 --no-enable-prefix-caching --no-enable-chunked-prefill \
+-    --additional-config '{"pa_shape_list":[1]}' \
++    --gpu-memory-utilization "${GPU_MEMORY_UTILIZATION:-0.35}" --no-enable-prefix-caching --no-enable-chunked-prefill \
++    --additional-config "{\"pa_shape_list\":$shapes}" \
+     --compilation-config "$graph" "${attention[@]}"
+ }
+ 
+@@ -136,6 +141,20 @@
+       --output "/strategy/results/$STRATEGY_FORMAT/$output-quality.json" \
+       > "$STRATEGY_DIR/results/$STRATEGY_FORMAT/$output-quality-client.log" 2>&1
+   fi
++  if [[ "${CLIENT_MODE:-compare}" == load ]]; then
++    local port="$STRATEGY_BASE_PORT"
++    [[ "$mode" == bf16 ]] || port="$STRATEGY_TEST_PORT"
++    docker run --rm --network host --platform linux/arm64 \
++      -v "$STRATEGY_BUILD:/workspace/pspkv-native-build:ro" -v "$STRATEGY_DIR:/strategy" \
++      --entrypoint /workspace/pspkv-native-build/.venv/bin/python "$STRATEGY_IMAGE" \
++      /strategy/benchmark_load_client.py --port "$port" \
++      --text "/strategy/${QUALITY_TEXT_FILE:-wikitext600.txt}" \
++      --cases "${LOAD_CASES:?Specify prompt lengths and concurrency}" \
++      --rounds "${LOAD_ROUNDS:-1}" --output-tokens "${LOAD_OUTPUT_TOKENS:-64}" \
++      --output "/strategy/results/$STRATEGY_FORMAT/$output.json" \
++      > "$STRATEGY_DIR/results/$STRATEGY_FORMAT/$output-client.log" 2>&1
++    return
++  fi
+   docker run --rm --network host --platform linux/arm64 \
+     -v "$STRATEGY_BUILD:/workspace/pspkv-native-build:ro" -v "$STRATEGY_DIR:/strategy" \
+     --entrypoint /workspace/pspkv-native-build/.venv/bin/python "$STRATEGY_IMAGE" \
+--- /dev/null
++++ b/vllm/v1/attention/backends/psp_kv_ascend_batch.py
+@@ -0,0 +1,205 @@
++# SPDX-License-Identifier: Apache-2.0
++# SPDX-FileCopyrightText: Copyright contributors to the vLLM project
++
++"""Opt-in fixed FP8 batching with centers owned by each request's first page.
++
++Supports unchunked prefill and mixed prefill/decode, no prefix caching or
++preemption reuse of computed prefixes. It does not enable batched FP4.
++"""
++
++import os
++from dataclasses import dataclass
++
++import torch
++
++STATES: dict[tuple[int, int], "BatchState"] = {}
++
++
++def query_ranges(metadata):
++    ends = metadata.actual_seq_lengths_q
++    lengths = metadata.seq_lens_list
++    if ends is None or len(ends) != len(lengths):
++        raise ValueError("Batch requires host query boundaries for every request")
++    starts = [0] + list(ends[:-1])
++    counts = [end - start for start, end in zip(starts, ends)]
++    decodes = metadata.num_decodes
++    if any(count != 1 for count in counts[:decodes]):
++        raise ValueError("Batch supports one decode query per request")
++    if any(
++        count != length for count, length in zip(counts[decodes:], lengths[decodes:])
++    ):
++        raise NotImplementedError("Batch experiment requires unchunked prefill")
++    return starts, list(ends), decodes
++
++
++@dataclass
++class BatchState:
++    codes: torch.Tensor
++    offsets: torch.Tensor
++    scales: torch.Tensor
++    centers: torch.Tensor
++
++
++def batch_attention(query, key, value, keys, values, metadata, output, scale):
++    from pipeline_runtime import GRAPH_INPUTS, graph_signature
++    from shared_metadata import current_owner, prepare_metadata
++
++    from vllm.v1.attention.backends.psp_kv_ascend_native import load_native_fp8_ops
++    from vllm.v1.attention.backends.psp_kv_ascend_ops import packed_lookup_tables
++    from vllm.v1.attention.backends.psp_kv_ascend_strategy import (
++        causal_mask,
++        load_cube_ops,
++        read_strategy,
++        strategy_tile_permutation,
++    )
++
++    actual = metadata.num_actual_tokens
++    if not actual:
++        return output.zero_()
++    strategy = read_strategy()
++    if (
++        strategy.code not in (1, 2)
++        or strategy.adaptive
++        or strategy.residual_tokens
++        or not strategy.center_keys
++        or os.environ.get("PSPKV_STRATEGY_DECODE_PATH") != "cube"
++    ):
++        raise ValueError("Batch profile supports centered fixed FP8 only")
++    starts, ends, decodes = query_ranges(metadata)
++    owner = current_owner()
++    q = query[:actual].view(actual, -1, 128)
++    k = key[:actual].view(actual, -1, 128)
++    v = value[:actual].view(actual, -1, 128)
++    result = output.view(-1, q.shape[1], 128)[:actual]
++    heads = k.shape[1]
++    page_bytes = 128 * heads * 128
++    identity = (keys.data_ptr(), values.data_ptr())
++    if identity not in STATES:
++        blocks = keys.numel() // page_bytes + 1
++        # Last metadata row is a sentinel for padded graph requests, never KV.
++        STATES[identity] = BatchState(
++            torch.full(
++                (blocks,), strategy.code, dtype=torch.uint8, device=query.device
++            ),
++            torch.arange(blocks, dtype=torch.int32, device=query.device) * page_bytes,
++            torch.ones(blocks, heads, dtype=torch.float32, device=query.device),
++            torch.zeros(blocks, heads, 128, dtype=torch.float32, device=query.device),
++        )
++        print(
++            f"PSPKV_BATCH blocks={blocks} precision={strategy.precision} "
++            "center_owner=first_physical_page shadow_cache=false",
++            flush=True,
++        )
++    state = STATES[identity]
++    native = load_native_fp8_ops()
++    slots = metadata.slot_mapping[:actual]
++    prepared = prepare_metadata(
++        owner, metadata.block_tables, slots, metadata.seq_lens_list, 128, query.device
++    )
++    # Prefill requests follow decode requests in the Ascend metadata builder.
++    for seq in range(decodes, len(ends)):
++        lo, hi = starts[seq], ends[seq]
++        part_k, part_v, part_slots = k[lo:hi], v[lo:hi], prepared.slots[lo:hi]
++        center = part_k.mean(0, dtype=torch.float32)
++        first = metadata.block_tables[seq, :1].long()
++        state.centers.index_copy_(0, first, center.unsqueeze(0))
++        physical = (part_slots[::128] // 128).long()
++        sample = native.strategy_prefill_scales(
++            part_k, part_v, part_slots, strategy.code, center
++        )
++        state.scales.index_copy_(0, physical, sample[:, :, 0])
++        native.strategy_scatter_prefill_vec(
++            part_k,
++            part_v,
++            keys,
++            values,
++            part_slots,
++            state.offsets,
++            state.scales,
++            strategy.code,
++            False,
++            center,
++        )
++    if decodes:
++        if not hasattr(owner, "_pspkv_batch_inputs"):
++            owner._pspkv_batch_inputs = (
++                metadata.block_tables[:decodes].to(torch.int32).contiguous(),
++                metadata.block_tables[:decodes, 0].to(torch.int32).contiguous(),
++                metadata.block_tables[
++                    torch.arange(decodes, device=query.device),
++                    ((prepared.lengths[:decodes] - 1).clamp_min(0) // 128).long(),
++                ].long(),
++                (prepared.lengths[:decodes] % 128 == 1).unsqueeze(1),
++            )
++            tables, first_pages, current_pages, reset = owner._pspkv_batch_inputs
++            valid = (prepared.slots[:decodes] >= 0) & (prepared.lengths[:decodes] > 0)
++            current_pages = torch.where(valid, current_pages, state.scales.shape[0] - 1)
++            reset = reset & valid.unsqueeze(1)
++            owner._pspkv_batch_inputs = tables, first_pages, current_pages, reset
++        tables, first_pages, current_pages, reset = owner._pspkv_batch_inputs
++        # Framework scatter avoids scalar GM cache-line races between heads.
++        state.scales.index_copy_(
++            0,
++            current_pages,
++            torch.where(reset, 1.0, state.scales.index_select(0, current_pages)),
++        )
++        native.strategy_scatter_batch(
++            k[:decodes],
++            v[:decodes],
++            keys,
++            values,
++            prepared.slots[:decodes],
++            state.offsets,
++            state.scales,
++            state.centers,
++            first_pages,
++            strategy.code,
++        )
++        if not hasattr(owner, "_pspkv_batch_workspace"):
++            owner._pspkv_batch_workspace = torch.empty(
++                64 * 1024 * 1024, dtype=torch.uint8, device=query.device
++            )
++        e4, e5, _ = packed_lookup_tables(query.device)
++        if os.environ.get("PSPKV_ASCEND_FULL_GRAPH") == "1":
++            if not prepared.borrowed_lengths:
++                raise RuntimeError("Batch graph requires runner-owned device lengths")
++            if getattr(owner, "capturing", False):
++                GRAPH_INPUTS.add(graph_signature(prepared.source))
++        load_cube_ops().attention(
++            q[:decodes].contiguous(),
++            keys,
++            values,
++            tables,
++            prepared.lengths[:decodes],
++            state.codes,
++            state.offsets,
++            state.scales,
++            e4,
++            e5,
++            strategy_tile_permutation(query.device),
++            result[:decodes],
++            owner._pspkv_batch_workspace,
++            int(os.environ.get("PSPKV_ASCEND_SPLITS", "4")),
++            scale,
++        )
++    if decodes < len(ends):
++        import torch_npu
++
++        offset = starts[decodes]
++        cumulative = [end - offset for end in ends[decodes:]]
++        result[offset:].copy_(
++            torch_npu.npu_fused_infer_attention_score(
++                query=q[offset:].contiguous(),
++                key=k[offset:].contiguous(),
++                value=v[offset:].contiguous(),
++                num_heads=q.shape[1],
++                num_key_value_heads=heads,
++                input_layout="TND",
++                actual_seq_lengths=cumulative,
++                actual_seq_lengths_kv=cumulative,
++                atten_mask=causal_mask(query.device),
++                sparse_mode=3,
++                scale=scale,
++            )[0]
++        )
++    return output
+--- a/vllm/v1/attention/backends/psp_kv_ascend.py
++++ b/vllm/v1/attention/backends/psp_kv_ascend.py
+@@ -145,14 +145,14 @@
+                 )
+             if (
+                 config.scheduler_config.max_num_seqs != 1
+-                or config.cache_config.enable_prefix_caching
+-            ):
++                and os.environ.get("PSPKV_ASCEND_BATCH") != "1"
++            ) or config.cache_config.enable_prefix_caching:
+                 raise ValueError(
+                     "NVIDIA strategies require one request and no prefix caching"
+                 )
+-            comparison_graph = (
+-                os.environ.get("PSPKV_ASCEND_FULL_GRAPH") == "1"
+-                and config.model_config.max_model_len <= 16384
++            comparison_graph = os.environ.get("PSPKV_ASCEND_FULL_GRAPH") == "1" and (
++                config.model_config.max_model_len <= 16384
++                or os.environ.get("PSPKV_ASCEND_BATCH") == "1"
+             )
+         if not config.model_config.enforce_eager and not comparison_graph:
+             raise ValueError("PSP-KV Ascend reference backend requires --enforce-eager")
+--- a/vllm/v1/attention/backends/psp_kv_ascend_strategy.py
++++ b/vllm/v1/attention/backends/psp_kv_ascend_strategy.py
+@@ -227,6 +227,12 @@
+ def strategy_attention(
+     query, key, value, keys, values, metadata, output, softmax_scale, implementation
+ ):
++    if os.environ.get("PSPKV_ASCEND_BATCH") == "1":
++        from vllm.v1.attention.backends.psp_kv_ascend_batch import batch_attention
++
++        return batch_attention(
++            query, key, value, keys, values, metadata, output, softmax_scale
++        )
+     from pipeline_runtime import (
+         GRAPH_INPUTS,
+         consume_deferred_rope,
+--- /dev/null
++++ b/tests/v1/attention/test_psp_kv_ascend_batch.py
+@@ -0,0 +1,40 @@
++# SPDX-License-Identifier: Apache-2.0
++# SPDX-FileCopyrightText: Copyright contributors to the vLLM project
++
++from types import SimpleNamespace
++
++import pytest
++
++from vllm.v1.attention.backends.psp_kv_ascend_batch import query_ranges
++
++
++def test_multiple_decode_tokens_are_not_misclassified_as_prefill():
++    metadata = SimpleNamespace(
++        actual_seq_lengths_q=[1, 2, 3], seq_lens_list=[8193, 32769, 135], num_decodes=3
++    )
++    assert query_ranges(metadata) == ([0, 1, 2], [1, 2, 3], 3)
++
++
++def test_mixed_batch_keeps_each_prefill_range_separate():
++    metadata = SimpleNamespace(
++        actual_seq_lengths_q=[1, 2, 137, 32905],
++        seq_lens_list=[500, 90, 135, 32768],
++        num_decodes=2,
++    )
++    assert query_ranges(metadata) == ([0, 1, 2, 137], [1, 2, 137, 32905], 2)
++
++
++def test_chunked_prefill_fails_instead_of_recalibrating_old_cache():
++    metadata = SimpleNamespace(
++        actual_seq_lengths_q=[1, 129], seq_lens_list=[500, 8192], num_decodes=1
++    )
++    with pytest.raises(NotImplementedError, match="unchunked"):
++        query_ranges(metadata)
++
++
++def test_multiple_queries_per_decode_are_rejected():
++    metadata = SimpleNamespace(
++        actual_seq_lengths_q=[2], seq_lens_list=[500], num_decodes=1
++    )
++    with pytest.raises(ValueError, match="one decode"):
++        query_ranges(metadata)

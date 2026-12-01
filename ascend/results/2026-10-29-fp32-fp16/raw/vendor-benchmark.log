@@ -1,0 +1,32 @@
+can not use command: npu-smi info
+/run32/ascend/check_fp32_vendor_attention_npu.py:56: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  value = torch.randn_like(key)
+{'operator': 'infer', 'query_dtype': 'torch.float16', 'kv_dtype': 'torch.float16', 'accepted': True, 'output_dtype': 'torch.float16', 'random_max_abs_error': 0.00022870407507635804}
+{'operator': 'infer', 'query_dtype': 'torch.float32', 'kv_dtype': 'torch.float32', 'accepted': False}
+{'operator': 'infer', 'query_dtype': 'torch.float32', 'kv_dtype': 'torch.float16', 'accepted': False}
+{'operator': 'fusion0', 'query_dtype': 'torch.float16', 'kv_dtype': 'torch.float16', 'accepted': True, 'output_dtype': 'torch.float16', 'random_max_abs_error': 0.00022870407507635804}
+{'operator': 'fusion0', 'query_dtype': 'torch.float32', 'kv_dtype': 'torch.float32', 'accepted': True, 'output_dtype': 'torch.float32', 'random_max_abs_error': 3.516880438536596e-07, 'sensitive_max_abs_errors': [6.310693287381319e-11, 0.0], 'fp32_arithmetic_checks_passed': True}
+{'operator': 'fusion0', 'query_dtype': 'torch.float32', 'kv_dtype': 'torch.float16', 'accepted': False}
+{'operator': 'fusion1', 'query_dtype': 'torch.float16', 'kv_dtype': 'torch.float16', 'accepted': True, 'output_dtype': 'torch.float16', 'random_max_abs_error': 0.00022870407507635804}
+{'operator': 'fusion1', 'query_dtype': 'torch.float32', 'kv_dtype': 'torch.float32', 'accepted': True, 'output_dtype': 'torch.float32', 'random_max_abs_error': 3.516880438536596e-07, 'sensitive_max_abs_errors': [6.310693287381319e-11, 0.0], 'fp32_arithmetic_checks_passed': True}
+{'operator': 'fusion1', 'query_dtype': 'torch.float32', 'kv_dtype': 'torch.float16', 'accepted': False}
+{'operator': 'fusion2', 'query_dtype': 'torch.float16', 'kv_dtype': 'torch.float16', 'accepted': True, 'output_dtype': 'torch.float16', 'random_max_abs_error': 0.00022870407507635804}
+{'operator': 'fusion2', 'query_dtype': 'torch.float32', 'kv_dtype': 'torch.float32', 'accepted': True, 'output_dtype': 'torch.float32', 'random_max_abs_error': 3.516880438536596e-07, 'sensitive_max_abs_errors': [6.310693287381319e-11, 0.0], 'fp32_arithmetic_checks_passed': True}
+{'operator': 'fusion2', 'query_dtype': 'torch.float32', 'kv_dtype': 'torch.float16', 'accepted': False}
+can not use command: npu-smi info
+/run32/ascend/check_fp32_vector_npu.py:80: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  output = torch.empty_like(q)
+Traceback (most recent call last):
+  File "/run32/ascend/check_fp32_vector_npu.py", line 230, in <module>
+    main()
+  File "/run32/ascend/check_fp32_vector_npu.py", line 220, in main
+    entry["timing"] = measure(call)
+                      ^^^^^^^^^^^^^
+  File "/run32/ascend/check_fp32_vector_npu.py", line 23, in measure
+    with torch.npu.graph(graph):
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/npu/graphs.py", line 522, in __enter__
+    torch.npu.empty_cache()
+  File "/usr/local/python3.11.15/lib/python3.11/site-packages/torch_npu/npu/memory.py", line 180, in empty_cache
+    torch_npu._C._npu_emptyCache()
+RuntimeError: captures_underway.empty() INTERNAL ASSERT FAILED at "../torch_npu/csrc/core/npu/NPUCachingAllocator.cpp":2933, please report a bug to PyTorch. 
+[ERROR] 2026-10-29-15:31:20 (PID:1, Device:0, RankID:-1) ERR99999 UNKNOWN applicaiton exception

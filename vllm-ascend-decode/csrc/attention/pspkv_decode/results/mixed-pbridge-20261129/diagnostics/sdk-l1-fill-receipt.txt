@@ -1,0 +1,54 @@
+__aicore__ inline void InitL1BufferCal(__cbuf__ T *dst, const InitConstValueParams<T> &initConstValueParams)
+{
+    if ASCEND_IS_AIC {
+        CheckInitConstValueParams(initConstValueParams.repeatTimes, initConstValueParams.blockNum,
+            initConstValueParams.dstGap);
+        int64_t repeatBit = (static_cast<uint64_t>(initConstValueParams.blockNum) << 16) |
+            (static_cast<uint64_t>(initConstValueParams.dstGap) << 32) | initConstValueParams.repeatTimes;
+        if constexpr (IsSameType<T, bfloat16_t>::value) {
+            create_cbuf_matrix_bf16(dst, repeatBit, initConstValueParams.initValue);
+        } else if constexpr (IsSameType<T, uint32_t>::value || IsSameType<T, half>::value) {
+            create_cbuf_matrix(dst, repeatBit, (T)initConstValueParams.initValue);
+        } else if constexpr (IsSameType<T, int16_t>::value || IsSameType<T, uint16_t>::value) {
+            create_cbuf_matrix(dst, repeatBit, GetScalarBitcodeToHalf(initConstValueParams.initValue));
+        } else if constexpr (IsSameType<T, float>::value || IsSameType<T, int32_t>::value) {
+            create_cbuf_matrix(dst, repeatBit, static_cast<uint32_t>(GetScalarBitcodeValue(initConstValueParams.initValue)));
+        } else {
+            ASCENDC_ASSERT(false, {KERNEL_LOG(KERNEL_ERROR, "Failed to check dtype in InitConstValue, current api "
+                "support dtype combination is dst: half, int16_t, uint16_t, bfloat16_t, int32_t, uint32_t, float");});
+        }
+    }
+}
+
+/* **************************************************************************************************
+ * InitL0ANzMatrix                                             *
+ * ************************************************************************************************* */
+    __aicore__ inline void StaticPadCommon(const LocalTensor<T>& padTensor, const int32_t staticHeight,
+        const int32_t staticWidth, const int32_t tileHeight, const int32_t tileWidth)
+    {
+        int32_t tileWidthC0 = Ceil(tileWidth, c0Size_);
+        int32_t staticWidthC0 = Ceil(staticWidth, c0Size_);
+        if (tileHeight < staticHeight) {
+            InitConstValueParams<T> initConstValueParams;
+            initConstValueParams.repeatTimes = tileWidthC0;
+            initConstValueParams.blockNum = staticHeight - tileHeight;
+            initConstValueParams.dstGap = tileHeight;
+            initConstValueParams.initValue = 0;
+            InitConstValue(padTensor[tileHeight * c0Size_ / MultiOfByte], initConstValueParams);
+        }
+        // pad right area of src
+        if (tileWidthC0 < staticWidthC0) {
+            InitConstValueParams<T> initConstValueParams;
+            initConstValueParams.repeatTimes = 1;
+            initConstValueParams.blockNum = (staticWidthC0 - tileWidthC0) * staticHeight;
+            initConstValueParams.dstGap = 0;
+            initConstValueParams.initValue = 0;
+            InitConstValue(padTensor[tileWidthC0 * staticHeight * c0Size_ / MultiOfByte], initConstValueParams);
+        } else if (tileWidth < staticWidth && MultiOfByte > 1) {    // only for mx matmul
+            int32_t dstOffset = tileWidth / c0Size_ * c0Size_ * staticHeight;
+            InitConstValueParams<T> initConstValueParams;
+            initConstValueParams.repeatTimes = 1;
+            initConstValueParams.blockNum = staticHeight;
+            initConstValueParams.dstGap = 0;
+            initConstValueParams.initValue = 0;
+            InitConstValue(padTensor[dstOffset / MultiOfByte], initConstValueParams);
