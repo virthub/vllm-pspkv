@@ -34,11 +34,17 @@
 - 根目录完整检查报告既有的类型检查、拼写/布局缩写、上游测试格式和
   `torch.cuda` 检查失败。旧 Ascend adapter 的类型检查也暴露了 0.34.0 接口差异；
   这不是已完成的 Ascend 运行时升级。
-- 插件完整检查报告历史脚本风格、`nd` 布局缩写、源码检查规则等失败。
+- 插件完整检查报告历史脚本风格、标准布局缩写、源码检查规则等失败。
   格式化产生的 6 个自定义 Python 文件改动已检查后保留；历史结果快照不改写。
   临时检查副本固定 Node 24.22.1，避免 nodeenv 解析最新 alpha 版本失败。
 - 根目录依赖重新锁定 hook `pip-compile` 被显式跳过：本次保留 develop 的
   依赖文件，不进行 CUDA/ROCm/XPU/CPU 六套依赖升级或重新解析。
+
+完整检查失败项已实际运行并保留日志。为保存上游原文及旧 ABI，合并提交时显式
+跳过 `ruff-check`、`ruff-format`、`typos`、`mypy`、`check-torch-cuda-call` 和
+`pip-compile`；这不代表它们已通过。合并新增/修改的核心文件另行通过定向 Ruff。
+`git diff --cached --check` 也报告合入文件中的既有 whitespace 问题；本次不批量
+清理上游及历史来源文件。
 
 合并提交保留这些已知限制，不把完整检查标为通过，也不修改远程 develop。
 未在 GPU/NPU 编译算子或进行模型测试。11 月 30 日 wait trace 的 NPU 验证仍待完成。
