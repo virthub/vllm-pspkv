@@ -144,6 +144,7 @@ from vllm.v1.kv_cache_interface import (
     KVCacheGroupSpec,
     KVCacheSpec,
     MambaSpec,
+    PSPKVAttentionSpec,
     SlidingWindowSpec,
     UniformTypeKVCacheSpecs,
 )
@@ -407,17 +408,20 @@ def _load_toml(path: str) -> dict:
 def _inner_precision_to_code(fmt) -> int:
     """Map an inner-precision spec to the precision_table value.
 
-    0 = lossless (fp16/bf16), 1 = fp8 e4m3, 2 = fp8 e5m2, 3 = fp4.
+    0 = lossless (fp16/bf16), 1 = fp8 e4m3, 2 = fp8 e5m2, 3 = fp4/int4,
+    4 = block-scaled int8 (W8A8).
     """
     if isinstance(fmt, int):
-        return max(0, min(3, fmt))
+        return max(0, min(4, fmt))
     s = str(fmt).strip().lower()
     if s in ("0", "lossless", "fp16", "bf16"):
         return 0
     if s in ("2", "e5m2"):
         return 2
-    if s in ("3", "fp4", "e2m1", "nvfp4"):
+    if s in ("3", "fp4", "int4", "e2m1", "nvfp4"):
         return 3
+    if s in ("4", "int8", "w8a8"):
+        return 4
     return 1  # "1", "e4m3", or anything else -> e4m3
 
 
@@ -484,6 +488,38 @@ def _read_psp_kv_storage_mode() -> str:
     data = _load_toml(os.getenv("PSPKV_CONFIG", "./conf/pspkv.toml"))
     mode = str(data.get("storage", {}).get("mode", "fixed")).strip().lower()
     return mode if mode in ("fixed", "variable") else "fixed"
+
+
+def _read_psp_kv_profile() -> bool:
+    """Whether to emit per-step PSP-KV prefill timing (PSPKV_PROFILE=1).
+
+    Opt-in profiling of the prefill quantization path: the precision-derivation
+    pass, the block-offset recompute, and the quantize+scatter kernels are each
+    timed with CUDA events and logged. Off by default (no overhead).
+    """
+    return os.getenv("PSPKV_PROFILE", "0").strip().lower() in ("1", "true", "on")
+
+
+def _read_psp_kv_adaptive_precision() -> bool:
+    """Whether to derive per-block precision from the prefill magnitude.
+
+    When enabled (``PSPKV_ADAPTIVE_PRECISION=1``), the per-prefill
+    ``_derive_precision_from_scratch`` pass adapts each block's inner precision
+    to its magnitude. When disabled (default), the precision stays at the
+    configured default (``PSPKV_PRECISION``) and the per-prefill Torch pass is
+    skipped, removing a large prefill latency cost.
+    """
+    return os.getenv("PSPKV_ADAPTIVE_PRECISION", "0").strip().lower() in ("1", "true", "on")
+
+
+def _read_psp_kv_adaptive_e() -> float:
+    """Target relative error for the adaptive precision derivation.
+
+    Higher values lower the fp8/fp4 cutoff (more blocks fall to fp4, saving
+    cache bytes at the cost of accuracy). Default 1e-3 matches the original
+    conservative threshold.
+    """
+    return float(os.getenv("PSPKV_ADAPTIVE_E", "1e-3"))
 
 
 class GPUModelRunner(
@@ -596,6 +632,9 @@ class GPUModelRunner(
         self.cross_layers_attn_backend: type[AttentionBackend] | None = None
         # indexes: [kv_cache_group_id][attn_group]
         self.attn_groups: list[list[AttentionGroup]] = []
+        # True when any attention group uses the PSP-KV backend; gates the
+        # PSP-KV prefill quantization path so non-PSP-KV backends are unaffected.
+        self.use_psp_kv = False
         # self.kv_cache_config: KVCacheConfig
 
         # mm_hash ->  encoder_output
@@ -861,6 +900,20 @@ class GPUModelRunner(
         self.precision_table = None
         self.scale_table = None
         self.tma_descriptors = None
+        self.block_offsets = None
+        self.block_sizes_cpu = None
+        self.block_offsets_cpu = None
+        self.precision_cpu = None
+        self.scale_cpu = None
+        self.precision_is_lossless = False
+        self.precision_fp8_fmt = 0
+        self.precision_v_fmt = 0
+        self.precision_k_fmt = 0
+        self.precision_int_fmt = 0
+        self.precision_k_lossless = False
+        self.precision_v_lossless = False
+        self.k_cache_bytes = 0
+        self.v_cache_bytes = 0
         self.h_precision_table = None
         self.h_scale_table = None
         self.h_tma_descriptors = None
@@ -880,6 +933,29 @@ class GPUModelRunner(
         self.precision_default = _read_psp_kv_precision()  # 1=e4m3, 2=e5m2
         # Prefill scratch buffer (will be allocated in initialize_psp_kv_tables)
         self.prefill_kv_scratch = None
+        # Opt-in per-step prefill timing (PSPKV_PROFILE=1)
+        self.psp_kv_profile = _read_psp_kv_profile()
+        # Per-prefill adaptive precision derivation (PSPKV_ADAPTIVE_PRECISION=1)
+        self.psp_kv_adaptive_precision = _read_psp_kv_adaptive_precision()
+        self.psp_kv_adaptive_e = _read_psp_kv_adaptive_e()
+        # The default per-K/V precision (packed k_fmt | (v_fmt << 2)). The
+        # adaptive derive later refines this per block; the cache byte budget is
+        # derived from the packed default (whatever E produces) rather than a
+        # fixed constant. An explicit PSPKV_AVG_BYTES env value still wins.
+        if self.psp_kv_adaptive_precision:
+            # The V (~0.3 magnitude) is always fp4; the K (~fp_max magnitude)
+            # flips to fp4 once E loosens past ~0.5.
+            self.psp_kv_default_k = 3 if self.psp_kv_adaptive_e >= 0.5 else self.precision_default
+            self.psp_kv_default_v = 3
+        else:
+            self.psp_kv_default_k = self.precision_default
+            self.psp_kv_default_v = self.precision_default
+        _fmt_bytes = {0: 2.0, 1: 1.0, 2: 1.0, 3: 0.5, 4: 1.0}
+        psp_kv_avg_bytes = (
+            _fmt_bytes.get(self.psp_kv_default_k, 2.0)
+            + _fmt_bytes.get(self.psp_kv_default_v, 2.0)
+        ) / 2.0
+        os.environ.setdefault("PSPKV_AVG_BYTES", str(psp_kv_avg_bytes))
         # ====================================================
 
         # Layer pairings for cross-layer KV sharing.
@@ -2317,7 +2393,17 @@ class GPUModelRunner(
             precision_table=self.precision_table,
             scale_table=self.scale_table,
             tma_descriptors=self.tma_descriptors if self.format_generation == 2 else None,
+            block_offsets=self.block_offsets,
             format_generation=self.format_generation,
+            precision_is_lossless=self.precision_is_lossless,
+            precision_fp8_fmt=self.precision_fp8_fmt,
+            precision_v_fmt=self.precision_v_fmt,
+            precision_k_fmt=self.precision_k_fmt,
+            precision_int_fmt=self.precision_int_fmt,
+            precision_k_lossless=self.precision_k_lossless,
+            precision_v_lossless=self.precision_v_lossless,
+            k_cache_bytes=self.k_cache_bytes,
+            v_cache_bytes=self.v_cache_bytes,
         )
 
         if self.dcp_world_size > 1:
@@ -4204,17 +4290,25 @@ class GPUModelRunner(
 
             # ========== PSP-KV: Prefill quantization ==========
             # If there are prefill tokens, we need to quantize the KV cache
-            # from the scratch buffer and scatter into the FP8 cache.
-            if self.prefill_kv_scratch is not None and self.precision_table is not None:
+            # from the scratch buffer and scatter into the byte-buffer cache.
+            if (self.use_psp_kv
+                    and self.prefill_kv_scratch is not None
+                    and self.precision_table is not None):
                 # Use the correct is_prefilling detection from the batch.
                 # Compute is_prefilling from input_batch state.
                 num_computed_tokens_cpu = self.input_batch.num_computed_tokens_cpu_tensor[:num_reqs]
                 num_prompt_tokens_cpu = self.input_batch.num_prompt_tokens_cpu_tensor[:num_reqs]
-                is_prefilling = (num_computed_tokens_cpu < num_prompt_tokens_cpu).to(device=self.device)
-                has_prefill = bool(is_prefilling.any().item())
+                # Both inputs are already CPU tensors; compute the prefill
+                # detection on the CPU to avoid a per-step GPU round-trip +
+                # .item() synchronization in the decode hot path.
+                has_prefill = bool((num_computed_tokens_cpu < num_prompt_tokens_cpu).any().item())
+                # Speculative verify schedules N>1 tokens/seq but the prompt is
+                # already computed (so it is not a "prefill"); its K/V still need
+                # the scratch scatter, so treat any multi-token step as needing it.
+                has_multi_token = int(scheduler_output.total_num_scheduled_tokens) > num_reqs
 
-                if has_prefill:
-                    from vllm import _C
+                if has_prefill or has_multi_token:
+                    import torch
                     num_prefill_tokens = int(scheduler_output.total_num_scheduled_tokens)
                     # Loop over all layers in self.kv_caches.
                     # self.kv_caches is a list where each element is a layer's KV cache tensor.
@@ -4232,25 +4326,97 @@ class GPUModelRunner(
                     if attn_gid is not None:
                         blk_table = self.input_batch.block_table[attn_gid].get_device_tensor(num_reqs_padded)
                         slot_map = slot_mappings_by_group[attn_gid]
+
+                        prof = self.psp_kv_profile
+                        if prof:
+                            ev_derive = (torch.cuda.Event(enable_timing=True), torch.cuda.Event(enable_timing=True))
+                            ev_offsets = (torch.cuda.Event(enable_timing=True), torch.cuda.Event(enable_timing=True))
+                            ev_quant = (torch.cuda.Event(enable_timing=True), torch.cuda.Event(enable_timing=True))
+                            ev_derive[0].record()
+
+                        # Derive per-block precision from the prefill magnitude
+                        # (only when adaptive precision is enabled) and recompute
+                        # the variable-stride byte offsets. The derivation is a
+                        # fused kernel (estimate max-abs + derive) reusing the
+                        # quantize path's max-abs, so no Torch pass is needed.
+                        if has_prefill and self.psp_kv_adaptive_precision:
+                            torch.ops.psp_kv.derive_precision_kv(
+                                self.prefill_kv_scratch[0],
+                                slot_map,
+                                self.precision_table,
+                                self.scale_table[0],
+                                num_prefill_tokens,
+                                self.psp_kv_default_k,
+                                self.psp_kv_default_v,
+                                self.psp_kv_adaptive_e,
+                            )
+                            self._compute_block_offsets()
+
+                        if prof:
+                            ev_derive[1].record()
+                            ev_offsets[0].record()
+                            ev_offsets[1].record()
+                            ev_quant[0].record()
+
                         for layer_idx, layer_kv_cache in enumerate(self.kv_caches):
-                            if layer_kv_cache is None:
+                            # Hybrid models store the mamba/linear-attention
+                            # state as a list of tensors; only the full
+                            # attention layers hold a byte-buffer tensor.
+                            if (layer_kv_cache is None
+                                    or not isinstance(layer_kv_cache, torch.Tensor)):
                                 continue
-                            # Assume layer_kv_cache has shape (2, ...)
-                            if layer_kv_cache.dim() >= 1 and layer_kv_cache.size(0) == 2:
-                                k_cache = layer_kv_cache[0]
-                                v_cache = layer_kv_cache[1]
+                            # Flat byte buffer: [K_bytes | V_bytes].
+                            if (layer_kv_cache.dim() >= 1
+                                    and getattr(self, "k_cache_bytes", 0) > 0):
+                                kb = self.k_cache_bytes
+                                k_cache = layer_kv_cache[:kb]
+                                v_cache = layer_kv_cache[kb:]
                                 # The scratch has shape (num_layers, max_num_tokens, 2, ...)
-                                # We pass the slice for this layer.
-                                _C.quantize_and_scatter_kv(
-                                    self.prefill_kv_scratch[layer_idx],
-                                    k_cache,
-                                    v_cache,
-                                    blk_table,
-                                    slot_map,
-                                    self.precision_table,
-                                    self.scale_table,
-                                    num_prefill_tokens
-                                )
+                                # We pass the slice for this layer. The verify
+                                # (decode-like, no prefill) uses the scatter-only
+                                # op so the accepted blocks' scale is preserved.
+                                if has_prefill:
+                                    if int(os.environ.get("PSPKV_DEBUG", "0")):
+                                        print(f"[quant-debug] num_prefill_tokens={num_prefill_tokens} "
+                                              f"slot_map[:3]={slot_map[:3].tolist() if slot_map.numel()>0 else None} "
+                                              f"block_offsets[:3]={self.block_offsets[:3].tolist()}", flush=True)
+                                    torch.ops.psp_kv.quantize_and_scatter_kv(
+                                        self.prefill_kv_scratch[layer_idx],
+                                        k_cache,
+                                        v_cache,
+                                        blk_table,
+                                        slot_map,
+                                        self.precision_table,
+                                        self.block_offsets,
+                                        self.scale_table[layer_idx],
+                                        num_prefill_tokens,
+                                        self.format_generation,
+                                    )
+                                else:
+                                    torch.ops.psp_kv.quantize_scatter_multi(
+                                        self.prefill_kv_scratch[layer_idx],
+                                        k_cache,
+                                        v_cache,
+                                        slot_map,
+                                        self.precision_table,
+                                        self.block_offsets,
+                                        self.scale_table[layer_idx],
+                                        num_prefill_tokens,
+                                        self.format_generation,
+                                    )
+
+                        if prof:
+                            ev_quant[1].record()
+
+                            torch.cuda.synchronize()
+                            logger.warning(
+                                "[PSP-KV profile] prefill=%d tok derive=%.3fms "
+                                "offsets=%.3fms quantize=%.3fms",
+                                num_prefill_tokens,
+                                ev_derive[0].elapsed_time(ev_derive[1]),
+                                ev_offsets[0].elapsed_time(ev_offsets[1]),
+                                ev_quant[0].elapsed_time(ev_quant[1]),
+                            )
             # ==============================================================
 
             if not self.broadcast_pp_output:
@@ -6433,33 +6599,294 @@ class GPUModelRunner(
 
     # ========== PSP-KV Integration Methods ==========
 
+    def _compute_block_offsets(self):
+        """Compute variable-stride byte offsets from the precision table.
+
+        Each physical block occupies ``block_size * head_size * num_kv_heads``
+        bytes times the per-element size of its inner precision
+        (lossless=2, fp8=1, fp4=0.5). ``block_offsets[b]`` is the exclusive
+        prefix sum, so the total byte footprint equals the sum of the per-block
+        sizes — enabling the cache to shrink when the precision table marks
+        blocks as fp8/fp4 instead of lossless.
+        """
+        block_size = int(os.environ.get("PSP_KV_BLOCK_SIZE", "128"))
+        head_size = self.model_config.get_head_size()
+        base = block_size * head_size * self.num_kv_heads
+        lossless_bytes = int(torch.tensor([], dtype=self.dtype).element_size())
+        # Packed per-block precision: k_fmt | (v_fmt << 2); legacy < 4 is uniform.
+        # The int8 sentinel (4) marks uniform block-scaled int8 for both K and V
+        # (it cannot be packed in the 2-bit k/v fields).
+        p = self.precision_table
+        is_int8 = (p == 4)
+        k_fmt = torch.where(is_int8, torch.full_like(p, 4),
+                            torch.where(p >= 4, p & 3, p))
+        v_fmt = torch.where(is_int8, torch.full_like(p, 4),
+                            torch.where(p >= 4, p >> 2, p))
+
+        def _block_bytes(fmt: torch.Tensor) -> torch.Tensor:
+            b = torch.where(fmt == 0, base * lossless_bytes,
+                            torch.where(fmt == 3, base // 2, base))
+            return b
+
+        per_block_k = _block_bytes(k_fmt)
+        per_block_v = _block_bytes(v_fmt)
+        k_cumsum = torch.cumsum(per_block_k, dim=0)
+        v_cumsum = torch.cumsum(per_block_v, dim=0)
+        k_offsets = (k_cumsum - per_block_k).to(torch.int32)
+        v_offsets = (v_cumsum - per_block_v).to(torch.int32)
+        # Layout [K | V]: the first total_blocks entries are K byte offsets,
+        # the rest are V byte offsets.
+        self.block_offsets = torch.cat([k_offsets, v_offsets]).to(torch.int32)
+        self.k_cache_bytes = int(k_cumsum[-1].item()) if k_cumsum.numel() else 0
+        self.v_cache_bytes = int(v_cumsum[-1].item()) if v_cumsum.numel() else 0
+        num_blocks = self.precision_table.numel()
+        if num_blocks > 0:
+            self.psp_kv_avg_bytes = (
+                (self.k_cache_bytes + self.v_cache_bytes)
+                / (2 * num_blocks * base)
+            )
+        else:
+            self.psp_kv_avg_bytes = 1.0
+        # CPU copies for the virthub connector's variable-size transfer
+        # provider and sidecar serialization.
+        self.block_sizes_cpu = (per_block_k + per_block_v).to(torch.int32).cpu()
+        self.block_offsets_cpu = self.block_offsets.cpu()
+        self.precision_cpu = self.precision_table.to(torch.uint8).cpu()
+        self.scale_cpu = self.scale_table.to(torch.float32).cpu()
+        # CPU-side dispatch flags (no per-step GPU->CPU sync): the tensor-core
+        # paths require uniform lossless, uniform fp8, or the per-K/V combo of
+        # uniform fp8 K + uniform fp4 V. The precision table is packed
+        # k_fmt | (v_fmt << 2).
+        if self.precision_cpu.numel() == 0:
+            self.precision_is_lossless = True
+            self.precision_fp8_fmt = 0
+            self.precision_v_fmt = 0
+            self.precision_k_fmt = 0
+        else:
+            p = self.precision_cpu
+            is_int8 = (p == 4)
+            k_fmt = torch.where(is_int8, torch.full_like(p, 4),
+                                torch.where(p >= 4, p & 3, p))
+            v_fmt = torch.where(is_int8, torch.full_like(p, 4),
+                                torch.where(p >= 4, p >> 2, p))
+            self.precision_is_lossless = bool(
+                (k_fmt == 0).all().item() and (v_fmt == 0).all().item())
+            # The K's uniform fp8 fmt (1=e4m3, 2=e5m2), else 0.
+            self.precision_fp8_fmt = int(k_fmt[0].item()) if (
+                (k_fmt == k_fmt[0]).all().item()
+                and int(k_fmt[0].item()) in (1, 2)) else 0
+            # The V's uniform fmt (3=fp4), else 0.
+            self.precision_v_fmt = int(v_fmt[0].item()) if (
+                (v_fmt == v_fmt[0]).all().item()) else 0
+            # The K's uniform fmt (3=fp4), else 0. Lets uniform fp4 (K=V=fp4)
+            # reach the fp4-K tensor-core path instead of the scalar fallback.
+            self.precision_k_fmt = int(k_fmt[0].item()) if (
+                (k_fmt == k_fmt[0]).all().item()
+                and int(k_fmt[0].item()) == 3) else 0
+            # The uniform integer TC fmt (3=int4, 4=int8), else 0.
+            self.precision_int_fmt = int(k_fmt[0].item()) if (
+                (k_fmt == k_fmt[0]).all().item()
+                and (v_fmt == v_fmt[0]).all().item()
+                and int(k_fmt[0].item()) in (3, 4)) else 0
+            # True when any K block is lossless; the per-block fp8/fp4 TC path
+            # can only run when every K block is quantized.
+            self.precision_k_lossless = bool((k_fmt == 0).any().item())
+            self.precision_v_lossless = bool((v_fmt == 0).any().item())
+
+    def psp_kv_stats(self, num_used_blocks: int = 0) -> dict:
+        """Introspection for profiling: precision mix + decode-dispatch flags.
+
+        Returns the K/V per-block format histogram (over the first
+        ``num_used_blocks`` physical blocks, or all blocks when 0), the
+        uniform-precision dispatch flags, and the flat-cache byte footprints.
+        """
+        p = self.precision_cpu
+        num_blocks = int(p.numel()) if p is not None else 0
+        if num_used_blocks > 0:
+            p = p[: min(num_used_blocks, num_blocks)]
+            num_blocks = int(p.numel())
+        stats: dict = {
+            "num_blocks": num_blocks,
+            "precision_is_lossless": bool(self.precision_is_lossless),
+            "precision_fp8_fmt": int(self.precision_fp8_fmt),
+            "precision_v_fmt": int(self.precision_v_fmt),
+            "precision_k_fmt": int(self.precision_k_fmt),
+            "precision_k_lossless": bool(self.precision_k_lossless),
+            "precision_v_lossless": bool(self.precision_v_lossless),
+            "k_cache_bytes": int(getattr(self, "k_cache_bytes", 0)),
+            "v_cache_bytes": int(getattr(self, "v_cache_bytes", 0)),
+            "psp_kv_avg_bytes": float(getattr(self, "psp_kv_avg_bytes", 0.0)),
+            "k_fmt_counts": {},
+            "v_fmt_counts": {},
+        }
+        if num_blocks > 0:
+            pp = p.to(torch.int64)
+            k_fmt = torch.where(pp >= 4, pp & 3, pp)
+            v_fmt = torch.where(pp >= 4, pp >> 2, pp)
+            for f in (0, 1, 2, 3):
+                kc = int((k_fmt == f).sum().item())
+                vc = int((v_fmt == f).sum().item())
+                if kc:
+                    stats["k_fmt_counts"][str(f)] = kc
+                if vc:
+                    stats["v_fmt_counts"][str(f)] = vc
+        return stats
+
+    def _derive_precision_from_scratch(self, scratch, slot_map, num_tokens):
+        """Derive per-block precision from the prefill's max-abs magnitude.
+
+        A block's required mantissa bits grow with its worst-head max-abs value
+        (larger magnitude -> larger absolute quantization error for a fixed
+        format), so we map ``max_abs`` to lossless/fp8/fp4 with a calibrated
+        logarithmic threshold:
+
+            required_bits = log2(block_max_abs / (E * fp_max))
+
+        where ``E`` is the target relative error tolerance and ``fp_max`` is the
+        largest finite fp8 value (240 for e4m3). The derived format is written
+        into ``self.precision_table``; ``_compute_block_offsets`` then re-derives
+        the variable-stride byte layout.
+        """
+        block_size = int(os.environ.get("PSP_KV_BLOCK_SIZE", "128"))
+        fp_max = 240.0  # fp8 e4m3 max finite value
+        E = 1e-3        # target relative error (tunable)
+
+        s = scratch[:num_tokens]                      # [T, 2, kv_heads, head_dim]
+        worst_head = s.abs().amax(dim=(1, 3))         # [T, kv_heads] -> max over K/V & head_dim
+        worst_head = worst_head.amax(dim=1).float()   # [T] (fp32 for scatter_reduce)
+        block_id = slot_map[:num_tokens] // block_size  # [T]
+
+        num_blocks = self.precision_table.numel()
+        block_max = torch.full(
+            (num_blocks,), 0.0, device=self.device, dtype=torch.float32
+        )
+        block_max.scatter_reduce_(
+            0, block_id, worst_head, reduce="amax", include_self=False
+        )
+
+        required_bits = torch.log2(block_max.clamp(min=1e-12) / (E * fp_max))
+        # NOTE: "lossless" (2 B/elem) is intentionally NOT produced here — the
+        # cache is still allocated at a fixed fp8 stride, so lossless would
+        # overflow it. The highest-magnitude blocks are therefore clamped to
+        # fp8 until a variable-size byte-buffer allocator lands (Phase 2).
+        new_prec = torch.where(
+            block_max == 0,
+            torch.full_like(block_max, float(self.precision_default)),
+            torch.where(
+                required_bits > 1,
+                torch.ones_like(block_max),       # fp8 e4m3 (lossless clamped)
+                torch.full_like(block_max, 3.0),  # fp4 e2m1
+            ),
+        )
+        self.precision_table.copy_(new_prec.to(torch.uint8))
+
+    def _psp_kv_block_transfer_info(self, block_id):
+        """Backend hook for the virthub connector.
+
+        Returns the block's actual (variable) byte size plus the serialized
+        PSP-KV sidecar (base precision, per-head E8M0 scales, byte offset).
+        """
+        from virthub import KVBlockTransferInfo
+        from vllm.v1.attention.psp_kv_virthub import serialize_sidecar
+
+        size_bytes = 0
+        sizes = getattr(self, "block_sizes_cpu", None)
+        if sizes is not None and 0 <= block_id < len(sizes):
+            size_bytes = int(sizes[block_id].item())
+
+        metadata = b""
+        precisions = getattr(self, "precision_cpu", None)
+        if precisions is not None and 0 <= block_id < len(precisions):
+            base_precision = int(precisions[block_id].item())
+            per_head = []
+            scales = getattr(self, "scale_cpu", None)
+            if scales is not None and 0 <= block_id < len(scales):
+                per_head = scales[block_id].tolist()
+            base_ptr = 0
+            offsets = getattr(self, "block_offsets_cpu", None)
+            if offsets is not None and 0 <= block_id < len(offsets):
+                base_ptr = int(offsets[block_id].item())
+            metadata = serialize_sidecar(base_precision, per_head, base_ptr)
+        return KVBlockTransferInfo(size_bytes=size_bytes, metadata=metadata)
+
+    def _register_virthub_transfer_info_provider(self):
+        """Register the PSP-KV variable-size provider with the virthub connector."""
+        from vllm.distributed.kv_transfer import has_kv_transfer_group, get_kv_transfer_group
+
+        if not has_kv_transfer_group():
+            return
+        connector = get_kv_transfer_group()
+        setter = getattr(connector, "set_block_transfer_info_provider", None)
+        if callable(setter):
+            setter(self._psp_kv_block_transfer_info)
+
     def initialize_psp_kv_tables(self):
         """Allocate static GPU and pinned host buffers for PSP-KV metadata."""
         if not hasattr(self, 'kv_cache_config') or self.kv_cache_config is None:
             return
 
-        # Determine total number of blocks across all KV cache groups
+        # Determine the kernel-level block count. The byte-buffer cache and its
+        # metadata tables are indexed by kernel blocks (PSP-KV block size 16).
+        # Hybrid models share a larger unified memory block size across the
+        # attention and mamba groups, so the number of kernel blocks is
+        # num_blocks * (block_size // kernel_block_size); size the tables to
+        # that count so slot-derived kernel block ids stay in range.
         total_blocks = self.kv_cache_config.num_blocks
         if total_blocks == 0:
             total_blocks = self.cache_config.num_gpu_blocks or 0
         if total_blocks == 0:
             return
 
+        kernel_block_size = int(os.environ.get("PSP_KV_BLOCK_SIZE", "128"))  # PSP-KV kernel block size
+        for group in self.kv_cache_config.kv_cache_groups:
+            if isinstance(group.kv_cache_spec, AttentionSpec):
+                block_size = group.kv_cache_spec.block_size
+                if int(os.environ.get("PSPKV_DEBUG", "0")):
+                    print(f"[bs-debug] cache_spec.block_size={block_size} "
+                          f"kv_cache_config.num_blocks={self.kv_cache_config.num_blocks} "
+                          f"cache_config.block_size={self.cache_config.block_size}", flush=True)
+                if block_size and block_size % kernel_block_size == 0:
+                    total_blocks *= block_size // kernel_block_size
+                break
+
         self.max_num_blocks = total_blocks
 
         # GPU tables (static, never resized)
+        num_layers = self.model_config.get_num_layers(self.parallel_config)
+        # int8 is a uniform sentinel (K=V=int8), not packable in the 2-bit fields.
+        packed_default = (4 if self.precision_default == 4
+                          else self.psp_kv_default_k | (self.psp_kv_default_v << 2))
         self.precision_table = torch.full(
-            (total_blocks,), self.precision_default, dtype=torch.uint8, device=self.device
+            (total_blocks,), packed_default, dtype=torch.uint8, device=self.device
         )
-        self.scale_table = torch.zeros(total_blocks, self.num_kv_heads, dtype=torch.float32, device=self.device)
-        self.tma_descriptors = torch.zeros(total_blocks, 16, dtype=torch.uint64, device=self.device)
+        # Per-layer, per-(block, head, scale-group) K/V scales. Each attention
+        # layer has its own magnitude distribution, and low-precision formats
+        # (fp4 e2m1) need a per-channel-group scale because the K cache spans
+        # ~100x across dims.
+        num_groups = self.model_config.get_head_size() // 16
+        self.scale_table = torch.zeros(num_layers, 2 * total_blocks, self.num_kv_heads, num_groups, dtype=torch.float32, device=self.device)
+        self.tma_descriptors = torch.zeros(total_blocks, 16, dtype=torch.int64, device=self.device)
+
+        # Variable-stride byte offsets: cumulative prefix sum of each block's
+        # byte size (lossless=2B/elem, fp8=1B/elem, fp4=0.5B/elem), so the
+        # cache shrinks when the precision table marks blocks as fp8/fp4.
+        self._compute_block_offsets()
+        if int(os.environ.get("PSPKV_DEBUG", "0")):
+            print(f"[bs-debug] kernel_block_size={int(os.environ.get('PSP_KV_BLOCK_SIZE','16'))} "
+                  f"total_blocks={total_blocks} k_cache_bytes={self.k_cache_bytes} "
+                  f"head_size={self.model_config.get_head_size()} num_kv_heads={self.num_kv_heads} "
+                  f"block_offsets[:4]={self.block_offsets[:4].tolist()}", flush=True)
+
+        # Register the variable-size transfer provider with the virthub
+        # connector (generic hook; PSP-KV supplies size + sidecar).
+        self._register_virthub_transfer_info_provider()
 
         # Pinned host staging buffers
         self.h_precision_table = torch.full(
-            (total_blocks,), self.precision_default, dtype=torch.uint8, pin_memory=True
+            (total_blocks,), packed_default, dtype=torch.uint8, pin_memory=True
         )
-        self.h_scale_table = torch.zeros(total_blocks, self.num_kv_heads, dtype=torch.float32, pin_memory=True)
-        self.h_tma_descriptors = torch.zeros(total_blocks, 16, dtype=torch.uint64, pin_memory=True)
+        self.h_scale_table = torch.zeros(2 * total_blocks, self.num_kv_heads, dtype=torch.float32, pin_memory=True)
+        self.h_tma_descriptors = torch.zeros(total_blocks, 16, dtype=torch.int64, pin_memory=True)
 
         # Scale validity flag (prevents overwriting GPU scales with stale zeros)
         self.h_has_scale = [False] * total_blocks
@@ -6487,6 +6914,10 @@ class GPUModelRunner(
             dtype=self.dtype,
             device=self.device,
         )
+        # Expose the scratch to the PSP-KV attention impl so the prefill forward
+        # can write the projected K/V into it (quantize_and_scatter reads it).
+        from vllm.v1.attention.backends.psp_kv_attn import set_prefill_kv_scratch
+        set_prefill_kv_scratch(self.prefill_kv_scratch)
 
     def update_block_metadata(self, block_id: int, precision_level: int, scale: list[float] | None):
         """Called by the connector when a block is allocated or precision changes."""
@@ -6574,6 +7005,10 @@ class GPUModelRunner(
                 self.is_dirty[b_id] = False
                 self.h_has_scale[b_id] = False
             self.dirty_block_ids.clear()
+
+            # Precision may have changed per-block, so recompute the
+            # variable-stride byte offsets.
+            self._compute_block_offsets()
 
     # ========== End PSP-KV Integration ==========
 
@@ -6663,6 +7098,12 @@ class GPUModelRunner(
 
         for i, attn_backend_map in enumerate(attention_backend_maps):
             self.attn_groups.append(create_attn_groups(attn_backend_map, i))
+
+        self.use_psp_kv = any(
+            getattr(group.backend, "get_name", lambda: "")() == "PSP_KV"
+            for groups in self.attn_groups
+            for group in groups
+        )
 
     def initialize_metadata_builders(
         self, kv_cache_config: KVCacheConfig, kernel_block_sizes: list[int]
@@ -6959,13 +7400,16 @@ class GPUModelRunner(
                     else:
                         shape_block_size = kernel_block_size
 
-                    kv_cache_shape = attn_backend.get_kv_cache_shape(
-                        kernel_num_blocks,
-                        shape_block_size,
-                        kv_cache_spec.num_kv_heads,
-                        kv_cache_spec.head_size,
+                    shape_kwargs: dict = dict(
+                        num_blocks=kernel_num_blocks,
+                        block_size=shape_block_size,
+                        num_kv_heads=kv_cache_spec.num_kv_heads,
+                        head_size=kv_cache_spec.head_size,
                         cache_dtype_str=self.cache_config.cache_dtype,
                     )
+                    if isinstance(kv_cache_spec, PSPKVAttentionSpec):
+                        shape_kwargs["dtype"] = kv_cache_spec.dtype
+                    kv_cache_shape = attn_backend.get_kv_cache_shape(**shape_kwargs)
                     dtype = kv_cache_spec.dtype
                     try:
                         kv_cache_stride_order = attn_backend.get_kv_cache_stride_order()
@@ -7173,10 +7617,6 @@ class GPUModelRunner(
         kv_cache_config = deepcopy(kv_cache_config)
         self.kv_cache_config = kv_cache_config
 
-        # ========== PSP-KV: allocate metadata tables ==========
-        self.initialize_psp_kv_tables()
-        # ======================================================
-
         self._mamba_copy_bufs = None
         self.may_add_encoder_only_layers_to_kv_cache_config()
         self.maybe_add_kv_sharing_layers_to_kv_cache_groups(kv_cache_config)
@@ -7184,6 +7624,11 @@ class GPUModelRunner(
         initialize_mamba_ssu_backend(
             self.vllm_config.mamba_config, self.kv_cache_config
         )
+
+        # ========== PSP-KV: allocate metadata tables (only for PSP-KV) ==========
+        if self.use_psp_kv:
+            self.initialize_psp_kv_tables()
+        # ======================================================================
         # The kernel block size for all KV cache groups. For example, if
         # kv_cache_manager uses block_size 256 for a given group, but the attention
         # backends for that group only supports block_size 64, we will return

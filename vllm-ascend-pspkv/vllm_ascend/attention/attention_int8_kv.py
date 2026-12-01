@@ -42,9 +42,7 @@ def install() -> None:
     import vllm.v1.attention.selector as sel
 
     real_get_args = sel.get_args
-    sel.get_args = lambda tp: tuple(
-        list(real_get_args(tp)) + (["int8"] if tp is sel.CacheDType else [])
-    )
+    sel.get_args = lambda tp: tuple(list(real_get_args(tp)) + (["int8"] if tp is sel.CacheDType else []))
 
     orig_create_cfg = ea.EngineArgs.create_engine_config
 
@@ -106,7 +104,9 @@ def install() -> None:
 
 
 class AscendInt8KVAttentionBackendImpl(
-    __import__("vllm_ascend.attention.attention_v1", fromlist=["AscendC8AttentionBackendImpl"]).AscendC8AttentionBackendImpl
+    __import__(
+        "vllm_ascend.attention.attention_v1", fromlist=["AscendC8AttentionBackendImpl"]
+    ).AscendC8AttentionBackendImpl
 ):
     """Named INT8-KV backend.
 

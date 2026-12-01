@@ -85,8 +85,8 @@ def main():
             }
         )
         print(
-            f"{rows[-1]['model']:<22} fp16 total {bt*1000:8.1f} ms  "
-            f"int8 total {it*1000:8.1f} ms  speedup {bt/it:5.2f}x",
+            f"{rows[-1]['model']:<22} fp16 total {bt * 1000:8.1f} ms  "
+            f"int8 total {it * 1000:8.1f} ms  speedup {bt / it:5.2f}x",
             flush=True,
         )
     with open(args.out, "w") as f:
@@ -95,10 +95,10 @@ def main():
     print("|---|---:|---:|---:|---:|")
     for r in rows:
         print(
-            f"| {r['model']} | prefill | {r['prefill_fp16_ms']:.1f} ms | {r['prefill_int8_ms']:.1f} ms | {r['prefill_fp16_ms']/r['prefill_int8_ms']:.2f}x |"
+            f"| {r['model']} | prefill | {r['prefill_fp16_ms']:.1f} ms | {r['prefill_int8_ms']:.1f} ms | {r['prefill_fp16_ms'] / r['prefill_int8_ms']:.2f}x |"
         )
         print(
-            f"| {r['model']} | decode (64 tok) | {r['decode_fp16_ms']:.1f} ms | {r['decode_int8_ms']:.1f} ms | {r['decode_fp16_ms']/r['decode_int8_ms']:.2f}x |"
+            f"| {r['model']} | decode (64 tok) | {r['decode_fp16_ms']:.1f} ms | {r['decode_int8_ms']:.1f} ms | {r['decode_fp16_ms'] / r['decode_int8_ms']:.2f}x |"
         )
         print(
             f"| {r['model']} | total | {r['total_fp16_ms']:.1f} ms | {r['total_int8_ms']:.1f} ms | {r['speedup']:.2f}x |"

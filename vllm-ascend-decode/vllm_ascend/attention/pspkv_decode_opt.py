@@ -6,9 +6,8 @@ The original backend, prefill and native FP16 baseline are left intact.
 Requires the separate pspkv_ascend_write library for fused-write mode.
 """
 
-from dataclasses import dataclass, field
-
 import os
+from dataclasses import dataclass, field
 
 import torch
 from vllm.forward_context import get_forward_context
@@ -123,9 +122,7 @@ class PspkvC8OptimizedImpl(PspkvC8AttentionBackendImpl):
         self._pspkv_write_calls += 1
         if attn_metadata.attn_state == AscendAttentionState.ChunkedPrefill:
             return self._forward_c8_chunked_prefill(query, key, value, attn_metadata, output, layer)
-        return self._forward_c8_fused_infer_attention(
-            query, key, value, attn_metadata, output, layer
-        )
+        return self._forward_c8_fused_infer_attention(query, key, value, attn_metadata, output, layer)
 
     def forward(
         self, layer, query, key, value, kv_cache, attn_metadata, output=None, output_scale=None, output_block_scale=None
@@ -163,8 +160,7 @@ class PspkvC8OptimizedImpl(PspkvC8AttentionBackendImpl):
             and key is not None
             and value is not None
             and (
-                attn_metadata.num_actual_tokens
-                <= int(os.environ.get("PSPKV_FUSED_PREFILL_MAX_TOKENS", "1024"))
+                attn_metadata.num_actual_tokens <= int(os.environ.get("PSPKV_FUSED_PREFILL_MAX_TOKENS", "1024"))
                 or attn_metadata.num_actual_tokens
                 >= int(os.environ.get("PSPKV_BULK_PREFILL_MIN_TOKENS", "1000000000000000000"))
             )

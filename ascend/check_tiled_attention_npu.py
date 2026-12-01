@@ -17,7 +17,7 @@ import torch
 import torch_npu
 from analyze_attention_performance import measure
 
-from tests.v1.attention.psp_kv_reference import pack_kv_cache
+from tests.v1.attention.psp_kv_ascend_legacy_reference import pack_kv_cache
 from vllm.v1.attention.backends.psp_kv_ascend_native import load_native_fp8_ops
 from vllm.v1.attention.backends.psp_kv_ascend_ops import (
     _ATTENTION_IMPL,

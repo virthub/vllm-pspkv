@@ -1,5 +1,9 @@
 # Ascend 910B3 reference path
 
+当前分支已合入最新 develop（vLLM 0.34.0）；已有 Ascend 测试仍使用固定旧版环境。
+请先阅读[2026-12-01 合并与运行版本说明](integration/2026-12-01/README.zh-CN.md)，
+以及[最新自制 decode kernel 索引](../vllm-ascend-decode/csrc/attention/pspkv_decode/README.zh-CN.md)。
+
 The [October 31 TTFT and batch comparison](results/2026-10-31-ttft-extended/REPORT.zh-CN.md)
 extends fixed-128K-input generation to 8192 output tokens: FP16 KV reduces
 mean complete-request latency by 5.16% and decode latency by 9.48% over two
@@ -168,7 +172,8 @@ is E4M3, `2` is E5M2, and `3` is packed E2M1 FP4. `block_offsets` identifies
 each variable-width page, and `scale_table` supplies per-head FP4 scales when
 needed. The CUDA kernels also **consume** these tables; they do not choose a
 format from model error inside the attention kernel. The original
-`test_psp_kv_correctness.py` and `test_psp_kv_mixed_precision.py` run on NPU
+`test_psp_kv_ascend_legacy_correctness.py` and
+`test_psp_kv_ascend_legacy_mixed_precision.py` preserve the old NPU test ABI
 with `PSPKV_TEST_DEVICE=npu` and the native library path set. These native
 kernels for basic, enhanced and BTKV remain scalar correctness
 implementations. The live variable-width route uses the packed scatter

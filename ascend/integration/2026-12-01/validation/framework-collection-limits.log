@@ -1,0 +1,75 @@
+
+==================================== ERRORS ====================================
+________ ERROR collecting tests/v1/attention/test_psp_kv_backend_cpu.py ________
+ImportError while importing test module '/tmp/vllm-pspkv-ascend-merge-20261201/tests/v1/attention/test_psp_kv_backend_cpu.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/home/zmh/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/v1/attention/test_psp_kv_backend_cpu.py:18: in <module>
+    from vllm.v1.attention.backends import psp_kv_attn as backend_module
+vllm/v1/attention/backends/psp_kv_attn.py:12: in <module>
+    from vllm.model_executor.models.utils import extract_layer_index
+vllm/model_executor/models/utils.py:21: in <module>
+    from vllm.model_executor.layers.vocab_parallel_embedding import VocabParallelEmbedding
+vllm/model_executor/layers/vocab_parallel_embedding.py:31: in <module>
+    from vllm.model_executor.layers.utils import (
+vllm/model_executor/layers/utils.py:14: in <module>
+    from vllm._aiter_ops import rocm_aiter_ops
+vllm/_aiter_ops.py:18: in <module>
+    from vllm.v1.attention.ops.rocm_aiter_mla_sparse import (
+vllm/v1/attention/ops/rocm_aiter_mla_sparse.py:21: in <module>
+    from vllm.v1.attention.backends.mla.indexer import DeepseekV32IndexerMetadata
+vllm/v1/attention/backends/mla/indexer.py:47: in <module>
+    from vllm.v1.attention.backends.utils import (
+vllm/v1/attention/backends/utils.py:38: in <module>
+    from vllm.distributed.kv_transfer.kv_connector.utils import (
+vllm/distributed/kv_transfer/__init__.py:4: in <module>
+    from vllm.distributed.kv_transfer.kv_transfer_state import (
+vllm/distributed/kv_transfer/kv_transfer_state.py:5: in <module>
+    from vllm.distributed.kv_transfer.kv_connector.base import KVConnectorBaseType
+vllm/distributed/kv_transfer/kv_connector/base.py:5: in <module>
+    from vllm.distributed.kv_transfer.kv_connector.v1 import KVConnectorBase_V1
+vllm/distributed/kv_transfer/kv_connector/v1/__init__.py:9: in <module>
+    from vllm.distributed.kv_transfer.kv_connector.v1.decode_bench_connector import (  # noqa: E501
+vllm/distributed/kv_transfer/kv_connector/v1/decode_bench_connector.py:61: in <module>
+    from vllm.v1.core.kv_cache_utils import (
+vllm/v1/core/kv_cache_utils.py:38: in <module>
+    from vllm.v1.request import Request
+vllm/v1/request.py:27: in <module>
+    from vllm.v1.structured_output.request import StructuredOutputRequest
+vllm/v1/structured_output/__init__.py:22: in <module>
+    from vllm.v1.structured_output.backend_xgrammar import XgrammarBackend
+vllm/v1/structured_output/backend_xgrammar.py:248: in <module>
+    class XgrammarGrammar(StructuredOutputGrammar):
+vllm/v1/structured_output/backend_xgrammar.py:257: in XgrammarGrammar
+    matcher: xgr.GrammarMatcher = field(hash=False)
+             ^^^^^^^^^^^^^^^^^^
+vllm/utils/import_utils.py:392: in __getattr__
+    self._module = self._load()
+                   ^^^^^^^^^^^^
+vllm/utils/import_utils.py:382: in _load
+    raise err from None
+vllm/utils/import_utils.py:376: in _load
+    module = importlib.import_module(self.__name__)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/home/zmh/.local/share/uv/python/cpython-3.12.15-linux-x86_64-gnu/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   ModuleNotFoundError: No module named 'xgrammar'
+------------------------------- Captured stderr --------------------------------
+W1201 13:51:59.272000 33 torch/_opaque_base.py:6] torch._opaque_base is deprecated, use torch._custom_class_base instead
+W1201 13:51:59.273000 33 torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead
+W1201 13:51:59.273000 33 torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead
+=============================== warnings summary ===============================
+vllm/__init__.py:7
+  /tmp/vllm-pspkv-ascend-merge-20261201/vllm/__init__.py:7: RuntimeWarning: Failed to read commit hash:
+  No module named 'vllm._version'
+    from .version import __version__, __version_tuple__  # isort:skip
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+ERROR tests/v1/attention/test_psp_kv_backend_cpu.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 warning, 1 error in 4.09s

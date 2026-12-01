@@ -11,8 +11,7 @@
 
 #include "common/quantization_utils.cuh"
 #include "common/head_dim_dispatch.cuh"
-
-#define BLOCK_SIZE 16
+#include "common/psp_kv_config.cuh"
 
 template <typename scalar_t, int HEAD_DIM>
 __global__ void paged_attention_uniform_kernel(
@@ -117,6 +116,9 @@ template void launch_paged_attention_uniform<half>(
     const int*, const int*, int, int, int, int, int, int, float, cudaStream_t);
 template void launch_paged_attention_uniform<__nv_bfloat16>(
     __nv_bfloat16*, const __nv_bfloat16*, const __nv_bfloat16*, const __nv_bfloat16*,
+    const int*, const int*, int, int, int, int, int, int, float, cudaStream_t);
+template void launch_paged_attention_uniform<float>(
+    float*, const float*, const float*, const float*,
     const int*, const int*, int, int, int, int, int, int, float, cudaStream_t);
 template void launch_paged_attention_uniform<__nv_fp8_e4m3>(
     __nv_fp8_e4m3*, const __nv_fp8_e4m3*, const __nv_fp8_e4m3*, const __nv_fp8_e4m3*,

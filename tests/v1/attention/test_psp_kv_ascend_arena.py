@@ -558,7 +558,9 @@ def test_mixed_static_kv_codes_reserve_per_stream():
 def test_psp_kv_spec_per_stream_page_bytes(monkeypatch):
     import torch as _torch
 
-    from vllm.v1.kv_cache_interface import PSPKVAttentionSpec
+    from vllm.v1.kv_cache_interface import (
+        PSPKVAscendAttentionSpec as PSPKVAttentionSpec,
+    )
 
     monkeypatch.setenv("PSPKV_AVG_BYTES", "1.0")
     monkeypatch.setenv("PSPKV_AVG_K_BYTES", "1.0")

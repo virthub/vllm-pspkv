@@ -19,7 +19,7 @@ from pathlib import Path
 
 import torch
 
-from tests.v1.attention.psp_kv_reference import (
+from tests.v1.attention.psp_kv_ascend_legacy_reference import (
     pack_kv_cache,
     reference_paged_attention,
 )

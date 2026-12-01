@@ -10,7 +10,8 @@ from vllm.v1.attention.backends.psp_kv_ascend_strategy import (
     derive_develop_codes,
     read_strategy,
 )
-from vllm.v1.kv_cache_interface import PSPKVAttentionSpec
+from vllm.v1.kv_cache_interface import PSPKVAscendAttentionSpec as PSPKVAttentionSpec
+from vllm.v1.kv_cache_interface import PSPKVUniformFP4AttentionSpec
 
 
 @pytest.fixture(autouse=True)
@@ -68,6 +69,37 @@ def test_real_cache_budget(monkeypatch, generation, precision, element_bytes):
     assert spec.k_page_size_bytes == 128 * 4 * 128 * element_bytes
     assert spec.v_page_size_bytes == spec.k_page_size_bytes
     assert spec.page_size_bytes == 2 * spec.k_page_size_bytes
+
+
+@pytest.mark.parametrize(
+    "spec_type", (PSPKVAttentionSpec, PSPKVUniformFP4AttentionSpec)
+)
+def test_packed_page_budget_respects_new_allocator_padding(monkeypatch, spec_type):
+    monkeypatch.setenv("PSPKV_FORMAT", "enhanced")
+    monkeypatch.setenv("PSPKV_PRECISION", "fp4")
+    size = 128 * 4 * 128
+    spec = spec_type(
+        block_size=128,
+        num_kv_heads=4,
+        head_size=128,
+        dtype=torch.uint8,
+        page_size_padded=size + 128,
+    )
+    assert spec.real_page_size_bytes == size
+    assert spec.unpadded_page_size_bytes == size
+    assert spec.page_size_bytes == size + 128
+    merged = spec_type.merge([spec, spec])
+    assert type(merged) is spec_type
+    assert merged.page_size_bytes == size + 128
+    invalid = spec_type(
+        block_size=128,
+        num_kv_heads=4,
+        head_size=128,
+        dtype=torch.uint8,
+        page_size_padded=size - 1,
+    )
+    with pytest.raises(AssertionError):
+        _ = invalid.page_size_bytes
 
 
 def test_rejects_underallocated_lossless(monkeypatch):

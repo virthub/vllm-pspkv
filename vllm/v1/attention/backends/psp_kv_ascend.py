@@ -485,10 +485,10 @@ class PSPKVAscendImpl(AscendAttentionBackendImpl):
                 raise ValueError(
                     "PSP-KV variable width requires flat uint8 byte arenas"
                 )
-            from vllm.v1.kv_cache_interface import _psp_kv_avg_bytes
+            from vllm.v1.kv_cache_interface import _psp_kv_ascend_avg_bytes
 
-            k_avg = _psp_kv_avg_bytes("k")
-            v_avg = _psp_kv_avg_bytes("v")
+            k_avg = _psp_kv_ascend_avg_bytes("k")
+            v_avg = _psp_kv_ascend_avg_bytes("v")
             expected_k = 128 * self.num_kv_heads * self.head_size * k_avg
             expected_v = 128 * self.num_kv_heads * self.head_size * v_avg
             if (
@@ -790,10 +790,10 @@ class PSPKVAscendBackend(AscendAttentionBackend):
                 ),
             )
         if os.environ.get("PSPKV_ASCEND_VARIABLE_PRECISION", "0") == "1":
-            from vllm.v1.kv_cache_interface import _psp_kv_avg_bytes
+            from vllm.v1.kv_cache_interface import _psp_kv_ascend_avg_bytes
 
-            k_avg = _psp_kv_avg_bytes("k")
-            v_avg = _psp_kv_avg_bytes("v")
+            k_avg = _psp_kv_ascend_avg_bytes("k")
+            v_avg = _psp_kv_ascend_avg_bytes("v")
             k_bytes = num_blocks * block_size * num_kv_heads * head_size * k_avg
             v_bytes = num_blocks * block_size * num_kv_heads * head_size * v_avg
             if (

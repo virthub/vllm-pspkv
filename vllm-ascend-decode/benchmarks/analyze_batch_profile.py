@@ -146,7 +146,14 @@ def analyze(trace_root: Path, profile_path: Path, decode_steps: int) -> dict[str
             }
             kernel = {
                 key: (float(full_kernel[key]) - float(prefill_kernel[key])) / steps / 1000.0
-                for key in ("kernel_us", "kernel_mte2_us", "kernel_vec_us", "attention_us", "attention_mte2_us", "attention_vec_us")
+                for key in (
+                    "kernel_us",
+                    "kernel_mte2_us",
+                    "kernel_vec_us",
+                    "attention_us",
+                    "attention_mte2_us",
+                    "attention_vec_us",
+                )
             }
             # Sequence length is 512 at the first decode step; this is a
             # conservative fixed-context estimate, stated in the output.
@@ -170,12 +177,8 @@ def analyze(trace_root: Path, profile_path: Path, decode_steps: int) -> dict[str
                     attention_mte2_ms_per_step=kernel["attention_mte2_us"],
                     attention_mte2_ms=kernel["attention_mte2_us"],
                     attention_vector_ms_per_step=kernel["attention_vec_us"],
-                    attention_share=(
-                        kernel["attention_us"] / step["Stage"] if step["Stage"] else None
-                    ),
-                    attention_mte2_share=(
-                        kernel["attention_mte2_us"] / step["Stage"] if step["Stage"] else None
-                    ),
+                    attention_share=(kernel["attention_us"] / step["Stage"] if step["Stage"] else None),
+                    attention_mte2_share=(kernel["attention_mte2_us"] / step["Stage"] if step["Stage"] else None),
                     kernel_busy_ms_per_step=kernel["kernel_us"],
                     estimated_kv_bytes_per_step=kv_bytes,
                     estimated_attention_bandwidth_gbs=bandwidth_gbs,

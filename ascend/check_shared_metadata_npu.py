@@ -16,7 +16,7 @@ import torch_npu
 from analyze_attention_performance import measure
 from format_compare_runtime import STATES, comparison_attention
 
-from tests.v1.attention.psp_kv_reference import pack_kv_cache
+from tests.v1.attention.psp_kv_ascend_legacy_reference import pack_kv_cache
 from vllm.forward_context import override_forward_context
 from vllm.v1.attention.backends.psp_kv_ascend import (
     AscendAttentionMetadataBuilder,

@@ -1,0 +1,163 @@
+test_causal_key_count_matches_global_positions (test_cp_attention_math.ContextParallelMathTest.test_causal_key_count_matches_global_positions) ... ok
+test_fully_masked_future_shard_then_past_is_finite (test_cp_attention_math.ContextParallelMathTest.test_fully_masked_future_shard_then_past_is_finite) ... ok
+test_zigzag_is_partition_and_balances_positions (test_cp_attention_math.ContextParallelMathTest.test_zigzag_is_partition_and_balances_positions) ... ok
+test_invalid_partition_is_rejected (test_cp_opt_metadata.SharedDecodeLengthTest.test_invalid_partition_is_rejected) ... ok
+test_matches_cyclic_owner_simulation (test_cp_opt_metadata.SharedDecodeLengthTest.test_matches_cyclic_owner_simulation) ... ok
+test_different_native_assets_rejected (test_cp_opt_summary.OptimizationContractTest.test_different_native_assets_rejected) ... ok
+test_different_optimizations_rejected (test_cp_opt_summary.OptimizationContractTest.test_different_optimizations_rejected) ... ok
+test_matching_old_reports_remain_readable (test_cp_opt_summary.OptimizationContractTest.test_matching_old_reports_remain_readable) ... ok
+test_sampling_expands_only_measured_communication (test_cp_profile_analysis.ProfileAnalysisTest.test_sampling_expands_only_measured_communication) ... ok
+test_disjoint_qwen_modules_are_classified (test_cp_profile_components.ComponentRangeTest.test_disjoint_qwen_modules_are_classified) ... ok
+test_parent_modules_are_excluded (test_cp_profile_components.ComponentRangeTest.test_parent_modules_are_excluded) ... ok
+test_different_prompt_rejected (test_cp_summary.CPSummaryTest.test_different_prompt_rejected) ... ok
+test_matches_real_stage_arithmetic (test_cp_summary.CPSummaryTest.test_matches_real_stage_arithmetic) ... ok
+test_missing_rank_rejected (test_cp_summary.CPSummaryTest.test_missing_rank_rejected) ... ok
+test_missing_round_rejected (test_cp_summary.CPSummaryTest.test_missing_round_rejected) ... ok
+test_nonfinite_timing_rejected (test_cp_summary.CPSummaryTest.test_nonfinite_timing_rejected) ... ok
+test_rank_token_disagreement_rejected (test_cp_summary.CPSummaryTest.test_rank_token_disagreement_rejected) ... ok
+test_separate_groups_merge_without_duplicate_ranks (test_cp_summary.CPSummaryTest.test_separate_groups_merge_without_duplicate_ranks) ... ok
+test_different_inputs_rejected (test_fp32_ttft_dual.DualWorkerMergeTest.test_different_inputs_rejected) ... ok
+test_different_model_resources_rejected (test_fp32_ttft_dual.DualWorkerMergeTest.test_different_model_resources_rejected) ... ok
+test_incomplete_report_rejected (test_fp32_ttft_dual.DualWorkerMergeTest.test_incomplete_report_rejected) ... ok
+test_merge_preserves_original_metrics (test_fp32_ttft_dual.DualWorkerMergeTest.test_merge_preserves_original_metrics) ... ok
+test_mismatched_case_plan_rejected (test_fp32_ttft_dual.DualWorkerMergeTest.test_mismatched_case_plan_rejected) ... ok
+test_missing_round_rejected (test_fp32_ttft_dual.DualWorkerMergeTest.test_missing_round_rejected) ... ok
+test_changed_input_is_rejected (test_fp32_ttft_metrics.TimingAccountingTest.test_changed_input_is_rejected) ... ok
+test_checkpoint_must_include_ttft (test_fp32_ttft_metrics.TimingAccountingTest.test_checkpoint_must_include_ttft) ... ok
+test_control_selection_and_warmup_exclusion (test_fp32_ttft_metrics.TimingAccountingTest.test_control_selection_and_warmup_exclusion) ... ok
+test_conversion_must_not_be_counted_twice (test_fp32_ttft_metrics.TimingAccountingTest.test_conversion_must_not_be_counted_twice) ... ok
+test_old_logs_cannot_be_relabelled_as_ttft (test_fp32_ttft_metrics.TimingAccountingTest.test_old_logs_cannot_be_relabelled_as_ttft) ... ok
+test_changed_capacity_is_rejected (test_int8_controlled_protocol.ControlledProtocolTest.test_changed_capacity_is_rejected) ... ok
+test_changed_cpu_threads_are_rejected (test_int8_controlled_protocol.ControlledProtocolTest.test_changed_cpu_threads_are_rejected) ... ok
+test_mislabeled_precision_is_rejected (test_int8_controlled_protocol.ControlledProtocolTest.test_mislabeled_precision_is_rejected) ... ok
+test_one_sided_graph_is_rejected (test_int8_controlled_protocol.ControlledProtocolTest.test_one_sided_graph_is_rejected) ... ok
+test_shared_eager_controls_pass (test_int8_controlled_protocol.ControlledProtocolTest.test_shared_eager_controls_pass) ... ok
+test_shared_graph_and_counted_setup_pass (test_int8_controlled_protocol.ControlledProtocolTest.test_shared_graph_and_counted_setup_pass) ... ok
+test_changed_prompt_shape_is_rejected (test_int8_kv_summary.Int8ReportTest.test_changed_prompt_shape_is_rejected) ... ok
+test_complete_table_preserves_latency_and_payload (test_int8_kv_summary.Int8ReportTest.test_complete_table_preserves_latency_and_payload) ... 
+FP16 MODEL; KV CACHE COMPARISON. Times: ms.
+Shape: {'input': 512, 'outputs': 2, 'batch': 1} ; loading excluded; conversions/writes included.
+model     | phase   | baseline | int8_cube
+synthetic | prefill | 900.000  | 900.000  
+synthetic | ttft    | 1000.000 | 1000.000 
+synthetic | decode  | 1000.000 | 1000.000 
+synthetic | total   | 2000.000 | 2000.000 
+ok
+test_conversion_time_cannot_be_hidden (test_int8_kv_summary.Int8ReportTest.test_conversion_time_cannot_be_hidden) ... ok
+test_missing_candidate_is_rejected (test_int8_kv_summary.Int8ReportTest.test_missing_candidate_is_rejected) ... ok
+test_changed_prompt_shape_is_rejected (test_int8_native_summary.NativeSummaryTest.test_changed_prompt_shape_is_rejected) ... ok
+test_complete_table_preserves_latency_and_payload (test_int8_native_summary.NativeSummaryTest.test_complete_table_preserves_latency_and_payload) ... Decode excludes first token; total = TTFT + decode. KV payload excludes metadata.
+int8_fused: vendor KV-antiquant attention; int8_cube: two native INT8 matmuls, unfused.
+
+FP16 MODEL; KV CACHE COMPARISON. Times: ms.
+Shape: {'input': 512, 'outputs': 2, 'batch': 1} ; loading excluded; conversions/writes included.
+model     | phase   | baseline | int8_cube
+synthetic | prefill | 900.000  | 900.000  
+synthetic | ttft    | 1000.000 | 1000.000 
+synthetic | decode  | 1000.000 | 1000.000 
+synthetic | total   | 2000.000 | 2000.000 
+ok
+test_conversion_time_cannot_be_hidden (test_int8_native_summary.NativeSummaryTest.test_conversion_time_cannot_be_hidden) ... ok
+test_incorrect_logical_compression_is_rejected (test_int8_native_summary.NativeSummaryTest.test_incorrect_logical_compression_is_rejected) ... ok
+test_missing_candidate_is_rejected (test_int8_native_summary.NativeSummaryTest.test_missing_candidate_is_rejected) ... ok
+test_padding_is_reported_as_allocated_memory (test_int8_native_summary.NativeSummaryTest.test_padding_is_reported_as_allocated_memory) ... Decode excludes first token; total = TTFT + decode. KV payload excludes metadata.
+Cube variants quantize Q/P; folded keeps Q/P floating. See quality fields.
+
+FP16 MODEL; KV CACHE COMPARISON. Times: ms.
+Baseline: native HF SDPA + DynamicCache; no custom writer or graph.
+INT8 graph setup is included in decode/total; loading is excluded.
+Shape: {'input': 512, 'outputs': 2, 'batch': 1} ; loading excluded; conversions/writes included.
+model     | phase   | baseline | int8_cube
+synthetic | prefill | 900.000  | 900.000  
+synthetic | ttft    | 1000.000 | 1000.000 
+synthetic | decode  | 1000.000 | 1000.000 
+synthetic | total   | 2000.000 | 2000.000 
+ok
+
+----------------------------------------------------------------------
+Ran 45 tests in 0.486s
+
+OK
+Decode excludes first token; total = TTFT + decode. KV payload excludes metadata.
+Cube variants quantize Q/P; folded keeps Q/P floating. See quality fields.
+test_graph_captures_custom_op_and_padded_rows (test_pspkv_decode_graph.TestDecodeGraph.test_graph_captures_custom_op_and_padded_rows) ... ok
+test_live_lengths_are_shared_and_refresh_in_next_forward (test_pspkv_decode_graph.TestDecodeGraph.test_live_lengths_are_shared_and_refresh_in_next_forward) ... ok
+test_rejects_cpu_only_metadata_for_npu_capture (test_pspkv_decode_graph.TestDecodeGraph.test_rejects_cpu_only_metadata_for_npu_capture) ... ok
+test_rejects_prefill_graph_and_releasing_captured_workspace (test_pspkv_decode_graph.TestDecodeGraph.test_rejects_prefill_graph_and_releasing_captured_workspace) ... ok
+test_budget_violation_survives_step_diagnostics_reset (test_pspkv_mixed.TestMixedProtocol.test_budget_violation_survives_step_diagnostics_reset) ... ok
+test_cached_prefix_is_rejected (test_pspkv_mixed.TestMixedProtocol.test_cached_prefix_is_rejected) ... ok
+test_certificate_is_reported_separately_from_measured_nmse (test_pspkv_mixed.TestMixedProtocol.test_certificate_is_reported_separately_from_measured_nmse) ... ok
+test_compacted_snapshot_cannot_be_appended (test_pspkv_mixed.TestMixedProtocol.test_compacted_snapshot_cannot_be_appended) ... ok
+test_cube_buffers_have_static_geometry (test_pspkv_mixed.TestMixedProtocol.test_cube_buffers_have_static_geometry) ... ok
+test_decode_closes_only_full_pages (test_pspkv_mixed.TestMixedProtocol.test_decode_closes_only_full_pages) ... ok
+test_fresh_descriptors_partition_ragged_prompts (test_pspkv_mixed.TestMixedProtocol.test_fresh_descriptors_partition_ragged_prompts) ... ok
+test_group_workspace_and_counter_scope (test_pspkv_mixed.TestMixedProtocol.test_group_workspace_and_counter_scope) ... ok
+test_kernel_and_shell_cover_compute_policies (test_pspkv_mixed.TestMixedProtocol.test_kernel_and_shell_cover_compute_policies) ... ok
+test_model_cli_covers_compute_policies (test_pspkv_mixed.TestMixedProtocol.test_model_cli_covers_compute_policies) ... ok
+test_multi_request_prefill_closing_events (test_pspkv_mixed.TestMixedProtocol.test_multi_request_prefill_closing_events) ... ok
+test_optimized_workspace_preallocates_separate_page_controls (test_pspkv_mixed.TestMixedProtocol.test_optimized_workspace_preallocates_separate_page_controls) ... ok
+test_payload_is_distinct_from_reserved_memory (test_pspkv_mixed.TestMixedProtocol.test_payload_is_distinct_from_reserved_memory) ... ok
+test_quad_trace_labels_and_invalid_records (test_pspkv_mixed.TestMixedProtocol.test_quad_trace_labels_and_invalid_records) ... ok
+test_quad_trace_rejects_dispatch_to_untraced_fallback (test_pspkv_mixed.TestMixedProtocol.test_quad_trace_rejects_dispatch_to_untraced_fallback) ... ok
+test_quantized_tail_is_rejected (test_pspkv_mixed.TestMixedProtocol.test_quantized_tail_is_rejected) ... ok
+test_query_precision_guard_has_separate_validated_budget (test_pspkv_mixed.TestMixedProtocol.test_query_precision_guard_has_separate_validated_budget) ... ok
+test_reconstruction_l1_certificate_bounds_nmse (test_pspkv_mixed.TestMixedProtocol.test_reconstruction_l1_certificate_bounds_nmse) ... ok
+test_reject_unbounded_error_threshold (test_pspkv_mixed.TestMixedProtocol.test_reject_unbounded_error_threshold) ... ok
+test_reject_unsupported_precision (test_pspkv_mixed.TestMixedProtocol.test_reject_unsupported_precision) ... ok
+test_row_and_adaptive_presets_preserve_component_audits (test_pspkv_mixed.TestMixedProtocol.test_row_and_adaptive_presets_preserve_component_audits) ... ok
+test_stage_profile_is_explicit_and_rejects_stale_data (test_pspkv_mixed.TestMixedProtocol.test_stage_profile_is_explicit_and_rejects_stale_data) ... ok
+test_capture_uses_fixed_slot_candidates_and_preserves_both_budgets (test_pspkv_mixed_cube_graph.TestMixedCubeGraph.test_capture_uses_fixed_slot_candidates_and_preserves_both_budgets) ... ok
+test_changed_bucket_addresses_and_early_release_are_rejected (test_pspkv_mixed_cube_graph.TestMixedCubeGraph.test_changed_bucket_addresses_and_early_release_are_rejected) ... ok
+test_pfa_preserves_sequence_and_head_layout (test_pspkv_mixed_cube_graph.TestMixedCubeGraph.test_pfa_preserves_sequence_and_head_layout) ... ok
+test_pfa_rejects_nonuniform_prompts_before_reading_inputs (test_pspkv_mixed_cube_graph.TestMixedCubeGraph.test_pfa_rejects_nonuniform_prompts_before_reading_inputs) ... ok
+test_prefill_cannot_be_misclassified_as_a_decode_graph (test_pspkv_mixed_cube_graph.TestMixedCubeGraph.test_prefill_cannot_be_misclassified_as_a_decode_graph) ... ok
+test_single_and_pair_engines_keep_their_explicit_components (test_pspkv_mixed_cube_graph.TestMixedCubeGraph.test_single_and_pair_engines_keep_their_explicit_components) ... ok
+test_unsupported_optimization_engines_are_rejected (test_pspkv_mixed_cube_graph.TestMixedCubeGraph.test_unsupported_optimization_engines_are_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 33 tests in 0.205s
+
+OK
+test_actual_storage_and_compute_paths_are_reported_separately (test_pspkv_benchmark_validity.TestBenchmarkValidity.test_actual_storage_and_compute_paths_are_reported_separately) ... ok
+test_capacity_uses_reserved_fp16_pages_and_rounds_each_request (test_pspkv_benchmark_validity.TestBenchmarkValidity.test_capacity_uses_reserved_fp16_pages_and_rounds_each_request) ... ok
+test_default_pools_preserve_reference_conditions (test_pspkv_benchmark_validity.TestBenchmarkValidity.test_default_pools_preserve_reference_conditions) ... ok
+test_full_batch_decode_and_preemption_are_distinguished (test_pspkv_benchmark_validity.TestBenchmarkValidity.test_full_batch_decode_and_preemption_are_distinguished) ... ok
+test_instrumented_attention_cannot_be_an_optimization_speedup (test_pspkv_benchmark_validity.TestBenchmarkValidity.test_instrumented_attention_cannot_be_an_optimization_speedup) ... ok
+test_output_barrier_alone_does_not_prove_scheduler_concurrency (test_pspkv_benchmark_validity.TestBenchmarkValidity.test_output_barrier_alone_does_not_prove_scheduler_concurrency) ... ok
+test_scheduler_observer_preserves_output_and_resets_round_state (test_pspkv_benchmark_validity.TestBenchmarkValidity.test_scheduler_observer_preserves_output_and_resets_round_state) ... ok
+test_serial_generation_is_not_a_batch_eight_decode (test_pspkv_benchmark_validity.TestBenchmarkValidity.test_serial_generation_is_not_a_batch_eight_decode) ... ok
+test_all_fp16_fallback_keeps_timings_without_claiming_quantization_speedup (test_pspkv_mixed_opt_summary.TestMixedOptimizationSummary.test_all_fp16_fallback_keeps_timings_without_claiming_quantization_speedup) ... ok
+test_changed_conditions_are_rejected (test_pspkv_mixed_opt_summary.TestMixedOptimizationSummary.test_changed_conditions_are_rejected) ... ok
+test_eager_fallback_and_device_failure_are_rejected (test_pspkv_mixed_opt_summary.TestMixedOptimizationSummary.test_eager_fallback_and_device_failure_are_rejected) ... ok
+test_int8_label_cannot_hide_an_fp16_engine (test_pspkv_mixed_opt_summary.TestMixedOptimizationSummary.test_int8_label_cannot_hide_an_fp16_engine) ... ok
+test_legacy_result_is_not_silently_accepted (test_pspkv_mixed_opt_summary.TestMixedOptimizationSummary.test_legacy_result_is_not_silently_accepted) ... ok
+test_matched_fp16_must_use_the_same_library_and_optimization (test_pspkv_mixed_opt_summary.TestMixedOptimizationSummary.test_matched_fp16_must_use_the_same_library_and_optimization) ... ok
+test_queued_or_unverified_records_are_marked_ineligible (test_pspkv_mixed_opt_summary.TestMixedOptimizationSummary.test_queued_or_unverified_records_are_marked_ineligible) ... ok
+test_same_prompt_and_graph_is_compared (test_pspkv_mixed_opt_summary.TestMixedOptimizationSummary.test_same_prompt_and_graph_is_compared) ... ok
+test_matching_writer_and_attention_counts_are_accepted (test_pspkv_model_summary.TestPspkvModelSummary.test_matching_writer_and_attention_counts_are_accepted) ... ok
+test_missing_models_are_not_filled (test_pspkv_model_summary.TestPspkvModelSummary.test_missing_models_are_not_filled) ... ok
+test_optimized_report_rejects_original_implementation (test_pspkv_model_summary.TestPspkvModelSummary.test_optimized_report_rejects_original_implementation) ... ok
+test_optimized_report_requires_fused_write_evidence (test_pspkv_model_summary.TestPspkvModelSummary.test_optimized_report_requires_fused_write_evidence) ... ok
+test_reject_inconsistent_phase_accounting (test_pspkv_model_summary.TestPspkvModelSummary.test_reject_inconsistent_phase_accounting) ... ok
+test_reject_missing_kernel_execution (test_pspkv_model_summary.TestPspkvModelSummary.test_reject_missing_kernel_execution) ... ok
+test_reject_unmatched_prompts (test_pspkv_model_summary.TestPspkvModelSummary.test_reject_unmatched_prompts) ... ok
+test_reject_wrong_generated_length (test_pspkv_model_summary.TestPspkvModelSummary.test_reject_wrong_generated_length) ... ok
+test_finite_matching_evidence_qualifies (test_pspkv_prefill_candidate.TestPrefillCandidate.test_finite_matching_evidence_qualifies) ... ok
+test_generation_drift_cannot_qualify (test_pspkv_prefill_candidate.TestPrefillCandidate.test_generation_drift_cannot_qualify) ... ok
+test_nonfinite_nll_cannot_qualify (test_pspkv_prefill_candidate.TestPrefillCandidate.test_nonfinite_nll_cannot_qualify) ... ok
+test_one_slow_order_cannot_qualify (test_pspkv_prefill_candidate.TestPrefillCandidate.test_one_slow_order_cannot_qualify) ... ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 0.016s
+
+OK
+........................................................................ [ 78%]
+....................                                                     [100%]
+=============================== warnings summary ===============================
+vllm/__init__.py:7
+  /tmp/vllm-pspkv-ascend-merge-20261201/vllm/__init__.py:7: RuntimeWarning: Failed to read commit hash:
+  No module named 'vllm._version'
+    from .version import __version__, __version_tuple__  # isort:skip
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+92 passed, 1 deselected, 1 warning in 1.58s

@@ -60,6 +60,13 @@ void psp_attention_enhanced(
     double softmax_scale,
     int64_t num_kv_heads,
     int64_t head_size,
+    int64_t sliding_window,
+    bool is_lossless,
+    int64_t fp8_fmt,
+    int64_t v_fmt,
+    int64_t k_fmt,
+    bool k_lossless,
+    bool v_lossless,
     torch::Tensor& out);
 
 /**
@@ -102,7 +109,8 @@ void quantize_and_scatter_kv(
     torch::Tensor& precision_table,
     torch::Tensor& block_offsets,
     torch::Tensor& scale_table,
-    int64_t num_tokens);
+    int64_t num_tokens,
+    int64_t format_generation);
 
 void psp_dequantize_kv(
     torch::Tensor& k_cache,
