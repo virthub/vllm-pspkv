@@ -390,105 +390,6 @@ def test_mixed_decode_per_group_formats() -> None:
     )
 
 
-def test_mixed_decode_unpacked_multiblock() -> None:
-    """Unpacked two-block decode (the control for the packed variant)."""
-    device = "cuda"
-    num_kv_heads = 1
-    k_fmt = torch.full((2, num_kv_heads, NUM_GROUPS), 1, dtype=torch.uint8, device=device)
-    k_block = BLOCK * HEAD_DIM
-    v_block = BLOCK * HEAD_DIM // 2
-    cache = torch.zeros(2 * (k_block + v_block), dtype=torch.uint8, device=device)
-    cache[k_block : k_block + 2 * HEAD_DIM] = 0x38
-    v_base = 2 * k_block + v_block
-    for d in range(HEAD_DIM):
-        b0 = v_base + d // 2
-        cache[b0] |= 3 if d % 2 == 0 else 3 << 4
-        b1 = v_base + HEAD_DIM // 2 + d // 2
-        cache[b1] |= 3 if d % 2 == 0 else 3 << 4
-
-    offsets = torch.tensor([0, k_block, 2 * k_block, 2 * k_block + v_block],
-                           dtype=torch.int32, device=device)
-    prec = torch.full((2,), 1 | (3 << 2), dtype=torch.uint8, device=device)
-    scales = torch.ones(2, num_kv_heads, NUM_GROUPS, device=device)
-    scales[1] = 0.5
-
-    query = torch.full(
-        (1, num_kv_heads * GQA, HEAD_DIM), 0.001, device=device, dtype=torch.float16
-    )
-    out = torch.zeros_like(query)
-    torch.ops.psp_kv.psp_attention_enhanced_mixed(
-        query, cache, cache,
-        torch.tensor([[0, 1]], dtype=torch.int32, device=device),
-        torch.tensor([130], dtype=torch.int32, device=device),
-        prec, k_fmt,
-        torch.empty(0, dtype=torch.int32, device=device),
-        offsets, scales,
-        1.0, num_kv_heads, HEAD_DIM, 0, out,
-    )
-    torch.cuda.synchronize()
-    import math
-    w = math.exp(0.128) / (128 + 2 * math.exp(0.128))
-    expected = float(w * 1.5 * 2)
-    torch.testing.assert_close(
-        out[0].float(), torch.full_like(out[0].float(), expected), atol=2e-3, rtol=0
-    )
-
-
-def test_mixed_decode_packed_multiblock() -> None:
-    """Packed decode across two blocks (the engine's token-1 case).
-
-    Block 0 = 128 zero-K tokens, block 1 = 2 tokens of K=1.0 (0x38); the
-    scores must be [0]*128 + [0.128]*2, so the softmax weighs only the last
-    two tokens (V = 1.5 there -> the output = 1.5).
-    """
-    device = "cuda"
-    num_kv_heads = 1
-    k_fmt = torch.full((2, num_kv_heads, NUM_GROUPS), 1, dtype=torch.uint8, device=device)
-    row_len = 128
-    k_total = 2 * (BLOCK * row_len)
-    v_total = 2 * (BLOCK * HEAD_DIM // 2)
-    cache = torch.zeros(k_total + v_total, dtype=torch.uint8, device=device)
-    # Block 1's token rows: K = 0x38; block 0 stays zero.
-    cache[k_total // 2 : k_total // 2 + 2 * row_len] = 0x38
-    # V: block 1's tokens = 1.5 (nibble 3, scale 0.5); block 0 = 0.
-    v_base = k_total + (BLOCK * HEAD_DIM // 2)
-    for d in range(HEAD_DIM):
-        b0 = v_base + d // 2
-        cache[b0] |= 3 if d % 2 == 0 else 3 << 4
-        b1 = v_base + HEAD_DIM // 2 + d // 2
-        cache[b1] |= 3 if d % 2 == 0 else 3 << 4
-
-    roffs = torch.tensor([[0, row_len], [0, row_len]], dtype=torch.int32, device=device)
-    offsets = torch.tensor([0, k_total // 2, k_total, k_total + v_total // 2],
-                           dtype=torch.int32, device=device)
-    prec = torch.full((2,), 1 | (3 << 2), dtype=torch.uint8, device=device)
-    scales = torch.ones(2, num_kv_heads, NUM_GROUPS, device=device)
-    scales[1] = 0.5
-
-    query = torch.full(
-        (1, num_kv_heads * GQA, HEAD_DIM), 0.001, device=device, dtype=torch.float16
-    )
-    out = torch.zeros_like(query)
-    torch.ops.psp_kv.psp_attention_enhanced_mixed(
-        query, cache, cache,
-        torch.tensor([[0, 1]], dtype=torch.int32, device=device),
-        torch.tensor([130], dtype=torch.int32, device=device),
-        prec, k_fmt,
-        roffs,
-        offsets, scales,
-        1.0, num_kv_heads, HEAD_DIM, 0, out,
-    )
-    torch.cuda.synchronize()
-    # The softmax over [0]*128 + [0.128]*2 weights the last two tokens by
-    # exp(0.128) / (128 + 2*exp(0.128)); their V = 1.5.
-    import math
-    w = math.exp(0.128) / (128 + 2 * math.exp(0.128))
-    expected = float(w * 1.5 * 2)
-    torch.testing.assert_close(
-        out[0].float(), torch.full_like(out[0].float(), expected), atol=2e-3, rtol=0
-    )
-
-
 def test_mixed_decode_packed_all_fp8() -> None:
     """Packed-fp4 decode with an all-fp8 row (the packed path must match the
     unpacked one byte-for-byte when no fp4 groups exist)."""
@@ -533,6 +434,72 @@ def test_mixed_decode_packed_all_fp8() -> None:
     actual = out[0, 0, 0].item()
     assert abs(actual - expected) < 2e-3, (
         f"ALLFP8 actual={actual} expected={expected}"
+    )
+
+
+def test_mixed_decode_packed_fp4_asymmetric() -> None:
+    """Packed fp4 decode with alternating nibbles (catches order/offset bugs).
+
+    Each fp4 group stores elems [1, 3, 1, 3, ...] (nibble pairs 1|3), so a
+    swapped nibble order or a wrong byte offset shifts the group's total.
+    The expected output uses the exact per-group values.
+    """
+    device = "cuda"
+    num_kv_heads = 1
+    ctx = 2
+    k_fmt = torch.full((1, num_kv_heads, NUM_GROUPS), 1, dtype=torch.uint8, device=device)
+    k_fmt[0, 0, 2:] = 3
+    row_len = 2 * 16 + 6 * 8  # 80
+    k_total = 2 * row_len
+    v_total = 2 * HEAD_DIM // 2
+    cache = torch.zeros(k_total + v_total, dtype=torch.uint8, device=device)
+    for tok_i in range(1, 2):
+        row_base = tok_i * row_len
+        goff = 0
+        for g in range(NUM_GROUPS):
+            if k_fmt[0, 0, g].item() == 3:
+                # alternating elems [1, 3, 1, 3...] -> byte = 0x31
+                cache[row_base + goff : row_base + goff + 8] = 0x31
+                goff += 8
+            else:
+                cache[row_base + goff : row_base + goff + 16] = 0x38
+                goff += 16
+    for d in range(HEAD_DIM):
+        b0 = k_total + d // 2
+        cache[b0] |= 1 if d % 2 == 0 else 1 << 4
+        b1 = k_total + HEAD_DIM // 2 + d // 2
+        cache[b1] |= 3 if d % 2 == 0 else 3 << 4
+
+    roffs = torch.tensor([[0, row_len]], dtype=torch.int32, device=device)
+    offsets = torch.tensor([0, k_total], dtype=torch.int32, device=device)
+    prec = torch.full((1,), 1 | (3 << 2), dtype=torch.uint8, device=device)
+    scales = torch.ones(2, num_kv_heads, NUM_GROUPS, device=device)
+    scales[0, 0, 2:] = 0.5
+    scales[1] = 0.5
+
+    query = torch.full(
+        (1, num_kv_heads * GQA, HEAD_DIM), 0.001, device=device, dtype=torch.float16
+    )
+    out = torch.zeros_like(query)
+    torch.ops.psp_kv.psp_attention_enhanced_mixed(
+        query, cache, cache,
+        torch.zeros(1, 1, dtype=torch.int32, device=device),
+        torch.tensor([ctx], dtype=torch.int32, device=device),
+        prec, k_fmt,
+        roffs,
+        offsets, scales,
+        1.0, num_kv_heads, HEAD_DIM, 0, out,
+    )
+    torch.cuda.synchronize()
+    # The fp4 groups: alternating elems [1, 3] -> dequant 1*0.5=0.5 and
+    # 3*0.5=1.5 -> the group's mean K = 1.0, so the per-group contribution
+    # matches the symmetric case: scores = 0.128 -> the same expected value.
+    scores = torch.tensor([0.0, 0.128], dtype=torch.float64)
+    w = torch.softmax(scores, dim=0)
+    expected = float(w[1] * 1.5 + w[0] * 0.5)
+    actual = out[0, 0, 0].item()
+    assert abs(actual - expected) < 2e-3, (
+        f"PKPA actual={actual} expected={expected}"
     )
 
 
@@ -734,6 +701,466 @@ def test_quantize_scatter_groups_packed_writeback() -> None:
     assert cache[16].item() == 0x77
     # fp8 group 2 follows at +24 (16 + 8 packed bytes).
     assert cache[24].item() == 0x77
+
+
+def test_mixed_decode_twoblock_fp4_gqa2() -> None:
+    """The engine-scale config: GQA 2 (Qwen3-0.6B), the mixed fp4 rows."""
+    device = "cuda"
+    num_kv_heads = 1
+    gqa = 2
+    ctx = 130
+    k_fmt = torch.full((2, num_kv_heads, NUM_GROUPS), 1, dtype=torch.uint8, device=device)
+    k_fmt[1, 0, 2:] = 3
+    k_block_bytes = BLOCK * HEAD_DIM
+    v_block_bytes = BLOCK * HEAD_DIM // 2
+    page = num_kv_heads * (k_block_bytes + v_block_bytes)
+    cache = torch.zeros(2 * page, dtype=torch.uint8, device=device)
+    cache[: page] = 0x38
+    cache_un = cache.clone()
+    cache_pk = cache.clone()
+    for t in range(2):
+        base = page + t * num_kv_heads * HEAD_DIM
+        goff = 0
+        for g in range(NUM_GROUPS):
+            if k_fmt[1, 0, g].item() == 3:
+                cache_un[base + g * 16 : base + g * 16 + 16] = 2
+                cache_pk[base + goff : base + goff + 8] = 0x22
+                goff += 8
+            else:
+                cache_un[base + g * 16 : base + g * 16 + 16] = 0x38
+                cache_pk[base + goff : base + goff + 16] = 0x38
+                goff += 16
+    v_base = page + num_kv_heads * k_block_bytes
+    for t in range(2):
+        for d in range(HEAD_DIM):
+            b = v_base + t * (num_kv_heads * HEAD_DIM // 2) + d // 2
+            nib = 3 if d % 2 == 0 else 3 << 4
+            cache_un[b] |= nib
+            cache_pk[b] |= nib
+    offsets = torch.tensor(
+        [0, page, num_kv_heads * k_block_bytes,
+         page + num_kv_heads * k_block_bytes],
+        dtype=torch.int32, device=device,
+    )
+    prec = torch.full((2,), 1 | (3 << 2), dtype=torch.uint8, device=device)
+    scales = torch.ones(2, 2, num_kv_heads, NUM_GROUPS, device=device)
+    scales[1] = 0.5
+    scales[0, 1, 0, 2:] = 0.5
+    query = torch.full(
+        (1, gqa, HEAD_DIM), 0.001, device=device, dtype=torch.float16
+    )
+    block_tables = torch.tensor([[0, 1]], dtype=torch.int32, device=device)
+    ctxs = torch.tensor([ctx], dtype=torch.int32, device=device)
+
+    def run(roffs, cache):
+        out = torch.zeros_like(query)
+        torch.ops.psp_kv.psp_attention_enhanced_mixed(
+            query, cache, cache, block_tables, ctxs, prec, k_fmt,
+            roffs, offsets, scales, 1.0, num_kv_heads, HEAD_DIM, 1, out,
+        )
+        return out
+
+    out_un = run(torch.empty(0, dtype=torch.int32, device=device), cache_un)
+    roffs = torch.tensor([[0, 80], [0, 80]], dtype=torch.int32, device=device)
+    out_pk = run(roffs, cache_pk)
+    torch.cuda.synchronize()
+    assert torch.equal(out_un, out_pk), (
+        f"packed fp4 diverges at GQA 2: "
+        f"un[0,0]={out_un[0, 0, 0].item()} pk[0,0]={out_pk[0, 0, 0].item()}"
+    )
+
+
+def test_mixed_decode_twoblock_fp4_packed_vs_unpacked() -> None:
+    """Two-block mixed-fp4 decode: the packed cache must match the unpacked.
+
+    Block 1's two rows carry fp4 groups 2-7 (the packed 8-byte groups vs the
+    unpacked 16-byte slots). The roffs drive the packed row lengths; the two
+    caches hold the same dequantized values, so the outputs must be equal.
+    """
+    device = "cuda"
+    num_kv_heads = 1
+    ctx = 130
+    k_fmt = torch.full((2, num_kv_heads, NUM_GROUPS), 1, dtype=torch.uint8, device=device)
+    k_fmt[1, 0, 2:] = 3  # block 1's rows: fp4 groups 2..7
+    k_block_bytes = BLOCK * HEAD_DIM
+    v_block_bytes = BLOCK * HEAD_DIM // 2
+    page = num_kv_heads * (k_block_bytes + v_block_bytes)
+    cache = torch.zeros(2 * page, dtype=torch.uint8, device=device)
+    cache[: page] = 0x38  # block 0's rows: all fp8, K = 1.0
+    # Block 1's two rows, TWO encodings of the same values:
+    # - the unpacked cache: the fp4 groups occupy full 16-byte slots (low
+    #   nibble), the row length = 128.
+    # - the packed cache: the fp4 groups = 8 packed bytes (0x22), the row
+    #   length = 2*16 + 6*8 = 80.
+    cache_un = cache.clone()
+    cache_pk = cache.clone()
+    for t in range(2):
+        base = page + t * num_kv_heads * HEAD_DIM
+        goff = 0
+        for g in range(NUM_GROUPS):
+            if k_fmt[1, 0, g].item() == 3:
+                cache_un[base + g * 16 : base + g * 16 + 16] = 2
+                cache_pk[base + goff : base + goff + 8] = 0x22
+                goff += 8
+            else:
+                cache_un[base + g * 16 : base + g * 16 + 16] = 0x38
+                cache_pk[base + goff : base + goff + 16] = 0x38
+                goff += 16
+    # Block 1's V: both tokens = 1.5 (nibble 3, scale 0.5), in BOTH caches.
+    v_base = page + num_kv_heads * k_block_bytes
+    for t in range(2):
+        for d in range(HEAD_DIM):
+            b = v_base + t * (num_kv_heads * HEAD_DIM // 2) + d // 2
+            nib = 3 if d % 2 == 0 else 3 << 4
+            cache_un[b] |= nib
+            cache_pk[b] |= nib
+
+    offsets = torch.tensor(
+        [0, page, num_kv_heads * k_block_bytes,
+         page + num_kv_heads * k_block_bytes],
+        dtype=torch.int32, device=device,
+    )
+    prec = torch.full((2,), 1 | (3 << 2), dtype=torch.uint8, device=device)
+    scales = torch.ones(2, 2, num_kv_heads, NUM_GROUPS, device=device)
+    scales[1] = 0.5  # V rows
+    scales[0, 1, 0, 2:] = 0.5  # block 1's fp4 K groups
+
+    query = torch.full(
+        (1, num_kv_heads * GQA, HEAD_DIM), 0.001, device=device, dtype=torch.float16
+    )
+    block_tables = torch.tensor([[0, 1]], dtype=torch.int32, device=device)
+    ctxs = torch.tensor([ctx], dtype=torch.int32, device=device)
+
+    def run(roffs, cache):
+        out = torch.zeros_like(query)
+        torch.ops.psp_kv.psp_attention_enhanced_mixed(
+            query, cache, cache, block_tables, ctxs, prec, k_fmt,
+            roffs, offsets, scales, 1.0, num_kv_heads, HEAD_DIM, 1, out,
+        )
+        return out
+
+    out_un = run(torch.empty(0, dtype=torch.int32, device=device), cache_un)
+    roffs = torch.tensor([[0, 80], [0, 80]], dtype=torch.int32, device=device)
+    out_pk = run(roffs, cache_pk)
+    torch.cuda.synchronize()
+    assert torch.equal(out_un, out_pk), (
+        f"packed fp4 diverges at the two-block scale: "
+        f"un[0,0]={out_un[0, 0, 0].item()} pk[0,0]={out_pk[0, 0, 0].item()}"
+    )
+
+
+def test_mixed_decode_multikvhead_packed_vs_unpacked() -> None:
+    """The engine-scale config: 8 kv-heads with per-head mixed formats.
+
+    Block 1's 58 tokens carry per-head mixed rows (the packed 8-byte fp4
+    groups vs the unpacked 16-byte slots). The roffs give the within-token
+    row offsets; the packed and unpacked caches hold the same dequantized
+    values, so the outputs must be bit-equal.
+    """
+    device = "cuda"
+    num_kv_heads = 8
+    gqa = 2
+    ctx = 186  # block 0: 128 tokens, block 1: 58 (the partial tile)
+    k_fmt = torch.full((2, num_kv_heads, NUM_GROUPS), 1, dtype=torch.uint8, device=device)
+    # Per-head mixed formats for block 1 (the fp4 groups at varied positions).
+    for h in range(num_kv_heads):
+        k_fmt[1, h, (h * 2) % NUM_GROUPS] = 3
+        if h % 3 == 0:
+            k_fmt[1, h, (h * 2 + 5) % NUM_GROUPS] = 3
+    k_block_bytes = BLOCK * num_kv_heads * HEAD_DIM
+    v_block_bytes = BLOCK * num_kv_heads * HEAD_DIM // 2
+    page = k_block_bytes + v_block_bytes
+    cache_un = torch.zeros(2 * page, dtype=torch.uint8, device=device)
+    cache_pk = torch.zeros(2 * page, dtype=torch.uint8, device=device)
+    # Block 0: all-fp8 K = 1.0 (0x38).
+    cache_un[: k_block_bytes] = 0x38
+    cache_pk[: k_block_bytes] = 0x38
+    # Block 1's 58 token rows: per-head groups in the two encodings.
+    for t in range(58):
+        base_u = page + t * num_kv_heads * HEAD_DIM
+        for h in range(num_kv_heads):
+            goff = 0
+            base_p = page + t * roff_len(k_fmt[1]) + row_off(k_fmt[1], h)
+            for g in range(NUM_GROUPS):
+                if k_fmt[1, h, g].item() == 3:
+                    cache_un[base_u + h * HEAD_DIM + g * 16
+                             : base_u + h * HEAD_DIM + g * 16 + 16] = 2
+                    cache_pk[base_p + goff : base_p + goff + 8] = 0x22
+                    goff += 8
+                else:
+                    cache_un[base_u + h * HEAD_DIM + g * 16
+                             : base_u + h * HEAD_DIM + g * 16 + 16] = 0x38
+                    cache_pk[base_p + goff : base_p + goff + 16] = 0x38
+                    goff += 16
+    # Block 1's V: the fp4 nibble 3 (1.5 @ 0.5) for both caches.
+    v_base = page + k_block_bytes
+    for t in range(58):
+        for h in range(num_kv_heads):
+            for d in range(HEAD_DIM):
+                b = v_base + (t * num_kv_heads + h) * (HEAD_DIM // 2) + d // 2
+                nib = 3 if d % 2 == 0 else 3 << 4
+                cache_un[b] |= nib
+                cache_pk[b] |= nib
+    offsets = torch.tensor(
+        [0, page, k_block_bytes, page + k_block_bytes],
+        dtype=torch.int32, device=device,
+    )
+    prec = torch.full((2,), 1 | (3 << 2), dtype=torch.uint8, device=device)
+    scales = torch.ones(2, 2, num_kv_heads, NUM_GROUPS, device=device)
+    scales[1] = 0.5
+    scales[0, 1, :, :] = 0.5  # block 1's fp4 K groups: nibble 2 -> 1.0
+    query = torch.full(
+        (1, gqa * num_kv_heads, HEAD_DIM), 0.001, device=device, dtype=torch.float16
+    )
+    block_tables = torch.tensor([[0, 1]], dtype=torch.int32, device=device)
+    ctxs = torch.tensor([ctx], dtype=torch.int32, device=device)
+
+    def run(roffs, cache):
+        out = torch.zeros_like(query)
+        torch.ops.psp_kv.psp_attention_enhanced_mixed(
+            query, cache, cache, block_tables, ctxs, prec, k_fmt,
+            roffs, offsets, scales, 1.0, num_kv_heads, HEAD_DIM, 1, out,
+        )
+        return out
+
+    out_un = run(torch.empty(0, dtype=torch.int32, device=device), cache_un)
+    roffs = torch.tensor(
+        [[0, 128, 256, 384, 512, 640, 768, 896, 1024],
+         row_offsets(k_fmt[1])],
+        dtype=torch.int32, device=device,
+    )
+    out_pk = run(roffs, cache_pk)
+    torch.cuda.synchronize()
+    assert torch.equal(out_un, out_pk), (
+        f"multi-kv-head packed diverges: "
+        f"un[0,0]={out_un[0, 0, 0].item()} pk[0,0]={out_pk[0, 0, 0].item()}"
+    )
+
+
+def test_mixed_decode_fixed_mode_row0_fp4_regression() -> None:
+    """Fixed-mode decode must not clobber tile row 0's fp4 group.
+
+    The unpacked (fixed-mode) path converted the staged K bytes to halves in
+    place inside sk. Row 0's fp8 writes (halves 48..55 == bytes 96..111) then
+    overwrote the fp4 group's staged bytes at dims 96..111 before the fp4
+    lanes read them, so the unpacked engine read garbage for the first token
+    of every 16-token tile while the packed engine (separate skp buffer) read
+    correctly. A token-dependent V makes the weight perturbation visible; the
+    earlier multikvhead test's uniform V (=1.5) masked it (sum w * 1.5 = 1.5
+    regardless of w).
+    """
+    device = "cuda"
+    num_kv_heads = 8
+    gqa = 2
+    ctx = 206  # block 0: 128 tokens, block 1: 78 (last tile = 14 rows)
+    k_fmt = torch.full((2, num_kv_heads, NUM_GROUPS), 1,
+                       dtype=torch.uint8, device=device)
+    k_fmt[:, 5, 6] = 3  # kv head 5 carries the fp4 group at dims 96..111
+    k_block_bytes = BLOCK * num_kv_heads * HEAD_DIM
+    v_block_bytes = BLOCK * num_kv_heads * HEAD_DIM // 2
+    page = k_block_bytes + v_block_bytes
+    cache_un = torch.zeros(2 * page, dtype=torch.uint8, device=device)
+    cache_pk = torch.zeros(2 * page, dtype=torch.uint8, device=device)
+    # K: all-fp8 dims stay 0; kv 5's fp4 group = mag 2 in both encodings.
+    for b in range(2):
+        t0 = b * BLOCK
+        t1 = min(ctx, t0 + BLOCK)
+        for t in range(t0, t1):
+            tin = t - t0
+            base_u = b * page + (tin * num_kv_heads + 5) * HEAD_DIM
+            cache_un[base_u + 96 : base_u + 112] = 2
+            base_p = b * page + tin * 1024 + 5 * 128
+            cache_pk[base_p + 96 : base_p + 104] = 0x22
+    # V: one-hot at token 0 -> out[h, d] = w(0), the first tile row's weight.
+    cache_un[page + k_block_bytes : page + k_block_bytes + num_kv_heads * 64] = 0x11
+    cache_pk[page + k_block_bytes : page + k_block_bytes + num_kv_heads * 64] = 0x11
+    offsets = torch.tensor(
+        [0, page, k_block_bytes, page + k_block_bytes],
+        dtype=torch.int32, device=device,
+    )
+    prec = torch.full((2,), 1 | (3 << 2), dtype=torch.uint8, device=device)
+    scales = torch.ones(2, 2, num_kv_heads, NUM_GROUPS, device=device)
+    query = torch.full(
+        (1, gqa * num_kv_heads, HEAD_DIM), 0.001, device=device, dtype=torch.float16
+    )
+    block_tables = torch.tensor([[0, 1]], dtype=torch.int32, device=device)
+    ctxs = torch.tensor([ctx], dtype=torch.int32, device=device)
+
+    def run(roffs, cache):
+        out = torch.zeros_like(query)
+        torch.ops.psp_kv.psp_attention_enhanced_mixed(
+            query, cache, cache, block_tables, ctxs, prec, k_fmt,
+            roffs, offsets, scales, 1.0, num_kv_heads, HEAD_DIM, -1, out,
+        )
+        return out
+
+    out_un = run(torch.empty(0, dtype=torch.int32, device=device), cache_un)
+    roffs = torch.tensor(
+        [[0, 128, 256, 384, 512, 640, 768, 896, 1024]] * 2,
+        dtype=torch.int32, device=device,
+    )
+    out_pk = run(roffs, cache_pk)
+    torch.cuda.synchronize()
+    assert torch.equal(out_un, out_pk), (
+        f"row-0 fp4 clobber: un[0,10,0]={out_un[0, 10, 0].item()} "
+        f"pk[0,10,0]={out_pk[0, 10, 0].item()}"
+    )
+
+
+def test_mixed_decode_all_fp8_per_group_scales() -> None:
+    """All-fp8 mixed rows must use their per-group scales.
+
+    The mixed-table writer stores one scale per 16-dim group even for rows
+    with no fp4 group, but the decode used to skip the fold for all-fp8 rows
+    and multiply the whole row by the group-0 scale. A one-hot query at a
+    dim whose group scale differs from group 0's, plus a token-dependent V,
+    exposes the wrong softmax.
+    """
+    device = "cuda"
+    num_kv_heads = 1
+    gqa = 2  # >= the TC kernel's min_gqa so the fold runs on the TC path
+    ctx = 130
+    k_fmt = torch.full((2, num_kv_heads, NUM_GROUPS), 1,
+                       dtype=torch.uint8, device=device)
+    k_block_bytes = BLOCK * num_kv_heads * HEAD_DIM
+    v_block_bytes = BLOCK * num_kv_heads * HEAD_DIM // 2
+    page = k_block_bytes + v_block_bytes
+    cache = torch.zeros(2 * page, dtype=torch.uint8, device=device)
+    # K: dim 120 (group 7) = t + 1 per token, everything else 0 (e4m3 bytes).
+    for b in range(2):
+        t0 = b * BLOCK
+        t1 = min(ctx, t0 + BLOCK)
+        for t in range(t0, t1):
+            tin = t - t0
+            byte = torch.tensor([t + 1], dtype=torch.float32
+                                ).to(torch.float8_e4m3fn).view(torch.uint8)[0]
+            cache[b * page + tin * HEAD_DIM + 120] = byte.item()
+    # V: token index probe (fp4 mag = round((t+1)/32), scale 32).
+    for b in range(2):
+        t0 = b * BLOCK
+        t1 = min(ctx, t0 + BLOCK)
+        for t in range(t0, t1):
+            tin = t - t0
+            mag = round((t + 1) / 32)
+            nib = mag & 0x7
+            for i in range(64):
+                cache[b * page + k_block_bytes + tin * 64 + i] = nib | (nib << 4)
+    offsets = torch.tensor(
+        [0, page, k_block_bytes, page + k_block_bytes],
+        dtype=torch.int32, device=device,
+    )
+    prec = torch.full((2,), 1 | (3 << 2), dtype=torch.uint8, device=device)
+    scales = torch.ones(2, 2, num_kv_heads, NUM_GROUPS, device=device)
+    scales[0, :, 0, :] = 8.0  # groups 0..6 (all-zero K) vs group 7 below
+    scales[0, :, 0, 7] = 0.05  # the probed group's scale differs from group 0
+    scales[1, :, 0, :] = 32.0  # V scale
+    query = torch.zeros(1, gqa * num_kv_heads, HEAD_DIM,
+                        device=device, dtype=torch.float16)
+    query[0, 0, 120] = 1.0
+    block_tables = torch.tensor([[0, 1]], dtype=torch.int32, device=device)
+    ctxs = torch.tensor([ctx], dtype=torch.int32, device=device)
+    out = torch.zeros_like(query)
+    torch.ops.psp_kv.psp_attention_enhanced_mixed(
+        query, cache, cache, block_tables, ctxs, prec, k_fmt,
+        torch.empty(0, dtype=torch.int32, device=device), offsets, scales,
+        1.0, num_kv_heads, HEAD_DIM, -1, out,
+    )
+    torch.cuda.synchronize()
+    # Reference: score(t) = (t + 1) * 0.05, V(t) = round((t+1)/32) * 32.
+    # The buggy fold-skip would score (t + 1) * 8 and peak the softmax at
+    # token 129 (mean ~128); the per-group score is flat enough to land
+    # the mean near 60.
+    t = torch.arange(ctx, dtype=torch.float32)
+    scores = (t + 1) * 0.05
+    w = torch.softmax(scores, dim=0)
+    v_q = torch.round((t + 1) / 32) * 32
+    expected = (w * v_q).sum().item()
+    got = out[0, 0, 0].item()
+    assert abs(got - expected) < 0.5, (
+        f"all-fp8 per-group scale: got {got} expected {expected}"
+    )
+
+
+def roff_len(kf_row):
+    import torch as _t
+    widths = _t.where(kf_row == 3, _t.tensor(8), _t.tensor(16))
+    return int((widths.sum().item() + 15) // 16 * 16)
+
+
+def row_off(kf_row, h):
+    import torch as _t
+    widths = _t.where(kf_row == 3, _t.tensor(8), _t.tensor(16))
+    lens = (widths.sum(-1) + 15) // 16 * 16
+    return int(lens[:h].sum().item())
+
+
+def row_offsets(kf_row):
+    import torch as _t
+    widths = _t.where(kf_row == 3, _t.tensor(8), _t.tensor(16))
+    lens = (widths.sum(-1) + 15) // 16 * 16
+    offs = [0] + [int(lens[:h].sum().item()) for h in range(1, kf_row.shape[0])]
+    return offs + [int(lens.sum().item())]
+
+
+def test_mixed_decode_twoblock_packed_vs_unpacked() -> None:
+    """Two-block decode: the packed path must match the unpacked bit-exactly.
+
+    Block 0 = 128 zero-K tokens, block 1 = 2 tokens with K=1.0 (0x38) and
+    V=1.5. The interleaved per-block pages sit in ONE buffer: K@b0 = 0,
+    K@b1 = page, V@b = page*b + k_block. The only difference between the two
+    invocations is the k_row_offsets (packed: [[0,128],[0,128]]); the caches
+    are byte-identical, so any output difference is a packed-path defect.
+    """
+    device = "cuda"
+    num_kv_heads = 1
+    ctx = 130
+    k_fmt = torch.full((2, num_kv_heads, NUM_GROUPS), 1, dtype=torch.uint8, device=device)
+    k_block_bytes = BLOCK * HEAD_DIM
+    v_block_bytes = BLOCK * HEAD_DIM // 2
+    page = num_kv_heads * (k_block_bytes + v_block_bytes)
+    cache = torch.zeros(2 * page, dtype=torch.uint8, device=device)
+    # All K rows = 0x38 (1.0): the block-0's 128 and the block-1's 2.
+    cache[: page] = 0x38
+    cache[page : page + 2 * num_kv_heads * HEAD_DIM] = 0x38
+    # Block 1's V: both tokens = 1.5 (nibble 3, scale 0.5).
+    v_base = page + num_kv_heads * k_block_bytes
+    for t in range(2):
+        for d in range(HEAD_DIM):
+            b = v_base + t * (num_kv_heads * HEAD_DIM // 2) + d // 2
+            cache[b] |= 3 if d % 2 == 0 else 3 << 4
+
+    offsets = torch.tensor(
+        [0, page, num_kv_heads * k_block_bytes,
+         page + num_kv_heads * k_block_bytes],
+        dtype=torch.int32, device=device,
+    )
+    prec = torch.full((2,), 1 | (3 << 2), dtype=torch.uint8, device=device)
+    scales = torch.ones(2, 2, num_kv_heads, NUM_GROUPS, device=device)
+    scales[1] = 0.5  # V rows
+
+    query = torch.full(
+        (1, num_kv_heads * GQA, HEAD_DIM), 0.001, device=device, dtype=torch.float16
+    )
+    block_tables = torch.tensor([[0, 1]], dtype=torch.int32, device=device)
+    ctxs = torch.tensor([ctx], dtype=torch.int32, device=device)
+
+    def run(roffs):
+        out = torch.zeros_like(query)
+        torch.ops.psp_kv.psp_attention_enhanced_mixed(
+            query, cache, cache, block_tables, ctxs, prec, k_fmt,
+            roffs, offsets, scales, 1.0, num_kv_heads, HEAD_DIM, 1, out,
+        )
+        return out
+
+    out_un = run(torch.empty(0, dtype=torch.int32, device=device))
+    roffs = torch.tensor([[0, 128], [0, 128]], dtype=torch.int32, device=device)
+    out_pk = run(roffs)
+    torch.cuda.synchronize()
+    # The decisive check: the packed path must be bit-exact vs the unpacked.
+    assert torch.equal(out_un, out_pk), (
+        f"packed diverges from the unpacked at the two-block scale: "
+        f"un[0,0]={out_un[0, 0, 0].item()} pk[0,0]={out_pk[0, 0, 0].item()}"
+    )
 
 
 def test_quantize_single_token_groups_per_group_writeback() -> None:

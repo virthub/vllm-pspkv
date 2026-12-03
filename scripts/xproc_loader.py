@@ -72,7 +72,11 @@ state = (
     .driver_worker.model_runner.psp_kv_state
 )
 k_cache = state.layer_caches[0][1][0]
-first_base = int(state.block_offsets_cpu[0].item())
+bo = state.block_offsets_cpu
+if bo.dim() == 3:
+    first_base = int(bo[0, 0, 0].item())
+else:
+    first_base = int(bo[0].item())
 engine_bytes = k_cache[first_base : first_base + len(payload0)].cpu().numpy().tobytes()
 equal = engine_bytes == payload0
 print("XPROC_BLOCK0_BYTES_EQUAL:", equal, flush=True)

@@ -523,6 +523,16 @@ class PSPKVAttentionImpl(AttentionImpl[PSPKVAttentionMetadata]):
             block_offsets = torch.arange(
                 num_blocks, dtype=torch.int32, device=query.device
             ) * block_bytes
+        # Packed-fp4 layout: the per-block K byte size varies per layer (each
+        # layer has its own k_fmt_table), so the runner's table gains a leading
+        # layer dimension and the V offsets move with it. The K offsets are
+        # layer-independent (block * page_bytes), but the V offsets are
+        # block * page_bytes + K_size(layer, block), so the kernels must receive
+        # THIS layer's row -- handing them the whole [layers, 2, blocks] tensor
+        # makes every layer read layer 0's K sizes and silently misses the V
+        # region (correct only for layer 0).
+        if block_offsets.dim() == 3:
+            block_offsets = block_offsets[layer_idx]
 
         if envs.PSPKV_DEBUG:
             st = scale_table
@@ -658,6 +668,51 @@ class PSPKVAttentionImpl(AttentionImpl[PSPKVAttentionMetadata]):
                 self.sliding_window[0] + self.sliding_window[1] + 1,
                 output,
             )
+
+            if os.environ.get("PSPKV_ATTN_DUMP") == "1":
+                torch.cuda.synchronize()
+                bt0 = (
+                    block_tables[:1, :4].cpu().tolist()
+                    if block_tables is not None
+                    else None
+                )
+                ctx0 = int(context_lens[0].item())
+                out0 = [f"{v:.6f}" for v in output[0, 0].float().cpu().tolist()]
+                if layer_idx == 0:
+                    q0 = [f"{v:.6f}" for v in query[0, 0].float().cpu().tolist()]
+                    k0 = (
+                        [f"{v:.6f}" for v in key[0, 0].float().cpu().tolist()]
+                        if key is not None
+                        else "none"
+                    )
+                    v0 = (
+                        [f"{v:.6f}" for v in value[0, 0].float().cpu().tolist()]
+                        if value is not None
+                        else "none"
+                    )
+                    out_all = [
+                        f"{v:.6f}" for v in output[0].float().cpu().flatten().tolist()
+                    ]
+                    q_all = [
+                        f"{v:.6f}" for v in query[0].float().cpu().flatten().tolist()
+                    ]
+                    print(
+                        f"[attndump] layer=0 bt={bt0} ctx={ctx0} "
+                        f"scale={softmax_scale}",
+                        flush=True,
+                    )
+                    print(f"[attndump] layer=0 q0={q0}", flush=True)
+                    print(f"[attndump] layer=0 qall={q_all}", flush=True)
+                    print(f"[attndump] layer=0 k0={k0}", flush=True)
+                    print(f"[attndump] layer=0 v0={v0}", flush=True)
+                    print(f"[attndump] layer=0 out0={out0}", flush=True)
+                    print(f"[attndump] layer=0 outall={out_all}", flush=True)
+                else:
+                    print(
+                        f"[attndump] layer={layer_idx} ctx={ctx0} bt={bt0} "
+                        f"out0={out0}",
+                        flush=True,
+                    )
             # PSPKV_MIXED_CROSSCHECK=1: re-run the same decode through the
             # scalar fallback and report the max deviation on real data.
             if os.environ.get("PSPKV_MIXED_CROSSCHECK") == "1":

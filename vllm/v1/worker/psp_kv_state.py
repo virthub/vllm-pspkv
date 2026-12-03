@@ -619,9 +619,9 @@ class PSPKVState:
             self._refresh_packed_row_offsets()
             self.k_cache_bytes = int(
                 self.kernel_block_size
-                * self.k_row_offsets[:, :, self.num_kv_heads].sum().item()
+                * self.k_row_offsets[0, :, self.num_kv_heads].sum().item()
             )
-            self.v_cache_bytes = self.num_layers * num_blocks * self.v_block_bytes
+            self.v_cache_bytes = num_blocks * self.v_block_bytes
         else:
             k_offsets = block_ids * self.page_bytes
             v_offsets = k_offsets + self.k_block_bytes
@@ -676,33 +676,41 @@ class PSPKVState:
         )
         offs[:, :, 1:] = row_lens.cumsum(-1)
         offs[:, :, self.num_kv_heads] = row_lens.sum(-1)
-        self.k_row_offsets = offs
-        # The cache layout keeps the K region and the V region split (the
-        # separate k_cache/v_cache tensors): the K offsets are the cumulative
-        # per-block K sizes (variable under the packed layout), the V offsets
-        # stay b * v_block_bytes.
+        # In-place: the metadata and the provider hold references to these
+        # tensors, so rebinding would leave them on the stale tables.
+        self.k_row_offsets.copy_(offs)
+        # The engine's cache layout is interleaved per-block pages: block b's
+        # K starts at b * page_bytes and its V at b * page_bytes + K_size(b).
+        # The packed layout only shrinks K_size(b) (the variable per-block K
+        # bytes from the padded rows); the page geometry is fixed.
+        block_ids = torch.arange(
+            self.num_blocks, dtype=torch.int64, device=self.device
+        )
+        k_off = (block_ids * self.page_bytes).unsqueeze(0).expand(
+            self.num_layers, -1
+        )
         k_bytes = (
             self.kernel_block_size
             * self.k_row_offsets[:, :, self.num_kv_heads]
         )
-        k_off = torch.zeros(
-            (self.num_layers, self.num_blocks),
-            dtype=torch.int64,
-            device=self.device,
-        )
-        k_off[:, 1:] = k_bytes[:, :-1].cumsum(1)
-        block_ids = torch.arange(
-            self.num_blocks, dtype=torch.int64, device=self.device
-        )
-        v_off = (block_ids * self.v_block_bytes).unsqueeze(0).expand(
-            self.num_layers, -1
-        )
-        self.block_offsets = torch.stack([k_off, v_off], dim=1).to(torch.int32)
-        self.block_offsets_cpu = self.block_offsets.cpu()
-        self.block_sizes_cpu = (
+        v_off = k_off + k_bytes
+        stacked = torch.stack([k_off, v_off], dim=1).to(torch.int32)
+        if self.block_offsets is None:
+            self.block_offsets = stacked
+        else:
+            self.block_offsets.copy_(stacked)
+        if self.block_offsets_cpu is None:
+            self.block_offsets_cpu = self.block_offsets.cpu()
+        else:
+            self.block_offsets_cpu.copy_(self.block_offsets.cpu())
+        sizes = (
             self.kernel_block_size
             * self.k_row_offsets[0, :, self.num_kv_heads]
         ).to(torch.int32) + self.v_block_bytes
+        if self.block_sizes_cpu is None:
+            self.block_sizes_cpu = sizes
+        else:
+            self.block_sizes_cpu.copy_(sizes)
 
     def _refresh_dispatch_flags(self) -> None:
         """Update the CPU dispatch flags from the precision table."""
@@ -968,7 +976,7 @@ class PSPKVState:
                         self.psp_kv_adaptive_e,
                         self.psp_kv_k_cap_fmt,
                     )
-            if self.pack_fp4:
+            if has_prefill and self.pack_fp4:
                 self._refresh_packed_row_offsets()
             # The verify (decode-like, no prefill) uses the scatter-only op so
             # the accepted blocks' scale is preserved.
@@ -1004,7 +1012,7 @@ class PSPKVState:
                         block_table,
                         slot_mapping,
                         self.precision_table[layer_idx],
-                        self.block_offsets,
+                        _layer_slice(self.block_offsets, layer_idx),
                         self.scale_table[layer_idx],
                         num_tokens,
                         self.format_generation,
@@ -1016,7 +1024,7 @@ class PSPKVState:
                     v_cache,
                     slot_mapping,
                     self.precision_table[layer_idx],
-                    self.block_offsets,
+                    _layer_slice(self.block_offsets, layer_idx),
                     self.scale_table[layer_idx],
                     num_tokens,
                     self.format_generation,

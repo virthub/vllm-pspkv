@@ -533,3 +533,118 @@ def test_metadata_builder_accepts_plain_config(tmp_path):
         torch.device("cpu"),
     )
     assert builder is not None
+
+
+# ---------------------------------------------------------------------------
+# Decode path: packed-fp4 per-layer byte offsets
+# ---------------------------------------------------------------------------
+
+
+def _decode_path_args_and_metadata(num_layers=3, num_blocks=4, num_kv_heads=2,
+                                   head_size=128, num_groups=8):
+    """Build the (layer, tensors, metadata) a packed-fp4 decode step uses.
+
+    The packed layout sizes each block's K section per LAYER (its own
+    k_fmt_table), so the runner's ``block_offsets`` table is
+    ``[layers, 2, blocks]``: row 0 holds K offsets and row 1 the V offsets that
+    follow each layer's K section.
+    """
+    from types import SimpleNamespace
+
+    block_offsets = torch.zeros((num_layers, 2, num_blocks), dtype=torch.int32)
+    k_off = torch.arange(num_blocks, dtype=torch.int32) * 4096
+    for li in range(num_layers):
+        block_offsets[li, 0] = k_off
+        # Distinct per-layer V bases: K_size(layer, block) shrinks with the
+        # layer's fp4 group count, so no two layers share a V offset.
+        block_offsets[li, 1] = k_off + 512 * (li + 1)
+
+    meta = SimpleNamespace(
+        format_generation=1,
+        block_tables=torch.zeros((1, 2), dtype=torch.int32),
+        seq_lens=torch.tensor([2], dtype=torch.int32),
+        slot_mapping=torch.tensor([1], dtype=torch.int64),
+        precision_table=torch.ones((num_layers, num_blocks), dtype=torch.uint8),
+        scale_table=torch.ones(
+            (num_layers, 2 * num_blocks, num_kv_heads, num_groups),
+            dtype=torch.float32,
+        ),
+        k_fmt_table=torch.zeros(
+            (num_layers, num_blocks, num_kv_heads, num_groups), dtype=torch.uint8
+        ),
+        k_row_offsets=torch.zeros(
+            (num_layers, num_blocks, num_kv_heads + 1), dtype=torch.int32
+        ),
+        block_offsets=block_offsets,
+        precision_k_mixed=True,
+    )
+    layer = SimpleNamespace(
+        num_kv_heads_per_partition=num_kv_heads,
+        num_kv_heads=num_kv_heads,
+        head_size=head_size,
+        layer_name="model.layers.2.self_attn.attn",
+    )
+    query = torch.zeros((1, 2 * num_kv_heads, head_size), dtype=torch.float16)
+    key = torch.zeros((1, num_kv_heads, head_size), dtype=torch.float16)
+    value = torch.zeros_like(key)
+    output = torch.empty_like(query)
+    kv_cache = torch.zeros((1,), dtype=torch.uint8)
+    return block_offsets, meta, layer, query, key, value, output, kv_cache
+
+
+def test_decode_passes_per_layer_block_offsets(monkeypatch):
+    """The decode ops must receive THIS layer's ``[2, blocks]`` offset row.
+
+    Regression: with the packed-fp4 layout the runner hands the backend a
+    ``[layers, 2, blocks]`` table. The decode write-back and the mixed decode
+    kernel both address V as ``block * page + K_size(layer, block)``, so passing
+    the un-sliced table made every layer resolve V at layer 0's offsets (only
+    layer 0 was correct), corrupting layers 1..N-1 and flipping the engine's
+    greedy tokens away from the unpacked engine's.
+    """
+    from types import SimpleNamespace
+
+    seen = {}
+
+    def _record(name):
+        def _op(*args, **kwargs):
+            seen[name] = args
+            return args[-1]
+
+        return _op
+
+    fake_ops = SimpleNamespace(
+        quantize_single_token_groups=_record("write"),
+        psp_attention_enhanced_mixed=_record("attn"),
+    )
+    monkeypatch.setattr(backend_module, "_get_psp_kv_ops", lambda: fake_ops)
+    monkeypatch.setattr(torch.cuda, "is_current_stream_capturing", lambda: False)
+    for var in ("PSPKV_ATTN_DUMP", "PSPKV_MIXED_CROSSCHECK",
+                "PSPKV_FORCE_EMPTY_RO", "PSPKV_MIXED_SCALAR"):
+        monkeypatch.delenv(var, raising=False)
+
+    (block_offsets, meta, layer, query, key, value, output,
+     kv_cache) = _decode_path_args_and_metadata()
+    attn_metadata = SimpleNamespace(common_metadata=meta)
+    impl = PSPKVAttentionImpl(
+        num_heads=4,
+        head_size=128,
+        scale=0.088388,
+        num_kv_heads=2,
+        alibi_slopes=None,
+        sliding_window=None,
+        kv_cache_dtype="fp8",
+    )
+
+    impl.forward(layer, query, key, value, kv_cache, attn_metadata, output)
+
+    assert set(seen) == {"write", "attn"}
+    # quantize_single_token_groups(..., block_offsets, ...) and
+    # psp_attention_enhanced_mixed(..., block_offsets, ...) both take the
+    # offsets as their 9th positional argument.
+    for name in ("write", "attn"):
+        offsets = seen[name][8]
+        assert offsets.dim() == 2, (
+            f"{name} got the un-sliced [layers, 2, blocks] table"
+        )
+        assert torch.equal(offsets, block_offsets[2])

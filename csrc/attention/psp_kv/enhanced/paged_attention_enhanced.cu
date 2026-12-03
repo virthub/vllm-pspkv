@@ -2272,6 +2272,7 @@ __global__ void paged_attention_enhanced_fp8pv_tc_kernel(
         const int k_gbase =
             ((int64_t)pb * num_kv_heads + kv_head) * psp_kv_num_groups(HEAD_DIM);
         const float k_scale = scale_table[k_gbase];
+
         const uint8_t* k_fmt_row = (k_fmt_table != nullptr)
             ? k_fmt_table + (size_t)k_gbase : nullptr;
         float k_sc_mixed[NT8];
@@ -2279,19 +2280,12 @@ __global__ void paged_attention_enhanced_fp8pv_tc_kernel(
         for (int nt8 = 0; nt8 < NT8; ++nt8)
             k_sc_mixed[nt8] = (k_fmt_row != nullptr) ? scale_table[k_gbase + nt8]
                                                      : 1.0f;
-        // All-fp8 mixed rows carry the head-broadcast scale in every chunk,
-        // so their fold degenerates to the uniform multiply captured by
-        // qk_scale: skip the fold pass (one barrier + one smem pass per
-        // tile) for them.
-        bool k_row_all_fp8 = true;
-        if (k_fmt_row != nullptr) {
-            for (int nt8 = 0; nt8 < NT8; ++nt8) {
-                if (k_fmt_row[nt8] == 3) {
-                    k_row_all_fp8 = false;
-                    break;
-                }
-            }
-        }
+        // Per-group scales: the mixed-table writer stores one scale per
+        // 16-dim group for EVERY row (fp4 and fp8 groups alike), so the fold
+        // below must run for every row of a mixed block. The uniform engine
+        // (no k_fmt_table) broadcasts one head scale to all groups, which
+        // the qk_scale multiply below captures.
+
         // V keeps per-group scales (fp4 cannot tolerate the coarser head-wide
         // scale), and the PV loop consumes one 16-dim chunk per MMA, so read
         // one scale per chunk.
@@ -2352,6 +2346,15 @@ __global__ void paged_attention_enhanced_fp8pv_tc_kernel(
                               k_blk + (size_t)tok_off * k_row_stride, tid,
                               tokens_in_tile, packed_row_bytes,
                               k_row_stride, packed_row_bytes);
+            } else if (k_fmt_row != nullptr) {
+                // Mixed fixed-mode: stage into the separate byte buffer too.
+                // The in-place byte->half conversion in sk would let row 0's
+                // fp8 writes (halves 48..55 == bytes 96..111) clobber the
+                // fp4 group's staged bytes before the fp4 lanes read them.
+                cp_async_rows(skp,
+                              k_blk + (size_t)tok_off * k_row_stride, tid,
+                              tokens_in_tile, k_row_bytes,
+                              k_row_stride, k_row_bytes);
             } else {
                 cp_async_rows(reinterpret_cast<uint8_t*>(sk),
                               k_blk + (size_t)tok_off * k_row_stride, tid,
@@ -2365,10 +2368,11 @@ __global__ void paged_attention_enhanced_fp8pv_tc_kernel(
             asm volatile("cp.async.wait_group 0;");
             __syncthreads();
 
-            // K/V -> fp16 in place for this tile. The packed bytes come from
-            // the separate skp buffer; the unpacked path converts sk in place.
-            uint8_t* skv = (k_ro != nullptr) ? skp
-                                             : reinterpret_cast<uint8_t*>(sk);
+            // K/V -> fp16 in place for this tile. The packed and mixed
+            // fixed-mode bytes come from the separate skp buffer; only the
+            // uniform path converts sk in place.
+            uint8_t* skv = (k_ro != nullptr || k_fmt_row != nullptr)
+                ? skp : reinterpret_cast<uint8_t*>(sk);
             uint8_t* svv = reinterpret_cast<uint8_t*>(sv);
             const int lane_id = (int)threadIdx.x & 31;
             // fp4 tiles are unpacked byte-wise (one half2 per packed pair),
@@ -2444,10 +2448,11 @@ __global__ void paged_attention_enhanced_fp8pv_tc_kernel(
             // Mixed tables: fold each 16-dim chunk's K scale into the staged
             // halfs, so the QK MMA below only applies the softmax scale. The
             // barrier separates the fold from the dequant loop above: the
-            // pair-wise fold reads elements other threads converted. All-fp8
-            // rows skip the fold (their per-chunk scales are the uniform
-            // head scale, folded into qk_scale instead).
-            if (k_fmt_row != nullptr && !k_row_all_fp8) {
+            // pair-wise fold reads elements other threads converted. Every
+            // mixed-table row folds: the writer stores per-group scales for
+            // fp8 groups too (only the uniform engine broadcasts one head
+            // scale, captured by qk_scale below).
+            if (k_fmt_row != nullptr) {
                 __syncthreads();
                 for (int q2 = (TILE * HEAD_DIM / 2) - 1 - tid; q2 >= 0; q2 -= 32) {
                     __half2 ks2 = __float2half2_rn(
@@ -2460,8 +2465,8 @@ __global__ void paged_attention_enhanced_fp8pv_tc_kernel(
 
             // QK -> scores [16, 16] for this tile, then fold the K scale in.
             // Mixed tables applied their per-group K scales during staging;
-            // all-fp8 rows skipped the fold, so their uniform head scale is
-            // applied here together with the softmax scale.
+            // the uniform engine multiplies its head-broadcast scale here
+            // together with the softmax scale.
             fill_fragment(c, 0.0f);
             #pragma unroll
             for (int kt = 0; kt < NT8; kt++) {
@@ -2469,7 +2474,7 @@ __global__ void paged_attention_enhanced_fp8pv_tc_kernel(
                 mma_sync(c, a[kt], b_frag, c);
             }
             const float qk_scale =
-                (k_fmt_row != nullptr && !k_row_all_fp8) ? scale : scale * k_scale;
+                (k_fmt_row != nullptr) ? scale : scale * k_scale;
             for (int e = 0; e < c.num_elements; e++) c.x[e] *= qk_scale;
             store_matrix_sync(s_score, c, 16, mem_row_major);
             __syncthreads();
