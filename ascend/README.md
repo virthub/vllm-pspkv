@@ -1,4 +1,12 @@
-# Ascend 910B3 reference path
+# Ascend 910B3 prototypes and compatibility
+
+当前 B1/B8、32K 输入和 32/128/512 token 输出的 PSP-KV 性能实验使用
+[`vllm-ascend-decode`](../vllm-ascend-decode/SNAPSHOT.zh-CN.md)
+和 vLLM-Ascend 0.20.2rc1 镜像。[最新实测与运行命令](../research/experiments/ascend-cube-overlap-20261228/README.zh-CN.md)
+
+本目录的 `native/` 和精度校验脚本用于早期 Ascend 后端和独立算子实验，
+`compat/` 保存旧 vLLM 接口，`context_parallel*/`、`pd/` 和 `results/`
+保存 CP、跨进程传输和历史对照的复现材料。
 
 当前分支已合入最新 develop（vLLM 0.34.0）；已有 Ascend 测试仍使用固定旧版环境。
 请先阅读[2026-12-01 合并与运行版本说明](integration/2026-12-01/README.zh-CN.md)，

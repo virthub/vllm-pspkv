@@ -10,14 +10,15 @@ cache block carries its own inner precision (FP8, FP4, block-scaled INT8 or
 lossless), decided per block at write time, so a single cache can mix
 precisions and the decode kernels read only the bytes a block actually needs.
 
-> **Ascend branch integration (2026-12-01):** This branch includes the latest
-> `develop` NVIDIA implementation and the Ascend source, kernels, scripts and
-> experiment records through November 30. The root vLLM is now **0.34.0**;
-> existing Ascend benchmarks retain their pinned **0.20.2rc1** runtime.
-> A source merge does not validate those older plugins against vLLM 0.34.0.
-> See [integration and runtime versions](ascend/integration/2026-12-01/README.zh-CN.md),
-> [custom Ascend decode kernels](vllm-ascend-decode/csrc/attention/pspkv_decode/README.zh-CN.md),
-> and [Ascend setup](ascend/README.md).
+> **Ascend 910B3 PSP-KV.** The 32K input, 32/128/512 output token benchmark
+> uses the [vLLM-Ascend decode plugin](vllm-ascend-decode/SNAPSHOT.zh-CN.md)
+> with vLLM 0.20.2 and the vLLM-Ascend 0.20.2rc1 image. The
+> [performance report](research/experiments/ascend-cube-overlap-20261228/README.zh-CN.md)
+> includes the Cube/Vector profile, raw measurements, and reproduction commands.
+> Earlier prototypes and compatibility files are documented in
+> [Ascend reference experiments](ascend/README.md). The
+> [December integration record](ascend/integration/2026-12-01/README.zh-CN.md)
+> documents the root vLLM 0.34.0 tree and the pinned plugin runtime.
 
 ---
 
@@ -153,7 +154,7 @@ The kernel tests drive invariants whose correct result is arithmetic rather than
 a reference implementation — softmax row normalisation, V element order, GQA
 head mapping, multi-block contexts, the integer tensor-core paths, the decode
 scale write-back sentinel, and the adaptive precision ladder — so a failure
-names the broken property (a transposed page layout, a mis-scaled group)
+names the broken property (a transposed page layout, an incorrectly scaled group)
 instead of an opaque diff. The CPU suites cover the config resolution and page
 geometry (`test_psp_kv_state.py`), and the backend helpers, cache specs,
 budget, and fail-closed checks (`test_psp_kv_backend_cpu.py`).
