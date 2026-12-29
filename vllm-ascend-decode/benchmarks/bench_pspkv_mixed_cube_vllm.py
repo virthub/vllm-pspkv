@@ -16,7 +16,7 @@ import time
 from pathlib import Path
 
 import torch
-import torch_npu  # noqa: F401
+import torch_npu
 from bench_pspkv_decode_vllm import load_module
 from pspkv_benchmark_validity import (
     REFERENCE_COMPUTE_NMSE,
@@ -27,6 +27,62 @@ from pspkv_benchmark_validity import (
     comparison_validity,
     default_kv_bytes,
 )
+
+PROFILE_OUTPUT_TOKENS = 5
+
+
+def profile_request(engine, trace, batch, ids, prefill_params, decode_params, path):
+    """Capture real Graph/eager work after the unprofiled comparison rounds."""
+
+    def profiler(phase):
+        return torch_npu.profiler.profile(
+            activities=[torch_npu.profiler.ProfilerActivity.CPU, torch_npu.profiler.ProfilerActivity.NPU],
+            schedule=torch_npu.profiler.schedule(wait=0, warmup=0, active=1, repeat=1),
+            experimental_config=torch_npu.profiler._ExperimentalConfig(
+                profiler_level=torch_npu.profiler.ProfilerLevel.Level1,
+                aic_metrics=torch_npu.profiler.AiCMetrics.PipeUtilization,
+            ),
+            on_trace_ready=torch_npu.profiler.tensorboard_trace_handler(str(path / phase)),
+        )
+
+    def start(phase, params):
+        trace.reset()
+        for index in range(batch):
+            engine.add_request(f"profile-{phase}-{index}", {"prompt_token_ids": ids}, params)
+
+    def drain(phase):
+        final = {}
+        with profiler(phase) as active:
+            with torch.profiler.record_function(f"pspkv_{phase}"):
+                while engine.has_unfinished_requests():
+                    for row in engine.step():
+                        if row.finished:
+                            final[int(row.request_id.rsplit("-", 1)[1])] = list(row.outputs[0].token_ids)
+                torch.npu.synchronize()
+            active.step()
+        if len(final) != batch:
+            raise RuntimeError("Incomplete profile request")
+        return [final[index] for index in range(batch)]
+
+    def scheduled():
+        return [(step["requests"], step["decode"]) for step in trace.steps if step["requests"]]
+
+    start("prefill", prefill_params)
+    first = drain("prefill")
+    if scheduled() != [(batch, False)] or any(len(row) != 1 for row in first):
+        raise RuntimeError("Profile requires one full-batch fresh prefill step")
+
+    start("decode", decode_params)
+    # Scheduled launches can lead the host delivery of generated token IDs.
+    while engine.has_unfinished_requests() and len(scheduled()) < 2:
+        engine.step()
+    if scheduled() != [(batch, False), (batch, True)]:
+        raise RuntimeError("Profile requires a full-batch decode warmup step")
+    torch.npu.synchronize()
+    final = drain("decode")
+    if scheduled() != [(batch, False)] + [(batch, True)] * (PROFILE_OUTPUT_TOKENS - 1):
+        raise RuntimeError("Profile requires a full-batch decode suffix")
+    return final
 
 
 def install(args):
@@ -81,6 +137,7 @@ def install(args):
                 max_context_tokens=args.input + args.output_tokens + 8,
                 prefill_writer=getattr(args, "prefill_writer", "legacy"),
                 prefill_engine=getattr(args, "prefill_engine", "native"),
+                decode_writer=getattr(args, "decode_writer", "legacy"),
             )
             count += 1
         if not count:
@@ -122,6 +179,13 @@ def audit(model):
             prefill_native_calls=impl._pspkv_prefill_native_calls,
             prefill_pfa_calls=impl._pspkv_prefill_pfa_calls,
             prefill_key_centering=state.prefill_engine == "prompt_bnsd",
+            packed_value=state.cache.packed_value,
+            decode_writer=state.decode_writer,
+            writer_status_bytes=sum(
+                tensor.numel() * tensor.element_size()
+                for tensor in (state.write_status, state.prefill_status)
+                if tensor is not None
+            ),
         )
         complete = [page for page, count in pages.items() if count == 128]
         if complete and state.policy.mode != PrecisionPolicy.FP16:
@@ -170,6 +234,7 @@ def main():
     parser.add_argument("--graph", action="store_true")
     parser.add_argument("--prefill-writer", choices=("legacy", "direct"), default="legacy")
     parser.add_argument("--prefill-engine", choices=("native", "prompt_bnsd"), default="native")
+    parser.add_argument("--decode-writer", choices=("legacy", "fused"), default="legacy")
     parser.add_argument("--prompt-logprobs", action="store_true", help="Quality run; includes prompt scoring cost")
     parser.add_argument("--prompt-file", type=Path, help="Optional source text, repeated/truncated to the input length")
     parser.add_argument(
@@ -270,11 +335,46 @@ def main():
             "group4_fixed2_vscale_batch_unity",
             "group4_wait_trace",
             "group4_wait_fenced",
+            "group4_p_proven",
+            "group4_p_proven_trace",
+            "group4_score2",
+            "group4_score2_trace",
+            "group4_score2_p_proven",
+            "group4_score2_p_proven_trace",
+            "group4_p_pipeline",
+            "group4_p_pipeline_proven",
+            "group4_p_pipeline_trace",
+            "group4_p_pipeline_proven_trace",
+            "group4_p_pipeline_bridge",
+            "group4_p_pipeline_l1",
+            "group4_p_pipeline_batch",
+            "group4_p_pipeline_l1_batch",
+            "group4_p_pipeline_l1_batch_trace",
+            "group4_p_pipeline_l1_static",
+            "group4_p_pipeline_l1_static_batch",
+            "group4_q_publish",
+            "group4_q_publish_row_bounds",
+            "group4_q_publish_row_bounds_trace",
+            "group4_q_publish_row_bounds_q_batch",
+            "group4_q_publish_row_bounds_q_batch_trace",
+            "group4_q_double_buffer",
+            "group4_q_double_buffer_trace",
+            "group4_kv_lookahead",
+            "group4_kv_lookahead_trace",
+            "group4_p_direct_publish",
+            "group4_p_direct_publish_trace",
+            "group4_q_publish_row_bounds_packed_v",
         ),
         default="none",
     )
     parser.add_argument("--input", type=int, default=512)
     parser.add_argument("--output-tokens", type=int, default=32)
+    parser.add_argument(
+        "--measure-outputs",
+        type=int,
+        nargs="+",
+        help="Reuse one engine for several output lengths up to --output-tokens. Use {tokens} in --output.",
+    )
     parser.add_argument("--batch", type=int, default=1)
     parser.add_argument("--splits", type=int, default=8)
     parser.add_argument("--rounds", type=int, default=3)
@@ -284,6 +384,7 @@ def main():
     parser.add_argument("--decode-logprobs", action="store_true", help="Quality diagnostic: record generated-token NLL")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--variant", default="")
+    parser.add_argument("--profile-dir", type=Path, help="Separate warmed prefill and steady decode traces")
     args = parser.parse_args()
     if min(args.input, args.output_tokens, args.batch, args.rounds) < 1:
         parser.error("Positive workload required")
@@ -291,16 +392,28 @@ def main():
         args.kv_policy = "fp16" if args.engine in ("native", "cube_fp16") else "adaptive"
     if args.engine in ("native", "cube_fp16") and args.kv_policy != "fp16":
         parser.error("FP16 controls require --kv-policy fp16")
-    if args.engine == "native" and (args.prefill_writer != "legacy" or args.prefill_engine != "native"):
-        parser.error("The stock native control requires native prefill and its original writer")
+    if args.engine == "native" and (
+        args.prefill_writer != "legacy" or args.prefill_engine != "native" or args.decode_writer != "legacy"
+    ):
+        parser.error("The stock native control requires native prefill and its original writers")
     if args.kv_bytes is None:
         args.kv_bytes = default_kv_bytes(args.batch, args.input)
-    if args.output.exists():
+    output_lengths = args.measure_outputs or [args.output_tokens]
+    if len(set(output_lengths)) != len(output_lengths) or any(not 1 <= count <= args.output_tokens for count in output_lengths):
+        parser.error("Output lengths must be distinct and within --output-tokens")
+    if args.measure_outputs and ("{tokens}" not in args.output.name or args.profile_dir is not None):
+        parser.error("An output sweep requires {tokens} in the filename and separate profiling runs")
+    paths = [
+        args.output.with_name(args.output.name.replace("{tokens}", str(count))) if args.measure_outputs else args.output
+        for count in output_lengths
+    ]
+    if any(path.exists() for path in paths):
         parser.error("Results preserved: choose a new output path")
+    if args.profile_dir is not None and (args.profile_dir.exists() or args.output_tokens < PROFILE_OUTPUT_TOKENS):
+        parser.error("Choose a fresh profile path and at least five output tokens")
     if args.engine != "native":
         install(args)
-    from vllm import LLM, SamplingParams
-    from vllm.sampling_params import RequestOutputKind
+    from vllm import LLM
 
     torch.set_num_threads(4)
     # This backend supports fresh prefill, not a continuing/mixed prefill
@@ -323,17 +436,10 @@ def main():
         disable_log_stats=True,
     )
     engine = llm.llm_engine
-    capacity = cache_capacity(
-        engine.vllm_config.cache_config.num_gpu_blocks, args.batch, args.input, args.output_tokens
-    )
-    print("CACHE_CAPACITY", json.dumps(capacity), flush=True)
-    if not capacity["sufficient"] and not args.allow_queued:
-        raise RuntimeError("KV pool cannot admit the full target batch; increase --kv-bytes or use --allow-queued")
     core = getattr(engine.engine_core, "engine_core", None)
     if core is None:
         raise RuntimeError("Scheduler evidence requires the pinned in-process benchmark engine")
     trace = ScheduleTrace(core.scheduler)
-    before_counts = llm.apply_model(host_decode_counts) if args.engine != "native" else []
     tokenizer = llm.get_tokenizer()
     text = args.prompt_file.read_text() if args.prompt_file else "The quick brown fox jumps over the lazy dog. "
     seed = tokenizer.encode(text, add_special_tokens=False)
@@ -353,9 +459,24 @@ def main():
         if len(suffix) >= args.input:
             parser.error("Prompt too short for task suffix")
         ids = ids[: args.input - len(suffix)] + suffix
+    for count, path in zip(output_lengths, paths, strict=True):
+        measure_requests(args, llm, trace, ids, tokenizer, token_budget, count, path)
+    return paths
+
+
+def measure_requests(args, llm, trace, ids, tokenizer, token_budget, output_tokens, output_path):
+    from vllm import SamplingParams
+    from vllm.sampling_params import RequestOutputKind
+
+    engine = llm.llm_engine
+    capacity = cache_capacity(engine.vllm_config.cache_config.num_gpu_blocks, args.batch, args.input, output_tokens)
+    print("CACHE_CAPACITY", json.dumps(capacity), flush=True)
+    if not capacity["sufficient"] and not args.allow_queued:
+        raise RuntimeError("KV pool cannot admit the full target batch; increase --kv-bytes or use --allow-queued")
+    before_counts = llm.apply_model(host_decode_counts) if args.engine != "native" else []
     params = SamplingParams(
         temperature=0,
-        max_tokens=args.output_tokens,
+        max_tokens=output_tokens,
         ignore_eos=True,
         seed=0,
         output_kind=RequestOutputKind.CUMULATIVE,
@@ -369,7 +490,7 @@ def main():
         torch.npu.synchronize()
         start = time.perf_counter()
         for index in range(args.batch):
-            engine.add_request(f"mixed-cube-{rnd}-{index}", {"prompt_token_ids": ids}, params)
+            engine.add_request(f"mixed-cube-{output_tokens}-{rnd}-{index}", {"prompt_token_ids": ids}, params)
         first_times, final, counts, prompt_nll, decode_nll = {}, {}, {}, {}, {}
         all_first, tokens_at_barrier, first_token_counts = None, None, None
         while engine.has_unfinished_requests():
@@ -388,7 +509,7 @@ def main():
                             -entry[token].logprob
                             for token, entry in zip(generated.token_ids, generated.logprobs, strict=True)
                         ]
-                        if len(terms) != args.output_tokens:
+                        if len(terms) != output_tokens:
                             raise RuntimeError("Incomplete generated-token log probabilities")
                         decode_nll[index] = dict(mean_nll=statistics.mean(terms), token_nll=terms)
                     if args.prompt_logprobs:
@@ -405,7 +526,7 @@ def main():
         if len(final) != args.batch or all_first is None:
             raise RuntimeError("Incomplete generation")
         tokens = [final[i] for i in range(args.batch)]
-        assert all(len(row) == args.output_tokens for row in tokens)
+        assert all(len(row) == output_tokens for row in tokens)
         record = dict(
             round=rnd,
             ttft_seconds=min(first_times.values()),
@@ -414,7 +535,7 @@ def main():
             decode_seconds=end - all_first,
             total_seconds=end - start,
             per_request_ttft_seconds=list(first_times.values()),
-            tokens_after_prefill=args.batch * args.output_tokens - tokens_at_barrier,
+            tokens_after_prefill=args.batch * output_tokens - tokens_at_barrier,
             first_token_counts=first_token_counts,
             scheduler_steps=list(trace.steps),
             tokens=tokens,
@@ -452,12 +573,14 @@ def main():
         prefill_engine=args.prefill_engine,
         prefill_key_centering=args.prefill_engine == "prompt_bnsd",
         prefill_writer=args.prefill_writer,
+        decode_writer=args.decode_writer,
         kv_policy="fp16" if args.engine == "native" else args.kv_policy,
         kv_nmse=args.kv_nmse,
         q_nmse=args.q_nmse,
         p_nmse=args.p_nmse,
         input_tokens=args.input,
-        output_tokens=args.output_tokens,
+        output_tokens=output_tokens,
+        max_model_len=args.input + args.output_tokens + 8,
         batch=args.batch,
         splits=args.splits,
         kv_bytes=args.kv_bytes,
@@ -486,10 +609,27 @@ def main():
         },
     )
     result["validation"] = comparison_validity(result)
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2))
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(json.dumps(result, ensure_ascii=False, indent=2))
     print("SUMMARY", json.dumps(summary), flush=True)
     print("VALIDITY", json.dumps(result["validation"], ensure_ascii=False), flush=True)
+    if args.profile_dir is not None:
+        prefill_params, decode_params = (
+            SamplingParams(
+                temperature=0,
+                max_tokens=count,
+                ignore_eos=True,
+                seed=0,
+                output_kind=RequestOutputKind.CUMULATIVE,
+                detokenize=False,
+            )
+            for count in (1, PROFILE_OUTPUT_TOKENS)
+        )
+        tokens = profile_request(engine, trace, args.batch, ids, prefill_params, decode_params, args.profile_dir)
+        if tokens != [row[:PROFILE_OUTPUT_TOKENS] for row in records[0]["tokens"]]:
+            raise RuntimeError("Profile request changed generated tokens")
+        result["profile"] = dict(directory=str(args.profile_dir), decode_steps=PROFILE_OUTPUT_TOKENS - 2)
+        output_path.write_text(json.dumps(result, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":

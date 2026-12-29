@@ -6,7 +6,7 @@ __global__ __vector__ void DirectPrefill(GM_ADDR source_k, GM_ADDR source_v,
     GM_ADDR arena_k, GM_ADDR arena_v, GM_ADDR slots, GM_ADDR ranges, GM_ADDR formats,
     GM_ADDR offsets, GM_ADDR scales_k, GM_ADDR scales_v, GM_ADDR errors, GM_ADDR status,
     uint32_t tokens, uint32_t events, uint32_t pages, uint32_t heads, uint64_t arena_bytes,
-    uint32_t kt, uint32_t kh, uint32_t vt, uint32_t vh, uint32_t policy, float tolerance) {
+    uint32_t kt, uint32_t kh, uint32_t vt, uint32_t vh, uint32_t policy, float tolerance, bool packed_value) {
   GlobalTensor<half> kg, vg, ka, va;
   GlobalTensor<int8_t> k8, v8;
   GlobalTensor<Index> sg;
@@ -28,7 +28,7 @@ __global__ __vector__ void DirectPrefill(GM_ADDR source_k, GM_ADDR source_v,
   sv.SetGlobalBuffer(reinterpret_cast<__gm__ float*>(scales_v));
   eg.SetGlobalBuffer(reinterpret_cast<__gm__ float*>(errors));
   TPipe pipe;
-  TBuf<TPosition::VECCALC> rb, fb, wb, pb, mb, sb, cb;
+  TBuf<TPosition::VECCALC> rb, fb, wb, pb, mb, sb, cb, vb;
   pipe.InitBuffer(rb, 2 * PAGE * DIM * 2);
   pipe.InitBuffer(fb, TILE * DIM * 4);
   pipe.InitBuffer(wb, TILE * DIM * 4);
@@ -36,6 +36,12 @@ __global__ __vector__ void DirectPrefill(GM_ADDR source_k, GM_ADDR source_v,
   pipe.InitBuffer(mb, 4 * DIM * 4);
   pipe.InitBuffer(sb, 256 * 4);
   pipe.InitBuffer(cb, 32);
+  LocalTensor<uint32_t> value_offsets;
+  if (packed_value) {
+    pipe.InitBuffer(vb, VALUE_BLOCK_ELEMENTS * sizeof(uint32_t));
+    value_offsets = vb.Get<uint32_t>();
+  }
+  bool value_offsets_ready = false;
   auto raw = rb.Get<half>();
   auto f = fb.Get<float>(), w = wb.Get<float>(), m = mb.Get<float>(), stats = sb.Get<float>();
   auto packed = pb.Get<int8_t>();
@@ -80,11 +86,12 @@ __global__ __vector__ void DirectPrefill(GM_ADDR source_k, GM_ADDR source_v,
       bool quant = false;
       Duplicate(stats, 0.0f, 256);
       if (count == PAGE && policy != 0)
-        quant = EvaluateMixedPage(raw, f, w, packed, m, stats, policy, tolerance);
+        quant = EvaluateMixedPage(raw, f, w, packed, m, stats, policy, tolerance, packed_value);
       if (quant) {
         pipe_barrier(PIPE_ALL);
         DataCopy(k8[offset], packed, PAGE * DIM);
-        DataCopy(v8[offset], packed[PAGE * DIM], PAGE * DIM);
+        StoreInt8ValuePage(v8[offset], packed[PAGE * DIM], raw[PAGE * DIM], f, value_offsets,
+                          w.ReinterpretCast<uint32_t>(), packed_value, value_offsets_ready);
         DataCopy(sk[uint64_t(mh) * DIM], m, DIM);
         DataCopy(sv[uint64_t(mh) * DIM], m[DIM], DIM);
       } else {
@@ -113,7 +120,11 @@ __global__ __vector__ void DirectPrefill(GM_ADDR source_k, GM_ADDR source_v,
 
 void mixed_write_prefill(const at::Tensor& key, const at::Tensor& value, at::Tensor& k, at::Tensor& v,
     const at::Tensor& slots, const at::Tensor& ranges, at::Tensor& formats, const at::Tensor& offsets,
-    at::Tensor& sk, at::Tensor& sv, at::Tensor& errors, at::Tensor& status, int64_t policy, double tolerance) {
+    at::Tensor& sk, at::Tensor& sv, at::Tensor& errors, at::Tensor& status, int64_t policy, double tolerance,
+    bool packed_value) {
+#ifdef PSPKV_MIXED_ND_ONLY
+  TORCH_CHECK(!packed_value, "Vector decode requires ND values");
+#endif
   mixed_metadata(k, v, formats, offsets, sk, sv);
   TORCH_CHECK(key.dim() == 3 && key.size(0) > 0 && key.size(1) == formats.size(1) && key.size(2) == DIM &&
       value.sizes() == key.sizes() && key.scalar_type() == at::kHalf && value.scalar_type() == at::kHalf &&
@@ -139,7 +150,7 @@ void mixed_write_prefill(const at::Tensor& key, const at::Tensor& value, at::Ten
     (GM_ADDR)ranges.const_data_ptr(), (GM_ADDR)formats.mutable_data_ptr(), (GM_ADDR)offsets.const_data_ptr(), \
     (GM_ADDR)sk.mutable_data_ptr(), (GM_ADDR)sv.mutable_data_ptr(), (GM_ADDR)errors.mutable_data_ptr(), \
     (GM_ADDR)status.mutable_data_ptr(), key.size(0), ranges.size(0), formats.size(0), formats.size(1), \
-    k.numel(), key.stride(0), key.stride(1), value.stride(0), value.stride(1), policy, float(tolerance)
+    k.numel(), key.stride(0), key.stride(1), value.stride(0), value.stride(1), policy, float(tolerance), packed_value
   const uint32_t cores = std::min<int64_t>(40, ranges.size(0));
   if (slots.scalar_type() == at::kInt) DirectPrefill<int32_t><<<cores, nullptr, stream>>>(PREFILL_ARGS);
   else DirectPrefill<int64_t><<<cores, nullptr, stream>>>(PREFILL_ARGS);
@@ -149,7 +160,7 @@ void mixed_write_prefill(const at::Tensor& key, const at::Tensor& value, at::Ten
 TORCH_LIBRARY_FRAGMENT(pspkv_ascend_mixed, m) {
   m.def("write_prefill(Tensor key, Tensor value, Tensor(a!) k, Tensor(b!) v, Tensor slots, Tensor ranges, "
         "Tensor(c!) formats, Tensor offsets, Tensor(d!) sk, Tensor(e!) sv, Tensor(f!) errors, Tensor(g!) status, "
-        "int policy, float tolerance) -> ()");
+        "int policy, float tolerance, bool packed_value=False) -> ()");
 }
 TORCH_LIBRARY_IMPL(pspkv_ascend_mixed, PrivateUse1, m) {
   m.impl("write_prefill", TORCH_FN(mixed_write_prefill));

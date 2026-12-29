@@ -18,6 +18,8 @@ MIXED_CUBE_SCRATCH_BYTES = 2 * 1024 * 1024
 MIXED_GROUP_SCRATCH_BYTES = 6 * 1024 * 1024
 MIXED_QUAD_SCRATCH_BYTES = 10 * 1024 * 1024
 MIXED_QUAD_FLAG = 16777216
+MIXED_QUAD_PACKED_VALUE_FLAG = 1 << 55
+MIXED_QUAD_INFERRED_PV_MIN_NMSE = 1e-5
 MIXED_GROUP_FLAG = 32768
 MIXED_GROUP_RELAY_FLAG = 1048576
 MIXED_GROUP_COMPACT_PV_FLAG = 4194304
@@ -34,6 +36,8 @@ MIXED_CUBE_STAGE_MAGIC = 0x5053504B56545243
 MIXED_CUBE_STAGE_FLAG = 4096
 MIXED_QUAD_TRACE_MAGIC = 0x5053504B56545244
 MIXED_QUAD_TRACE_FENCE_FLAG = 1 << 46
+MIXED_QUAD_TRACE_DETAIL_OFFSET = MIXED_GROUP_COUNTER_OFFSET + 20 * MIXED_GROUP_COUNTER_STRIDE
+MIXED_QUAD_TRACE_DETAIL_WORDS = 24
 MIXED_QUAD_STAGE_NAMES = (
     "reserved",
     "wait_q_and_score_buffer",
@@ -56,6 +60,11 @@ MIXED_QUAD_EVENT_NAMES = (
     ("score_buffer_released", "p_published", "score_wait_returned", "pv_wait_returned"),
     ("query_prepare_begin", "q_published", "pv_protocol_released", "query_relay_wait_returned"),
     ("q_wait_begin", "q_wait_returned", "p_wait_begin", "p_wait_returned"),
+)
+MIXED_QUAD_TRACE_DETAIL_NAMES = (
+    ("score_restore_end", "p_prepare_begin", "pv_restore_end"),
+    (),
+    ("qk_path_end", "pv_path_end"),
 )
 MIXED_CUBE_STAGE_NAMES = (
     "job_init",
@@ -173,6 +182,35 @@ CUBE_OPTIMIZATIONS = MappingProxyType(
         "group4_fixed2_vscale_batch_unity": 61619549433759,
         "group4_wait_trace": 61619549437855,
         "group4_wait_fenced": 131988293615519,
+        "group4_p_proven": 202357037789087,
+        "group4_p_proven_trace": 202357037793183,
+        "group4_score2": 343094526144415,
+        "group4_score2_trace": 343094526148511,
+        "group4_score2_p_proven": 483832014499743,
+        "group4_score2_p_proven_trace": 483832014503839,
+        "group4_p_pipeline": 624569502855071,
+        "group4_p_pipeline_proven": 765306991210399,
+        "group4_p_pipeline_trace": 624569502859167,
+        "group4_p_pipeline_proven_trace": 765306991214495,
+        "group4_p_pipeline_bridge": 765307058319263,
+        "group4_p_pipeline_l1": 1891206965161887,
+        "group4_p_pipeline_batch": 3017106872004511,
+        "group4_p_pipeline_l1_batch": 4143006778847135,
+        "group4_p_pipeline_l1_batch_trace": 4143006778851231,
+        "group4_p_pipeline_l1_static": 5268906685689759,
+        "group4_p_pipeline_l1_static_batch": 7520706499375007,
+        "group4_q_publish": 9772506245951391,
+        "group4_q_publish_row_bounds": 27786904755433375,
+        "group4_q_publish_row_bounds_trace": 27786904755433375 | MIXED_CUBE_STAGE_FLAG,
+        "group4_q_publish_row_bounds_q_batch": 99844498793361311,
+        "group4_q_publish_row_bounds_q_batch_trace": 99844498793361311 | MIXED_CUBE_STAGE_FLAG,
+        "group4_q_double_buffer": 244241161845927839,
+        "group4_q_double_buffer_trace": 244241161845927839 | MIXED_CUBE_STAGE_FLAG,
+        "group4_kv_lookahead": 532471542292606879,
+        "group4_kv_lookahead_trace": 532471542292606879 | MIXED_CUBE_STAGE_FLAG,
+        "group4_p_direct_publish": 827457313657515935,
+        "group4_p_direct_publish_trace": 827457313657515935 | MIXED_CUBE_STAGE_FLAG,
+        "group4_q_publish_row_bounds_packed_v": 27786904755433375 | MIXED_QUAD_PACKED_VALUE_FLAG,
     }
 )
 
@@ -205,6 +243,7 @@ class MixedCache:
     value_scales: torch.Tensor
     errors: torch.Tensor
     writable: bool = True
+    packed_value: bool = False
 
     @property
     def pages(self):
@@ -215,7 +254,7 @@ class MixedCache:
         return self.formats.shape[1]
 
 
-def make_mixed_cache(pages, kv_heads, device, *, key_arena=None, value_arena=None):
+def make_mixed_cache(pages, kv_heads, device, *, key_arena=None, value_arena=None, packed_value=False):
     if pages < 1 or kv_heads < 1:
         raise ValueError("Positive page/head counts required")
     arena_bytes = pages * kv_heads * HALF_PAGE_BYTES
@@ -238,6 +277,7 @@ def make_mixed_cache(pages, kv_heads, device, *, key_arena=None, value_arena=Non
         key_scales=torch.ones(pages, kv_heads, HEAD_DIM, dtype=torch.float32, device=device),
         value_scales=torch.ones(pages, kv_heads, HEAD_DIM, dtype=torch.float32, device=device),
         errors=torch.full((pages, kv_heads, 8), torch.nan, dtype=torch.float32, device=device),
+        packed_value=packed_value,
     )
 
 
@@ -251,6 +291,8 @@ def mixed_write(key, value, slots, closing_slots, cache, status, policy):
     """
     if not cache.writable:
         raise ValueError("Compacted snapshots are read-only")
+    # Keep the original call signature for archived libraries.
+    layout = {"packed_value": True} if cache.packed_value else {}
     torch.ops.pspkv_ascend_mixed.write(
         key,
         value,
@@ -266,6 +308,29 @@ def mixed_write(key, value, slots, closing_slots, cache, status, policy):
         status,
         int(policy.mode),
         policy.max_nmse,
+        **layout,
+    )
+
+
+def mixed_write_decode(key, value, slots, cache, status, policy):
+    """Append and seal in one launch with at most one live slot per physical page."""
+    if not cache.writable:
+        raise ValueError("Compacted snapshots are read-only")
+    torch.ops.pspkv_ascend_mixed.write_decode(
+        key,
+        value,
+        cache.key,
+        cache.value,
+        slots,
+        cache.formats,
+        cache.offsets,
+        cache.key_scales,
+        cache.value_scales,
+        cache.errors,
+        status,
+        int(policy.mode),
+        policy.max_nmse,
+        cache.packed_value,
     )
 
 
@@ -278,6 +343,7 @@ def mixed_write_prefill(key, value, slots, ranges, cache, status, policy):
     """
     if not cache.writable:
         raise ValueError("Compacted snapshots are read-only")
+    layout = {"packed_value": True} if cache.packed_value else {}
     torch.ops.pspkv_ascend_mixed.write_prefill(
         key,
         value,
@@ -293,10 +359,13 @@ def mixed_write_prefill(key, value, slots, ranges, cache, status, policy):
         status,
         int(policy.mode),
         policy.max_nmse,
+        **layout,
     )
 
 
 def mixed_decode(query, lengths, tables, cache: MixedCache, workspace: DecodeWorkspace, softmax_scale=None):
+    if cache.packed_value:
+        raise ValueError("Packed V requires the matching Cube reader")
     torch.ops.pspkv_ascend_mixed.decode(
         query,
         cache.key,
@@ -352,10 +421,20 @@ class MixedComputePolicy:
 
         if self.optimization_flags & MIXED_GROUP_FLAG and self.int8_components != 2 and (self.int8_qk or self.int8_pv):
             raise ValueError("Grouped pages require a paired INT8 engine")
+        if (
+            self.optimization_flags & MIXED_QUAD_PACKED_VALUE_FLAG
+            and (self.int8_qk or self.int8_pv)
+            and (not self.int8_pv or self.max_probability_nmse < MIXED_QUAD_INFERRED_PV_MIN_NMSE)
+        ):
+            raise ValueError("Packed V requires the inferred INT8 PV route")
 
     @property
     def optimization_flags(self):
         return CUBE_OPTIMIZATIONS[self.optimization]
+
+    @property
+    def packed_value(self):
+        return self.int8_pv and bool(self.optimization_flags & MIXED_QUAD_PACKED_VALUE_FLAG)
 
 
 DEFAULT_COMPUTE_POLICY = MixedComputePolicy()
@@ -382,6 +461,16 @@ def cube_stage_statistics(workspace, policy):
     size = cores * 3 * MIXED_CUBE_STAGE_WORDS * 8
     data = workspace.scratch[MIXED_CUBE_STAGE_OFFSET : MIXED_CUBE_STAGE_OFFSET + size].view(torch.int64).cpu()
     data = data.reshape(cores, 3, MIXED_CUBE_STAGE_WORDS).tolist()
+    sampled = quad and data[0][0][6] == 1
+    if sampled:
+        size = cores * 3 * MIXED_QUAD_TRACE_DETAIL_WORDS * 8
+        details = (
+            workspace.scratch[MIXED_QUAD_TRACE_DETAIL_OFFSET : MIXED_QUAD_TRACE_DETAIL_OFFSET + size]
+            .view(torch.int64)
+            .cpu()
+            .reshape(cores, 3, 8, 3)
+            .tolist()
+        )
     records = []
     for core, actors in enumerate(data):
         for role, row in enumerate(actors):
@@ -406,6 +495,12 @@ def cube_stage_statistics(workspace, policy):
             )
             if quad:
                 record["event_names"] = MIXED_QUAD_EVENT_NAMES[role]
+            if sampled:
+                if row[6] != 1:
+                    raise RuntimeError("Inconsistent Quad trace detail version")
+                names = MIXED_QUAD_TRACE_DETAIL_NAMES[role]
+                record["detail_names"] = names
+                record["details"] = [sample[: len(names)] for sample in details[core][role]]
             records.append(record)
     if quad:
         return dict(
@@ -494,6 +589,10 @@ def mixed_cube_decode(query, lengths, tables, cache, workspace, policy=DEFAULT_C
     per page/GQA group, including replay. They never change a sealed page's
     stored format or weaken the existing K/V NMSE criterion.
     """
+    if cache.packed_value != policy.packed_value:
+        raise ValueError("Packed V writer and reader must use the same layout")
+    if policy.packed_value and query.shape[1] > 2 * cache.kv_heads:
+        raise ValueError("Packed V requires GQA <= 2")
     decode = workspace.decode
     route_args = ()
     if policy.optimization_flags:
@@ -652,7 +751,8 @@ def compact_snapshot(cache, live_pages):
         cache.key_scales,
         cache.value_scales,
         cache.errors,
-        False,
+        writable=False,
+        packed_value=cache.packed_value,
     )
 
 

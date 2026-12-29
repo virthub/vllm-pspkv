@@ -75,14 +75,18 @@ __aicore__ inline float MaximumMeasuredNmse(LocalTensor<float> stats, uint32_t g
   return maximum;
 }
 
-template <bool VectorCertificate = false, bool AnalyticCertificate = false, bool BinaryScale = false>
+template <bool VectorCertificate = false, bool AnalyticCertificate = false, bool BinaryScale = false,
+          bool ProvenSourceCertificate = false, bool StoreScalarRowBounds = false>
 __aicore__ inline float QuantizePair(LocalTensor<float> source, LocalTensor<float> residual,
     LocalTensor<float> work, LocalTensor<int32_t> integers, LocalTensor<half> halfq,
     LocalTensor<int8_t> bytes, LocalTensor<float> stats, LocalTensor<float> broadcast, uint32_t group,
-    float certificate_budget, float single_budget, bool& single_component, bool supplied_max) {
+    float certificate_budget, float single_budget, bool& single_component, bool supplied_max,
+    bool source_domain_proven = false) {
   static_assert(!BinaryScale || AnalyticCertificate, "Binary scales require the analytical guard");
   single_component = false;
   bool certified = false;
+  if constexpr (ProvenSourceCertificate)
+    certified = source_domain_proven && PairProvenSourceDomain(stats, group, certificate_budget, single_budget, supplied_max);
   if constexpr (AnalyticCertificate)
     certified = PairCertificateDomain(source, residual, work, stats, group, certificate_budget, single_budget, supplied_max, BinaryScale);
   if (!supplied_max && !certified) {
@@ -221,10 +225,11 @@ __aicore__ inline float QuantizePair(LocalTensor<float> source, LocalTensor<floa
             bound = 1.01f * (l1 * l1 / (maximum * maximum + 1.0e-20f));
         } else bound = 1.01f * (l1 * l1 / (maximum * maximum + 1.0e-20f));
       }
-      if constexpr (VectorCertificate || AnalyticCertificate) stats.SetValue(224 + h, bound);
+      if constexpr (VectorCertificate || AnalyticCertificate || ProvenSourceCertificate || StoreScalarRowBounds)
+        stats.SetValue(224 + h, bound);
       upper = bound > upper ? bound : upper;
     }
-    if constexpr (VectorCertificate || AnalyticCertificate) pipe_barrier(PIPE_ALL);
+    if constexpr (VectorCertificate || AnalyticCertificate || ProvenSourceCertificate) pipe_barrier(PIPE_ALL);
     // Internal negative encoding distinguishes a certificate from observed
     // NMSE; callers store it in separate diagnostics fields.
     if (upper <= certificate_budget) return -upper;
@@ -242,6 +247,9 @@ __aicore__ inline float QuantizePair(LocalTensor<float> source, LocalTensor<floa
     WholeReduceSum(stats[96], work, 64, group, 1, 1, 16);
   }
   pipe_barrier(PIPE_ALL);
+  // The grouped Q caller reads the individual guards from stats. The
+  // stored Scalar bounds use the same expression as GroupPairError.
+  if constexpr (StoreScalarRowBounds) return 0.0f;
   return MaximumMeasuredNmse(stats, group);
 }
 

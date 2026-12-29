@@ -9,6 +9,12 @@ PSP-KV attention、基准测试及证据；不依赖未推送的嵌套仓库提�
 [合并说明](../ascend/integration/2026-12-01/README.zh-CN.md)及
 [自制算子索引](csrc/attention/pspkv_decode/README.zh-CN.md)。
 
+910B3 的 32K 长输入实验通过 `benchmarks/run_pspkv_mixed_cube.sh` 启动固定的
+vLLM-Ascend 0.20.2rc1 镜像。`model-fused` 运行使用
+`--cube-optimization group4_p_direct_publish`、`--prefill-writer direct` 和
+`--decode-writer fused` 复现实测的 Q/score 双缓冲、紧凑 P 直发与 KV 写入路径。
+[B1/B8 实测与参数](../research/experiments/ascend-cube-overlap-20261228/README.zh-CN.md)
+
 原嵌套仓库的 Catlass 子模块不作为不可用的 gitlink 上传。如果构建整个插件，
 需要在本目录恢复原固定依赖（独立 attention 构建入口不使用此子模块）：
 

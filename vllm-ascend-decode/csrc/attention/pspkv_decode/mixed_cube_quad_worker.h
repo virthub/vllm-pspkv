@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: Copyright contributors to the vLLM project
 #pragma once
-#include "mixed_cube_quad_timing.h"
 
 // Four-page full attention keeps each page's scale/precision independent. The
 // first 2 MiB retain the old sticky diagnostics and two query-relay slots.
 constexpr uint32_t QUAD_PAGES = 4;
 constexpr uint32_t QUAD_TOKENS = QUAD_PAGES * MC_TILE;
+#include "mixed_cube_p_l1.h"
 constexpr uint32_t QUAD_CORE_BASE = 2 * 1024 * 1024;
 constexpr uint32_t QUAD_CORE_BYTES = 384 * 1024;
 constexpr uint32_t QUAD_SCRATCH_BYTES = 10 * 1024 * 1024;
@@ -18,19 +18,92 @@ constexpr uint32_t QUAD_P = QUAD_VH + QUAD_PAGES * MC_TILE * DIM * 2;
 // Quad is selected only for GQA <= 2: at most sixteen INT8 operand rows.
 constexpr uint32_t QUAD_S = QUAD_P + ROWS * QUAD_TOKENS;
 constexpr uint32_t QUAD_O = QUAD_S + QUAD_PAGES * ROWS * MC_TILE * 4;
+constexpr uint32_t QUAD_QH_ODD = QUAD_O + QUAD_PAGES * ROWS * DIM * 4;
+constexpr uint32_t QUAD_QI_ODD = QUAD_QH_ODD + QUAD_QI - QUAD_QH;
 constexpr uint32_t QUAD_RELAY_DIAG = QUAD_PAGES * QUERY_RELAY_HEADER;
 constexpr uint32_t QUAD_COMMAND_OFF = QUAD_RELAY_DIAG + 64;
 static_assert(QUAD_COMMAND_OFF + 64 <= QUERY_RELAY_BYTES, "Compact command must fit relay slot");
 constexpr uint32_t QUAD_COUNTER_OFF = STAGE_TRACE_END;
 constexpr uint32_t QUAD_COUNTER_STRIDE = 64;
+// GQA <= 2 uses at most eight joined QK rows (GQA=1 rectangular
+// fallback) or sixteen compact diagonal rows (GQA=2 exchange export).
+// Two 16 KiB score banks fit the existing 32 KiB score allocation.
+constexpr uint32_t QUAD_SCORE_BANK_BYTES = 16 * 1024;
+constexpr uint32_t QUAD_RELAY_SLOTS = 4;
+constexpr uint32_t QUAD_AUX_OFF = QUAD_CORE_BASE + CORES * QUAD_CORE_BYTES;
+constexpr uint32_t QUAD_P_BANK_BYTES = ROWS * QUAD_TOKENS;
+constexpr uint32_t QUAD_P_AUX_OFF = QUAD_AUX_OFF + CORES * QUAD_RELAY_SLOTS * QUERY_RELAY_BYTES;
+static_assert(QUAD_P_AUX_OFF + CORES * QUAD_P_BANK_BYTES <= QUAD_SCRATCH_BYTES,
+              "P bank ring exceeds existing Quad scratch");
+static_assert(2 * QUAD_SCORE_BANK_BYTES <= QUAD_O - QUAD_S, "Score banks overlap PV output");
+static_assert(QUAD_AUX_OFF + CORES * QUAD_RELAY_SLOTS * QUERY_RELAY_BYTES <= QUAD_SCRATCH_BYTES,
+              "Score pipeline relay ring exceeds Quad scratch");
 static_assert(QUAD_O + QUAD_PAGES * ROWS * DIM * 4 <= QUAD_CORE_BYTES, "Quad bridge too small");
+static_assert(QUAD_QI_ODD + QUAD_KH - QUAD_QI <= QUAD_CORE_BYTES, "Query banks exceed Quad bridge");
 static_assert(QUAD_CORE_BASE + CORES * QUAD_CORE_BYTES <= QUAD_SCRATCH_BYTES, "Quad scratch too small");
 static_assert(QUAD_RELAY_DIAG + 64 <= QUERY_RELAY_BYTES, "Quad relays must fit existing slots");
 static_assert(QUAD_COUNTER_OFF + CORES * QUAD_COUNTER_STRIDE <= QUAD_CORE_BASE, "Counter overlap");
 
+#include "mixed_cube_quad_timing.h"
+
 struct QuadJob {
   uint32_t seq, head, split, length, begin, end, width, count, error;
 };
+
+template <uint64_t Optimizations>
+__aicore__ inline GM_ADDR QuadRelay(GM_ADDR scratch, uint32_t core, uint32_t index) {
+  if constexpr (Optimizations & OPT_QUAD_SCORE2)
+    return scratch + QUAD_AUX_OFF + (core * QUAD_RELAY_SLOTS + index % QUAD_RELAY_SLOTS) * QUERY_RELAY_BYTES;
+  return scratch + QUERY_RELAY_OFF + (core * 2 + index % 2) * QUERY_RELAY_BYTES;
+}
+
+template <uint64_t Optimizations>
+__aicore__ inline void QuadPublishQuery(uint32_t index, bool score_ready) {
+  if constexpr (Optimizations & OPT_QUAD_SCORE2) {
+    if (index & 1) {
+      if (score_ready) CrossCoreSetFlag<2, PIPE_FIX>(5);
+      else CrossCoreSetFlag<2, PIPE_MTE3>(4);
+      return;
+    }
+  }
+  if (score_ready) CrossCoreSetFlag<2, PIPE_FIX>(1);
+  else CrossCoreSetFlag<2, PIPE_MTE3>(0);
+}
+
+template <uint64_t Optimizations>
+__aicore__ inline int64_t QuadWaitQuery(QuadTrace<Optimizations>& trace, uint32_t index,
+                                      bool score_ready, uint32_t stage) {
+  if constexpr (Optimizations & OPT_QUAD_SCORE2) {
+    if (index & 1) {
+      if (score_ready) return trace.template Wait<5>(stage);
+      return trace.template Wait<4>(stage);
+    }
+  }
+  if (score_ready) return trace.template Wait<1>(stage);
+  return trace.template Wait<0>(stage);
+}
+
+template <uint64_t Optimizations>
+__aicore__ inline void QuadPublishProbability(uint32_t index, bool query_actor) {
+  if constexpr (Optimizations & OPT_QUAD_P_PIPE) {
+    if (index & 1) CrossCoreSetFlag<2, PIPE_MTE3>(6);
+    else CrossCoreSetFlag<2, PIPE_MTE3>(2);
+    // Both actors release each output generation exactly once. AIV0
+    // releases after GM readback; AIV1 has consumed the preceding PV ack.
+    if (query_actor) CrossCoreSetFlag<2, PIPE_MTE3>(8);
+  } else CrossCoreSetFlag<2, PIPE_MTE3>(2);
+}
+
+template <uint64_t Optimizations>
+__aicore__ inline int64_t QuadWaitProbability(QuadTrace<Optimizations>& trace, uint32_t index) {
+  int64_t result;
+  if constexpr (Optimizations & OPT_QUAD_P_PIPE) {
+    if (index & 1) result = trace.template Wait<6>(2);
+    else result = trace.template Wait<2>(2);
+    result = trace.template Wait<8>(14);
+  } else result = trace.template Wait<2>(2);
+  return result;
+}
 
 __aicore__ inline QuadJob QuadGeometry(uint32_t job, int32_t requested, uint32_t heads,
     uint32_t kvheads, uint32_t splits, uint32_t max_pages) {
@@ -116,6 +189,20 @@ __aicore__ inline void QuadKeyDma(GlobalTensor<T>& source, LocalTensor<T> l1, ui
            Nd2NzParams(1, MC_TILE, DIM, 0, DIM, l1_tokens, 1, 0));
 }
 
+template <bool PackedValue>
+__aicore__ inline void QuadInt8ValueDma(GM_ADDR values, uint64_t offset, LocalTensor<int8_t> l1,
+    uint32_t page, uint32_t l1_tokens = QUAD_TOKENS) {
+  GlobalTensor<int8_t> source;
+  source.SetGlobalBuffer(reinterpret_cast<__gm__ int8_t*>(values + offset));
+  if constexpr (PackedValue) {
+    // Each page contributes consecutive B2 blocks even when the physical
+    // pages have arbitrary offsets. The L1 bank follows logical page order.
+    DataCopy(l1[page * MC_TILE * DIM], source, DataCopyParams(1, MC_TILE * DIM / 32, 0, 0));
+  } else {
+    QuadKeyDma(source, l1, page, l1_tokens);
+  }
+}
+
 __aicore__ inline void QuadPrefetchKeys(const QuadJob& r, uint32_t index,
     uint32_t max_pages, uint32_t kvheads, uint32_t blocks, uint64_t arena_bytes,
     GlobalTensor<int32_t> bt, GlobalTensor<int32_t> fg, GlobalTensor<int64_t> og,
@@ -157,9 +244,26 @@ __aicore__ inline void QuadCubeWorker(GM_ADDR keys, GM_ADDR values, GM_ADDR leng
   static_assert(!(Optimizations & OPT_QUAD_RING) || (Optimizations & OPT_QUAD_BANKS), "Ring requires compact INT8 banks");
   static_assert(!(Optimizations & OPT_QUAD_BANKS) || !(Optimizations & OPT_QUAD_P_RESIDENT), "Independent A1 replaces borrowed resident storage");
   static_assert(!(Optimizations & OPT_QUAD_PIPELINE) || ((Optimizations & OPT_QUAD_BANKS) && (Optimizations & OPT_GROUP_EVENTS)), "Pipeline requires independent A1 and explicit events");
+  static_assert(!(Optimizations & OPT_QUAD_SCORE2) ||
+                ((Optimizations & (OPT_QUAD_EXCHANGE | OPT_QUAD_RESTORE)) ==
+                 (OPT_QUAD_EXCHANGE | OPT_QUAD_RESTORE)), "Score banks require compact diagonal QK exports");
+  static_assert(!(Optimizations & OPT_QUAD_Q_BANKS) || (Optimizations & OPT_QUAD_SCORE2),
+                "Query banks require parity-specific score acknowledgements");
+  static_assert(!(Optimizations & OPT_QUAD_PREFETCH_VALUE) ||
+                ((Optimizations & (OPT_QUAD_RING | OPT_QUAD_PREFETCH)) ==
+                 (OPT_QUAD_RING | OPT_QUAD_PREFETCH)), "Lookahead V needs independent L1 banks");
   constexpr bool compact_banks = (Optimizations & OPT_QUAD_BANKS) != 0;
+  constexpr bool packed_value = (Optimizations & OPT_QUAD_PACKED_VALUE) != 0;
+  static_assert(!(Optimizations & OPT_QUAD_P_KEEP) ||
+                (compact_banks && (Optimizations & OPT_QUAD_P_BRIDGE)),
+                "Persistent P zeros require dedicated A1 and compact P operands");
+  static_assert(!(Optimizations & OPT_QUAD_P_MULTI) || (Optimizations & OPT_QUAD_P_BRIDGE),
+                "Batched P DMA requires compact P operands");
+  static_assert(!(Optimizations & OPT_QUAD_P_STATIC) ||
+                (compact_banks && (Optimizations & OPT_QUAD_P_BRIDGE) && !(Optimizations & OPT_QUAD_P_KEEP)),
+                "Static P zeros require isolated joined/serial A1 buffers");
   constexpr uint32_t bank_slots = (Optimizations & OPT_QUAD_RING) ? 3 : 2;
-  TBuf<TPosition::A1> ab, pab;
+  TBuf<TPosition::A1> ab, pab, serial_pab;
   TBuf<TPosition::B1> kb0, kb1, kb2, vb0, vb1, vb2;
   TBuf<TPosition::A2> a2b;
   TBuf<TPosition::B2> b2b;
@@ -169,6 +273,7 @@ __aicore__ inline void QuadCubeWorker(GM_ADDR keys, GM_ADDR values, GM_ADDR leng
   if constexpr (compact_banks) {
     pipe.InitBuffer(ab, ROWS * QUAD_TOKENS);
     pipe.InitBuffer(pab, ROWS * QUAD_TOKENS);
+    if constexpr (Optimizations & OPT_QUAD_P_STATIC) pipe.InitBuffer(serial_pab, ROWS * QUAD_TOKENS);
   } else if constexpr (!(Optimizations & OPT_QUAD_PREFETCH)) pipe.InitBuffer(ab, ROWS * QUAD_TOKENS);
   constexpr uint32_t bank_bytes = QUAD_TOKENS * DIM * (compact_banks ? 1 : 2);
   pipe.InitBuffer(kb0, bank_bytes);
@@ -179,16 +284,24 @@ __aicore__ inline void QuadCubeWorker(GM_ADDR keys, GM_ADDR values, GM_ADDR leng
     pipe.InitBuffer(kb2, bank_bytes);
     pipe.InitBuffer(vb2, bank_bytes);
   }
-  static_assert(!compact_banks || (2 * bank_slots * bank_bytes + 2 * ROWS * QUAD_TOKENS <= 512 * 1024), "L1 capacity exceeded");
+  static_assert(!compact_banks || (2 * bank_slots * bank_bytes +
+    (2 + ((Optimizations & OPT_QUAD_P_STATIC) ? 1 : 0)) * ROWS * QUAD_TOKENS <= 512 * 1024), "L1 capacity exceeded");
   pipe.InitBuffer(a2b, ROWS * QUAD_TOKENS * 2);
   pipe.InitBuffer(b2b, 64 * 1024);  // L0B holds 512x128 INT8, or one FP16 page.
   pipe.InitBuffer(cb, ROWS * QUAD_TOKENS * 4);
   auto a2 = a2b.Get<half>(), b2 = b2b.Get<half>();
   auto c = cb.Get<float>();
+  if constexpr (Optimizations & OPT_QUAD_P_STATIC) {
+    // Only joined INT8 operands use pab. Serial INT8/FP16 use serial_pab,
+    // so these off-diagonal zeros stay valid for the entire kernel launch.
+    Fill(pab.Get<uint16_t>(),
+         InitConstValueParams<uint16_t>(1, ROWS * QUAD_TOKENS / 32, 0, uint16_t(0)));
+    pipe_barrier(PIPE_MTE2);
+  }
   GlobalTensor<int32_t> lg, bt, fg, scores_i, output_i;
   GlobalTensor<int64_t> og, control;
   GlobalTensor<half> qh, ph, kh, vh;
-  GlobalTensor<int8_t> qi, pi, ki, vi;
+  GlobalTensor<int8_t> qi, pi, ki;
   GlobalTensor<float> scores, output;
   lg.SetGlobalBuffer(reinterpret_cast<__gm__ int32_t*>(lengths));
   bt.SetGlobalBuffer(reinterpret_cast<__gm__ int32_t*>(tables));
@@ -206,6 +319,7 @@ __aicore__ inline void QuadCubeWorker(GM_ADDR keys, GM_ADDR values, GM_ADDR leng
   // GQA=1 retains the original layout and export.
   const bool exchange_keys = (Optimizations & OPT_QUAD_EXCHANGE) && group == 2;
   const bool compact_keys = compact_banks || exchange_keys;
+  const uint32_t score_page_rows = (Optimizations & OPT_QUAD_SCORE2) ? 2 * group : ROWS;
   auto bridge = scratch + QUAD_CORE_BASE + core * QUAD_CORE_BYTES;
   qh.SetGlobalBuffer(reinterpret_cast<__gm__ half*>(bridge + QUAD_QH));
   qi.SetGlobalBuffer(reinterpret_cast<__gm__ int8_t*>(bridge + QUAD_QI));
@@ -227,6 +341,7 @@ __aicore__ inline void QuadCubeWorker(GM_ADDR keys, GM_ADDR values, GM_ADDR leng
   // resident specialization reserves separate Q and P areas in its upper
   // half. FP16 key replacement or serial PV invalidates preserved P zeros.
   bool clean_p[2] = {false, false};
+  bool dedicated_p_clean = false;
   constexpr uint32_t RESIDENT_Q = QUAD_TOKENS * DIM;
   constexpr uint32_t RESIDENT_P = RESIDENT_Q + ROWS * DIM * 2;
   for (uint32_t job = core; job < batch * kvheads * splits; job += GetBlockNum()) {
@@ -267,16 +382,36 @@ __aicore__ inline void QuadCubeWorker(GM_ADDR keys, GM_ADDR values, GM_ADDR leng
         a1 = a1[(query_stage ? RESIDENT_Q : RESIDENT_P) / sizeof(half)];
       auto& command = pending[index & 1];
       if (query_stage) {
+        if constexpr (Optimizations & OPT_QUAD_PREFETCH_VALUE) {
+          if (inferred_pv) {
+            // The page table supplies the INT8 V address before Q is ready.
+            // Enqueue these reads during Q preparation into this group's L1 bank.
+            for (uint32_t p = 0; p < QuadPages(r, index); ++p) {
+              if (page_prefetch[p].valid && page_prefetch[p].format == 1)
+                QuadInt8ValueDma<packed_value>(values, page_prefetch[p].offset,
+                                               value_l1.ReinterpretCast<int8_t>(), p);
+            }
+          }
+        }
         trace.Event(job == core, index, 0, QuadClock<Optimizations>());
-        const int64_t qk_begin = trace.template Wait<0>(1);
+        const int64_t qk_begin = QuadWaitQuery<Optimizations>(trace, index, false, 1);
         trace.Event(job == core, index, 1, qk_begin);
+        if constexpr (Optimizations & OPT_QUAD_Q_BANKS) {
+          qh.SetGlobalBuffer(reinterpret_cast<__gm__ half*>(bridge + ((index & 1) ? QUAD_QH_ODD : QUAD_QH)));
+          qi.SetGlobalBuffer(reinterpret_cast<__gm__ int8_t*>(bridge + ((index & 1) ? QUAD_QI_ODD : QUAD_QI)));
+        }
+        if constexpr (Optimizations & OPT_QUAD_SCORE2) {
+          auto bank = bridge + QUAD_S + (index & 1) * QUAD_SCORE_BANK_BYTES;
+          scores.SetGlobalBuffer(reinterpret_cast<__gm__ float*>(bank));
+          scores_i.SetGlobalBuffer(reinterpret_cast<__gm__ int32_t*>(bank));
+        }
         command.count = QuadPages(r, index);
         ++groups;
         pages += command.count;
         uint64_t mode_lo = 0, mode_hi = 0;
         if constexpr (Optimizations & OPT_QUAD_COMMAND) {
-          const uint64_t relay = QUERY_RELAY_OFF + (core * 2 + index % 2) * QUERY_RELAY_BYTES + QUAD_COMMAND_OFF;
-          control.SetGlobalBuffer(reinterpret_cast<__gm__ int64_t*>(scratch + relay));
+          auto relay = QuadRelay<Optimizations>(scratch, core, index) + QUAD_COMMAND_OFF;
+          control.SetGlobalBuffer(reinterpret_cast<__gm__ int64_t*>(relay));
           DataCacheCleanAndInvalid<int64_t, CacheLine::SINGLE_CACHE_LINE, DcciDst::CACHELINE_OUT>(control);
           mode_lo = uint64_t(control.GetValue(4));
           mode_hi = uint64_t(control.GetValue(5));
@@ -287,9 +422,8 @@ __aicore__ inline void QuadCubeWorker(GM_ADDR keys, GM_ADDR values, GM_ADDR leng
             command.offset[p] = uint64_t(control.GetValue(p));
             command.mode[p] = uint32_t((p < 2 ? mode_lo : mode_hi) >> ((p & 1) * 32));
           } else if constexpr (Optimizations & OPT_GROUP_RELAY) {
-            const uint64_t relay = QUERY_RELAY_OFF + (core * 2 + index % 2) * QUERY_RELAY_BYTES +
-                                   p * QUERY_RELAY_HEADER;
-            control.SetGlobalBuffer(reinterpret_cast<__gm__ int64_t*>(scratch + relay));
+            auto relay = QuadRelay<Optimizations>(scratch, core, index) + p * QUERY_RELAY_HEADER;
+            control.SetGlobalBuffer(reinterpret_cast<__gm__ int64_t*>(relay));
             // The two relay slots are reused inside each launch. Q-ready
             // publishes the header; invalidate its Scalar cache line before
             // reading. AIV1 cannot recycle it until this QK has completed.
@@ -380,7 +514,7 @@ __aicore__ inline void QuadCubeWorker(GM_ADDR keys, GM_ADDR values, GM_ADDR leng
                 c.ReinterpretCast<int32_t>(), FixpipeParamsV220(n, command.count * rows, ROWS, n, false));
             } else {
               for (uint32_t z = 0; z < (joined ? command.count : 1); ++z)
-                Fixpipe<int32_t, int32_t, CFG_ROW_MAJOR>(scores_i[(joined && (Optimizations & OPT_QUAD_RESTORE) ? z * rows : (joined ? z : p) * ROWS) * MC_TILE],
+                Fixpipe<int32_t, int32_t, CFG_ROW_MAJOR>(scores_i[(joined && (Optimizations & OPT_QUAD_RESTORE) ? z * rows : (joined ? z : p) * score_page_rows) * MC_TILE],
                   c.ReinterpretCast<int32_t>()[z * MC_TILE * ROWS + z * rows * 16],
                   FixpipeParamsV220(MC_TILE, rows, ROWS, MC_TILE, false));
             }
@@ -405,7 +539,7 @@ __aicore__ inline void QuadCubeWorker(GM_ADDR keys, GM_ADDR values, GM_ADDR leng
               Fixpipe<float, float, CFG_ROW_MAJOR>(scores, c,
                 FixpipeParamsV220(n, command.count * rows, ROWS, n, false));
             } else {
-              Fixpipe<float, float, CFG_ROW_MAJOR>(scores[p * ROWS * MC_TILE], c,
+              Fixpipe<float, float, CFG_ROW_MAJOR>(scores[p * score_page_rows * MC_TILE], c,
                 FixpipeParamsV220(MC_TILE, rows, ROWS, MC_TILE, false));
               if (joined)
                 Fixpipe<float, float, CFG_ROW_MAJOR>(scores[ROWS * MC_TILE], c[MC_TILE * ROWS + rows * 16],
@@ -415,14 +549,14 @@ __aicore__ inline void QuadCubeWorker(GM_ADDR keys, GM_ADDR values, GM_ADDR leng
           CubeFence<HardEvent::MTE1_MTE2>();
           CubeFence<HardEvent::M_MTE1>();
         }
-        CrossCoreSetFlag<2, PIPE_FIX>(1);
+        QuadPublishQuery<Optimizations>(index, true);
         CubeFence<HardEvent::MTE1_MTE2>();
         for (uint32_t p = 0; p < command.count; ++p) {
           command.value_prefetched[p] = false;
           if (!(Optimizations & OPT_QUAD_PREFETCH) || !page_prefetch[p].valid) continue;
           if (page_prefetch[p].format == 1 && inferred_pv) {
-            vi.SetGlobalBuffer(reinterpret_cast<__gm__ int8_t*>(values + command.offset[p]));
-            QuadKeyDma(vi, value_l1.ReinterpretCast<int8_t>(), p);
+            if (!(Optimizations & OPT_QUAD_PREFETCH_VALUE) || command.offset[p] != page_prefetch[p].offset)
+              QuadInt8ValueDma<packed_value>(values, command.offset[p], value_l1.ReinterpretCast<int8_t>(), p);
             command.value_prefetched[p] = true;
           } else if (!compact_banks && command.mode[p] == 0 && command.valid[p] == MC_TILE) {
             vh.SetGlobalBuffer(reinterpret_cast<__gm__ half*>(values + command.offset[p]));
@@ -436,12 +570,17 @@ __aicore__ inline void QuadCubeWorker(GM_ADDR keys, GM_ADDR values, GM_ADDR leng
                             bt, fg, og, keys, next, prefetched[(index + 1) % bank_slots],
                             (Optimizations & OPT_QUAD_P_RESIDENT) ? &clean_p[(index + 1) & 1] : nullptr, compact_banks, exchange_keys);
         }
-        trace.End(10, qk_begin);
+        trace.EndSample(job == core, index, 0, 10, qk_begin);
         continue;
       }
       trace.Event(job == core, index, 2, QuadClock<Optimizations>());
-      const int64_t pv_begin = trace.template Wait<2>(2);
+      const int64_t pv_begin = QuadWaitProbability<Optimizations>(trace, index);
       trace.Event(job == core, index, 3, pv_begin);
+      if constexpr (Optimizations & OPT_QUAD_P_PIPE) {
+        auto bank = (index & 1) ? scratch + QUAD_P_AUX_OFF + core * QUAD_P_BANK_BYTES : bridge + QUAD_P;
+        ph.SetGlobalBuffer(reinterpret_cast<__gm__ half*>(bank));
+        pi.SetGlobalBuffer(reinterpret_cast<__gm__ int8_t*>(bank));
+      }
       bool integer[QUAD_PAGES] = {};
       for (uint32_t p = 0; p < command.count; ++p) {
         integer[p] = int8_pv && (command.mode[p] == 1 || command.mode[p] == 2);
@@ -454,8 +593,7 @@ __aicore__ inline void QuadCubeWorker(GM_ADDR keys, GM_ADDR values, GM_ADDR leng
         }
         if (!compact_banks && !command.value_prefetched[p]) {
           if (integer[p]) {
-            vi.SetGlobalBuffer(reinterpret_cast<__gm__ int8_t*>(values + command.offset[p]));
-            QuadKeyDma(vi, value_l1.ReinterpretCast<int8_t>(), p);
+            QuadInt8ValueDma<packed_value>(values, command.offset[p], value_l1.ReinterpretCast<int8_t>(), p);
           } else {
             vh.SetGlobalBuffer(reinterpret_cast<__gm__ half*>(
               command.mode[p] == 0 && command.valid[p] == MC_TILE ? values + command.offset[p]
@@ -470,6 +608,14 @@ __aicore__ inline void QuadCubeWorker(GM_ADDR keys, GM_ADDR values, GM_ADDR leng
       for (uint32_t p = 0; p < command.count; ++p)
         staged_value |= !integer[p] && (command.mode[p] != 0 || command.valid[p] < MC_TILE);
       if (joined) ++pv_joined; else ++pv_serial;
+      if constexpr (Optimizations & OPT_QUAD_P_STATIC) {
+        if (!joined) a1 = serial_pab.Get<half>();
+      }
+      if constexpr (Optimizations & OPT_QUAD_P_KEEP) {
+        // Serial INT8 and FP16 share this A1 buffer. Conservatively clear
+        // on every serial path before a later joined INT8 group reuses it.
+        if (!joined) dedicated_p_clean = false;
+      }
       for (uint32_t p = 0; p < (joined ? 1 : command.count); ++p) {
         if constexpr (Optimizations & OPT_GROUP_EVENTS) {
           if (staged_value || !joined) pipe_barrier(PIPE_ALL);
@@ -482,9 +628,8 @@ __aicore__ inline void QuadCubeWorker(GM_ADDR keys, GM_ADDR values, GM_ADDR leng
           // groups reload one page at a time, including untouched INT8.
           if (!joined) {
             if (integer[p]) {
-              GlobalTensor<int8_t> source;
-              source.SetGlobalBuffer(reinterpret_cast<__gm__ int8_t*>(values + command.offset[p]));
-              QuadKeyDma(source, value_l1.ReinterpretCast<int8_t>(), 0, MC_TILE);
+              QuadInt8ValueDma<packed_value>(values, command.offset[p], value_l1.ReinterpretCast<int8_t>(),
+                                            0, MC_TILE);
             } else {
               GlobalTensor<half> source;
               source.SetGlobalBuffer(reinterpret_cast<__gm__ half*>(command.mode[p] == 0 && command.valid[p] == MC_TILE
@@ -494,9 +639,7 @@ __aicore__ inline void QuadCubeWorker(GM_ADDR keys, GM_ADDR values, GM_ADDR leng
           } else {
             for (uint32_t z = 0; z < command.count; ++z) {
               if (!command.value_prefetched[z]) {
-                GlobalTensor<int8_t> source;
-                source.SetGlobalBuffer(reinterpret_cast<__gm__ int8_t*>(values + command.offset[z]));
-                QuadKeyDma(source, value_l1.ReinterpretCast<int8_t>(), z);
+                QuadInt8ValueDma<packed_value>(values, command.offset[z], value_l1.ReinterpretCast<int8_t>(), z);
               }
             }
           }
@@ -504,19 +647,12 @@ __aicore__ inline void QuadCubeWorker(GM_ADDR keys, GM_ADDR values, GM_ADDR leng
         if (integer[p]) {
           if constexpr (Optimizations & OPT_QUAD_P_BRIDGE) {
             if (joined) {
-              bool initialize = true;
-              if constexpr (Optimizations & OPT_QUAD_P_RESIDENT) initialize = !clean_p[a1_bank];
-              if (initialize) {
-                // Fill is an MTE2 operation. Each block is 32 bytes; clear
-                // the maximum 16x512-byte tile, including inactive rows.
-                Fill(a1.ReinterpretCast<uint16_t>(),
-                     InitConstValueParams<uint16_t>(1, ROWS * QUAD_TOKENS / 32, 0, uint16_t(0)));
-                pipe_barrier(PIPE_MTE2);
-              }
-              for (uint32_t z = 0; z < command.count; ++z)
-                DataCopy(a1.ReinterpretCast<int8_t>()[z * MC_TILE * ROWS + z * rows * 32],
-                  pi[z * 2 * group * MC_TILE], Nd2NzParams(1, rows, MC_TILE, 0, MC_TILE, ROWS, 1, 0));
-              if constexpr (Optimizations & OPT_QUAD_P_RESIDENT) clean_p[a1_bank] = true;
+              bool temporary_clean = (Optimizations & OPT_QUAD_P_STATIC) != 0;
+              bool& preserved = (Optimizations & OPT_QUAD_P_KEEP) ? dedicated_p_clean :
+                (Optimizations & OPT_QUAD_P_RESIDENT) ? clean_p[a1_bank] : temporary_clean;
+              QuadLoadCompactP<(Optimizations & OPT_QUAD_P_MULTI) != 0,
+                (Optimizations & (OPT_QUAD_P_KEEP | OPT_QUAD_P_RESIDENT | OPT_QUAD_P_STATIC)) != 0>(
+                  a1.ReinterpretCast<int8_t>(), pi, rows, command.count, preserved);
             } else {
               if constexpr (Optimizations & OPT_QUAD_P_RESIDENT) clean_p[a1_bank] = false;
               DataCopy(a1.ReinterpretCast<int8_t>(), pi[p * 2 * group * MC_TILE],
@@ -528,7 +664,14 @@ __aicore__ inline void QuadCubeWorker(GM_ADDR keys, GM_ADDR values, GM_ADDR leng
           }
           CubeFence<HardEvent::MTE2_MTE1>();
           LoadData(a2.ReinterpretCast<int8_t>(), a1.ReinterpretCast<int8_t>(), LoadData2dParams(0, k / 32, 1, 0, 0, false, 0));
-          QuadLoadValue<int8_t, (Optimizations & OPT_QUAD_V_BATCH) != 0>(b2.ReinterpretCast<int8_t>(), value_l1.ReinterpretCast<int8_t>(), value_page, joined, command.count, value_stride);
+          if constexpr (packed_value) {
+            constexpr uint32_t fractal_elements = ROWS * VALUE_TOKEN_BLOCK;
+            LoadData(b2.ReinterpretCast<int8_t>(), value_l1.ReinterpretCast<int8_t>()[value_page * MC_TILE * DIM],
+                     LoadData2dParams(0, k * DIM / fractal_elements, 1, 0, 0, false, 0));
+          } else {
+            QuadLoadValue<int8_t, (Optimizations & OPT_QUAD_V_BATCH) != 0>(b2.ReinterpretCast<int8_t>(),
+              value_l1.ReinterpretCast<int8_t>(), value_page, joined, command.count, value_stride);
+          }
           CubeFence<HardEvent::MTE1_M>();
           CubeFence<HardEvent::FIX_M>();
           Mmad(c.ReinterpretCast<int32_t>(), a2.ReinterpretCast<int8_t>(), b2.ReinterpretCast<int8_t>(),
@@ -578,7 +721,7 @@ __aicore__ inline void QuadCubeWorker(GM_ADDR keys, GM_ADDR values, GM_ADDR leng
       // protects AIV's GM read. With independent A1, next-stage MTE2
       // touches disjoint Q/P/K/V buffers and need not drain PV FIX.
       if (!(Optimizations & OPT_QUAD_PIPELINE) || !joined) CubeFence<HardEvent::FIX_MTE2>();
-      trace.End(11, pv_begin);
+      trace.EndSample(job == core, index, 1, 11, pv_begin);
     }
   }
   for (uint32_t i = 0; i < 16; ++i) counters.SetValue(i, 0);

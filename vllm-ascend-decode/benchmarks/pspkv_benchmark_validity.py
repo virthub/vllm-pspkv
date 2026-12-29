@@ -11,7 +11,25 @@ REFERENCE_COMPUTE_NMSE = 1e-4
 PAGE_SIZE = 128
 CONTEXT_MARGIN = 8
 INSTRUMENTED_CUBE_OPTIMIZATIONS = frozenset(
-    ("dual_trace", "deep_trace", "vscale_trace", "vscale_warm_trace", "group4_wait_trace", "group4_wait_fenced")
+    (
+        "dual_trace",
+        "deep_trace",
+        "vscale_trace",
+        "vscale_warm_trace",
+        "group4_wait_trace",
+        "group4_wait_fenced",
+        "group4_p_proven_trace",
+        "group4_score2_trace",
+        "group4_score2_p_proven_trace",
+        "group4_p_pipeline_trace",
+        "group4_p_pipeline_proven_trace",
+        "group4_p_pipeline_l1_batch_trace",
+        "group4_q_publish_row_bounds_trace",
+        "group4_q_publish_row_bounds_q_batch_trace",
+        "group4_q_double_buffer_trace",
+        "group4_kv_lookahead_trace",
+        "group4_p_direct_publish_trace",
+    )
 )
 
 

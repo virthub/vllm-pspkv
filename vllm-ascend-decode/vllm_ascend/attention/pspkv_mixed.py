@@ -28,6 +28,7 @@ from vllm_ascend.ops.pspkv_mixed import (
     mixed_cube_decode,
     mixed_decode,
     mixed_write,
+    mixed_write_decode,
     mixed_write_prefill,
 )
 
@@ -48,6 +49,7 @@ class MixedState:
     prefill_writer: str = "legacy"
     prefill_status: torch.Tensor | None = None
     prefill_engine: str = "native"
+    decode_writer: str = "legacy"
 
 
 def closing_slots(metadata, decode):
@@ -142,6 +144,7 @@ class PspkvMixedAttentionImpl(AscendAttentionBackendImpl):
         tokens = query.shape[0] if graph_decode else attn_metadata.num_actual_tokens
         if tokens > state.max_tokens or key is None or value is None:
             raise ValueError("Mixed writer capacity exceeded or missing K/V")
+        slots = attn_metadata.slot_mapping[:tokens]
         decode = graph_decode or attn_metadata.attn_state == AscendAttentionState.DecodeOnly
         if decode:
             batch = tokens if graph_decode else len(attn_metadata.seq_lens_list)
@@ -157,20 +160,16 @@ class PspkvMixedAttentionImpl(AscendAttentionBackendImpl):
                 else replace(attn_metadata, attn_state=AscendAttentionState.PrefillNoCache)
             )
             attention = self.forward_fresh_prefill(query, key, value, fresh, output, kv_cache)
-            output[:tokens] = attention[:tokens]
+            if attention is not output:
+                output[:tokens] = attention[:tokens]
         if graph_decode:
-            # A fixed-size candidate list avoids CPU boundary decisions in the
-            # captured writer. The device sealer filters slots ending in 127.
-            events = attn_metadata.slot_mapping[:tokens]
             lengths = graph_live_lengths(attn_metadata, query.device, batch, state)
             identity = (batch, query.data_ptr())
-            tensors = (query, key, value, output, lengths, attn_metadata.block_tables, events)
+            tensors = (query, key, value, output, lengths, attn_metadata.block_tables, slots)
             previous = state.capture_inputs.get(identity)
             if previous is not None and tuple(t.data_ptr() for t in previous) != tuple(t.data_ptr() for t in tensors):
                 raise RuntimeError("Mixed graph input addresses changed within a captured bucket")
             state.capture_inputs[identity] = tensors
-        elif decode or state.prefill_writer == "legacy":
-            events = closing_slots(attn_metadata, decode)
         if not decode and state.prefill_writer == "direct":
             ranges = prefill_ranges(attn_metadata)
             if state.prefill_status is None or ranges.shape[0] > state.prefill_status.shape[0]:
@@ -178,18 +177,24 @@ class PspkvMixedAttentionImpl(AscendAttentionBackendImpl):
             mixed_write_prefill(
                 key[:tokens],
                 value[:tokens],
-                attn_metadata.slot_mapping[:tokens],
+                slots,
                 ranges,
                 state.cache,
                 state.prefill_status[: ranges.shape[0]],
                 state.policy,
             )
             self._pspkv_last_prefill_pages = ranges.shape[0]
+        elif decode and state.decode_writer == "fused":
+            mixed_write_decode(
+                key[:tokens], value[:tokens], slots, state.cache, state.write_status[:tokens], state.policy
+            )
         else:
+            # The legacy captured writer checks a fixed-size array on device.
+            events = slots if graph_decode else closing_slots(attn_metadata, decode)
             mixed_write(
                 key[:tokens],
                 value[:tokens],
-                attn_metadata.slot_mapping[:tokens],
+                slots,
                 events,
                 state.cache,
                 state.write_status[:tokens],
@@ -248,6 +253,7 @@ def configure_mixed_attention(
     max_context_tokens=None,
     prefill_writer="legacy",
     prefill_engine="native",
+    decode_writer="legacy",
 ):
     """Call between completed requests after a stock FP16 warmup binds cache."""
     impl = layer.impl
@@ -257,6 +263,10 @@ def configure_mixed_attention(
         raise ValueError("Unsupported fresh prefill writer")
     if prefill_writer == "direct" and not hasattr(torch.ops.pspkv_ascend_mixed, "write_prefill"):
         raise RuntimeError("Load the direct-prefill library")
+    if decode_writer not in ("legacy", "fused"):
+        raise ValueError("Unsupported decode writer")
+    if decode_writer == "fused" and not hasattr(torch.ops.pspkv_ascend_mixed, "write_decode"):
+        raise RuntimeError("Load the fused decode writer library")
     if engine not in ("vector", "cube_fp16", "cube_int8", "cube_int8_pv", "cube_int8_pair", "cube_int8_pair_pv"):
         raise ValueError("Unsupported mixed attention engine")
     compute_policy = MixedComputePolicy(
@@ -303,6 +313,8 @@ def configure_mixed_attention(
     if k.ndim != 4 or k.shape != v.shape or k.shape[1:] != (128, impl.num_kv_heads, 128):
         raise ValueError("Native cache must be ND [pages,128,kv_heads,128]")
     validate_geometry(max_batch, impl.num_heads, impl.num_kv_heads, 128, splits)
+    if compute_policy.packed_value and impl.num_heads > 2 * impl.num_kv_heads:
+        raise ValueError("Packed V requires GQA <= 2")
     if max_tokens < max_batch:
         raise ValueError("Writer capacity must cover decode batch")
     cache = make_mixed_cache(
@@ -311,6 +323,7 @@ def configure_mixed_attention(
         k.device,
         key_arena=k.view(torch.uint8).view(-1),
         value_arena=v.view(torch.uint8).view(-1),
+        packed_value=compute_policy.packed_value,
     )
     query = torch.empty(max_batch, impl.num_heads, 128, dtype=torch.float16, device=k.device)
     workspace = make_decode_workspace(query, splits)
@@ -321,7 +334,13 @@ def configure_mixed_attention(
         cache,
         policy,
         workspace,
-        torch.empty(max_tokens, impl.num_kv_heads, 8, dtype=torch.int32, device=k.device),
+        torch.empty(
+            max_batch if prefill_writer == "direct" else max_tokens,
+            impl.num_kv_heads,
+            8,
+            dtype=torch.int32,
+            device=k.device,
+        ),
         max_batch,
         max_tokens,
         make_mixed_cube_workspace(
@@ -334,6 +353,7 @@ def configure_mixed_attention(
         live_lengths=torch.empty(max_batch, dtype=torch.int32, device=k.device) if graph else None,
         prefill_writer=prefill_writer,
         prefill_engine=prefill_engine,
+        decode_writer=decode_writer,
         prefill_status=torch.empty(
             (max_tokens + 127) // 128 + max_batch, impl.num_kv_heads, 8, dtype=torch.int32, device=k.device
         )

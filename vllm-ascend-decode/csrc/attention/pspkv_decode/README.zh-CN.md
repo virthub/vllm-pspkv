@@ -1,5 +1,9 @@
 # Ascend PSP-KV 完整分页 decode attention（首版）
 
+910B3 上最新的长输出 A/B 使用 `group4_p_direct_publish`，覆盖 B1/B8、
+32K 输入和 32/128/512 输出。Q/score 双缓冲、P 直发、Cube 活跃率及整模型结果见
+[12 月 28 日实验报告](../../../../research/experiments/ascend-cube-overlap-20261228/README.zh-CN.md)。
+
 这是 Ascend C 完整 attention 算子，包含分页读取、INT8 解码、QK、
 online softmax、PV 和 split 合并。decode 算子内部不调用 FIA，
 不在 GM 中展开历史 FP16 KV，也不保存完整 attention score/probability。

@@ -80,11 +80,26 @@ __aicore__ inline void QuadQueryWorker(GM_ADDR query, GM_ADDR keys, GM_ADDR form
     Cast(qraw, qhalf, RoundMode::CAST_NONE, group * DIM);
     pipe_barrier(PIPE_ALL);
     trace.End(12, init_begin);
+    uint32_t first_unretired = 0;
+    bool staged_key_in_use = false;
     for (uint32_t index = 0; index < r.count; ++index) {
-      if (index) {
-        const int64_t relay_free = trace.template Wait<1>(5);
+      if constexpr (Optimizations & OPT_QUAD_Q_BANKS) {
+        // Q alternates between two banks. A staged FP16 K uses the original
+        // shared bridge and needs the previous QK to finish before reuse.
+        const uint32_t live_slots = staged_key_in_use ? 1 : 2;
+        while (first_unretired + live_slots <= index) {
+          const int64_t relay_free = QuadWaitQuery<Optimizations>(trace, first_unretired, true, 5);
+          ++first_unretired;
+          trace.Event(job == core, index, 3, relay_free);
+        }
+        staged_key_in_use = false;
+      } else if (index) {
+        const int64_t relay_free = QuadWaitQuery<Optimizations>(trace, index - 1, true, 5);
         trace.Event(job == core, index, 3, relay_free);
       }
+      const bool odd_bank = (Optimizations & OPT_QUAD_Q_BANKS) && (index & 1);
+      const uint32_t q_half_offset = odd_bank ? QUAD_QH_ODD : QUAD_QH;
+      const uint32_t q_int8_offset = odd_bank ? QUAD_QI_ODD : QUAD_QI;
       const int64_t query_begin = QuadClock<Optimizations>();
       trace.Event(job == core, index, 0, query_begin);
       Duplicate(relay_local.ReinterpretCast<int32_t>(), int32_t(0), QUAD_PAGES * QUERY_RELAY_HEADER / 4);
@@ -93,6 +108,7 @@ __aicore__ inline void QuadQueryWorker(GM_ADDR query, GM_ADDR keys, GM_ADDR form
       pipe_barrier(PIPE_ALL);
       const uint32_t count = QuadPages(r, index);
       PreparedMixedQuery batched[QUAD_PAGES];
+      bool bounded_query_scale[QUAD_PAGES] = {};
       bool batch_query = false;
       if constexpr (Optimizations & OPT_GROUP_BATCH) {
         batch_query = int8_qk && !error && count == QUAD_PAGES && QUAD_PAGES * group <= MAX_GROUP;
@@ -115,35 +131,64 @@ __aicore__ inline void QuadQueryWorker(GM_ADDR query, GM_ADDR keys, GM_ADDR form
               DataCopy(tile_float[MAX_GROUP * DIM + p * DIM], sv[batched[p].scale_index], DIM);
           }
           pipe_barrier(PIPE_ALL);
-          for (uint32_t p = 0; p < QUAD_PAGES; ++p)
-            for (uint32_t d = 0; d < DIM; d += 64)
-              Mul(q[p * group * DIM + d], qraw[d], meta[p * DIM + d], 64, group, {1, 1, 1, 16, 16, 0});
+          if constexpr (Optimizations & OPT_QUAD_BATCH_Q_SCALE) {
+            // Repeat across pages. Each repeat selects the next K scale but
+            // broadcasts the same query head, keeping the page-major Q layout.
+            constexpr uint8_t row_blocks = DIM * sizeof(float) / 32;
+            for (uint32_t h = 0; h < group; ++h)
+              for (uint32_t d = 0; d < DIM; d += 64)
+                Mul(q[h * DIM + d], qraw[h * DIM + d], meta[d], 64, QUAD_PAGES,
+                    {1, 1, 1, uint8_t(group * row_blocks), 0, row_blocks});
+          } else {
+            for (uint32_t p = 0; p < QUAD_PAGES; ++p)
+              for (uint32_t d = 0; d < DIM; d += 64)
+                Mul(q[p * group * DIM + d], qraw[d], meta[p * DIM + d], 64, group, {1, 1, 1, 16, 16, 0});
+          }
           pipe_barrier(PIPE_V);
           bool single = false;
           QuantizePair<(Optimizations & OPT_QUAD_VECTOR_GUARD) != 0,
             (Optimizations & (OPT_PAIR_CERT_Q | OPT_PAIR_BINARY_Q)) != 0,
-            (Optimizations & OPT_PAIR_BINARY_Q) != 0>(q, tile_float, qwork, qint, qhalf, qbytes, qstats, work, QUAD_PAGES * group,
+            (Optimizations & OPT_PAIR_BINARY_Q) != 0, false,
+            (Optimizations & OPT_QUAD_Q_ROW_BOUNDS) != 0>(q, tile_float, qwork, qint, qhalf, qbytes, qstats, work, QUAD_PAGES * group,
                        query_nmse, -1.0f, single, false);
+          if constexpr (Optimizations & OPT_QUAD_Q_PUBLISH) {
+            // The UB has all high rows followed by all low rows. Two
+            // strided stores preserve Cube's [page, component, head] order.
+            // A rejected page still reads only its staged FP16 operands.
+            gqi.SetGlobalBuffer(reinterpret_cast<__gm__ int8_t*>(bridge + q_int8_offset));
+            const uint16_t blocks_per_component = group * DIM / 32;
+            const DataCopyParams publish(QUAD_PAGES, blocks_per_component, 0, blocks_per_component);
+            DataCopy(gqi, qbytes, publish);
+            DataCopy(gqi[group * DIM], qbytes[QUAD_PAGES * group * DIM], publish);
+          }
           for (uint32_t p = 0; p < QUAD_PAGES; ++p) {
             auto& page = batched[p];
             const float measured = GroupPairError(qstats[p * group], group, query_nmse,
-              (Optimizations & (OPT_QUAD_VECTOR_GUARD | OPT_PAIR_CERT_Q | OPT_PAIR_BINARY_Q)) != 0);
+              (Optimizations & (OPT_QUAD_VECTOR_GUARD | OPT_PAIR_CERT_Q | OPT_PAIR_BINARY_Q |
+                                OPT_QUAD_Q_ROW_BOUNDS)) != 0);
             const float qe = measured < 0 ? -measured : measured;
             if (measured < 0) {
+              // The accepted measured-error certificate checks a finite
+              // source maximum <= 1e18 (analytical Q guards are tighter).
+              // Thus both Q scales are finite and below 2^54. Reuse this
+              // existing proof; do not rescan the scales on AIV0.
+              if constexpr (Optimizations & OPT_QUAD_P_PROVEN) bounded_query_scale[p] = true;
               ++query_certificates;
               maximum_query_bound = qe > maximum_query_bound ? qe : maximum_query_bound;
             } else maximum_query_error = qe > maximum_query_error ? qe : maximum_query_error;
             if (qe <= query_nmse) {
               page.mode = 1;
-              gqi.SetGlobalBuffer(reinterpret_cast<__gm__ int8_t*>(bridge + QUAD_QI) + p * 2 * group * DIM);
-              DataCopy(gqi, qbytes[p * group * DIM], group * DIM);
-              DataCopy(gqi[group * DIM], qbytes[(QUAD_PAGES * group + p * group) * DIM], group * DIM);
+              if constexpr (!(Optimizations & OPT_QUAD_Q_PUBLISH)) {
+                gqi.SetGlobalBuffer(reinterpret_cast<__gm__ int8_t*>(bridge + q_int8_offset) + p * 2 * group * DIM);
+                DataCopy(gqi, qbytes[p * group * DIM], group * DIM);
+                DataCopy(gqi[group * DIM], qbytes[(QUAD_PAGES * group + p * group) * DIM], group * DIM);
+              }
               ++quant_tiles;
               ++query_pair_tiles;
             } else {
               ++rejected_tiles;
               gkh.SetGlobalBuffer(reinterpret_cast<__gm__ half*>(bridge + QUAD_KH + p * MC_TILE * DIM * 2));
-              gqh.SetGlobalBuffer(reinterpret_cast<__gm__ half*>(bridge + QUAD_QH) + p * group * DIM);
+              gqh.SetGlobalBuffer(reinterpret_cast<__gm__ half*>(bridge + q_half_offset) + p * group * DIM);
               Cast(qhalf, q[p * group * DIM], RoundMode::CAST_NONE, group * DIM);
               DataCopy(raw, ki[page.offset], MC_TILE * DIM);
               pipe_barrier(PIPE_ALL);
@@ -170,8 +215,8 @@ __aicore__ inline void QuadQueryWorker(GM_ADDR query, GM_ADDR keys, GM_ADDR form
         }
       }
       for (uint32_t p = 0; p < count; ++p) {
-        gqh.SetGlobalBuffer(reinterpret_cast<__gm__ half*>(bridge + QUAD_QH) + p * group * DIM);
-        gqi.SetGlobalBuffer(reinterpret_cast<__gm__ int8_t*>(bridge + QUAD_QI) + p * 2 * group * DIM);
+        gqh.SetGlobalBuffer(reinterpret_cast<__gm__ half*>(bridge + q_half_offset) + p * group * DIM);
+        gqi.SetGlobalBuffer(reinterpret_cast<__gm__ int8_t*>(bridge + q_int8_offset) + p * 2 * group * DIM);
         gkh.SetGlobalBuffer(reinterpret_cast<__gm__ half*>(bridge + QUAD_KH + p * MC_TILE * DIM * 2));
         // Both packed Q operands are produced every group. A previous INT8
         // group must not leave stale scaled FP16 Q in a later FP16 page slot.
@@ -182,6 +227,7 @@ __aicore__ inline void QuadQueryWorker(GM_ADDR query, GM_ADDR keys, GM_ADDR form
           tile_float, qwork, qint, qhalf, qbytes, qstats, work, halfkv, raw, error,
           quant_tiles, rejected_tiles, half_tiles, maximum_query_error, maximum_query_bound,
           query_certificates, query_single_tiles, query_pair_tiles, half_query_written, false);
+        if constexpr (Optimizations & OPT_QUAD_Q_BANKS) staged_key_in_use |= prepared.mode >= 2;
         auto local = relay_local[p * QUERY_RELAY_HEADER / 8];
         if (prepared.mode == 1) {
           if (batch_query) {
@@ -193,7 +239,9 @@ __aicore__ inline void QuadQueryWorker(GM_ADDR query, GM_ADDR keys, GM_ADDR form
             Adds(local.ReinterpretCast<float>()[QUERY_RELAY_HIGH / 4], qstats[32], 0.0f, 8);
             Adds(local.ReinterpretCast<float>()[QUERY_RELAY_LOW / 4], qstats[160], 0.0f, 8);
           }
-          pipe_barrier(PIPE_ALL);
+          // The batched gathers read stable qstats and write disjoint relay
+          // fields. The barrier before copying the relay completes them all.
+          if (!(Optimizations & OPT_QUAD_Q_PUBLISH) || !batch_query) pipe_barrier(PIPE_ALL);
         }
         local.SetValue(0, int64_t(prepared.offset));
         local.SetValue(1, int64_t(prepared.mode));
@@ -202,12 +250,14 @@ __aicore__ inline void QuadQueryWorker(GM_ADDR query, GM_ADDR keys, GM_ADDR form
         local.SetValue(4, int64_t(prepared.error));
         local.SetValue(5, int64_t(prepared.query_single));
         local.SetValue(6, int64_t(prepared.scale_index));
+        if constexpr (Optimizations & OPT_QUAD_P_PROVEN)
+          local.SetValue(7, int64_t(bounded_query_scale[p]));
         if constexpr (Optimizations & OPT_QUAD_COMMAND) {
           cube_command.SetValue(p, int64_t(prepared.offset));
           cube_command.ReinterpretCast<int32_t>().SetValue(8 + p, int32_t(prepared.mode));
         }
       }
-      auto relay = scratch + QUERY_RELAY_OFF + (core * 2 + index % 2) * QUERY_RELAY_BYTES;
+      auto relay = QuadRelay<Optimizations>(scratch, core, index);
       relay_header.SetGlobalBuffer(reinterpret_cast<__gm__ int64_t*>(relay));
       relay_float.SetGlobalBuffer(reinterpret_cast<__gm__ float*>(relay));
       if (index + 1 == r.count) {
@@ -227,20 +277,25 @@ __aicore__ inline void QuadQueryWorker(GM_ADDR query, GM_ADDR keys, GM_ADDR form
       if constexpr (Optimizations & OPT_QUAD_COMMAND)
         DataCopy(relay_header[QUAD_COMMAND_OFF / sizeof(int64_t)], cube_command, 8);
       pipe_barrier(PIPE_ALL);
-      CrossCoreSetFlag<2, PIPE_MTE3>(0);
+      QuadPublishQuery<Optimizations>(index, false);
       trace.Event(job == core, index, 1, QuadClock<Optimizations>());
       trace.End(6, query_begin);
       if (index) {
         if (index > 1) trace.template Wait<3>(14);
-        CrossCoreSetFlag<2, PIPE_MTE3>(2);
+        QuadPublishProbability<Optimizations>(index - 1, true);
         trace.Event(job == core, index - 1, 2, QuadClock<Optimizations>());
       }
     }
     const int64_t tail_begin = QuadClock<Optimizations>();
     if (r.count) {
-      trace.template Wait<1>(5);
+      if constexpr (Optimizations & OPT_QUAD_Q_BANKS) {
+        while (first_unretired < r.count) {
+          QuadWaitQuery<Optimizations>(trace, first_unretired, true, 5);
+          ++first_unretired;
+        }
+      } else QuadWaitQuery<Optimizations>(trace, r.count - 1, true, 5);
       if (r.count > 1) trace.template Wait<3>(14);
-      CrossCoreSetFlag<2, PIPE_MTE3>(2);
+      QuadPublishProbability<Optimizations>(r.count - 1, true);
       trace.Event(job == core, r.count - 1, 2, QuadClock<Optimizations>());
       trace.template Wait<3>(14);
     }

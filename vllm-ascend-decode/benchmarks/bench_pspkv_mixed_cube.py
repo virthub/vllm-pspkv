@@ -8,6 +8,7 @@ import hashlib
 import json
 import statistics
 import time
+from functools import partial
 from pathlib import Path
 
 import torch
@@ -86,6 +87,7 @@ def one_case(args, base, api, batch, length):
             configs.append(
                 ("selected_int8_pair_qk_pv", cache, api.MixedComputePolicy(True, args.q_nmse, True, args.p_nmse, 2))
             )
+    packed_cache = None
     for optimization in args.optimizations.split(",") if args.optimizations else ():
         compute = api.MixedComputePolicy(True, args.q_nmse, True, args.p_nmse, 2, optimization)
         quad_trace_mask = api.MIXED_QUAD_FLAG | api.MIXED_CUBE_STAGE_FLAG
@@ -99,7 +101,15 @@ def one_case(args, base, api, batch, length):
                     api.MixedComputePolicy(False, args.q_nmse, False, args.p_nmse, 2, optimization),
                 )
             )
-        configs.append((f"selected_int8_pair_qk_pv_{optimization}", cache, compute))
+        current = cache
+        if compute.packed_value:
+            if packed_cache is None:
+                packed_cache = api.make_mixed_cache(pages, heads, cache.key.device, packed_value=True)
+                api.mixed_write(key, value, slots, closing, packed_cache, write_status, policy)
+                assert not write_status.cpu().any()
+                assert torch.equal(cache.formats.cpu(), packed_cache.formats.cpu())
+            current = packed_cache
+        configs.append((f"selected_int8_pair_qk_pv_{optimization}", current, compute))
     for label, current, compute in configs:
         ws = api.make_mixed_cube_workspace(q, heads, args.splits, policy=compute, max_pages=tables.shape[1])
         run = lambda ws=ws, current=current, compute=compute: api.mixed_cube_decode(
@@ -135,6 +145,24 @@ def one_case(args, base, api, batch, length):
         errors[label] = float((output.cpu().float() - reference.float()).abs().max())
         torch.testing.assert_close(output.cpu(), reference, atol=0.04, rtol=0.04, msg=label)
     diagnostics = {name: api.cube_diagnostics(ws) for name, ws in workspaces.items()}
+    layout_control = "selected_int8_pair_qk_pv_group4_q_publish_row_bounds"
+    if layout_control in workspaces:
+        for name in (f"{layout_control}_packed_v", f"{layout_control}_q_batch", f"{layout_control}_q_batch_trace"):
+            if name in workspaces:
+                old = workspaces[layout_control].decode
+                new = workspaces[name].decode
+                assert torch.equal(old.output.cpu().view(torch.int16), new.output.cpu().view(torch.int16)), name
+                assert torch.equal(old.logsumexp.cpu()[..., 0], new.logsumexp.cpu()[..., 0]), name
+    query_batch = f"{layout_control}_q_batch"
+    if query_batch in workspaces:
+        reference_decode = workspaces[query_batch].decode
+        for preset in ("group4_q_double_buffer", "group4_kv_lookahead", "group4_p_direct_publish"):
+            for suffix in ("", "_trace"):
+                label = f"selected_int8_pair_qk_pv_{preset}{suffix}"
+                if label in workspaces:
+                    trial = workspaces[label].decode
+                    assert torch.equal(trial.output.cpu().view(torch.int16), reference_decode.output.cpu().view(torch.int16)), label
+                    assert torch.equal(trial.logsumexp.cpu()[..., 0], reference_decode.logsumexp.cpu()[..., 0]), label
     for label, audit in diagnostics.items():
         if audit["status_nonzero"] or audit["budget_violation"]:
             raise RuntimeError(f"{label}: device bounds or probability-budget error")
@@ -145,6 +173,23 @@ def one_case(args, base, api, batch, length):
         for label in order[rnd % len(order) :] + order[: rnd % len(order)]:
             samples[label].append(elapsed(runs[label], args.iterations))
     ms = {label: statistics.median(values) for label, values in samples.items()}
+    writer_samples = {}
+    if packed_cache is not None:
+        starts = torch.arange(0, batch * length, 128, dtype=torch.int64, device=key.device)
+        descriptors = torch.stack((starts, torch.full_like(starts, 128)), dim=1)
+        status = torch.empty(pages, heads, 8, dtype=torch.int32, device=key.device)
+        writers = {
+            name: partial(api.mixed_write_prefill, key, value, slots, descriptors, current, status, policy)
+            for name, current in (("nd", cache), ("packed_v", packed_cache))
+        }
+        for run in writers.values():
+            run()
+            assert not status.cpu().any()
+        writer_samples = {name: [] for name in writers}
+        for rnd in range(args.rounds):
+            order = tuple(writers) if rnd % 2 == 0 else tuple(reversed(writers))
+            for name in order:
+                writer_samples[name].append(elapsed(writers[name], args.iterations))
     stage_profiles = {
         label: api.cube_stage_statistics(workspaces[label], compute)
         for label, _, compute in configs
@@ -160,7 +205,7 @@ def one_case(args, base, api, batch, length):
             trace = args.profile_dir / f"b{batch}-ctx{length}" / label
             experiment = torch_npu.profiler._ExperimentalConfig(
                 profiler_level=torch_npu.profiler.ProfilerLevel.Level1,
-                aic_metrics=torch_npu.profiler.AiCMetrics.PipeUtilization,
+                aic_metrics=getattr(torch_npu.profiler.AiCMetrics, args.profile_metric),
             )
             with torch_npu.profiler.profile(
                 activities=[torch_npu.profiler.ProfilerActivity.CPU, torch_npu.profiler.ProfilerActivity.NPU],
@@ -187,6 +232,7 @@ def one_case(args, base, api, batch, length):
         optimizations=args.optimizations,
         synthetic_mixture=args.synthetic_mixture,
         writer_seconds=writer_seconds,
+        direct_writer_samples_ms=writer_samples,
         cache_statistics=stats,
         diagnostics=diagnostics,
         max_abs_vs_fp16_reference=errors,
@@ -216,6 +262,7 @@ def main():
     parser.add_argument("--rounds", type=int, default=5)
     parser.add_argument("--profile-dir", type=Path)
     parser.add_argument("--profile-modes", default="", help="Optional comma-separated profiler labels")
+    parser.add_argument("--profile-metric", choices=("PipeUtilization", "Memory"), default="PipeUtilization")
     parser.add_argument("--int8-pv", action="store_true")
     parser.add_argument("--int8-pair", action="store_true")
     parser.add_argument("--p-nmse", type=float, default=1e-5)

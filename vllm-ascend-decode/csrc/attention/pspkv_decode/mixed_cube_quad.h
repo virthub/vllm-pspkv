@@ -98,6 +98,8 @@ __aicore__ inline void QuadExchangeIndices(LocalTensor<uint32_t> output,
   pipe_barrier(PIPE_ALL);
 }
 
+#include "mixed_cube_quad_pv.h"
+
 // This is complete paged attention, not the pre-encoded products probe.
 // Every page retains its own scales, guards and online-softmax transition.
 template <uint64_t Optimizations, uint32_t FixedGroup = 0>
@@ -108,7 +110,9 @@ __global__ __mix__(1, 2) void MixedQuadCube(GM_ADDR query, GM_ADDR keys, GM_ADDR
     uint32_t blocks, uint32_t max_pages, uint32_t splits, float scale,
     uint64_t arena_bytes, bool int8_qk, float query_nmse, bool int8_pv,
     float probability_nmse, bool paired, GM_ADDR routes) {
-  const bool inferred_pv = int8_pv && probability_nmse >= 1e-5f;
+  // The host only enables packed V with this route. An accepted INT8 page
+  // always uses integer PV, so FP16 staging reads only FP16 pages.
+  const bool inferred_pv = int8_pv && probability_nmse >= QUAD_INFERRED_PV_MIN_NMSE;
   if ASCEND_IS_AIC {
     QuadCubeWorker<Optimizations, FixedGroup>(keys, values, lengths, scratch, batch, heads, kvheads,
       max_pages, splits, int8_pv, inferred_pv, routes, tables, formats, offsets, blocks, arena_bytes);
@@ -121,6 +125,12 @@ __global__ __mix__(1, 2) void MixedQuadCube(GM_ADDR query, GM_ADDR keys, GM_ADDR
     return;
   }
   TPipe pipe;
+  constexpr uint64_t p_publish_required = OPT_GROUP_BATCH | OPT_QUAD_P_BRIDGE | OPT_QUAD_RESTORE | OPT_GROUP_COMPACT_PV;
+  static_assert(!(Optimizations & OPT_QUAD_P_PUBLISH) ||
+                ((Optimizations & p_publish_required) == p_publish_required && !(Optimizations & OPT_GROUP_SERIAL)),
+                "Direct P publication requires batched encoding and compact joined PV");
+  constexpr uint32_t pv_slots = (Optimizations & OPT_QUAD_P_PIPE) ? 2 : 1;
+  constexpr uint32_t p_publish_indices = QUAD_PAGES * 8 + 8 + 2 * ROWS + MAX_GROUP;
   TBuf<TPosition::VECCALC> rawb, hb, fb, qwb, qib, qhb, qbb, sb, pb, ob, ab;
   TBuf<TPosition::VECCALC> metab, stb, qsb, psb, wb, cb, headerb, db, matrixb, packedb, alphab, gatherb, exchangeb;
   pipe.InitBuffer(rawb, MC_TILE * DIM);
@@ -134,19 +144,24 @@ __global__ __mix__(1, 2) void MixedQuadCube(GM_ADDR query, GM_ADDR keys, GM_ADDR
   pipe.InitBuffer(pb, ROWS * MC_TILE * 2);
   pipe.InitBuffer(ob, MAX_GROUP * DIM * 4);
   pipe.InitBuffer(ab, MAX_GROUP * DIM * 4);
-  pipe.InitBuffer(metab, QUAD_PAGES * DIM * 4);
+  pipe.InitBuffer(metab, pv_slots * QUAD_PAGES * DIM * 4);
   pipe.InitBuffer(stb, 256 * 4);
   pipe.InitBuffer(qsb, 256 * 4);
-  pipe.InitBuffer(psb, QUAD_PAGES * 256 * 4);
+  pipe.InitBuffer(psb, pv_slots * QUAD_PAGES * 256 * 4);
   pipe.InitBuffer(wb, MAX_GROUP * DIM * 4);
   pipe.InitBuffer(cb, QUAD_PAGES * QUERY_RELAY_HEADER);
   pipe.InitBuffer(headerb, HEADER * 4);
   pipe.InitBuffer(db, 16 * 4);
   pipe.InitBuffer(matrixb, QUAD_PAGES * ROWS * MC_TILE * 4);
   pipe.InitBuffer(packedb, ROWS * ((Optimizations & OPT_QUAD_P_BRIDGE) ? MC_TILE : QUAD_TOKENS));
-  pipe.InitBuffer(alphab, QUAD_PAGES * 32 * 4);
+  pipe.InitBuffer(alphab, pv_slots * QUAD_PAGES * 32 * 4);
   if constexpr (Optimizations & OPT_QUAD_EXCHANGE) pipe.InitBuffer(exchangeb, ROWS * MC_TILE * sizeof(uint32_t));
-  if constexpr (Optimizations & OPT_GROUP_BATCH) pipe.InitBuffer(gatherb, (QUAD_PAGES * 8 + 8 + ((Optimizations & OPT_QUAD_RESTORE) ? 2 * ROWS : 0) + ((Optimizations & OPT_QUAD_CHUNK_SM) ? MAX_GROUP : 0)) * sizeof(uint32_t));
+  if constexpr (Optimizations & OPT_GROUP_BATCH) {
+    constexpr uint32_t indices = (Optimizations & OPT_QUAD_P_PUBLISH) ? p_publish_indices + ROWS
+      : QUAD_PAGES * 8 + 8 + ((Optimizations & OPT_QUAD_RESTORE) ? 2 * ROWS : 0)
+        + ((Optimizations & OPT_QUAD_CHUNK_SM) ? MAX_GROUP : 0);
+    pipe.InitBuffer(gatherb, indices * sizeof(uint32_t));
+  }
   auto raw = rawb.Get<int8_t>(), qbytes = qbb.Get<int8_t>();
   auto halfkv = hb.Get<half>(), qhalf = qhb.Get<half>(), prob = pb.Get<half>();
   auto tile_float = fb.Get<float>(), qwork = qwb.Get<float>();
@@ -171,6 +186,7 @@ __global__ __mix__(1, 2) void MixedQuadCube(GM_ADDR query, GM_ADDR keys, GM_ADDR
   dg.SetGlobalBuffer(reinterpret_cast<__gm__ float*>(diagnostics));
   budget_errors.SetGlobalBuffer(reinterpret_cast<__gm__ int32_t*>(scratch + STICKY_OFF));
   const uint32_t core = GetBlockIdx() / GetTaskRation(), group = FixedGroup ? FixedGroup : heads / kvheads;
+  const uint32_t score_page_rows = (Optimizations & OPT_QUAD_SCORE2) ? 2 * group : ROWS;
   QuadTrace<Optimizations> trace;
   trace.Init(scratch, core, 0);
   LocalTensor<uint32_t> gather_indices;
@@ -189,6 +205,9 @@ __global__ __mix__(1, 2) void MixedQuadCube(GM_ADDR query, GM_ADDR keys, GM_ADDR
               p * QUERY_RELAY_HEADER + (component ? QUERY_RELAY_LOW : QUERY_RELAY_HIGH) + h * sizeof(float));
             gather_indices.SetValue(QUAD_PAGES * 8 + 8 + ROWS + row,
               (p * 256 + (component ? 160 : 32) + h) * sizeof(float));
+            if constexpr (Optimizations & OPT_QUAD_P_PUBLISH)
+              gather_indices.SetValue(p_publish_indices + row,
+                ((component ? 160 : 32) + p * group + h) * sizeof(float));
           }
     }
     pipe_barrier(PIPE_ALL);
@@ -218,21 +237,45 @@ __global__ __mix__(1, 2) void MixedQuadCube(GM_ADDR query, GM_ADDR keys, GM_ADDR
     uint32_t probability_certificates = 0, probability_single_tiles = 0, probability_pair_tiles = 0;
     uint32_t packed_signature = ~uint32_t(0);
     float maximum_probability_error = 0, maximum_probability_bound = 0;
+    // Once any previous group lacks a finite integer-score proof, retain
+    // the original measured P guard for the rest of this job.
+    bool finite_prefix = scale >= 0.0f && scale <= 1.0f;
+    QuadPendingPv pending_pv[2];
+    int32_t pending_pv_index = -1;
     Duplicate(acc, 0.0f, MAX_GROUP * DIM);
     Duplicate(state, LOWEST, 32);
     Duplicate(state[32], 0.0f, 32);
     Duplicate(counts, 0.0f, 16);
     pipe_barrier(PIPE_ALL);
     if (r.count) {
-      CrossCoreSetFlag<2, PIPE_MTE3>(0);
+      if constexpr (Optimizations & OPT_QUAD_P_PIPE) CrossCoreSetFlag<2, PIPE_MTE3>(8);
+      QuadPublishQuery<Optimizations>(0, false);
       trace.Event(job == core, 0, 0, QuadClock<Optimizations>());
+      if constexpr (Optimizations & OPT_QUAD_SCORE2) {
+        if (r.count > 1) {
+          QuadPublishQuery<Optimizations>(1, false);
+          trace.Event(job == core, 1, 0, QuadClock<Optimizations>());
+        }
+      }
     }
     trace.End(12, init_begin);
     for (uint32_t index = 0; index < r.count; ++index) {
       const uint32_t count = QuadPages(r, index);
-      const int64_t score_begin = trace.template Wait<1>(3);
+      if constexpr (Optimizations & OPT_QUAD_P_PIPE) {
+        value_scales = metab.Get<float>()[(index & 1) * QUAD_PAGES * DIM];
+        pstats_all = psb.Get<float>()[(index & 1) * QUAD_PAGES * 256];
+        alphas = alphab.Get<float>()[(index & 1) * QUAD_PAGES * 32];
+        auto bank = (index & 1) ? scratch + QUAD_P_AUX_OFF + core * QUAD_P_BANK_BYTES : bridge + QUAD_P;
+        gpi.SetGlobalBuffer(reinterpret_cast<__gm__ int8_t*>(bank));
+      }
+      const int64_t score_begin = QuadWaitQuery<Optimizations>(trace, index, true, 3);
       trace.Event(job == core, index, 2, score_begin);
-      auto relay = scratch + QUERY_RELAY_OFF + (core * 2 + index % 2) * QUERY_RELAY_BYTES;
+      auto relay = QuadRelay<Optimizations>(scratch, core, index);
+      if constexpr (Optimizations & OPT_QUAD_SCORE2) {
+        auto bank = bridge + QUAD_S + (index & 1) * QUAD_SCORE_BANK_BYTES;
+        gs.SetGlobalBuffer(reinterpret_cast<__gm__ float*>(bank));
+        gs_i.SetGlobalBuffer(reinterpret_cast<__gm__ int32_t*>(bank));
+      }
       relay_header.SetGlobalBuffer(reinterpret_cast<__gm__ int64_t*>(relay));
       relay_float.SetGlobalBuffer(reinterpret_cast<__gm__ float*>(relay));
       DataCopy(relay_local, relay_header, QUAD_PAGES * QUERY_RELAY_HEADER / 8);
@@ -256,6 +299,12 @@ __global__ __mix__(1, 2) void MixedQuadCube(GM_ADDR query, GM_ADDR keys, GM_ADDR
         prepared[p] = {uint64_t(local.GetValue(0)), uint32_t(local.GetValue(3)), uint32_t(local.GetValue(2)),
                        uint32_t(local.GetValue(1)), uint32_t(local.GetValue(4)), local.GetValue(5) != 0,
                        uint64_t(local.GetValue(6))};
+        if constexpr (Optimizations & OPT_QUAD_P_PROVEN) {
+          // Accepted Q certificates bound both scales below 2^54. A
+          // DIM=128 INT8 dot fits INT32 and reconstructed scores are then
+          // below 2^80, including both components and the attention scale.
+          finite_prefix &= prepared[p].mode == 1 && local.GetValue(7) == 1;
+        }
         const uint32_t rows = group * (prepared[p].mode == 1 ? 2 : 1);
         // Copy both scores before allowing the next group to overwrite the
         // shared bridge. The AIV1 producer may then prepare Q_(group+1).
@@ -265,7 +314,7 @@ __global__ __mix__(1, 2) void MixedQuadCube(GM_ADDR query, GM_ADDR keys, GM_ADDR
           DataCopy(matrix[p * ROWS * MC_TILE], gs[p * rows * count * MC_TILE + p * MC_TILE],
             DataCopyParams(rows, MC_TILE * sizeof(float) / 32, (count * MC_TILE - MC_TILE) * sizeof(float) / 32, 0));
         } else {
-          DataCopy(matrix[p * ROWS * MC_TILE], gs[p * ROWS * MC_TILE], rows * MC_TILE);
+          DataCopy(matrix[p * ROWS * MC_TILE], gs[p * score_page_rows * MC_TILE], rows * MC_TILE);
         }
         if (!prepared[p].error && prepared[p].format == 1)
           DataCopy(value_scales[p * DIM], sv[prepared[p].scale_index], DIM);
@@ -275,9 +324,10 @@ __global__ __mix__(1, 2) void MixedQuadCube(GM_ADDR query, GM_ADDR keys, GM_ADDR
         DataCopy(qint, gs_i, count * 2 * group * MC_TILE);
         pipe_barrier(PIPE_ALL);
       }
-      if (index + 1 < r.count) {
-        CrossCoreSetFlag<2, PIPE_MTE3>(0);
-        trace.Event(job == core, index + 1, 0, QuadClock<Optimizations>());
+      constexpr uint32_t score_slots = (Optimizations & OPT_QUAD_SCORE2) ? 2 : 1;
+      if (index + score_slots < r.count) {
+        QuadPublishQuery<Optimizations>(index + score_slots, false);
+        trace.Event(job == core, index + score_slots, 0, QuadClock<Optimizations>());
       }
       if (batch_restore_qk) {
         Cast(tile_float, qint, RoundMode::CAST_NONE, count * 2 * group * MC_TILE);
@@ -291,8 +341,30 @@ __global__ __mix__(1, 2) void MixedQuadCube(GM_ADDR query, GM_ADDR keys, GM_ADDR
           QuadRestoreBatch(scores, matrix, qstats, work, count, group);
         } else QuadRestoreBatch(scores, tile_float, qstats, work, count, group);
       }
-      trace.End(7, score_begin);
+      if constexpr (Optimizations & OPT_QUAD_P_PROVEN) finite_prefix &= batch_restore_qk;
+      trace.EndSample(job == core, index, 0, 7, score_begin);
+      bool defer_pv = false;
+      if constexpr (Optimizations & OPT_QUAD_P_PIPE) {
+        // FP16/staged V still uses its original shared bridge. Drain a
+        // pending INT8 group before any such overwrite, then run this group
+        // synchronously. Only complete INT8 groups cross iteration boundaries.
+        defer_pv = inferred_pv && count == QUAD_PAGES;
+        for (uint32_t p = 0; p < count; ++p)
+          defer_pv &= prepared[p].format == 1 && prepared[p].valid == MC_TILE && !prepared[p].error;
+        if (!defer_pv && pending_pv_index >= 0) {
+          QuadConsumePv<Optimizations>(trace, job == core, uint32_t(pending_pv_index), r.count,
+          pending_pv[uint32_t(pending_pv_index) & 1].count,
+          pending_pv[uint32_t(pending_pv_index) & 1].native,
+          pending_pv[uint32_t(pending_pv_index) & 1].chunk,
+          pending_pv[uint32_t(pending_pv_index) & 1].compact_scales, group, go_i, go, qint, tile_float,
+          qstats, psb.Get<float>()[(uint32_t(pending_pv_index) & 1) * QUAD_PAGES * 256],
+          work, result, acc, metab.Get<float>()[(uint32_t(pending_pv_index) & 1) * QUAD_PAGES * DIM],
+          alphab.Get<float>()[(uint32_t(pending_pv_index) & 1) * QUAD_PAGES * 32], gather_indices);
+          pending_pv_index = -1;
+        }
+      }
       const int64_t probability_begin = QuadClock<Optimizations>();
+      trace.Detail(job == core, index, 1, probability_begin);
       // Every active diagonal is overwritten. Off-diagonal zeros can survive
       // groups with the SAME count and element-width layout. Reset on every
       // transition, every job, and whenever strict P guards decide routing
@@ -316,6 +388,7 @@ __global__ __mix__(1, 2) void MixedQuadCube(GM_ADDR query, GM_ADDR keys, GM_ADDR
         for (uint32_t p = 0; p < count; ++p)
           batch_probability &= !prepared[p].error && prepared[p].format == 1;
       }
+      const bool direct_probability = (Optimizations & OPT_QUAD_P_PUBLISH) && batch_probability;
       bool batch_softmax = false;
       if constexpr (Optimizations & OPT_QUAD_SOFTMAX) {
         batch_softmax = batch_restore_qk && batch_probability;
@@ -441,11 +514,22 @@ __global__ __mix__(1, 2) void MixedQuadCube(GM_ADDR query, GM_ADDR keys, GM_ADDR
         bool single = false;
         QuantizePair<(Optimizations & OPT_QUAD_VECTOR_GUARD) != 0,
           (Optimizations & (OPT_PAIR_CERT_P | OPT_PAIR_BINARY_P)) != 0,
-          (Optimizations & OPT_PAIR_BINARY_P) != 0>(scores, tile_float, qwork, qint, qhalf, qbytes, qstats, work, QUAD_PAGES * group,
-                     probability_nmse, -1.0f, single, true);
+          (Optimizations & OPT_PAIR_BINARY_P) != 0,
+          (Optimizations & OPT_QUAD_P_PROVEN) != 0>(scores, tile_float, qwork, qint, qhalf, qbytes, qstats, work, QUAD_PAGES * group,
+                     probability_nmse, -1.0f, single, true, finite_prefix && batch_softmax);
+        if (direct_probability) {
+          // Publish both components directly from the batched encoder.
+          // Stride across pages to preserve Cube's page/component layout.
+          const uint16_t component_blocks = group * MC_TILE / 32;
+          const DataCopyParams publish(QUAD_PAGES, component_blocks, 0, component_blocks);
+          DataCopy(gpi, qbytes, publish);
+          DataCopy(gpi[group * MC_TILE], qbytes[QUAD_PAGES * group * MC_TILE], publish);
+          Gather(pstats_all[QUAD_P_COMPACT_SCALES], qstats, gather_indices[p_publish_indices],
+                 0, 2 * QUAD_PAGES * group);
+        }
         for (uint32_t p = 0; p < QUAD_PAGES; ++p) {
           const float measured = GroupPairError(qstats[p * group], group, probability_nmse,
-            (Optimizations & (OPT_QUAD_VECTOR_GUARD | OPT_PAIR_CERT_P | OPT_PAIR_BINARY_P)) != 0);
+            (Optimizations & (OPT_QUAD_VECTOR_GUARD | OPT_PAIR_CERT_P | OPT_PAIR_BINARY_P | OPT_QUAD_P_PROVEN)) != 0);
           const float pe = measured < 0 ? -measured : measured;
           if (measured < 0) {
             ++probability_certificates;
@@ -455,6 +539,7 @@ __global__ __mix__(1, 2) void MixedQuadCube(GM_ADDR query, GM_ADDR keys, GM_ADDR
           native_pv[p] = true;
           ++pv_tiles;
           ++probability_pair_tiles;
+          if (direct_probability) continue;
           auto pstats = pstats_all[p * 256];
           Gather(pstats[32], qstats[32], gather_indices[p * 8], 0, group);
           Gather(pstats[160], qstats[160], gather_indices[p * 8], 0, group);
@@ -471,80 +556,50 @@ __global__ __mix__(1, 2) void MixedQuadCube(GM_ADDR query, GM_ADDR keys, GM_ADDR
           }
         }
       }
+      if (!direct_probability) {
+        pipe_barrier(PIPE_ALL);
+        DataCopy(gpi, packed_p, count * 2 * group * ((Optimizations & OPT_QUAD_P_BRIDGE) ? MC_TILE : QUAD_TOKENS));
+      }
       pipe_barrier(PIPE_ALL);
-      DataCopy(gpi, packed_p, count * 2 * group * ((Optimizations & OPT_QUAD_P_BRIDGE) ? MC_TILE : QUAD_TOKENS));
-      pipe_barrier(PIPE_ALL);
-      CrossCoreSetFlag<2, PIPE_MTE3>(2);
+      QuadPublishProbability<Optimizations>(index, false);
       trace.Event(job == core, index, 1, QuadClock<Optimizations>());
       trace.End(8, probability_begin);
-      const int64_t output_begin = trace.template Wait<3>(4);
-      trace.Event(job == core, index, 3, output_begin);
-      bool joined_pv = count >= 2 && !(Optimizations & OPT_GROUP_SERIAL);
-      for (uint32_t p = 0; p < count; ++p) joined_pv &= native_pv[p];
-      const bool batch_restore_pv = (Optimizations & OPT_QUAD_RESTORE) && joined_pv &&
-                                    (Optimizations & OPT_GROUP_COMPACT_PV);
-      if (batch_restore_pv) {
-        DataCopy(qint, go_i, count * 2 * group * DIM);
-        pipe_barrier(PIPE_ALL);
-        Cast(tile_float, qint, RoundMode::CAST_NONE, count * 2 * group * DIM);
-        pipe_barrier(PIPE_ALL);
-        Gather(qstats, pstats_all, gather_indices[QUAD_PAGES * 8 + 8 + ROWS], 0, count * 2 * group);
-        pipe_barrier(PIPE_ALL);
-        QuadRestoreBatch(result, tile_float, qstats, work, count, group);
-      }
-      if ((Optimizations & OPT_QUAD_CHUNK_ACC) && chunk_softmax && batch_restore_pv) {
-        QuadAccumulateChunk(acc, result, value_scales, work, alphas, group);
-      } else {
-        const bool batch_value_scale = (Optimizations & OPT_QUAD_V_SCALE_BATCH) && batch_restore_pv;
-        if (batch_value_scale) {
-          // Identical per-element Mul; only independent pages are batched.
-          // Alpha multiplication and Add retain the original page order.
-          for (uint32_t h = 0; h < group; ++h)
-            for (uint32_t d = 0; d < DIM; d += 64)
-              Mul(result[h * DIM + d], result[h * DIM + d], value_scales[d],
-                  64, count, {1, 1, 1, uint8_t(group * 16), uint8_t(group * 16), 16});
-          pipe_barrier(PIPE_ALL);
+      if constexpr (Optimizations & OPT_QUAD_P_PIPE) {
+        auto& current = pending_pv[index & 1];
+        current.count = count;
+        current.chunk = chunk_softmax;
+        current.compact_scales = direct_probability;
+        for (uint32_t p = 0; p < count; ++p) current.native[p] = native_pv[p];
+        if (pending_pv_index >= 0) {
+          QuadConsumePv<Optimizations>(trace, job == core, uint32_t(pending_pv_index), r.count,
+          pending_pv[uint32_t(pending_pv_index) & 1].count,
+          pending_pv[uint32_t(pending_pv_index) & 1].native,
+          pending_pv[uint32_t(pending_pv_index) & 1].chunk,
+          pending_pv[uint32_t(pending_pv_index) & 1].compact_scales, group, go_i, go, qint, tile_float,
+          qstats, psb.Get<float>()[(uint32_t(pending_pv_index) & 1) * QUAD_PAGES * 256],
+          work, result, acc, metab.Get<float>()[(uint32_t(pending_pv_index) & 1) * QUAD_PAGES * DIM],
+          alphab.Get<float>()[(uint32_t(pending_pv_index) & 1) * QUAD_PAGES * 32], gather_indices);
+          pending_pv_index = -1;
         }
-        for (uint32_t p = 0; p < count; ++p) {
-          const auto& page = prepared[p];
-          auto pstats = pstats_all[p * 256];
-          const uint32_t output_row = (Optimizations & OPT_GROUP_COMPACT_PV) && joined_pv
-            ? p * group * (native_pv[p] ? 2 : 1) : p * ROWS;
-          auto page_result = result[batch_restore_pv ? p * group * DIM : 0];
-          if (native_pv[p]) {
-            if (!batch_restore_pv) {
-              DataCopy(qint, go_i[output_row * DIM], 2 * group * DIM);
-              pipe_barrier(PIPE_ALL);
-              Cast(tile_float, qint, RoundMode::CAST_NONE, 2 * group * DIM);
-              pipe_barrier(PIPE_ALL);
-              RestorePair(page_result, tile_float, pstats, work, group);
-            }
-            if (!batch_value_scale) for (uint32_t d = 0; d < DIM; d += 64)
-              Mul(page_result[d], page_result[d], value_scales[p * DIM + d], 64, group, {1, 1, 1, 16, 16, 0});
-          } else {
-            DataCopy(page_result, go[output_row * DIM], group * DIM);
-          }
-          pipe_barrier(PIPE_ALL);
-          bool unity_alpha = false;
-          if constexpr (Optimizations & OPT_QUAD_UNITY_ACC) {
-            // The preceding PIPE_ALL makes Scalar reads of Vector alphas safe.
-            // Multiplication by an exactly-one alpha preserves every FP32 bit.
-            unity_alpha = alphas.GetValue(p * 32) == 1.0f;
-            for (uint32_t h = 1; h < group; ++h)
-              unity_alpha &= alphas.GetValue(p * 32 + h) == 1.0f;
-          }
-          if (!unity_alpha) {
-            Brcb(work, alphas[p * 32], (group + 7) / 8, {1, 8});
-            pipe_barrier(PIPE_V);
-            for (uint32_t d = 0; d < DIM; d += 64)
-              Mul(acc[d], acc[d], work, 64, group, {1, 1, 0, 16, 16, 1});
-            pipe_barrier(PIPE_V);
-          }
-          Add(acc, acc, page_result, group * DIM);
-          pipe_barrier(PIPE_ALL);
-        }
+        if (defer_pv) pending_pv_index = int32_t(index);
+        else QuadConsumePv<Optimizations>(trace, job == core, index, r.count, count,
+          native_pv, chunk_softmax, direct_probability, group, go_i, go, qint, tile_float, qstats, pstats_all,
+          work, result, acc, value_scales, alphas, gather_indices);
+      } else QuadConsumePv<Optimizations>(trace, job == core, index, r.count, count,
+        native_pv, chunk_softmax, direct_probability, group, go_i, go, qint, tile_float, qstats, pstats_all,
+        work, result, acc, value_scales, alphas, gather_indices);
+    }
+    if constexpr (Optimizations & OPT_QUAD_P_PIPE) {
+      if (pending_pv_index >= 0) {
+        QuadConsumePv<Optimizations>(trace, job == core, uint32_t(pending_pv_index), r.count,
+          pending_pv[uint32_t(pending_pv_index) & 1].count,
+          pending_pv[uint32_t(pending_pv_index) & 1].native,
+          pending_pv[uint32_t(pending_pv_index) & 1].chunk,
+          pending_pv[uint32_t(pending_pv_index) & 1].compact_scales, group, go_i, go, qint, tile_float,
+          qstats, psb.Get<float>()[(uint32_t(pending_pv_index) & 1) * QUAD_PAGES * 256],
+          work, result, acc, metab.Get<float>()[(uint32_t(pending_pv_index) & 1) * QUAD_PAGES * DIM],
+          alphab.Get<float>()[(uint32_t(pending_pv_index) & 1) * QUAD_PAGES * 32], gather_indices);
       }
-      trace.End(9, output_begin);
     }
     const int64_t tail_begin = QuadClock<Optimizations>();
     const uint32_t error = job_error;

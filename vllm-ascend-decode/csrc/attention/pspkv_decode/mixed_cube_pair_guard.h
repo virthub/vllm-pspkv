@@ -16,6 +16,21 @@ constexpr float PAIR_ANALYTIC_MINIMUM = 0x1p-48f;
 constexpr float PAIR_ANALYTIC_MAXIMUM = 0x1p48f;
 constexpr float PAIR_ANALYTIC_SUM_LIMIT = 0x1p56f;
 
+// The caller must already prove that every source element is finite and
+// that supplied stats[h] is its absolute row maximum. In attention this
+// proof comes from bounded INT32 QK restoration and stable softmax, rather
+// than rescanning P. Keep scale-floor and strict-budget cases measured.
+__aicore__ inline bool PairProvenSourceDomain(LocalTensor<float> stats,
+    uint32_t group, float budget, float single_budget, bool supplied_max) {
+  if (!supplied_max || budget < PAIR_ANALYTIC_MIN_BUDGET || single_budget >= 0.0f) return false;
+  for (uint32_t h = 0; h < group; ++h) {
+    const float maximum = stats.GetValue(h);
+    if (maximum != 0.0f && !(maximum >= PAIR_ANALYTIC_MINIMUM && maximum <= PAIR_ANALYTIC_MAXIMUM))
+      return false;
+  }
+  return true;
+}
+
 __aicore__ inline bool PairCertificateDomain(LocalTensor<float> source,
     LocalTensor<float> residual, LocalTensor<float> work, LocalTensor<float> stats,
     uint32_t group, float budget, float single_budget, bool supplied_max, bool binary) {

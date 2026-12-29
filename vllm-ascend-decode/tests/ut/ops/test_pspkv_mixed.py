@@ -8,6 +8,7 @@ import re
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import torch
 
@@ -61,6 +62,52 @@ class TestMixedProtocol(unittest.TestCase):
         for mode in (-1, 3, "fp8", True, 1.0):
             with self.subTest(mode=mode), self.assertRaises(ValueError):
                 self.api.MixedPolicy(mode)
+
+    def test_packed_value_requires_matching_reader(self):
+        baseline = "group4_q_publish_row_bounds"
+        packed = f"{baseline}_packed_v"
+        api = self.api
+        policy = api.MixedComputePolicy(True, 1e-4, True, 1e-4, 2, packed)
+        self.assertEqual(policy.optimization_flags ^ api.CUBE_OPTIMIZATIONS[baseline], api.MIXED_QUAD_PACKED_VALUE_FLAG)
+        with self.assertRaisesRegex(ValueError, "inferred INT8 PV"):
+            api.MixedComputePolicy(True, 1e-4, True, 0, 2, packed)
+        with self.assertRaisesRegex(ValueError, "inferred INT8 PV"):
+            api.MixedComputePolicy(True, 1e-4, False, 1e-4, 2, packed)
+        q = torch.empty(1, 4, 128, dtype=torch.float16)
+        plain = api.make_mixed_cache(1, 2, q.device)
+        cache = api.make_mixed_cache(1, 2, q.device, packed_value=True)
+        with self.assertRaisesRegex(ValueError, "same layout"):
+            api.mixed_cube_decode(q, None, None, plain, None, policy)
+        with self.assertRaisesRegex(ValueError, "same layout"):
+            api.mixed_cube_decode(q, None, None, cache, None)
+        with self.assertRaisesRegex(ValueError, "matching Cube reader"):
+            api.mixed_decode(q, None, None, cache, None)
+        with self.assertRaisesRegex(ValueError, "GQA"):
+            api.mixed_cube_decode(torch.empty(1, 6, 128), None, None, cache, None, policy)
+
+    def test_packed_value_writer_flag_and_snapshot(self):
+        api = self.api
+        namespace = torch.ops.pspkv_ascend_mixed
+        for packed in (False, True):
+            cache = api.make_mixed_cache(2, 1, "cpu", packed_value=packed)
+            policy = api.MixedPolicy()
+            with patch.object(namespace, "write", create=True) as writer:
+                api.mixed_write(None, None, None, None, cache, None, policy)
+            with patch.object(namespace, "write_prefill", create=True) as prefill:
+                api.mixed_write_prefill(None, None, None, None, cache, None, policy)
+            expected = {"packed_value": True} if packed else {}
+            self.assertEqual(writer.call_args.kwargs, expected)
+            self.assertEqual(prefill.call_args.kwargs, expected)
+            size = api.HALF_PAGE_BYTES // 2
+            cache.formats[1, 0, 0] = 1
+            cache.value[api.HALF_PAGE_BYTES : api.HALF_PAGE_BYTES + size].copy_(
+                torch.arange(size, dtype=torch.int32).to(torch.uint8)
+            )
+            snapshot = api.compact_snapshot(cache, [1])
+            self.assertEqual(snapshot.packed_value, packed)
+            self.assertFalse(snapshot.writable)
+            self.assertEqual(snapshot.value.numel(), size)
+            self.assertTrue(torch.equal(snapshot.value, cache.value[api.HALF_PAGE_BYTES : api.HALF_PAGE_BYTES + size]))
 
     def test_reject_unbounded_error_threshold(self):
         for threshold in (-1, 2, float("nan"), float("inf")):
@@ -241,6 +288,25 @@ class TestMixedProtocol(unittest.TestCase):
             ("group4_fixed2_vscale_batch_unity", 61619549433759),
             ("group4_wait_trace", 61619549437855),
             ("group4_wait_fenced", 131988293615519),
+            ("group4_p_proven", 202357037789087),
+            ("group4_p_proven_trace", 202357037793183),
+            ("group4_score2", 343094526144415),
+            ("group4_score2_trace", 343094526148511),
+            ("group4_score2_p_proven", 483832014499743),
+            ("group4_score2_p_proven_trace", 483832014503839),
+            ("group4_p_pipeline", 624569502855071),
+            ("group4_p_pipeline_proven", 765306991210399),
+            ("group4_p_pipeline_trace", 624569502859167),
+            ("group4_p_pipeline_proven_trace", 765306991214495),
+            ("group4_p_pipeline_bridge", 765307058319263),
+            ("group4_p_pipeline_l1", 1891206965161887),
+            ("group4_p_pipeline_batch", 3017106872004511),
+            ("group4_p_pipeline_l1_batch", 4143006778847135),
+            ("group4_p_pipeline_l1_batch_trace", 4143006778851231),
+            ("group4_p_pipeline_l1_static", 5268906685689759),
+            ("group4_p_pipeline_l1_static_batch", 7520706499375007),
+            ("group4_q_publish", 9772506245951391),
+            ("group4_q_publish_row_bounds", 27786904755433375),
         ):
             with self.subTest(name=name):
                 policy = self.api.MixedComputePolicy(int8_components=2, optimization=name)
@@ -416,6 +482,25 @@ class TestMixedProtocol(unittest.TestCase):
             "group4_fixed2_vscale_batch_unity",
             "group4_wait_trace",
             "group4_wait_fenced",
+            "group4_p_proven",
+            "group4_p_proven_trace",
+            "group4_score2",
+            "group4_score2_trace",
+            "group4_score2_p_proven",
+            "group4_score2_p_proven_trace",
+            "group4_p_pipeline",
+            "group4_p_pipeline_proven",
+            "group4_p_pipeline_trace",
+            "group4_p_pipeline_proven_trace",
+            "group4_p_pipeline_bridge",
+            "group4_p_pipeline_l1",
+            "group4_p_pipeline_batch",
+            "group4_p_pipeline_l1_batch",
+            "group4_p_pipeline_l1_batch_trace",
+            "group4_p_pipeline_l1_static",
+            "group4_p_pipeline_l1_static_batch",
+            "group4_q_publish",
+            "group4_q_publish_row_bounds",
         ):
             with self.assertRaisesRegex(ValueError, "paired INT8"):
                 self.api.MixedComputePolicy(optimization=name)
